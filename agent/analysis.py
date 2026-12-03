@@ -69,7 +69,7 @@ def rank_references(frames: list, idea: str) -> list[int]:
                 if 0 <= i < len(batch):
                     scores[start + i] = float(s.get("score", 0))
         except Exception as e:
-            LOG(f"  ranking batch failed ({type(e).__name__}); keeping folder order for it")
+            LOG(f"AI ranking skipped for some references ({type(e).__name__}); keeping folder order")
     return sorted(order, key=lambda i: -scores.get(i, 5.0))
 
 
@@ -126,7 +126,7 @@ def extract_layout(frame, idea: str) -> dict:
         try:
             raw = groq_ai.chat_json(LAYOUT_PROMPT, images=[frame], temperature=0.1)
         except Exception as e:
-            LOG(f"  layout read failed ({type(e).__name__}); using measured fallback")
+            LOG(f"AI couldn't read this reference's layout ({type(e).__name__}); using the measured layout")
 
     lay = dict(base)
     if raw:

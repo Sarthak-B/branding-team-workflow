@@ -1,0 +1,103 @@
+"""Live progress for cloud runs.
+
+GitHub doesn't stream a job's log while it runs, so the agent publishes small JSON events to a
+one-off ntfy.sh topic chosen by the dashboard (a random, unguessable name passed as the
+`progress_channel` input). The dashboard listens to that topic and shows steps, analysis and the
+final headlines live. Best effort: if the relay is slow or down, the run itself is unaffected.
+
+Events: {"t":"step","i":3} · {"t":"log","lines":[...]} · {"t":"done",...} · {"t":"error","msg":"..."}
+"""
+from __future__ import annotations
+
+import json
+import queue
+import re
+import threading
+import time
+
+import requests
+
+RELAY = "https://ntfy.sh"
+VALID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+
+
+class Relay:
+    def __init__(self, channel: str | None):
+        self.channel = channel if channel and VALID.match(channel) else None
+        self.q: queue.Queue = queue.Queue()
+        self.lines: list[str] = []
+        self.lock = threading.Lock()
+        self.last_flush = 0.0
+        if self.channel:
+            threading.Thread(target=self._sender, daemon=True).start()
+
+    @property
+    def on(self) -> bool:
+        return bool(self.channel)
+
+    def _post(self, event: dict):
+        body = json.dumps(event, ensure_ascii=False)
+        if len(body.encode()) > 3800:  # ntfy turns long messages into attachments
+            body = json.dumps({**event, **({"lines": [l[:200] for l in event.get("lines", [])][:12]} if "lines" in event else {})}, ensure_ascii=False)[:3800]
+        for _ in range(3):
+            try:
+                r = requests.post(f"{RELAY}/{self.channel}", data=body.encode(), timeout=8,
+                                  headers={"Firebase": "no"})
+                if r.status_code < 500 and r.status_code != 429:
+                    return
+            except requests.RequestException:
+                pass
+            time.sleep(2)
+
+    def _sender(self):
+        while True:
+            ev = self.q.get()
+            if ev is None:
+                self.q.task_done()
+                return
+            self._post(ev)
+            self.q.task_done()
+
+    def _send(self, ev: dict):
+        if self.on:
+            self.q.put(ev)
+
+    def flush_lines(self):
+        with self.lock:
+            lines, self.lines = self.lines, []
+            self.last_flush = time.time()
+        if lines:
+            self._send({"t": "log", "lines": lines})
+
+    # ---- API used by the pipeline
+    def log(self, msg: str):
+        print(msg, flush=True)
+        if not self.on:
+            return
+        with self.lock:
+            self.lines.append(str(msg)[:300])
+            due = time.time() - self.last_flush > 2.5 or len(self.lines) >= 8
+        if due:
+            self.flush_lines()
+
+    def step(self, i: int):
+        self.flush_lines()
+        self._send({"t": "step", "i": i})
+
+    def done(self, **data):
+        self.flush_lines()
+        self._send({"t": "done", **data})
+
+    def error(self, msg: str):
+        self.flush_lines()
+        self._send({"t": "error", "msg": str(msg)[:400]})
+
+    def close(self, wait: float = 20):
+        """Let queued events go out before the process exits."""
+        if not self.on:
+            return
+        self.flush_lines()
+        self.q.put(None)
+        end = time.time() + wait
+        while self.q.unfinished_tasks and time.time() < end:
+            time.sleep(0.2)

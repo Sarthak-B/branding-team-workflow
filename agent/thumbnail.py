@@ -19,6 +19,9 @@ from pathlib import Path
 from PIL import Image
 
 from . import analysis, drive, groq_ai, imaging, render
+from .progress import Relay
+
+RELAY = Relay(None)
 
 STEPS = ["Read folders", "Rank references", "Extract layout", "Match SB pose",
          "Cut out SB", "Write headlines", "Compose HTML", "Render PNGs"]
@@ -76,8 +79,8 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         if not root.is_dir():
             raise drive.DriveError(f"Folder not found on this computer: {source}")
         pf = drive.load_local_project(root)
-    say(f"Inputs: {len(pf.pinterest)} references, {len(pf.sb_photos)} SB photos, {len(pf.logos)} logo(s), "
-        f"{len(pf.fonts)} font(s), colors.json {'yes' if pf.colors else 'no'}")
+    say(f"Found {len(pf.pinterest)} Pinterest references and {len(pf.sb_photos)} SB photos"
+        + (", plus the logo" if pf.logos else "") + (" and brand font" if pf.fonts else "") + (" and brand colours" if pf.colors else ""))
     if not pf.pinterest or not pf.sb_photos:
         raise drive.DriveError("Need images in both 'Pinterest Research' and 'SB Reference'.")
     kit = brand_kit(pf)
@@ -87,7 +90,7 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     frames = [imaging.to_frame(imaging.load_rgb(p)) for p in pf.pinterest]
     order = analysis.rank_references(frames, idea)
     picks = [order[i % len(order)] for i in range(n)]
-    say(f"Reference order: {order} → using {picks}")
+    say(f"Best references for this idea: " + ", ".join(f"#{r + 1}" for r in dict.fromkeys(picks)) + f" (of {len(frames)})")
 
     # 3. Layouts
     step(2)
@@ -96,14 +99,21 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         if r not in cache:
             cache[r] = analysis.extract_layout(frames[r], idea)
             L = cache[r]
-            say(f"  ref {r}: person x={L['subject']['x']:.2f} w={L['subject']['w']:.2f}; headline x={L['headline_box']['x']:.2f} "
-                f"w={L['headline_box']['w']:.2f}; bg={L['background']['type']}; font={L['font_style']}")
+            s_, h_ = L["subject"], L["headline_box"]
+            side = "left" if s_["x"] + s_["w"] / 2 < 0.5 else "right"
+            tside = "left" if h_["x"] + h_["w"] / 2 < 0.5 else "right"
+            pose = f", {s_['pose']}" if s_.get("pose") else ""
+            mood = f" ({s_['expression']})" if s_.get("expression") else ""
+            bg = {"radial": "glow background", "linear": "gradient background", "solid": "solid background",
+                  "split": "split background", "photo": "photo-style background"}.get(L["background"]["type"], "background")
+            say(f"Reference #{r + 1}: person on the {side}{pose}{mood}; {L['lines']}-line headline on the {tside}; "
+                f"{bg}; {L['font_style']} font" + (f"; {len(L['extras'])} arrow/badge" if L.get("extras") else ""))
         layouts.append(cache[r])
 
     # 4. Match SB
     step(3)
     match = analysis.match_sb(layouts, analysis.describe_sb(pf.sb_photos))
-    say(f"SB photo per variant: {match}")
+    say("Matched SB photos: " + ", ".join(f"{chr(65 + i)} → photo {m + 1}" for i, m in enumerate(match)))
 
     # 5. Cutouts
     step(4)
@@ -154,8 +164,7 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
             pngs.append(png)
             report.append({"variant": tag, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
                            "font_px": metrics.get("fontSize"), "small_size_px": read["small_size_px"], "readable_small": read["ok"]})
-            say(f"  Variant {tag}: font {metrics.get('fontSize')}px, ≈{read['small_size_px']}px at 168px wide "
-                f"{'✓ readable' if read['ok'] else '⚠ small'}{'' if metrics.get('fontLoaded', True) else ' (fallback font)'}")
+            say(f"Variant {tag} rendered: \"{h['text']}\" — " + ("✓ readable on phones" if read["ok"] else "⚠ text may be small on phones"))
     finally:
         rnd.close()
     sheet = out_dir / "Preview - all variants.jpg"
@@ -195,7 +204,10 @@ def main():
     ap.add_argument("--from-event", action="store_true", help="read the brief from the GitHub workflow_dispatch event")
     a = ap.parse_args()
     if a.from_event:
+        global RELAY
         ev = json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("inputs", {}) if os.environ.get("GITHUB_EVENT_PATH") else {}
+        RELAY = Relay(ev.get("progress_channel"))
+        RELAY.log("Cloud agent started")
         a.drive_link, a.idea, a.headline = ev.get("drive_link", ""), ev.get("idea", ""), ev.get("headline", "")
         a.variants, a.style = int(ev.get("variants") or 4), ev.get("style") or "match-reference"
         if not re.match(r"^https://drive\.google\.com/", a.drive_link.strip()):
@@ -203,7 +215,10 @@ def main():
         if not 1 <= a.variants <= 4:
             raise ValueError("variants must be 1-4")
     res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
-                    "variants": a.variants, "style": a.style, "out": a.out}, log=lambda m: print(m, flush=True))
+                    "variants": a.variants, "style": a.style, "out": a.out}, log=RELAY.log, step=RELAY.step)
+    RELAY.done(saved_to=res["saved_to"], folder=res["folder_name"],
+               variants=[{"v": r["variant"], "headline": r["headline"], "readable": r["readable_small"],
+                          "px": r["small_size_px"]} for r in res["report"]])
     write_summary([
         "### Thumbnail run ✓",
         f"- Variants: {len(res['pngs'])} · Emphasis: {a.style} · AI: {groq_ai.describe()}",
@@ -216,9 +231,17 @@ def main():
 
 
 if __name__ == "__main__":
+    code = 0
     try:
         main()
     except (drive.DriveError, groq_ai.GroqError, ValueError) as e:
         print(f"::error::{e}")
         write_summary(["### Thumbnail run failed", f"{e}"])
-        sys.exit(1)
+        RELAY.error(str(e))
+        code = 1
+    except Exception as e:  # unexpected: still tell the dashboard, then show the traceback in the log
+        RELAY.error(f"Unexpected error: {type(e).__name__}: {e}")
+        RELAY.close()
+        raise
+    RELAY.close()
+    sys.exit(code)
