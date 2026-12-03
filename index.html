@@ -1165,7 +1165,7 @@ function fillModels(sel, provider, value){
 }
 const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
 let localOnline = null, localDrive = null, runnerOld = false;
-const RUNNER_MIN = '1.1';   // runners older than this lack live timestamps and instant cancel
+const RUNNER_MIN = '1.2';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){
   const live = cfg.mode !== 'demo';
@@ -1192,7 +1192,7 @@ function renderRunSettings(){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude Code'],['codex','Codex']], cfg.provider)}</div>`;
       h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
       h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
-      if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> — close the runner window and double-click start-mac.command again (after any run in progress finishes).</div>`;
+      if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> (new AI designer) — close the runner window and double-click start-mac.command again (after any run in progress finishes).</div>`;
       h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'}${localOnline ? ` · Drive: ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''} · higher effort = better thinking, slower run</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">AI: <b>Groq · qwen3.8-27b</b> (cloud, fixed) · effort: automatic · works with your computer off</div>`;
@@ -1481,8 +1481,8 @@ const T_STEPS = [
   ['Match SB pose', 'best SB photo for each angle'],
   ['Cut out SB', 'background removed'],
   ['Write headlines', 'one per angle'],
-  ['Compose covers', 'layout + brand kit'],
-  ['Render PNGs', '1080×1920, readability checks']
+  ['Compose covers', 'AI designs each cover'],
+  ['Render & review', 'checks, AI fixes, 1080×1920']
 ];
 const ACTIVE_ST = ['starting','queued','running'];
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';

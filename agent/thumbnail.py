@@ -10,6 +10,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import shutil
 import re
 import sys
 import tempfile
@@ -159,10 +160,40 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     else:
         out_dir = work / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
-    rnd = render.Renderer()
     pngs, report = [], []
+    if groq_ai.provider() in ("claude", "codex"):
+        # Local run: the AI designs each cover itself and reviews the render against the reference.
+        from . import designer
+        logo = next((p for p in pf.logos if p.suffix.lower() == ".png"), None) or (pf.logos[0] if pf.logos else None)
+        kit_files = {"logo": logo, "font": pf.fonts[0] if pf.fonts else None}
+        dkit = {"logo": ("logo.svg" if logo and logo.suffix.lower() == ".svg" else "logo.png") if logo else None,
+                "font_ext": pf.fonts[0].suffix.lower() if pf.fonts else "", "colors": pf.colors or {}}
+        jobs = []
+        for i, (h, sb) in enumerate(zip(heads, match)):
+            angle = h.get("angle") or angles[i]
+            job = designer.CoverJob(angle, work / "design" / angle)
+            designer.prepare(job, pf.pinterest[picks[i]], cutouts[sb]["path"], pf.sb_photos[sb], kit_files)
+            jobs.append(job)
+        eff = os.environ.get("CLAUDE_EFFORT" if groq_ai.provider() == "claude" else "CODEX_EFFORT", "medium")
+        results = designer.design_all(jobs, heads, idea, dkit, eff, say, step=step)
+        for i, (job, res, h, sb) in enumerate(zip(jobs, results, heads, match)):
+            label = render.ANGLES[job.angle]["label"]
+            png = out_dir / f"{i + 1} {label}.png"
+            shutil.copy(res["png"], png)
+            pngs.append(png)
+            rep = res["report"]
+            report.append({"variant": label, "angle": job.angle, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
+                           "font_px": rep["font_px"], "small_size_px": rep["small_size_px"],
+                           "readable_small": rep["readable_small"], "in_grid_crop": rep["in_grid_crop"]})
+            notes = ["✓ readable on phones" if rep["readable_small"] else "⚠ text may be small on phones"]
+            if not rep["in_grid_crop"]:
+                notes.append("⚠ headline may be cut in the profile grid")
+            say(f"{label} cover rendered: \"{h['text']}\" — " + ", ".join(notes))
+            if opts.get("on_cover"):
+                opts["on_cover"](png, report[-1])
+    rnd = render.Renderer() if not pngs else None
     try:
-        for i, (lay, h, sb) in enumerate(zip(layouts, heads, match)):
+        for i, (lay, h, sb) in enumerate(zip(layouts, heads, match) if rnd else []):
             if i == 0:
                 step(7)
             angle = h.get("angle") or angles[i]
@@ -183,7 +214,8 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
             if opts.get("on_cover"):
                 opts["on_cover"](png, report[-1])
     finally:
-        rnd.close()
+        if rnd:
+            rnd.close()
     sheet = out_dir / "Preview - all covers.jpg"
     render.contact_sheet(pngs, sheet)
     (out_dir / "summary.json").write_text(json.dumps({"idea": idea, "format": "reel 9:16", "ai": groq_ai.describe(), "covers": report},

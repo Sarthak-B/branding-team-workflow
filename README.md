@@ -123,3 +123,11 @@ Local test without Drive: `python -m agent.thumbnail --local ./my-project --idea
 ## Security notes
 
 This repo can be public. Keys live only in Actions secrets. Workflows never print Drive links or file contents to the logs, and outputs go to Drive, not to public run artifacts.
+
+### How local runs design covers
+On Local run (Claude Code / Codex) the AI is the designer: for each angle it gets the matched Pinterest
+reference, SB's cutout + original photo, the logo, brand font and headline, writes the cover as HTML/CSS
+copying the reference's layout, then reviews the render next to the reference and fixes it. Automatic
+checks (text off the canvas, SB missing or small, headline outside the profile-grid crop, broken images)
+feed every review. Effort sets the review rounds: Low 0 · Medium 1 · High 2. The 4 covers run in parallel.
+Cloud runs (Groq) still use the built-in template.

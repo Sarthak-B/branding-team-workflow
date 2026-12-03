@@ -156,3 +156,60 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
                 break
         report_call({**info, "used": LAST_MODEL["name"], "secs": round(__import__("time").time() - t0, 1), "ok": False})
         raise LocalAIError(last_err or f"{provider} failed")
+
+
+# ---------------------------------------------------------------- agent tasks
+def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None = None,
+               max_turns: int = 30, provider: str | None = None) -> str:
+    """Let Claude Code / Codex work inside `cwd` like a designer: read the images there, write and edit files.
+    Returns the final text reply. Same model/effort settings and call logging as chat_json."""
+    provider = provider or os.environ.get("AI_PROVIDER", "claude")
+    if not installed().get(provider):
+        raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
+    from .groq_ai import report_call
+    model = os.environ.get("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL") or None
+    effort = os.environ.get("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT") or None
+    t0 = time.time()
+    info = {"provider": provider, "model": model or "default", "effort": effort or "default",
+            "purpose": purpose, "images": len(images or [])}
+    ok, text = False, ""
+    try:
+        if provider == "claude":
+            base = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", "Read,Write,Edit",
+                    "--max-turns", str(max_turns)]
+            if model:
+                base += ["--model", model]
+            cmd = base + (["--effort", effort] if effort else [])
+            r = _run(cmd, cwd)
+            if effort and r.returncode != 0 and "effort" in (r.stderr + r.stdout).lower():
+                r = _run(base, cwd)
+            try:
+                out = json.loads(r.stdout)
+            except Exception:
+                raise LocalAIError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+            used = list((out.get("modelUsage") or {}).keys())
+            LAST_MODEL["name"] = ", ".join(used) if used else (model or "")
+            # running out of turns still leaves the files it wrote, so only hard errors fail
+            if out.get("is_error") and out.get("subtype") not in ("error_max_turns",):
+                raise LocalAIError(f"claude -p: {str(out.get('result') or out.get('subtype'))[:300]}")
+            text = out.get("result", "") or ""
+        else:
+            last = cwd / "last_message.txt"
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "workspace-write", "--ephemeral",
+                   "-C", str(cwd), "-o", str(last)]
+            for p in images or []:
+                cmd += ["-i", str(p)]
+            if model:
+                cmd += ["-m", model]
+            if effort:
+                cmd += ["-c", f"model_reasoning_effort={effort}"]
+            cmd.append(prompt)
+            LAST_MODEL["name"] = model or "codex default"
+            r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
+            text = last.read_text() if last.exists() else ""
+            if r.returncode != 0 and not text:
+                raise LocalAIError(f"codex exec failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+        ok = True
+        return text
+    finally:
+        report_call({**info, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})
