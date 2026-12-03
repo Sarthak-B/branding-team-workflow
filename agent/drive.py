@@ -33,12 +33,29 @@ class DriveError(RuntimeError):
     pass
 
 
+def _load_secret(name: str, raw: str) -> dict:
+    """Parse a pasted JSON secret, tolerating line breaks/tabs that sneak in when long tokens wrap."""
+    try:
+        info = json.loads(raw, strict=False)
+    except json.JSONDecodeError as e:
+        raise DriveError(f"The {name} secret isn't valid JSON ({e.msg} at character {e.pos}). "
+                         "Re-paste it as one line: {\"client_id\": \"…\", \"client_secret\": \"…\", \"refresh_token\": \"…\"}") from None
+    if not isinstance(info, dict):
+        raise DriveError(f"The {name} secret must be a JSON object {{…}}.")
+    return info
+
+
 def _credentials():
     oauth = os.environ.get("GDRIVE_OAUTH_JSON", "").strip()
     sa = os.environ.get("GDRIVE_SA_JSON", "").strip()
     if oauth:
         from google.oauth2.credentials import Credentials
-        info = json.loads(oauth)
+        info = _load_secret("GDRIVE_OAUTH_JSON", oauth)
+        # tokens never contain whitespace: drop any that came from wrapped copy-paste
+        info = {k: re.sub(r"\s+", "", str(v)) for k, v in info.items()}
+        missing = [k for k in ("client_id", "client_secret", "refresh_token") if not info.get(k) or info[k].startswith("PASTE")]
+        if missing:
+            raise DriveError(f"GDRIVE_OAUTH_JSON is missing: {', '.join(missing)}. Fill in all three values.")
         return Credentials(
             token=None,
             refresh_token=info["refresh_token"],
@@ -49,7 +66,7 @@ def _credentials():
         ), "oauth"
     if sa:
         from google.oauth2 import service_account
-        return service_account.Credentials.from_service_account_info(json.loads(sa), scopes=SCOPES), "service_account"
+        return service_account.Credentials.from_service_account_info(_load_secret("GDRIVE_SA_JSON", sa), scopes=SCOPES), "service_account"
     raise DriveError("No Drive credentials. Add GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON as a repository secret.")
 
 
