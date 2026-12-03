@@ -3,508 +3,757 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flexi Studio Agent — Content Automation Dashboard</title>
+<meta name="theme-color" content="#04030a">
+<title>Flexi Studio Agent — FlexiFunnels Content OS</title>
+<link rel="icon" href="data:image/png;base64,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">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07070c;
-  --panel:#0f0f18;
-  --panel-2:#151522;
-  --line:rgba(255,255,255,.07);
-  --line-2:rgba(255,255,255,.12);
-  --text:#f2f1f7;
-  --muted:#8d8ba3;
-  --dim:#5c5a72;
-  --a1:#7c5cff;   /* brand violet  — swap for FlexiFunnels primary */
-  --a2:#ff6a3d;   /* brand orange  — swap for FlexiFunnels accent  */
-  --a3:#22d3a6;   /* success */
-  --grad:linear-gradient(120deg,var(--a1),#c04cff 50%,var(--a2));
-  --r:16px;
+  --bg:#04030a;
+  --bg-2:#08061a;
+  --panel:rgba(10,9,26,.78);
+  --panel-solid:#0b0a1e;
+  --line:rgba(120,255,160,.14);
+  --line-2:rgba(160,180,255,.16);
+  --text:#e8f3ff;
+  --muted:#8590b0;
+  --dim:#525b78;
+  --neon:#39ff6a;      /* FlexiFunnels green, pushed to neon */
+  --neon-2:#2fcc4f;    /* FlexiFunnels brand green */
+  --mag:#ff2bd6;
+  --cy:#00e5ff;
+  --acid:#f4ff3a;
+  --red:#ff3b5c;
+  --glow:0 0 12px rgba(57,255,106,.55),0 0 34px rgba(57,255,106,.25);
+  --glow-m:0 0 12px rgba(255,43,214,.55),0 0 34px rgba(255,43,214,.25);
   --ease:cubic-bezier(.22,1,.36,1);
+  --display:"Chakra Petch",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{
-  font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);
-  overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased;
-}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
-::selection{background:rgba(124,92,255,.4)}
+::selection{background:rgba(255,43,214,.45);color:#fff}
+a{color:inherit}
 
-/* ---------- animated backdrop ---------- */
-.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.33;animation:float 22s var(--ease) infinite alternate}
-.blob.b1{width:620px;height:620px;background:var(--a1);top:-220px;left:18%}
-.blob.b2{width:520px;height:520px;background:var(--a2);bottom:-260px;right:-80px;animation-delay:-7s;opacity:.22}
-.blob.b3{width:380px;height:380px;background:#2bb8ff;top:40%;left:-160px;animation-delay:-13s;opacity:.14}
-@keyframes float{
-  0%{transform:translate(0,0) scale(1)}
-  50%{transform:translate(80px,60px) scale(1.12)}
-  100%{transform:translate(-60px,30px) scale(.94)}
-}
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);opacity:.55}
+/* =============== ATMOSPHERE =============== */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 70% -10%,rgba(255,43,214,.18),transparent 60%),
+             radial-gradient(ellipse 60% 45% at 10% 0%,rgba(0,229,255,.12),transparent 60%),
+             linear-gradient(180deg,#04030a 0%,#070520 55%,#0a0424 100%)}
+.floor{position:fixed;left:-50%;right:-50%;bottom:-8vh;height:62vh;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(57,255,106,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,43,214,.28) 1px,transparent 1px);
+  background-size:64px 64px;transform:perspective(420px) rotateX(64deg);transform-origin:center top;
+  mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 85%);opacity:.38;animation:floor 3.2s linear infinite}
+@keyframes floor{to{background-position:0 64px,0 0}}
+.horizon{position:fixed;left:0;right:0;bottom:54vh;height:2px;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--mag) 30%,var(--cy) 70%,transparent);box-shadow:0 0 24px var(--mag);opacity:.35}
+.scan{position:fixed;inset:0;z-index:90;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.scan::after{content:"";position:absolute;left:0;right:0;height:120px;top:-120px;
+  background:linear-gradient(180deg,transparent,rgba(57,255,106,.05),transparent);animation:sweep 7s linear infinite}
+@keyframes sweep{to{top:110%}}
 
-/* ---------- layout ---------- */
-.app{position:relative;z-index:1;display:grid;grid-template-columns:264px 1fr;height:100vh}
-aside{border-right:1px solid var(--line);background:rgba(10,10,17,.72);backdrop-filter:blur(18px);
-  display:flex;flex-direction:column;padding:22px 16px}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}
-.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;
-  box-shadow:0 8px 30px -6px rgba(124,92,255,.7);position:relative;overflow:hidden}
-.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);
-  transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
-@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.brand h1{font-family:"Bricolage Grotesque";font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+/* =============== BOOT =============== */
+#boot{position:fixed;inset:0;z-index:200;background:#020107;display:grid;place-items:center;transition:clip-path .7s var(--ease)}
+#boot.out{clip-path:inset(0 0 100% 0)}
+.boot-box{width:min(560px,86vw);font-family:var(--mono);font-size:13px;color:var(--neon);text-shadow:0 0 8px rgba(57,255,106,.6)}
+.boot-box img{height:38px;margin-bottom:22px;filter:drop-shadow(0 0 14px rgba(57,255,106,.45))}
+.boot-line{opacity:0;white-space:nowrap;overflow:hidden;line-height:1.9}
+.boot-line.on{opacity:1;animation:typeIn .35s steps(30) both}
+.boot-line .ok{color:var(--cy)}
+@keyframes typeIn{from{max-width:0}to{max-width:100%}}
+.boot-bar{height:3px;margin-top:16px;background:rgba(57,255,106,.12);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--cy),var(--mag));box-shadow:var(--glow);animation:boot 1s var(--ease) forwards}
+@keyframes boot{to{width:100%}}
 
-.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 10px 10px;font-weight:600}
-nav{display:flex;flex-direction:column;gap:4px;position:relative}
-.nav-btn{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 12px;border:0;background:none;
-  border-radius:12px;cursor:pointer;color:var(--muted);font-weight:500;text-align:left;transition:color .3s}
-.nav-btn:hover{color:var(--text)}
-.nav-btn.active{color:#fff}
-.nav-btn svg{width:19px;height:19px;flex:none}
-.nav-btn .kbd{margin-left:auto;font-family:"JetBrains Mono";font-size:10.5px;color:var(--dim);border:1px solid var(--line-2);
-  border-radius:6px;padding:1px 6px}
-.nav-pill{position:absolute;left:0;right:0;height:46px;border-radius:12px;z-index:0;
-  background:linear-gradient(120deg,rgba(124,92,255,.22),rgba(255,106,61,.10));border:1px solid rgba(124,92,255,.35);
-  transition:transform .55s var(--ease);box-shadow:0 0 30px -8px rgba(124,92,255,.6)}
-
+/* =============== LAYOUT =============== */
+.app{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr;height:100vh}
+aside{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(6,5,16,.9),rgba(8,6,22,.82));backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;padding:22px 14px 18px;position:relative}
+aside::after{content:"";position:absolute;top:0;bottom:0;right:-1px;width:1px;background:linear-gradient(180deg,transparent,var(--neon),transparent);opacity:.5}
+.brand{padding:4px 8px 6px}
+.brand img{width:178px;display:block;filter:drop-shadow(0 0 10px rgba(57,255,106,.25))}
+.brand small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--mag);margin-top:10px;text-shadow:0 0 8px rgba(255,43,214,.6)}
+.nav-label{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim);padding:26px 10px 10px}
+nav{display:flex;flex-direction:column;gap:3px;position:relative}
+.nav-btn{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:none;cursor:pointer;
+  color:var(--muted);font-family:var(--display);font-weight:600;font-size:14.5px;letter-spacing:.02em;text-align:left;transition:color .3s,background .3s}
+.nav-btn .ix{font-family:var(--mono);font-size:10.5px;color:var(--dim);width:20px;transition:color .3s}
+.nav-btn svg{width:18px;height:18px;flex:none}
+.nav-btn:hover{color:var(--text);background:rgba(57,255,106,.05)}
+.nav-btn.active{color:#fff;background:linear-gradient(90deg,rgba(57,255,106,.16),transparent)}
+.nav-btn.active .ix{color:var(--neon)}
+.nav-btn::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--neon);box-shadow:var(--glow);transform:scaleY(0);transition:transform .4s var(--ease)}
+.nav-btn.active::before{transform:scaleY(1)}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.mode-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
-.mode-row{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:#f5b83d;box-shadow:0 0 0 0 rgba(245,184,61,.6);animation:pulse 2s infinite}
-.dot.live{background:var(--a3);box-shadow:0 0 0 0 rgba(34,211,166,.6)}
-@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.mode-card p{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
-.ghost-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;
-  border:1px solid var(--line-2);background:transparent;cursor:pointer;font-weight:500;transition:.25s}
-.ghost-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
+.sys{border:1px solid var(--line);padding:12px 13px;background:rgba(4,3,12,.6);position:relative;font-family:var(--mono);font-size:11px;line-height:1.85;color:var(--muted)}
+.sys b{color:var(--text);font-weight:500}
+.sys .row{display:flex;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.led{width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 10px var(--acid);animation:blinkLed 1.6s steps(2) infinite}
+.led.live{background:var(--neon);box-shadow:0 0 10px var(--neon)}
+@keyframes blinkLed{50%{opacity:.35}}
+.ghost-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:1px solid var(--line-2);background:transparent;cursor:pointer;
+  font-family:var(--display);font-weight:600;letter-spacing:.04em;transition:.25s}
+.ghost-btn:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(0,229,255,.25);color:#fff}
 .ghost-btn svg{width:16px;height:16px}
 
-main{overflow-y:auto;overflow-x:hidden;padding:26px 36px 40px}
-.topbar{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
-.crumbs{font-size:12px;color:var(--dim);font-family:"JetBrains Mono";margin-bottom:8px}
-.page-title{font-family:"Bricolage Grotesque";font-size:38px;font-weight:800;letter-spacing:-.035em;line-height:1}
-.page-title span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.page-sub{color:var(--muted);margin-top:8px;font-size:14px}
-.stats{display:flex;gap:10px}
-.stat{border:1px solid var(--line);background:rgba(15,15,24,.7);border-radius:14px;padding:10px 16px;min-width:118px}
-.stat b{font-family:"Bricolage Grotesque";font-size:22px;font-weight:700;display:block}
-.stat small{color:var(--muted);font-size:11.5px}
+main{overflow-y:auto;overflow-x:hidden;position:relative}
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px 34px;border-bottom:1px solid var(--line);
+  background:rgba(4,3,10,.72);backdrop-filter:blur(14px);font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.hud .path{color:var(--neon);text-shadow:0 0 8px rgba(57,255,106,.5)}
+.hud .path::after{content:"_";animation:blinkLed 1s steps(2) infinite}
+.ticker{flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 32s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.hud .clock{color:var(--cy)}
+.wrap{padding:30px 34px 60px}
 
-/* ---------- pages ---------- */
+/* =============== HUD PANELS =============== */
+.panel{position:relative;background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(12px);padding:22px}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--neon);pointer-events:none;filter:drop-shadow(0 0 6px rgba(57,255,106,.7))}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.panel.m::before,.panel.m::after{border-color:var(--mag);filter:drop-shadow(0 0 6px rgba(255,43,214,.7))}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.panel-h h3{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.panel-h h3 i{font-style:normal;color:var(--neon);font-family:var(--mono);font-size:11px;margin-right:8px;letter-spacing:.1em}
+.tag{font-family:var(--mono);font-size:10.5px;color:var(--cy);border:1px solid rgba(0,229,255,.35);padding:3px 8px;letter-spacing:.06em}
+
+/* =============== PAGE HEAD =============== */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--mag);text-shadow:0 0 8px rgba(255,43,214,.55);margin-bottom:10px}
+.title{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.4vw,58px);line-height:.95;letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block}
+.title em{font-style:normal;color:var(--neon);text-shadow:0 0 18px rgba(57,255,106,.65)}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0}
+.glitch.go::before{color:var(--mag);animation:g1 .5s steps(3) 2;clip-path:inset(0 0 55% 0)}
+.glitch.go::after{color:var(--cy);animation:g2 .5s steps(3) 2;clip-path:inset(55% 0 0 0)}
+@keyframes g1{0%{opacity:.9;transform:translate(-5px,-1px)}50%{opacity:.9;transform:translate(4px,1px)}100%{opacity:0;transform:none}}
+@keyframes g2{0%{opacity:.9;transform:translate(5px,1px)}50%{opacity:.9;transform:translate(-4px,-1px)}100%{opacity:0;transform:none}}
+.sub{color:var(--muted);margin-top:12px;font-size:14.5px;max-width:560px;line-height:1.6}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border:1px solid var(--line-2);background:rgba(6,5,16,.7);padding:10px 16px;min-width:112px;position:relative}
+.stat b{font-family:var(--display);font-size:24px;font-weight:700;display:block;color:#fff}
+.stat small{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.stat::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:34%;background:var(--neon);box-shadow:var(--glow)}
+
+/* =============== PAGES & TRANSITIONS =============== */
 .page{display:none}
-.page.active{display:grid;grid-template-columns:420px 1fr;gap:22px;animation:pageIn .7s var(--ease)}
-@keyframes pageIn{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-.page.active .card{animation:cardIn .8s var(--ease) both}
-.page.active .card:nth-child(2){animation-delay:.08s}
-@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.page.active{display:block;animation:pageIn .75s var(--ease) both}
+@keyframes pageIn{0%{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(10px)}60%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+.page.active .rise{animation:rise .85s var(--ease) both}
+.page.active .rise:nth-child(2){animation-delay:.08s}
+.page.active .rise:nth-child(3){animation-delay:.16s}
+.page.active .rise:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.split{display:grid;grid-template-columns:420px 1fr;gap:22px;align-items:start}
 
-.card{border:1px solid var(--line);background:rgba(13,13,21,.78);backdrop-filter:blur(16px);border-radius:20px;padding:22px;position:relative}
-.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.card-h h3{font-family:"Bricolage Grotesque";font-size:18px;font-weight:700;letter-spacing:-.02em}
-.tag{font-size:11px;font-family:"JetBrains Mono";color:var(--muted);border:1px solid var(--line-2);padding:3px 8px;border-radius:999px}
+/* =============== COMMAND CENTER =============== */
+.hero{position:relative;overflow:hidden;padding:38px 38px 34px;border:1px solid var(--line-2);background:
+  linear-gradient(120deg,rgba(57,255,106,.08),transparent 40%),linear-gradient(300deg,rgba(255,43,214,.12),transparent 45%),rgba(8,6,22,.75);margin-bottom:22px}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,5.6vw,84px);line-height:.9;text-transform:uppercase;letter-spacing:-.015em;max-width:880px}
+.hero h1 em{font-style:normal;color:var(--neon);text-shadow:0 0 24px rgba(57,255,106,.7)}
+.hero h1 .m{color:var(--mag);text-shadow:0 0 24px rgba(255,43,214,.7)}
+.hero p{color:var(--muted);max-width:540px;margin-top:16px;font-size:15px;line-height:1.6}
+.hero .ring{position:absolute;right:-60px;top:50%;width:360px;height:360px;transform:translateY(-50%);border-radius:50%;
+  background:conic-gradient(from 0deg,var(--neon),var(--cy),var(--mag),var(--neon));
+  mask:radial-gradient(circle,transparent 62%,#000 63%,#000 64.5%,transparent 65.5%,transparent 74%,#000 75%,#000 75.6%,transparent 76.5%);
+  animation:spin 16s linear infinite;opacity:.75;filter:drop-shadow(0 0 18px rgba(255,43,214,.5))}
+.hero .ring2{position:absolute;right:30px;top:50%;width:180px;height:180px;transform:translateY(-50%);display:grid;place-items:center}
+.hero .ring2 img{width:92px;filter:drop-shadow(0 0 22px rgba(57,255,106,.6));animation:floatY 5s ease-in-out infinite}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes floatY{50%{transform:translateY(-10px)}}
+.hero-cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.launch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.launch{position:relative;cursor:pointer;border:1px solid var(--line-2);background:rgba(8,6,22,.75);padding:22px;overflow:hidden;
+  transform-style:preserve-3d;transition:transform .25s ease,border-color .35s,box-shadow .35s;text-align:left}
+.launch:hover{border-color:var(--c,var(--neon));box-shadow:0 0 0 1px var(--c,var(--neon)),0 0 40px -6px var(--c,var(--neon))}
+.launch .num{font-family:var(--mono);font-size:11px;color:var(--c,var(--neon));letter-spacing:.2em}
+.launch h4{font-family:var(--display);font-size:24px;font-weight:700;text-transform:uppercase;margin:16px 0 8px;letter-spacing:.01em}
+.launch p{color:var(--muted);font-size:13px;line-height:1.55;min-height:40px}
+.launch .icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--c,var(--neon));color:var(--c,var(--neon));box-shadow:inset 0 0 18px -6px var(--c,var(--neon))}
+.launch .icon svg{width:22px;height:22px}
+.launch .go{display:flex;align-items:center;gap:8px;margin-top:18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--c,var(--neon))}
+.launch .go svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+.launch:hover .go svg{transform:translateX(6px)}
+.launch::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.08),transparent 65%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.launch:hover::after{transform:translateX(120%)}
+.cc-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
+.feed{display:flex;flex-direction:column}
+.feed-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 2px;border-bottom:1px dashed var(--line-2);animation:rise .6s var(--ease) both}
+.feed-row:last-child{border-bottom:0}
+.feed-row .t{font-weight:600;font-size:13.5px}
+.feed-row small{display:block;color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:2px}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor}
+.chip.ok{color:var(--neon)} .chip.run{color:var(--cy)} .chip.bad{color:var(--red)} .chip.demo{color:var(--acid)}
+.mini-ico{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--cy)}
+.mini-ico svg{width:16px;height:16px}
+.engines{display:flex;flex-direction:column;gap:12px}
+.engine{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line-2);background:rgba(4,3,12,.55)}
+.engine b{font-family:var(--display);font-size:14px;letter-spacing:.04em}
+.engine small{display:block;color:var(--muted);font-size:12px}
+.engine .pill{margin-left:auto}
+.bars{display:flex;align-items:flex-end;gap:5px;height:56px;margin-top:6px}
+.bars i{flex:1;background:linear-gradient(180deg,var(--neon),rgba(57,255,106,.15));box-shadow:0 0 10px rgba(57,255,106,.35);transform-origin:bottom;animation:barUp 1s var(--ease) both}
+@keyframes barUp{from{transform:scaleY(0)}}
 
+/* =============== FORMS =============== */
 .field{margin-bottom:16px}
-.field label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:#cfcde0;margin-bottom:8px}
-.field label em{font-style:normal;color:var(--dim);font-weight:400}
-.input,textarea,select{width:100%;background:#0a0a12;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;outline:none;
-  transition:border-color .25s,box-shadow .25s}
+.field label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bfc9e6;margin-bottom:8px}
+.field label em{font-style:normal;color:var(--dim);letter-spacing:.04em;text-transform:none}
+.input,textarea,select{width:100%;background:rgba(2,2,8,.85);border:1px solid var(--line-2);padding:12px 14px;outline:none;transition:border-color .25s,box-shadow .25s;border-radius:0}
 textarea{resize:vertical;min-height:96px;line-height:1.55}
-.input:focus,textarea:focus,select:focus{border-color:rgba(124,92,255,.7);box-shadow:0 0 0 4px rgba(124,92,255,.14)}
+.input:focus,textarea:focus,select:focus{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon),0 0 22px -4px rgba(57,255,106,.6)}
 .input-icon{position:relative}
-.input-icon svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--dim)}
+.input-icon svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--neon)}
 .input-icon .input{padding-left:38px}
-select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238d8ba3' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 14px center}
+select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2339ff6a' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select option{background:#0b0a1e}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-.seg{display:flex;background:#0a0a12;border:1px solid var(--line-2);border-radius:12px;padding:4px;position:relative}
-.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500;position:relative;z-index:1;transition:color .3s}
-.seg button.on{color:#fff}
-.seg .seg-pill{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--panel-2);border:1px solid rgba(124,92,255,.45);transition:all .45s var(--ease)}
-
+.seg{display:flex;border:1px solid var(--line-2);background:rgba(2,2,8,.85);padding:3px;position:relative}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;cursor:pointer;color:var(--muted);font-family:var(--display);font-weight:600;position:relative;z-index:1;transition:color .3s}
+.seg button.on{color:#04030a}
+.seg .seg-pill{position:absolute;top:3px;bottom:3px;background:var(--neon);box-shadow:var(--glow);transition:all .45s var(--ease)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line-2);background:#0a0a12;border-radius:999px;padding:7px 13px;cursor:pointer;color:var(--muted);font-size:12.5px;transition:all .25s}
-.chip:hover{color:var(--text)}
-.chip.on{color:#fff;border-color:rgba(255,106,61,.6);background:rgba(255,106,61,.1)}
-
+.ch{border:1px solid var(--line-2);background:rgba(2,2,8,.85);padding:7px 12px;cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:11.5px;transition:all .25s}
+.ch:hover{color:var(--text);border-color:var(--mag)}
+.ch.on{color:#fff;border-color:var(--mag);background:rgba(255,43,214,.14);box-shadow:0 0 16px -4px var(--mag)}
 .folders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 16px}
-.folder{border:1px dashed var(--line-2);border-radius:12px;padding:11px 12px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
-.folder svg{width:22px;height:22px;flex:none}
+.folder{border:1px dashed var(--line-2);padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.folder svg{width:20px;height:20px;flex:none}
 .folder b{color:var(--text);font-weight:600;display:block;font-size:12.5px}
+input[type=range]{accent-color:var(--neon);width:100%}
 
-.cta{width:100%;margin-top:6px;border:0;border-radius:14px;padding:15px;font-weight:600;font-size:15px;cursor:pointer;color:#fff;
-  background:var(--grad);background-size:200% 100%;position:relative;overflow:hidden;
-  box-shadow:0 14px 40px -12px rgba(124,92,255,.8);transition:transform .25s var(--ease),box-shadow .25s,background-position .6s}
-.cta:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 18px 50px -12px rgba(255,106,61,.7)}
-.cta:active{transform:translateY(0) scale(.99)}
-.cta:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.cta .sheen{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35),transparent 65%);transform:translateX(-100%)}
-.cta:hover .sheen{animation:sheen 1s var(--ease)}
-@keyframes sheen{to{transform:translateX(100%)}}
-.cta-inner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
-.cta svg{width:18px;height:18px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;padding:14px 22px;cursor:pointer;
+  font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#04030a;background:var(--neon);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  box-shadow:var(--glow);transition:transform .2s var(--ease),filter .25s;text-decoration:none;overflow:hidden}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12) saturate(1.2)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6),transparent 65%);transform:translateX(-110%)}
+.btn:hover::after{animation:shine .8s var(--ease)}
+@keyframes shine{to{transform:translateX(110%)}}
+.btn.m{background:var(--mag);box-shadow:var(--glow-m);color:#fff}
+.btn.o{background:transparent;color:var(--neon);box-shadow:inset 0 0 0 1px var(--neon)}
+.btn.full{width:100%;margin-top:6px}
+.btn.busy span.lbl::after{content:"";display:inline-block;width:10px;margin-left:4px;animation:dots 1s steps(4) infinite;overflow:hidden;vertical-align:bottom}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.small-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:transparent;padding:8px 12px;cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;transition:.2s}
+.small-btn:hover{border-color:var(--cy);color:#fff;box-shadow:0 0 16px -4px var(--cy)}
+.small-btn svg{width:14px;height:14px}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line-2);background:transparent;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:var(--neon);color:var(--neon);box-shadow:0 0 14px -3px var(--neon)}
+.icon-btn svg{width:15px;height:15px}
 
-/* ---------- pipeline ---------- */
-.pipeline{display:grid;grid-template-columns:repeat(var(--n,8),1fr);gap:8px;margin-bottom:20px}
-.step{border:1px solid var(--line);border-radius:12px;padding:11px 10px;background:#0b0b13;position:relative;overflow:hidden;transition:border-color .4s}
-.step .n{font-family:"JetBrains Mono";font-size:10.5px;color:var(--dim)}
+/* =============== PIPELINE / CONSOLE =============== */
+.pipeline{display:grid;grid-template-columns:repeat(var(--n,8),1fr);gap:6px;margin-bottom:16px}
+.step{border:1px solid var(--line-2);padding:10px 9px 12px;background:rgba(2,2,8,.7);position:relative;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.step .n{font-family:var(--mono);font-size:10px;color:var(--dim)}
 .step .t{font-size:11.5px;font-weight:600;margin-top:4px;color:var(--muted);line-height:1.3;transition:color .4s}
-.step .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--grad)}
-.step.run{border-color:rgba(124,92,255,.6)}
+.step .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.step.run{border-color:var(--cy);box-shadow:inset 0 0 22px -8px var(--cy)}
 .step.run .t{color:#fff}
 .step.run .bar{animation:fill var(--d,900ms) linear forwards}
-.step.run::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(124,92,255,.18),transparent 80%);animation:scan 1.1s linear infinite}
-.step.done{border-color:rgba(34,211,166,.35)}
-.step.done .t{color:#d9fff3}
-.step.done .bar{width:100%;background:var(--a3)}
-.step.done .n::after{content:" ✓";color:var(--a3)}
+.step.done{border-color:rgba(57,255,106,.5)}
+.step.done .t{color:#d9ffe3}
+.step.done .bar{width:100%;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.step.done .n::after{content:" ✓";color:var(--neon)}
 @keyframes fill{to{width:100%}}
-@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.console{font-family:var(--mono);font-size:12px;background:rgba(1,1,5,.92);border:1px solid rgba(57,255,106,.22);padding:12px 14px;height:128px;overflow-y:auto;color:#9fe8b4;line-height:1.75;margin-bottom:18px;
+  box-shadow:inset 0 0 30px rgba(57,255,106,.06)}
+.console .ok{color:var(--neon)} .console .hi{color:var(--mag)} .console .warn{color:var(--acid)} .console .cy{color:var(--cy)}
 
-.console{font-family:"JetBrains Mono";font-size:12px;background:#06060b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
-  height:116px;overflow-y:auto;color:#a9a7bf;line-height:1.7;margin-bottom:20px}
-.console .ok{color:var(--a3)} .console .hi{color:#b9a8ff} .console .warn{color:#f5b83d}
+.empty{border:1px dashed var(--line-2);padding:44px 20px;text-align:center;color:var(--muted);position:relative;overflow:hidden}
+.empty .orb{width:78px;height:78px;margin:0 auto 18px;display:grid;place-items:center;position:relative}
+.empty .orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--neon),var(--cy),var(--mag),var(--neon));
+  mask:radial-gradient(circle,transparent 58%,#000 60%);animation:spin2 4s linear infinite;filter:drop-shadow(0 0 12px rgba(57,255,106,.6))}
+.empty .orb svg{width:28px;height:28px;color:var(--neon)}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.empty h4{font-family:var(--display);color:var(--text);font-size:19px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 
-/* ---------- empty state ---------- */
-.empty{border:1px dashed var(--line-2);border-radius:16px;padding:46px 20px;text-align:center;color:var(--muted)}
-.empty .orb{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;background:var(--grad);filter:blur(.5px);
-  box-shadow:0 0 60px rgba(124,92,255,.6);animation:breathe 3.6s ease-in-out infinite;display:grid;place-items:center}
-.empty .orb svg{width:30px;height:30px;color:#fff}
-@keyframes breathe{50%{transform:scale(1.08);box-shadow:0 0 90px rgba(255,106,61,.55)}}
-.empty h4{font-family:"Bricolage Grotesque";color:var(--text);font-size:18px;margin-bottom:6px}
-
-/* ---------- thumbnails ---------- */
-.thumb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.thumb-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0b13;animation:pop .7s var(--ease) both;transition:transform .35s var(--ease),border-color .35s}
-.thumb-card:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.5)}
+/* thumbnails */
+.thumb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.thumb-card{border:1px solid var(--line-2);overflow:hidden;background:rgba(2,2,8,.8);animation:pop .7s var(--ease) both;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}
+.thumb-card:hover{transform:translateY(-4px);border-color:var(--neon);box-shadow:0 0 30px -8px var(--neon)}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
 .thumb{aspect-ratio:16/9;position:relative;overflow:hidden}
 .thumb .bgfx{position:absolute;inset:0}
 .thumb .person{position:absolute;bottom:0;width:44%;height:92%}
-.thumb .hl{position:absolute;font-family:"Bricolage Grotesque";font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.02em;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.thumb .hl{position:absolute;font-family:var(--display);font-weight:700;text-transform:uppercase;line-height:.92;text-shadow:0 4px 18px rgba(0,0,0,.5)}
 .thumb .hl mark{background:none;color:var(--hlc,#ffd23d)}
-.thumb .badge{position:absolute;top:8%;font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
-.thumb .demo-flag{position:absolute;bottom:8px;right:8px;font-family:"JetBrains Mono";font-size:9.5px;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;color:#ddd}
-.thumb-meta{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
-.thumb-meta b{font-size:13px}
+.thumb .badge{position:absolute;top:8%;font-size:10px;font-weight:700;padding:4px 8px;letter-spacing:.06em;font-family:var(--mono)}
+.thumb .demo-flag{position:absolute;bottom:8px;right:8px;font-family:var(--mono);font-size:9.5px;background:rgba(0,0,0,.6);padding:3px 7px;color:#ddd}
+.thumb-meta{display:flex;align-items:center;justify-content:space-between;padding:11px 13px}
+.thumb-meta b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:13.5px}
 .thumb-meta small{color:var(--muted);font-size:11.5px;display:block}
 .mini-btns{display:flex;gap:6px}
-.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-2);background:transparent;cursor:pointer;transition:.2s}
-.icon-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
-.icon-btn svg{width:15px;height:15px}
 
-/* ---------- broll ---------- */
-.shot-list{display:flex;flex-direction:column;gap:10px}
-.shot{display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0b0b13;
-  animation:slide .6s var(--ease) both;transition:border-color .3s}
-.shot:hover{border-color:rgba(124,92,255,.45)}
-@keyframes slide{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-.shot .time{font-family:"JetBrains Mono";font-size:12px;color:#b9a8ff}
-.shot .type{display:inline-block;margin-top:6px;font-size:10.5px;padding:3px 7px;border-radius:6px;background:rgba(255,106,61,.12);color:#ffb39b;border:1px solid rgba(255,106,61,.3)}
+/* broll */
+.shot-list{display:flex;flex-direction:column;gap:9px}
+.shot{display:grid;grid-template-columns:90px 1fr auto;gap:16px;align-items:start;border:1px solid var(--line-2);padding:13px;background:rgba(2,2,8,.7);
+  animation:slideIn .55s var(--ease) both;transition:border-color .3s,box-shadow .3s}
+.shot:hover{border-color:var(--cy);box-shadow:0 0 22px -8px var(--cy)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.shot .time{font-family:var(--mono);font-size:12px;color:var(--cy)}
+.shot .type{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:10px;padding:3px 6px;color:var(--mag);border:1px solid rgba(255,43,214,.45)}
 .shot .line{color:var(--muted);font-size:12.5px;font-style:italic;margin-bottom:6px}
 .shot .prompt{font-size:13px;line-height:1.55}
-.toolbar{display:flex;gap:8px;margin-bottom:14px;justify-content:flex-end}
-.small-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:transparent;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12.5px;transition:.2s}
-.small-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
-.small-btn svg{width:14px;height:14px}
+.toolbar{display:flex;gap:8px;margin-bottom:14px;justify-content:flex-end;flex-wrap:wrap}
 
-/* ---------- script ---------- */
-.script-out{background:#0a0a12;border:1px solid var(--line);border-radius:14px;padding:20px 22px;line-height:1.75;font-size:14px;min-height:300px;white-space:pre-wrap}
-.script-out .sec{display:block;font-family:"Bricolage Grotesque";font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
-  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:14px}
+/* script */
+.script-out{background:rgba(1,1,5,.9);border:1px solid var(--line-2);padding:20px 22px;line-height:1.75;font-size:14px;min-height:300px;white-space:pre-wrap}
+.script-out .sec{display:block;font-family:var(--mono);font-weight:700;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--neon);text-shadow:0 0 8px rgba(57,255,106,.5);margin-top:14px}
 .script-out .sec:first-child{margin-top:0}
-.caret{display:inline-block;width:8px;height:17px;background:var(--a1);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
+.caret{display:inline-block;width:9px;height:17px;background:var(--neon);box-shadow:var(--glow);vertical-align:-3px;margin-left:2px;animation:blinkLed 1s steps(1) infinite}
 .script-meta{display:flex;gap:10px;margin-top:14px}
-.script-meta .stat{min-width:0;flex:1}
+.script-meta .stat{flex:1;min-width:0}
 
-/* ---------- modal & toast ---------- */
-.overlay{position:fixed;inset:0;background:rgba(4,4,8,.66);backdrop-filter:blur(8px);z-index:50;display:none;place-items:center}
-.overlay.open{display:grid;animation:fade .3s ease}
-@keyframes fade{from{opacity:0}}
-.modal{width:560px;border:1px solid var(--line-2);background:var(--panel);border-radius:22px;padding:26px;animation:modalIn .5s var(--ease)}
-@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
-.modal h3{font-family:"Bricolage Grotesque";font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
-.modal p.sub{color:var(--muted);margin-bottom:20px;font-size:13px;line-height:1.55}
-.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
-.modal-actions .cta{width:auto;padding:12px 22px;margin:0;font-size:14px}
-.switch{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
-.switch b{font-size:13px} .switch small{display:block;color:var(--muted);font-size:12px}
-.toggle{width:44px;height:24px;border-radius:999px;background:#2a2a3a;position:relative;cursor:pointer;border:0;transition:background .3s}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .35s var(--ease)}
-.toggle.on{background:var(--a1)} .toggle.on::after{transform:translateX(20px)}
+/* run log */
+.runs{width:100%;border-collapse:collapse;font-size:13px}
+.runs th{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.runs td{padding:13px 12px;border-bottom:1px dashed var(--line-2)}
+.runs tr{animation:rise .5s var(--ease) both}
+.runs tr:hover td{background:rgba(57,255,106,.04)}
+.runs .wf{font-family:var(--display);font-weight:600;letter-spacing:.03em}
+.runs .mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
 
-.toasts{position:fixed;bottom:24px;right:24px;z-index:60;display:flex;flex-direction:column;gap:10px}
-.toast{background:var(--panel-2);border:1px solid var(--line-2);border-left:3px solid var(--a1);border-radius:12px;padding:12px 16px;min-width:260px;max-width:380px;
-  font-size:13px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);animation:toastIn .5s var(--ease)}
-.toast.ok{border-left-color:var(--a3)} .toast.err{border-left-color:#ff5d6c}
+/* =============== DRAWER / TOAST =============== */
+.overlay{position:fixed;inset:0;background:rgba(2,1,6,.7);backdrop-filter:blur(6px);z-index:120;opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);z-index:121;background:linear-gradient(180deg,#0a0820,#06051a);border-left:1px solid var(--neon);
+  box-shadow:-20px 0 60px rgba(57,255,106,.12);padding:28px;overflow-y:auto;transform:translateX(105%);transition:transform .55s var(--ease)}
+.drawer.open{transform:none}
+.drawer h3{font-family:var(--display);font-size:26px;text-transform:uppercase;letter-spacing:.04em}
+.drawer p.sub2{color:var(--muted);margin:8px 0 22px;font-size:13px;line-height:1.6}
+.drawer code{font-family:var(--mono);color:var(--cy);font-size:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line-2);padding:12px 14px;margin-bottom:16px}
+.switch b{font-family:var(--display);font-size:14px;letter-spacing:.04em}
+.switch small{display:block;color:var(--muted);font-size:12px}
+.toggle{width:46px;height:24px;background:#22223a;position:relative;cursor:pointer;border:0;transition:background .3s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;transition:transform .35s var(--ease)}
+.toggle.on{background:var(--neon);box-shadow:var(--glow)} .toggle.on::after{transform:translateX(22px);background:#04030a}
+.drawer-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+.toasts{position:fixed;bottom:22px;right:22px;z-index:150;display:flex;flex-direction:column;gap:10px}
+.toast{background:#0b0a1e;border:1px solid var(--line-2);border-left:3px solid var(--cy);padding:12px 16px;min-width:260px;max-width:380px;font-size:13px;
+  box-shadow:0 18px 40px -10px rgba(0,0,0,.7);animation:toastIn .5s var(--ease)}
+.toast.ok{border-left-color:var(--neon)} .toast.err{border-left-color:var(--red)}
 @keyframes toastIn{from{opacity:0;transform:translateX(30px)}}
-.run-link{color:#b9a8ff}
+.run-link{color:var(--cy)}
 main::-webkit-scrollbar,.console::-webkit-scrollbar{width:8px}
-main::-webkit-scrollbar-thumb,.console::-webkit-scrollbar-thumb{background:#24243a;border-radius:8px}
+main::-webkit-scrollbar-thumb,.console::-webkit-scrollbar-thumb{background:rgba(57,255,106,.3)}
+main::-webkit-scrollbar-track{background:transparent}
+
+/* =============== RESPONSIVE =============== */
+@media (max-width:1180px){
+  .split{grid-template-columns:1fr}
+  .cc-grid{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+  aside{flex-direction:row;align-items:center;padding:10px 12px;gap:10px;position:sticky;top:0;z-index:30;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  aside::after{display:none}
+  .brand{padding:0}
+  .brand img{width:120px}
+  .brand small,.nav-label,.sys{display:none}
+  nav{flex-direction:row}
+  .nav-btn{padding:10px;font-size:13px;white-space:nowrap}
+  .nav-btn .ix,.nav-btn .txt{display:none}
+  .nav-btn::before{left:8px;right:8px;top:auto;bottom:0;height:3px;width:auto;transform:scaleX(0)}
+  .nav-btn.active::before{transform:scaleX(1)}
+  .side-foot{margin:0 0 0 auto;flex-direction:row}
+  .ghost-btn .txt{display:none}
+  .ghost-btn{padding:10px}
+  main{overflow:visible}
+  .hud{top:61px;padding:10px 16px}
+  .ticker{display:none}
+  .wrap{padding:22px 16px 50px}
+  .page-head{flex-direction:column;align-items:flex-start}
+  .launch-grid{grid-template-columns:1fr}
+  .hero{padding:28px 22px}
+  .hero .ring,.hero .ring2{display:none}
+  .thumb-grid{grid-template-columns:1fr}
+  .shot{grid-template-columns:1fr;gap:8px}
+  .runs .hide-s{display:none}
+  .folders,.row2{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .brand img{width:96px}
+  .nav-btn{padding:9px 8px}
+  aside{gap:6px;padding:10px 8px}
+  .pipeline{grid-template-columns:repeat(2,1fr)}
+  .stats .stat{min-width:0;flex:1}
+  .floor,.horizon{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  #boot{display:none}
+}
 </style>
 </head>
 <body>
-<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="grid-bg"></div>
+<div class="sky"></div><div class="horizon"></div><div class="floor"></div><div class="scan"></div>
+
+<!-- ================= BOOT ================= -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-box">
+    <img src="data:image/webp;base64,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" alt="">
+    <div class="boot-line">&gt; FLEXI//STUDIO AGENT OS v2.0</div>
+    <div class="boot-line">&gt; linking github actions ........ <span class="ok">OK</span></div>
+    <div class="boot-line">&gt; loading brand kit ............. <span class="ok">OK</span></div>
+    <div class="boot-line">&gt; engines: thumbnail · b-roll · script <span class="ok">READY</span></div>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
 
 <div class="app">
   <!-- ================= SIDEBAR ================= -->
   <aside>
     <div class="brand">
-      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
-      <div><h1>Flexi Studio Agent</h1><small>FlexiFunnels content automation</small></div>
+      <img src="data:image/webp;base64,UklGRjofAABXRUJQVlA4WAoAAAAQAAAAfwIAbgAAQUxQSD8VAAAB8Mf/n3I7zbZ9f/ObvYkn0EAFO4u7hAR3d4LVJVU8CQSKu7u7k1B3FxzqLe5whpakwZ2QnTW/me8f+5hZx1rZa692n+d5XRExAYA4LHHoPW+zI/b9/dxVAIehhSKY8hw76JtnjoAbUiCKq8gYU4eIRv5pabihBIprGCI7aGrw4XHODSHAFDbYYRucBR1CsPjcGDsNA7eGDh04jMbOk344lOD+FDtP4huLQ4YMvMPUeZi4KXTIADuycTL8kJ7A/Yf87Pf//ffvPhtSsLAjz7d9hhD0deShBezIxv2G+IT/77//g0TbWTKuVDqI+lIpEm1j14WIK5XB2n/0BwfDN9m4fTf7MKSfX6Vw1WUhHUJwwHlnnVN99rkrQjKCZTbbuG03mdTTbQjGr7ZKftWRkEGYw2ps5wPhAYdlFoRGqOwLd0A7hMODLN0RmvE4jYlt+85HIN2Fx1lhQajuC7vDD8pWbSNLB1Qta8xG3tNB7gp9oboRtik6NYV2SXyzCzmXxurIPbof5hoppsqQ7uog99JYnbhtGbu6c1IjVYfUTQUmVhrv/rcfA6uN/09YMbS0L3yts91tC6062Db1WWhlI7z6n4+WT+1sf2XpDvW1On3sPxyR9x994vEtPPaECXCdS7DVJ/bZN7v/kpC6rjzmhONbOWMUusyuI/B0tGOnqr+pldBddyEX+mG+pa6dxKn3XtV7r04GBvWa91LfJN/rWzrgiKr33qtKOzn1/dVJG4hT772q916dLDLi1Huv6r1XlUHP+fBofVuIKppUlWacNtmM03JXUNqCCXBoR18sTTlf6oq01FWIOhSKd3WIlkqF84JCVWmJqKJJVVkERB2a9SrdjygAv/pu08+/etasK86ZuuuqHoBKWdNSJmjrRWRgVABjNtj3kOOPO2i/jZcCoK655kUBLLv15w8/8aiv7LrWcAAqtYkC8KvvMf3cq2bNvOLsw3ZdzQNQ12aiAEatt+83Lrxm1qyrLjz6s5t+BAC8dDkKjJh847OBhQufvWW/cYBKTrDB5D32yu85eTtIiWCNyXvsld9jn3UhAASfO+GYY6uPOX55yCIkGHnUccccm18CUuSw3olHH1t99Im7wOX8Lntl95y8GkQcej/xw3nMvn7PN1YAtAnB0pP33Cs/FuKAZY984B1Wp39++3NjAVeTAiP2uP6ZwMLw7K2fXAJQaScFxk/5/hwWv/HXC7bpBbSbEcHiRz9Lkmah0iJJzjlnWcBlFDuwyR2gOXEjX2D5xnAAHB5k6Y7QReqjLF4drsjjUJbOglYJxixg4bnoEez5MMlkFoJZIjn/pjXgpEjxWZZOQA9GnP4OyWgWgkWSnD1jGLQOESx+1NMkaRYqLZLk3PNXAFzbiGL8GfNI0kLWIkk+8Y3xEOlaFPjSC6SFmFiYYjDyrZOGQaugOI8Lo1XHRnqkx0lGcRwXRssu5HQoKu4KfaG6EbZZxD78bmiE/MpNfTUsCNULwjUlo1+1YJV9diq8XEqaJWaTBXL+DIiUfcIWWn5dwSoPkiEmVqdoRj64KbQ5BabMJmOIiYUpBiPfPXU4tE1E8Jk5pFlkcYohkXMPAFyXoljyh2SIrDEF8i9rQqvEjXiSkXnjIdAqJ0u/HSOzxvucStW9NFYnbruofcDE/CpNfY2B1YHXFb3OxMrAM5y7nRbZZArkrc5J0SdpzG+A1V9kI7HJGLjwM9BmFEt+jwyRNaZA/n1taFuIw8VkSKwzBvJH4yBdiWLtZxgia04NvrEdfAUUm0VLuRhfW9K5CsUNNGZTfH81OAw+zsLVbCQ2nxq8CVrbGuNeYGCNRu4GLVOs8TRDZM0p8M0doG0gipsYIutOgX8ZK9KFKCa8wsAWGudvB62Ax3m0HI1XQPspJoSYcoEHQzEIOXw3Nlhvg1OgNcVVv8vAWi29+hFxJYpJrzCwhcbG9tDWKS5lI7GFDf5MVLoOh5VfpbGlxrdWh6sQHf44Yy7FxrrQijtozBp/C5XBR+T356RUU4wvLyFSz3vfZGTNgVdCCxxWeInGlka+tQZcqxSfYWA+WQhmIVgqYIMHQQcjF+hiWrtrneiIh2gsTMFiihYsFdD4yAiVflBsYpYyNP6un2JPGrMpvruCOLTZRO3R2mXAyCcLZiGkIgZOg68nMZFkDMEsWCpK6f1l4DKiI/5OY2EKFlO0YKmAxkdHqrTGyVKvppgzFlpBjC8vLjIIORPtWJ/iEgbmk7HQChh4EbQCirNpORr3gcIt9mQqCDwAinZbFW04ICQyGbOWSiz9BVIPE8mYmLUSGqfCZxQXMzCfjIVWwMBLoa1RnM3AbOT7d5x7+Be+MOPi30fGHI1T4QcdiU/cPPO2mm++fQpcixQbmKVcJF+65eCdJ26630l3G2PKJQvrQytEhz3BmIvp2RHOYxqNWePPoGi7n98y87aab525CtzAQUbyle+d/NUpx82aR6aCxL4V4eohaeQjVx71hQNO/20fY0lIv4SrUkwwS7lIvnzrobtO3Gzf438XGFMuWZwIbYVg7EspZiJvXwHZCT9mLEh/gQw6WnwLtEUOP6cxG/nejCWQXf/bZMrQ+Eu4Cii2iJYyNB4LXfK1FDMxvrG0uPZr6dbQASTyrenjUbn40caUo3E/aF2Rf97eoXLNn9AKEueOgFQ4/JzGbOT8oz+E7Hq3kylD42/gWqHYi5HVxm8Bzlc64DLGTGJYCYOQGCzU3GdXtsphwxSZTXxpA0C9qqp3wFf7YsowpolwFfC4gCGX4tsfx+U0ZgO/AEX7WbBQc8M2G0giZ68NqPfeK7BPI6Zc4MnwNRlv6gG8V+8dcButJKwO108xIcaUSfzXJEC9qqp3wBf7Ysowpg2hLfC4KIWqlPpWEo+sOn2cVkXjZwYjLQy8ulWKaxkyKb6/AXoEWdeD/ZKlTODV8FWiI55kzNB4zQohpozxR1AsAi1M3HwASfHdtdAjqJReXEQruaku428hHtUqw59PMcPE7aBVVzGwOtn8SegRZJ3H3jGmTOANLXH4JS3DN8c7ycHjcFto1X12dlchGDOPMWM8DD0o7sGltEzknFGQCig2M0sZpvmPM7E6xpc/Km7QYjwaPcg7t9wHTAU/gNaS0nsrQJH3OJIhFzgZHoBg1FzGjPFw9KC4BxfSMpEvj4HUJ/gzYybaRPQ6yahsyNJfdhWKnRhZHflUr0qZc0u9wVTFxG2hVfA4l5YjmZgN3B+KwUrivNFOCiB4gJYx3gmpJfAaeBQ6WcdSyZQKxTaMrI58ttdJmXPjX2eqYuSO0LZg5L0fAqDq+gEj99k3u89+W3QVHmemkAk8Ah5NKmYxZEI6BT4jOvxxWi5FZo3fhMegJfAaKEq9XMPQspQ2Ey0RjJ3HWHBghcdpDJnAo+DRpOJmhkxIp8G3BxP/ccI6AgDqnaDZbsLhDlpVSram79EmF/NfKTD+DC4DxSbBUqYwpnnjnQxejPtKEzildYnzRkBKAHmq6IAKh1/TqhLDWr5Hm1zMf5GWMf4Srj6HX9NyjGR66OJ9l0V/9b1e824wkmLtC+NVrREMf4GxyvgI6lwjMRv5pKLQ4wKG5gL3gWLRiPVbHDgSw2pwTRxKa5XxdxAUC/5Ea0bQ+wJjVeQTqHNl5iOf6oXU5nFZCgWMgSTn//nKz642DABUkR+EtPSG1jgsv4CpKnHebbOan/mTmEt8dUlITnTEU4zNBN4Ij0WkpVsOIC8vAWni4NYFXg/fzD3NOSz/PlNV4kszZzU/88cFie+Mb4FiL8YSMsVgJGnP/mDGRosB0MFK4uuPP1n3o8+cBNcKxSQmtmviwhXhclBsHi2VxfSPcU4WldlPPFn3E09NgBsgIp/RReGM5u6tYxIT2zXRVoKrTWTUiykW9U8WjP2fvmQzAG5wEniB63V1e0G2rt0YC1Kw0KwFK2DimkXwOJ/WBHeBYlGZ6LyrWwXVA8FjaLJNTmoDxQ60ghSat2BFnNQCKA7mwqb6p2iBJB/YH9BByvlQtL6uz9AKWh65GbREdPjjtBLjNVAsMutD0PKB4PFF4uS22L+o5YmbQ+uD05+ykWqojCGR928OJ4MT6ZHaW+TxtfbatgyKLWIsSHxvvLpFZ4Ko1N51bNUSkRG/JK0mktEYT4STQQk8Wl/XV9prm6ZOpxXQ0unQRQgOLe8SIvdqCQT+zIVkiDWRlniLqHQVXytKscUhNqHYLMVUkpJtDO3+UmxxiC2CABN+EMkYYqqFqcELoV2E4tNFbbhdkeiIJ2ksjnx0mErn+upgoQ33aRFEgfUufIEkQ4ipOabAndFV7MaYMV6/wy47tnbnJSAFissY2GTgOdDOdWgn24ExY5y5wy47tnaXpSCtAZwDRu581dORJEOIqQlaeqS3q9iQKRN4GtpZsR0tNZPMNoV2rFM7l8NEpkzg2WjLFgHOA+hd74BbnzSSDJaKGLlPF+Gw/AdMVcYfaq+2WArEjf5vRjZtfHy4ykC2oCU3dbLl3mOqMv5Ye7TF0gopdN4DQM8aX7r56UTSYomlb3cRguEvMFZFPtUDQbt6XEVjjYHnQwewJd8tSJwELRL8gdapBL2zGasin++BoPW1NSnOKwAstv6M37xLxoLE57oIOPyWVsUU1xdtzklpiWI3BuZjyiWLm0MHrjHzCiJ3LxN85D2mTgWHX9GqmOJE0eaclLZEhpX2oL84rwCw3GHPM+XI0E14nJ5CJvBC+KYE9Ypb4sUUc4mlkU+OUBmwFnuOMRM4XXyJxxQaO5bHqQyZwEvhmxI0X4/DWvPyc+fdKxBUivMOWPwBxoIOPVAptmPMpPT2cqJNKM657867q++49yi4Ko+bacxGnvV8ihkaL4QfoCD4Cy1j/Am0QLx7iLFzKbZizKT09nLQJhRn3nfn3dV33Hs0tL71Wbrgo3BV/aUXE2PqTgQj/8lYReMv4LSoF7uw+Dj4CsVkGrPGx3AILZcsbgkdoBQ/KUjpgxXgM64Hx9DYuYBhsxmraPwVnBb1YkcWnwhf39LvpJgqY+CezpdA5EOvMuX6ugl4XMyQofFagVepEPVY/dUYLBsaa8L1c7LUSymW7CjDHmXMMPLpkSoDk8eFDBkafynwqqpegc+ZpU7mcT5DhsbrBV6lQtRjtZdjsGxorA1Xl8A9zchq46/hXYnqh9/NJT7bVTisHmLK0PibNQGIqgqAXeYxMmu8Cw79Pb5NY9b4A/RgZ1qOgZdAB6ov0HKM/P7SqP7oRUyJncxh1UZMGRrvWBuAqKoA2HEuI7OW7oNDXVDcmkKGkVMB51Wdc6oeOIbGaks/6CqguJUhR+OCa7cZjf6jdvg2GVmyLbSf4pMMzKY4f0Vxip/ScimkraEDksNqxpSj8a0bv7jl5tsf9u23mBI7GhQ3MuRo7Ltx6zHoP2rbb5GRBdwe2orJtBwjr/o4CkcfZyllIr/UXThZ9u2YcjSSc++9/ZaZd88lU2I+8FYoADj56Csx5oxnQqGy6oKYMox8dpTKQATRh5MV0Jg3kil1MidLv55ijkbyX/fefsvMO+aQTMwHzoSiPsiI2SnmmPj+z4/bY9Iaa6216Rev/ScLU3ppie4Cis+zUcAUEqujsdD43Dgn/RQ/pTEb0z9HOwcozqPlaLwcfkDyOIahhClYjNFCYpOdCIpPsVHAZInVyVhonL2Ec61QfI2hgMb+MSaStILA09BlwON8NlKOZLQQgkWWRr43AQ4AFFNozBs/CwXg3OL/SjGXjNtBByLBUm/EWFIc07/mMnUwKM5jI+VIRgshWGRp5PsT4dAKcf4PDAVMFmIiGS1E5o0vjnPdhiiuZIwlNRrDLlAAcLLsmzHmjPeJCgAovkbLMfK50U4GICiOYKOeFLjvnxk7GRRXMMaSGo19u0LREjis9BqtoDKlxOIY07bQbgOiOI4Mqb7A9/aER3/FL2jMpmgbQtFfnP8bLUfjlfADkai/g406YuSpeK7DicPRiSHVFzh/V3i0CIot5zM00awlfh2KrgPisMOzpKVakiU+PQke/RUHMzBvvAGKasU2Rcm4K3QAgpPxj7ARm0mBPBa9z3Q4iMP2z5CWakmW+MxG8GgZFFvOY4i1xUD7KjwGCauEwgXh3HZZEBqhsi/cUQZ4jLtgARliaiLFQKarxkHR3+G/3lzYCNlGePOj4jJQfJd9FrILw+xRkIq7Ql+oboRtik4OC0Lh+u0Ch/E/Jc1iLsVAzt0TrufJsDBULgjXFL0SGqFyYXikuQNDX6juC78t+UToC9ULwonN3RX6QvWC8PUiwGPsBR+QFlMzMZDp6iWgKDkrLAjVfWH3Eig+/isyhlhDMiMf2QKKwcIaLL6iTZZn6V+bgQJr3fgeSQsWqy0YSfvp5oCiv7gRf2f5DHjknazYYPmPerTi7yzdsehcFk9qGzjgwNkkGS2EYJFk4/ql0QP/EgtnlYwJLHyxucNZ+ueSz7P07Ob+ztKpTUCBtW98h6QFi9UWjGT8yeaAouhSlu5TBAX2/yNJWjCLWQuWSL5w1HAoBgmCxacXTj1yC7g2EIyeOj07bcZ+kCYgCvzXkb9fwPL4xHnrAyqowseOnjo9P+3wQ4aJFECw25FTp+enTTtiLAQQ7D9j2vTqaYcvC8k4bHLk1OmFS0HaBSIY8/kfvsjswscvWAdQwH3xiGnTK6ceuT1crvfAw6dNr5x2xOebcVh3xtTp1dNm7JtzWGXGtOnVU4/cGK6Z/WdMm1499ci14cogCix3xAMfsMnHz9sAUEGpw+ZHTZ1ePXXGCnAlcALZ/prn2fy8731mLKAYLAzMTgGs9Onzf/rg7Dlz5jz/8M8umbKmA5xDuwo6pQIYte6eB844fMaXtl/ZASoYPDoFsOKnzv/xQ/89Z87c5x/82SVfXtsBzqGdFUDvOl8457sPPPmPuXPmvPj0X39y2SGbjgOggkGE+GLXLr5U6wCcF/TvHT1ytEelOhSLb1KagPomM+pLpcj5YmkriDqUqkOl+kJX5Eu1OedLtUR8qWtOfamrAXBe0L9n9MjRHpXeoXnnS6UpiCqqh48aNWokqp0KsoODAdupd4JK570TDFbFqe+vTjAIdeodKsV57wSLojjvVVAtznsVlHY1ldIf/+6V/ljkpT9q7H7+89mp9h/iY5w8hOCdjpS4MXTIwH0pdp7E18dBhgxMp3WekL4HxZDBxefE2Hm49VACTGGj0zT4LTgMHVRczxA7SWrwkXFuKIEoriVjTB0iGvmn5eAwlFAEU55nB3377BFwGFooDktMvfvtzrDgwbNWBRyGFAIAVlA4INQJAABwSACdASqAAm8APikSh0MhoQjUSwAMAUJZ27hcc4rXwAi4mj/wGu6dG/Kr2mqu/XPvZyv5xerD7v+Z3979kb8IPlx9t3uAfp3/dvyz7X/9F/2n+A9gH6S/7L+pe7x/e/5v7N/QA/WbrLfQA/Tj0rP+P/kvhF/a/9j/Zr/5OtSeT/5N+Bn6MfwzzP/vfRt+pvaHKOvj/yE/bDTV/4Dgf5XfJi+d/3L8zPL1/O/yZ9wO4y+4DnM49/859wHww/7H9+9En0P7CX8z/qX/G6+noogu/b2TGH01Ke7+M+CQEJmRMaeQclN5NtUwkk//oiKek1hHkvz1WU4eEk1hHkvz1T3w5xXH8J4pmDi2I7rMtEydH6dJkdGP8JIskwnpzT8lOL4STWEeS1D6ukPCO0EyAWtVbB2uYcV7bhapnSLcJ5A+GO6r6uB5JWXMarCqAUtDWcOLek8P/oOfpfsaA1snfNvrPaWm0H62LjV96ZdIy2y8EwnGOOnw5y8aBupw1EjUPRGi/0ef1Wuu6jvUhWyXsYXu4R0B6NGRyKQXxVJmVE7NOvwbZ6w7+dWG+GNAmyVyA1ZH/GJPzWPCdw4H57bSaUjmOzsWL5tO9U5z2EeS/PdXOGO8CM2fJBCVXNZkkxdqJT0VbpbIRfbxc+L333PKQVZCTWEePUu0grmdOj4tCyFb4dxfYHoD/nT7Lz//re+dI0VgHngePoyV08mmGoKGaUmPTmx9LCzCLKPHy4CrzWwY9v6uTJorH+7wwRGREnFn0z7SQi0FMuAj7duXpAAA/vivm2arRX2E4OP7CRzj23KdFCXutf/3/5maaIWcPIDatS07o+kL/uXuZ/56z5FZNykFATQAg+1TX3szrkYBqQNVff//dshBLyOHs/udATN61kZT5LwwIxxuXnuUoqi6gQs4rdH8/Bv9JRYD/DQcQm4RA8pgdpLJuP4TFl+PxICio95If//CAuB1wXOVcf/hdnrYMFvk/k/ZeGPMEtFQf/iGstoSTBOyyYyFJlFw+kBwI0T3ZqFTzhFmRwXD0XFfZHfQinRdkRdzagtb4f/7oGMHRunf7Fj+dashmnRc2cK62SQbPrdX7ACOiMpbKu32TxmdnmHhu8aLFBCHOyEYFnbLYefGTsDYzKJzH8iz5+f4UneWFEX4d0q9qRtxbqGhiuC+WUm008kInTA1qOWcswFBPYBXBqWgG4rItVdnepa/BAOfzKnznkqfAb/oFMUU8NMYaPH8jplzXl36W/ApePcAwk2934SQ9rRBPaAdAlyoWZxA03JWKy0HwCVuDRNNPAAElqvryPVYlnwvC2WOn/KNKCShM/Nhpz+uMU5vjLNkg7Ink9586y/qH3qEKhQPxKhOgHKkSBjBfsGmPmjfW+rykz2nIHMIRGwLeeJSc+xc/kdI06+sHAeETIbeZcKx10LlmstcGEn6xXskOuuw3D/yDX6ZZdpIx5NpysDxqU7lfSfdAo///26EBe/zcABE/5uBKl3/2srA21yJ6bOtCMZJo1+n3fMMzkizRgqxE4MWoegGb7GR3OUtP0ONvapj25mekZ9J1GDEj/Ism+aJ6udGESHUYUmsvFbqmIZqUK9b9HXyVrKRPl07/Oeo/4KyP1PLfszsy5pAmEBrJlLG1zGLmh8/U2CwhhjzkEfHXvCFoVEq46tqA8VRbYgTgQL3w+qH1hzusFNfnz6RjWDETB/07qAbamZQOSNbTvXAv6lKKKNm/NwgLDgh6jAh9RWroPvRBB32ijOAZMio4ixdrAdMvJNhhsPMh01KgTo677mOokLz9U5JTgD/7um/Dw+uOmU5EFfskyHKROeLV7YC1u+CktpM0ADoCVBpgf2h0Ekxng72+nSV0N7Jb8BR2PSaphyX0ko2pjwDIAcyQDGyseP9vmQt9/zSauM29fYHe24/kHz1owazegWU+mqxH0mG5o5mp6LXNeB/NwML+bgAPX+bgMD+bgGB/NwCh/m4D5JYbo6Bh0EyuoiEUFkQBq3fBllz4bXt5kEgTVkmAJAPSnmESgDTdqd2wdJ4lKBMVKfd1Oe/RfcwO7Q4CRWEHzLEmzqyXuc2y4Zn164ltoU4Aj6lzI1f4vRJyRDXYVq4HTVnpsMeSH9oie+3gQ6WTePvstENuStntSMG19XaTP4A/+hxL+OyPJcmMepIb4Me2GEWh6sgpI+XMOYAPrrNqOPxjVRxf5OhT2odIE3M+QxWtYAO+peDzWj8qrdIYEh4f16fpKP5mYh4NH+yOYQ9w1WEUAXOdZpGU7oqG8x92OVKXkzZe96hIq+HYAcTlPW6FDQdaFPIitXSWBMCIAcsW7XdmE5+l/bEecHJvVWocKqZ7WLLs4dHCF8N8Pqg7t8bM4D+nymL1giUJE90M9GXUWbvfxFBVuXq2Ok0ZQHqgxGqTB/26EWK+y+su9nQBEBFpfr/nAQW384CACtgfelSJnmk3I5mzRRAmQo+441SoSEtLIE8DFt+dICmPB77+Qb+3sM76Jn0zTvI8wpT2NN5I5MYEFJ77HxEXcOD2wUYIX5cXhezeIcR/2ZfTNPHgnqTQFFLfeD9KdZLQzC/zOmTUGGQ8r5dB+pAuWdXj8UzBkhbKVmpSTbamHVVwAd7CE1bkaTbcxW0yyX8CguClv8VZ3EVp2mCTrJdJv1yuYRWOCloTvsdC4+B4QA1TngwCV+uF+fyDLm66YUx4MraPorKzby4y5XJoepni3fp6htcowx3KGvJulRXyqJdEIrP7yY4wMeCwE9ojqRi4evbD/OAhdf2TP//l9Yf/nAR6/zgLF/smf//L6pduH3v6H2Jb+IOmaUWtQ/V7ENEqUw/sFhWAc1TPZYdmjYtmqSDkl9Jr3hjMuHhk9+euRdYemIcshvWGxdYm4MVns335Gxd3BYGuwb89z4k5+nZY+W4dOqT+XNty+t5Lor+5QVBhclaW53vn78UwPE5IyxoLC/yyrj364+JjVHOdsAxGP+rvHaSYvNnAcGfOiOzv/Bmx3VOoWrYpoq2KZocieBk3V3sQCVFKgIj92L310OY+CBu3VCWDb+cyphdDgAhTWC14MF3hFdxaMSvXrX/S/0PFK82fZo1xxOj7+D+smp47mV9bqcn++VHnp0nwjWm2TvfTuWgDJ0fDQTl0GCFd6PGv89sWJBRdvMEuNLelVsX4k2Dhn8m58nbo40zUM+yyUiVM9RqEEDU1CX0n3QyaSK8v9NQqgg0HvNUu/V+vDM9udORGihVqcM/c23/yyra+flvt//m3DSM/wiCRGRgHHEv1qPF4vsPjuEkHTPQT74JeE6F8uIpXjZbHKnc92VYP9Js0AJ9gAFR/OAkR/nAQAEX/nAVP/OAlx/OAqf+cBAAAA==" alt="FlexiFunnels">
+      <small>STUDIO//AGENT OS</small>
     </div>
-
-    <div class="nav-label">Generators</div>
+    <div class="nav-label">// MODULES</div>
     <nav id="nav">
-      <div class="nav-pill" id="navPill"></div>
-      <button class="nav-btn active" data-page="thumb">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg>
-        Thumbnail Generator <span class="kbd">1</span>
-      </button>
-      <button class="nav-btn" data-page="broll">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg>
-        B-roll Generator <span class="kbd">2</span>
-      </button>
-      <button class="nav-btn" data-page="script">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
-        Script Generator <span class="kbd">3</span>
-      </button>
+      <button class="nav-btn active" data-page="home"><span class="ix">01</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg><span class="txt">Command Center</span></button>
+      <button class="nav-btn" data-page="thumb"><span class="ix">02</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg><span class="txt">Thumbnail Forge</span></button>
+      <button class="nav-btn" data-page="broll"><span class="ix">03</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="txt">B-roll Lab</span></button>
+      <button class="nav-btn" data-page="script"><span class="ix">04</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Script Studio</span></button>
+      <button class="nav-btn" data-page="runs"><span class="ix">05</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">Run Log</span></button>
     </nav>
-
     <div class="side-foot">
-      <div class="mode-card">
-        <div class="mode-row"><span class="dot" id="modeDot"></span><span id="modeLabel">Demo mode</span></div>
-        <p id="modeText">Runs are simulated in the browser. Connect GitHub to trigger the real workflows.</p>
+      <div class="sys">
+        <div class="row"><span>MODE</span><span class="pill"><span class="led" id="modeLed"></span><b id="modeLabel">DEMO</b></span></div>
+        <div class="row"><span>REPO</span><b id="repoLabel">—</b></div>
+        <div class="row"><span>COST</span><b>₹0.00</b></div>
       </div>
-      <button class="ghost-btn" id="openSettings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Connections & settings
+      <button class="ghost-btn" id="openSettings" aria-label="Connections and settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></svg><span class="txt">CONNECTIONS</span>
       </button>
     </div>
   </aside>
 
   <!-- ================= MAIN ================= -->
-  <main>
-    <div class="topbar">
-      <div>
-        <div class="crumbs" id="crumbs">agent / thumbnail-generator</div>
-        <div class="page-title" id="pageTitle">Thumbnail <span>Generator</span></div>
-        <div class="page-sub" id="pageSub">Pinterest research + SB reference → on-brand YouTube thumbnails.</div>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="statRuns">0</b><small>Runs today</small></div>
-        <div class="stat"><b id="statAssets">0</b><small>Assets created</small></div>
-        <div class="stat"><b>₹0</b><small>API cost</small></div>
-      </div>
+  <main id="main">
+    <div class="hud">
+      <span class="path" id="hudPath">SYS://COMMAND-CENTER</span>
+      <div class="ticker"><span id="ticker">THUMBNAIL FORGE ONLINE ◆ B-ROLL LAB ONLINE ◆ SCRIPT STUDIO ONLINE ◆ PINTEREST RESEARCH + SB REFERENCE → ON-BRAND THUMBNAILS ◆ OUTPUTS SAVE TO DRIVE / OUTPUT ◆ API COST ₹0 ◆</span></div>
+      <span class="clock" id="clock">--:--:-- IST</span>
     </div>
 
-    <!-- ========== THUMBNAIL ========== -->
-    <section class="page active" id="page-thumb">
-      <div class="card">
-        <div class="card-h"><h3>Brief</h3><span class="tag">thumbnail.yml</span></div>
-
-        <div class="field">
-          <label>Google Drive project link</label>
-          <div class="input-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…">
-          </div>
+    <div class="wrap">
+    <!-- ========== 01 COMMAND CENTER ========== -->
+    <section class="page active" id="page-home">
+      <div class="hero rise">
+        <div class="ring"></div><div class="ring2"><img src="data:image/png;base64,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" alt=""></div>
+        <div class="kicker">01 // COMMAND CENTER</div>
+        <h1 class="glitch" data-text="Content at light speed">Content at <em>light</em> <span class="m">speed</span></h1>
+        <p>One dashboard for the FlexiFunnels branding team: drop a brief, the agents research, design and write in SB's tone, and the output lands in Drive.</p>
+        <div class="hero-cta">
+          <button class="btn" data-go="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Forge a thumbnail</span></button>
+          <button class="btn o" data-go="runs"><span class="lbl">View run log</span></button>
         </div>
-        <div class="folders">
-          <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a63" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>Pinterest Research</b>layout references</div></div>
-          <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#a48bff" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>SB Reference</b>photos + brand kit</div></div>
-        </div>
-
-        <div class="field">
-          <label>Video idea / context</label>
-          <textarea id="tIdea" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel — beginner-friendly breakdown"></textarea>
-        </div>
-        <div class="field">
-          <label>Headline <em>optional — AI writes 3 if empty</em></label>
-          <input class="input" id="tHeadline" placeholder="e.g. ₹1 LAKH WITH 1 FUNNEL">
-        </div>
-        <div class="field">
-          <label>Variants</label>
-          <div class="seg" data-seg="variants"><div class="seg-pill"></div>
-            <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Emphasis</label>
-          <div class="chips" data-chips="tStyle">
-            <button class="chip on" data-v="match-reference">Match reference</button>
-            <button class="chip" data-v="high-contrast">High contrast</button>
-            <button class="chip" data-v="money-proof">Money proof</button>
-            <button class="chip" data-v="curiosity">Curiosity gap</button>
-          </div>
-        </div>
-        <button class="cta" id="tGo"><span class="sheen"></span><span class="cta-inner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 10l-5 3.9L16.5 20 12 16.6 7.5 20 9 13.9 4 10l6.1-1.2z"/></svg>
-          Generate thumbnails</span></button>
       </div>
 
-      <div class="card">
-        <div class="card-h"><h3>Agent run</h3><span class="tag" id="tStatus">idle</span></div>
-        <div class="pipeline" style="--n:8" id="tPipe"></div>
-        <div class="console" id="tLog"><span class="hi">$</span> waiting for a brief…</div>
-        <div id="tOut">
-          <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m21 16-5-5-8 8"/></svg></div>
-            <h4>Your thumbnails land here</h4>Paste the Drive link, add the idea and hit generate.</div>
+      <div class="launch-grid">
+        <button class="launch rise" data-go="thumb" style="--c:var(--neon)" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg></div>
+          <div class="num" style="margin-top:16px">MODULE 02 · LIVE</div>
+          <h4>Thumbnail Forge</h4>
+          <p>Pinterest references + SB photos → layout-matched YouTube thumbnails.</p>
+          <div class="go">LAUNCH <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+        <button class="launch rise" data-go="broll" style="--c:var(--cy)" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
+          <div class="num" style="margin-top:16px">MODULE 03 · BETA</div>
+          <h4>B-roll Lab</h4>
+          <p>Any script → a timed shot list with AI prompts and stock search terms.</p>
+          <div class="go">LAUNCH <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+        <button class="launch rise" data-go="script" style="--c:var(--mag)" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8"/></svg></div>
+          <div class="num" style="margin-top:16px">MODULE 04 · BETA</div>
+          <h4>Script Studio</h4>
+          <p>Hook-first scripts in FlexiFunnels tone for YouTube, Shorts and webinars.</p>
+          <div class="go">LAUNCH <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+      </div>
+
+      <div class="cc-grid">
+        <div class="panel rise">
+          <div class="panel-h"><h3><i>//</i>Recent activity</h3><button class="small-btn" data-go="runs">Full log</button></div>
+          <div class="feed" id="feed"></div>
+        </div>
+        <div class="panel m rise">
+          <div class="panel-h"><h3><i>//</i>System</h3><span class="tag" id="sysTag">DEMO</span></div>
+          <div class="stats" style="margin-bottom:18px">
+            <div class="stat"><b id="statRuns">0</b><small>Runs today</small></div>
+            <div class="stat"><b id="statAssets">0</b><small>Assets</small></div>
+          </div>
+          <div class="engines">
+            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>GitHub Actions</b><small id="engGh">Demo mode — not connected</small></div><span class="pill"><span class="led" id="engGhLed"></span></span></div>
+            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><b>Google Drive</b><small>Inputs + Output folder</small></div><span class="pill"><span class="led live"></span></span></div>
+            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><div><b>Vision + copy AI</b><small>Groq · free tier</small></div><span class="pill"><span class="led live"></span></span></div>
+          </div>
+          <div style="margin-top:18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim)">RUNS · LAST 7 DAYS</div>
+          <div class="bars" id="bars"></div>
         </div>
       </div>
     </section>
 
-    <!-- ========== B-ROLL ========== -->
+    <!-- ========== 02 THUMBNAIL ========== -->
+    <section class="page" id="page-thumb">
+      <div class="page-head">
+        <div>
+          <div class="kicker">02 // THUMBNAIL FORGE</div>
+          <div class="title glitch" data-text="Thumbnail Forge">Thumbnail <em>Forge</em></div>
+          <div class="sub">Pinterest research + SB reference → on-brand YouTube thumbnails that copy the reference layout.</div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel rise">
+          <div class="panel-h"><h3><i>IN</i>Brief</h3><span class="tag">thumbnail.yml</span></div>
+          <div class="field">
+            <label>Google Drive project link</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…">
+            </div>
+          </div>
+          <div class="folders">
+            <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2bd6" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>Pinterest Research</b>layout references</div></div>
+            <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#39ff6a" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>SB Reference</b>photos + brand kit</div></div>
+          </div>
+          <div class="field">
+            <label>Video idea / context</label>
+            <textarea id="tIdea" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel — beginner-friendly breakdown"></textarea>
+          </div>
+          <div class="field">
+            <label>Headline <em>optional — AI writes them if empty</em></label>
+            <input class="input" id="tHeadline" placeholder="e.g. ₹1 LAKH WITH 1 FUNNEL">
+          </div>
+          <div class="field">
+            <label>Variants</label>
+            <div class="seg" data-seg="variants"><div class="seg-pill"></div>
+              <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Emphasis</label>
+            <div class="chips" data-chips="tStyle">
+              <button class="ch on" data-v="match-reference">Match reference</button>
+              <button class="ch" data-v="high-contrast">High contrast</button>
+              <button class="ch" data-v="money-proof">Money proof</button>
+              <button class="ch" data-v="curiosity">Curiosity gap</button>
+            </div>
+          </div>
+          <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate thumbnails</span></button>
+        </div>
+
+        <div class="panel m rise">
+          <div class="panel-h"><h3><i>OUT</i>Agent run</h3><span class="tag" id="tStatus">IDLE</span></div>
+          <div class="pipeline" style="--n:8" id="tPipe"></div>
+          <div class="console" id="tLog"><span class="hi">$</span> waiting for a brief…</div>
+          <div id="tOut">
+            <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
+              <h4>Thumbnails land here</h4>Paste the Drive link, add the idea and hit generate.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
-      <div class="card">
-        <div class="card-h"><h3>Script in</h3><span class="tag">broll.yml</span></div>
-        <div class="field">
-          <label>Voiceover / script <em id="bCount">0 words</em></label>
-          <textarea id="bScript" style="min-height:200px" placeholder="Paste the script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
+      <div class="page-head">
+        <div>
+          <div class="kicker">03 // B-ROLL LAB</div>
+          <div class="title glitch" data-text="B-roll Lab">B-roll <em>Lab</em></div>
+          <div class="sub">Turn any script into a timed shot list with ready-to-run visual prompts.</div>
         </div>
-        <div class="row2">
-          <div class="field">
-            <label>Visual style</label>
-            <select id="bStyle">
-              <option value="clean modern studio, soft daylight">Clean modern studio</option>
-              <option value="cinematic, moody teal-orange grade">Cinematic moody</option>
-              <option value="bright, energetic, high saturation">Bright & energetic</option>
-              <option value="minimal 3D motion graphic, brand violet and orange">3D motion graphic</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Aspect</label>
-            <select id="bAspect">
-              <option value="16:9">16:9 YouTube</option>
-              <option value="9:16">9:16 Reels / Shorts</option>
-              <option value="1:1">1:1 Feed</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Source</label>
-          <div class="seg" data-seg="bSource"><div class="seg-pill"></div>
-            <button data-v="ai" class="on">AI prompts</button><button data-v="stock">Stock search</button><button data-v="both">Both</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
-          <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5" style="width:100%;accent-color:#7c5cff">
-        </div>
-        <button class="cta" id="bGo"><span class="sheen"></span><span class="cta-inner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg>
-          Build B-roll shot list</span></button>
       </div>
-
-      <div class="card">
-        <div class="card-h"><h3>Shot list</h3><span class="tag" id="bStatus">idle</span></div>
-        <div class="pipeline" style="--n:5" id="bPipe"></div>
-        <div id="bOut">
-          <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
-            <h4>Timed shots with prompts</h4>Each script line gets a timestamp, shot type and a generation or stock prompt.</div>
+      <div class="split">
+        <div class="panel rise">
+          <div class="panel-h"><h3><i>IN</i>Script</h3><span class="tag">broll.yml</span></div>
+          <div class="field">
+            <label>Voiceover / script <em id="bCount">0 words</em></label>
+            <textarea id="bScript" style="min-height:200px" placeholder="Paste the script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Visual style</label>
+              <select id="bStyle">
+                <option value="clean modern studio, soft daylight">Clean modern studio</option>
+                <option value="cinematic, moody teal-orange grade">Cinematic moody</option>
+                <option value="bright, energetic, high saturation">Bright & energetic</option>
+                <option value="minimal 3D motion graphic, FlexiFunnels green on dark">3D motion graphic</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Aspect</label>
+              <select id="bAspect">
+                <option value="16:9">16:9 YouTube</option>
+                <option value="9:16">9:16 Reels / Shorts</option>
+                <option value="1:1">1:1 Feed</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Source</label>
+            <div class="seg" data-seg="bSource"><div class="seg-pill"></div>
+              <button data-v="ai" class="on">AI prompts</button><button data-v="stock">Stock</button><button data-v="both">Both</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
+            <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5">
+          </div>
+          <button class="btn full" id="bGo" style="background:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.55),0 0 34px rgba(0,229,255,.25)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
+        </div>
+        <div class="panel m rise">
+          <div class="panel-h"><h3><i>OUT</i>Shot list</h3><span class="tag" id="bStatus">IDLE</span></div>
+          <div class="pipeline" style="--n:5" id="bPipe"></div>
+          <div id="bOut">
+            <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
+              <h4>Timed shots with prompts</h4>Each script line gets a timestamp, shot type and a generation or stock prompt.</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== SCRIPT ========== -->
+    <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
-      <div class="card">
-        <div class="card-h"><h3>Topic</h3><span class="tag">script.yml</span></div>
-        <div class="field">
-          <label>Topic / idea</label>
-          <textarea id="sTopic" placeholder="e.g. 3 funnels every beginner coach should build before running ads"></textarea>
+      <div class="page-head">
+        <div>
+          <div class="kicker">04 // SCRIPT STUDIO</div>
+          <div class="title glitch" data-text="Script Studio">Script <em>Studio</em></div>
+          <div class="sub">Hook-first scripts in FlexiFunnels tone for YouTube, Shorts and webinar promos.</div>
         </div>
-        <div class="field">
-          <label>Format</label>
-          <div class="seg" data-seg="sFormat"><div class="seg-pill"></div>
-            <button data-v="youtube" class="on">YouTube</button><button data-v="shorts">Shorts / Reel</button><button data-v="webinar">Webinar promo</button>
-          </div>
-        </div>
-        <div class="row2">
-          <div class="field">
-            <label>Length</label>
-            <select id="sLen">
-              <option value="45s">45 seconds</option>
-              <option value="3min">3 minutes</option>
-              <option value="8min" selected>8 minutes</option>
-              <option value="15min">15 minutes</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Language</label>
-            <select id="sLang">
-              <option>Hinglish</option><option>English</option><option>Hindi</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Tone</label>
-          <div class="chips" data-chips="sTone">
-            <button class="chip on" data-v="SB teaching">SB teaching</button>
-            <button class="chip" data-v="high energy">High energy</button>
-            <button class="chip" data-v="storytelling">Storytelling</button>
-            <button class="chip" data-v="case study">Case study</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Call to action</label>
-          <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
-        </div>
-        <button class="cta" id="sGo"><span class="sheen"></span><span class="cta-inner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          Write script</span></button>
       </div>
-
-      <div class="card">
-        <div class="card-h"><h3>Script</h3>
-          <div class="mini-btns">
-            <button class="small-btn" id="sCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
-            <button class="small-btn" id="sToBroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send to B-roll</button>
+      <div class="split">
+        <div class="panel rise">
+          <div class="panel-h"><h3><i>IN</i>Topic</h3><span class="tag">script.yml</span></div>
+          <div class="field">
+            <label>Topic / idea</label>
+            <textarea id="sTopic" placeholder="e.g. 3 funnels every beginner coach should build before running ads"></textarea>
           </div>
+          <div class="field">
+            <label>Format</label>
+            <div class="seg" data-seg="sFormat"><div class="seg-pill"></div>
+              <button data-v="youtube" class="on">YouTube</button><button data-v="shorts">Shorts</button><button data-v="webinar">Webinar</button>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Length</label>
+              <select id="sLen">
+                <option value="45s">45 seconds</option>
+                <option value="3min">3 minutes</option>
+                <option value="8min" selected>8 minutes</option>
+                <option value="15min">15 minutes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Language</label>
+              <select id="sLang"><option>Hinglish</option><option>English</option><option>Hindi</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tone</label>
+            <div class="chips" data-chips="sTone">
+              <button class="ch on" data-v="SB teaching">SB teaching</button>
+              <button class="ch" data-v="high energy">High energy</button>
+              <button class="ch" data-v="storytelling">Storytelling</button>
+              <button class="ch" data-v="case study">Case study</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Call to action</label>
+            <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
+          </div>
+          <button class="btn m full" id="sGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Write script</span></button>
         </div>
-        <div class="pipeline" style="--n:4" id="sPipe"></div>
-        <div class="script-out" id="sOut"><span style="color:var(--dim)">Your script will type itself out here — hook, intro, body and CTA, in FlexiFunnels tone.</span></div>
-        <div class="script-meta">
-          <div class="stat"><b id="sWords">0</b><small>Words</small></div>
-          <div class="stat"><b id="sTime">0:00</b><small>Est. runtime</small></div>
-          <div class="stat"><b id="sSecs">0</b><small>Sections</small></div>
+        <div class="panel m rise">
+          <div class="panel-h"><h3><i>OUT</i>Script</h3>
+            <div class="mini-btns">
+              <button class="small-btn" id="sCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
+              <button class="small-btn" id="sToBroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send to B-roll</button>
+            </div>
+          </div>
+          <div class="pipeline" style="--n:4" id="sPipe"></div>
+          <div class="script-out" id="sOut"><span style="color:var(--dim)">Your script will type itself out here — hook, intro, body and CTA, in FlexiFunnels tone.</span></div>
+          <div class="script-meta">
+            <div class="stat"><b id="sWords">0</b><small>Words</small></div>
+            <div class="stat"><b id="sTime">0:00</b><small>Runtime</small></div>
+            <div class="stat"><b id="sSecs">0</b><small>Sections</small></div>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- ========== 05 RUN LOG ========== -->
+    <section class="page" id="page-runs">
+      <div class="page-head">
+        <div>
+          <div class="kicker">05 // RUN LOG</div>
+          <div class="title glitch" data-text="Run Log">Run <em>Log</em></div>
+          <div class="sub" id="runsSub">Every agent run, newest first. In Live mode this reads straight from GitHub Actions.</div>
+        </div>
+        <div class="mini-btns">
+          <button class="small-btn" id="runsRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="panel rise">
+        <div class="panel-h">
+          <div class="chips" data-chips="runFilter">
+            <button class="ch on" data-v="all">All</button>
+            <button class="ch" data-v="thumbnail">Thumbnail</button>
+            <button class="ch" data-v="broll">B-roll</button>
+            <button class="ch" data-v="script">Script</button>
+          </div>
+          <span class="tag" id="runsTag">LOCAL</span>
+        </div>
+        <div style="overflow-x:auto"><table class="runs"><thead><tr><th>Module</th><th>Status</th><th class="hide-s">Started</th><th class="hide-s">Duration</th><th></th></tr></thead><tbody id="runsBody"></tbody></table></div>
+      </div>
+    </section>
+    </div>
   </main>
 </div>
 
-<!-- ================= SETTINGS MODAL ================= -->
-<div class="overlay" id="settings">
-  <div class="modal">
-    <h3>Connections</h3>
-    <p class="sub">Live mode triggers your GitHub Actions workflows with <code>workflow_dispatch</code>. The workflows do the Drive, Groq, rembg and Playwright work; outputs are saved to the Drive project's <b>Output</b> folder. Use a fine-grained token scoped to this one repo with <b>Actions: read & write</b>.</p>
-    <div class="switch">
-      <div><b>Live mode</b><small>Off = simulated runs for previewing the dashboard</small></div>
-      <button class="toggle" id="liveToggle" aria-label="Live mode"></button>
-    </div>
-    <div class="row2">
-      <div class="field"><label>GitHub owner</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
-      <div class="field"><label>Repository</label><input class="input" id="cRepo" placeholder="flexi-studio-agent"></div>
-    </div>
-    <div class="field"><label>Fine-grained token <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="github_pat_…"></div>
-    <div class="row2">
-      <div class="field"><label>Branch</label><input class="input" id="cRef" placeholder="main"></div>
-      <div class="field"><label>Workflow files</label><input class="input" id="cWf" placeholder="thumbnail.yml, broll.yml, script.yml" disabled></div>
-    </div>
-    <div class="modal-actions">
-      <button class="ghost-btn" style="padding:12px 18px" id="closeSettings">Cancel</button>
-      <button class="cta" id="saveSettings"><span class="cta-inner">Save</span></button>
-    </div>
+<!-- ================= SETTINGS DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer" role="dialog" aria-label="Connections">
+  <div class="kicker">// CONNECTIONS</div>
+  <h3>Link GitHub</h3>
+  <p class="sub2">Live mode triggers the GitHub Actions workflows with <code>workflow_dispatch</code>. The workflows do the Drive, AI, cutout and render work; outputs save to the Drive project's <b>Output</b> folder. Use a fine-grained token scoped to this one repo with <b>Actions: Read and write</b>.</p>
+  <div class="switch">
+    <div><b>LIVE MODE</b><small>Off = simulated runs for previewing the dashboard</small></div>
+    <button class="toggle" id="liveToggle" aria-label="Live mode"></button>
+  </div>
+  <div class="row2">
+    <div class="field"><label>GitHub owner</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
+    <div class="field"><label>Repository</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
+  </div>
+  <div class="field"><label>Fine-grained token <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="github_pat_…"></div>
+  <div class="row2">
+    <div class="field"><label>Branch</label><input class="input" id="cRef" placeholder="main"></div>
+    <div class="field"><label>Workflows</label><input class="input" value="thumbnail · broll · script" disabled></div>
+  </div>
+  <div class="drawer-actions">
+    <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
+    <button class="btn" id="saveSettings"><span class="lbl">Save</span></button>
   </div>
 </div>
 <div class="toasts" id="toasts"></div>
@@ -517,66 +766,111 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-
 function toast(msg, type=''){
   const t = document.createElement('div');
   t.className = 'toast ' + type; t.innerHTML = msg;
   $('#toasts').appendChild(t);
   setTimeout(() => { t.style.transition='opacity .4s, transform .4s'; t.style.opacity=0; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),400); }, 4200);
 }
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function countUp(el, to){
+  const from = +el.textContent || 0; const t0 = performance.now();
+  const tick = now => { const p = Math.min(1,(now-t0)/800); el.textContent = Math.round(from + (to-from)*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function ago(ts){
+  const s = Math.max(1, (Date.now() - new Date(ts).getTime())/1000);
+  if (s < 60) return Math.floor(s) + 's ago'; if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago'; return Math.floor(s/86400) + 'd ago';
+}
 
-/* stats */
+/* boot */
+(function boot(){
+  const el = $('#boot');
+  if (reduced || sessionStorage.getItem('fsa_booted')) { el.remove(); afterBoot(); return; }
+  try{ sessionStorage.setItem('fsa_booted','1'); }catch(e){}
+  $$('.boot-line').forEach((l,i) => setTimeout(() => l.classList.add('on'), 120 + i*200));
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 700); afterBoot(); }, 1150);
+})();
+function afterBoot(){ glitch($('#page-home .glitch')); }
+function glitch(el){ if (!el || reduced) return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+
+/* clock */
+function clock(){ $('#clock').textContent = new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'}) + ' IST'; }
+clock(); setInterval(clock, 1000);
+
+/* =========================================================
+   History & stats (local) — the Run Log uses GitHub in live mode
+   ========================================================= */
 const today = new Date().toISOString().slice(0,10);
 let stats = store.get('fsa_stats', {day: today, runs:0, assets:0});
 if (stats.day !== today) stats = {day: today, runs:0, assets:0};
-function bumpStats(assets){
-  stats.runs++; stats.assets += assets; store.set('fsa_stats', stats);
-  countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets);
-}
-function countUp(el, to){
-  const from = +el.textContent || 0; const t0 = performance.now();
-  const tick = now => { const p = Math.min(1,(now-t0)/700); el.textContent = Math.round(from + (to-from)*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+let history = store.get('fsa_history', []);
+const MOD = {thumbnail:{name:'Thumbnail Forge',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, script:{name:'Script Studio',c:'var(--mag)'}};
+function record(module, title, status, assets){
+  history.unshift({module, title, status, assets, at: new Date().toISOString(), demo: !cfg.live});
+  history = history.slice(0, 40); store.set('fsa_history', history);
+  if (status === 'success'){ stats.runs++; stats.assets += assets; store.set('fsa_stats', stats); countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets); }
+  renderFeed(); renderBars();
 }
 $('#statRuns').textContent = stats.runs; $('#statAssets').textContent = stats.assets;
+const chipFor = (st, demo) => demo ? '<span class="chip demo">demo</span>'
+  : st === 'success' ? '<span class="chip ok">done</span>' : (st === 'in_progress' || st === 'queued') ? '<span class="chip run">running</span>' : `<span class="chip bad">${esc(st||'failed')}</span>`;
+const modIcon = m => ({thumbnail:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/>', broll:'<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>', script:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>'}[m] || '');
+function renderFeed(){
+  const f = $('#feed');
+  if (!history.length){ f.innerHTML = '<div class="empty" style="padding:30px"><h4>No runs yet</h4>Launch a module to see activity here.</div>'; return; }
+  f.innerHTML = history.slice(0,6).map((h,i) => `<div class="feed-row" style="animation-delay:${i*.05}s">
+    <div class="mini-ico" style="color:${MOD[h.module].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${modIcon(h.module)}</svg></div>
+    <div><div class="t">${esc(h.title).slice(0,70)}</div><small>${MOD[h.module].name} · ${ago(h.at)}${h.assets ? ' · ' + h.assets + ' asset' + (h.assets>1?'s':'') : ''}</small></div>
+    ${chipFor(h.status, h.demo)}</div>`).join('');
+}
+function renderBars(){
+  const days = [...Array(7)].map((_,i) => { const d = new Date(Date.now() - (6-i)*864e5); return d.toISOString().slice(0,10); });
+  const counts = days.map(d => history.filter(h => h.at.slice(0,10) === d).length);
+  const max = Math.max(1, ...counts);
+  $('#bars').innerHTML = counts.map((c,i) => `<i title="${days[i]}: ${c}" style="height:${Math.max(6, c/max*100)}%;animation-delay:${i*.06}s"></i>`).join('');
+}
+renderFeed(); renderBars();
 
 /* =========================================================
    Navigation
    ========================================================= */
-const pages = {
-  thumb: {crumb:'agent / thumbnail-generator', title:'Thumbnail <span>Generator</span>', sub:'Pinterest research + SB reference → on-brand YouTube thumbnails.'},
-  broll: {crumb:'agent / broll-generator', title:'B-roll <span>Generator</span>', sub:'Turn any script into a timed shot list with ready-to-run visual prompts.'},
-  script:{crumb:'agent / script-generator', title:'Script <span>Generator</span>', sub:'Hook-first scripts in FlexiFunnels tone for YouTube, Shorts and webinar promos.'}
-};
-function movePill(btn){
-  const nav = $('#nav');
-  $('#navPill').style.transform = `translateY(${btn.offsetTop - nav.firstElementChild.offsetTop}px)`;
-}
+const paths = {home:'SYS://COMMAND-CENTER', thumb:'SYS://FORGE/THUMBNAIL', broll:'SYS://LAB/B-ROLL', script:'SYS://STUDIO/SCRIPT', runs:'SYS://LOG/RUNS'};
 function go(page){
-  const btn = $(`.nav-btn[data-page="${page}"]`);
-  $$('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-  movePill(btn);
+  if (!paths[page]) return;
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $$('.page').forEach(p => p.classList.remove('active'));
-  void document.body.offsetWidth;
-  $('#page-' + page).classList.add('active');
-  const m = pages[page];
-  $('#crumbs').textContent = m.crumb; $('#pageTitle').innerHTML = m.title; $('#pageSub').textContent = m.sub;
-  $('#pageTitle').animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}], {duration:500, easing:'cubic-bezier(.22,1,.36,1)'});
-  $$('.page.active .seg').forEach(placeSeg);
-  $('main').scrollTo({top:0, behavior:'smooth'});
+  const el = $('#page-' + page); void el.offsetWidth; el.classList.add('active');
+  $('#hudPath').textContent = paths[page];
+  glitch(el.querySelector('.glitch'));
+  $$('#page-' + page + ' .seg').forEach(placeSeg);
+  if (page === 'runs') loadRuns();
+  if (page === 'home') { renderFeed(); renderBars(); }
+  $('#main').scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+  window.scrollTo({top:0});
 }
 $$('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 document.addEventListener('keydown', e => {
   if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
-  if (e.key === '1') go('thumb'); if (e.key === '2') go('broll'); if (e.key === '3') go('script');
+  const map = {'1':'home','2':'thumb','3':'broll','4':'script','5':'runs'}; if (map[e.key]) go(map[e.key]);
+  if (e.key === 'Escape') closeDrawer();
 });
-window.addEventListener('load', () => { movePill($('.nav-btn.active')); $$('.seg').forEach(placeSeg); });
-window.addEventListener('resize', () => $$('.page.active .seg').forEach(placeSeg));
+
+/* tilt on launch cards */
+if (!reduced) $$('[data-tilt]').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+    card.style.transform = `perspective(800px) rotateX(${-y*8}deg) rotateY(${x*10}deg) translateY(-3px)`;
+  });
+  card.addEventListener('pointerleave', () => card.style.transform = '');
+});
 
 /* segmented controls & chips */
 function placeSeg(seg){
@@ -589,35 +883,43 @@ $$('.seg').forEach(seg => seg.addEventListener('click', e => {
   seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); placeSeg(seg);
 }));
 $$('.chips').forEach(c => c.addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  c.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+  const b = e.target.closest('.ch'); if (!b) return;
+  c.querySelectorAll('.ch').forEach(x => x.classList.toggle('on', x === b));
+  if (c.dataset.chips === 'runFilter') renderRuns();
 }));
+window.addEventListener('load', () => $$('.seg').forEach(placeSeg));
+window.addEventListener('resize', () => $$('.page.active .seg').forEach(placeSeg));
 const segVal = name => $(`.seg[data-seg="${name}"] button.on`).dataset.v;
-const chipVal = name => $(`.chips[data-chips="${name}"] .chip.on`).dataset.v;
+const chipVal = name => $(`.chips[data-chips="${name}"] .ch.on`).dataset.v;
+function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
 
 /* =========================================================
    Settings / live mode
    ========================================================= */
 let cfg = store.get('fsa_cfg', {live:false, owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main'});
 function renderMode(){
-  $('#modeDot').classList.toggle('live', cfg.live);
-  $('#modeLabel').textContent = cfg.live ? 'Live · GitHub Actions' : 'Demo mode';
-  $('#modeText').textContent = cfg.live ? `Dispatching to ${cfg.owner}/${cfg.repo} @ ${cfg.ref}. Outputs save to Drive.` : 'Runs are simulated in the browser. Connect GitHub to trigger the real workflows.';
+  $('#modeLed').classList.toggle('live', cfg.live);
+  $('#modeLabel').textContent = cfg.live ? 'LIVE' : 'DEMO';
+  $('#repoLabel').textContent = cfg.repo ? cfg.repo.slice(0,18) : '—';
+  $('#sysTag').textContent = cfg.live ? 'LIVE' : 'DEMO';
+  $('#engGh').textContent = cfg.live ? `${cfg.owner}/${cfg.repo} @ ${cfg.ref}` : 'Demo mode — not connected';
+  $('#engGhLed').classList.toggle('live', cfg.live);
+  $('#runsTag').textContent = cfg.live ? 'GITHUB' : 'LOCAL';
 }
 renderMode();
-$('#openSettings').onclick = () => {
+function openDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
-  $('#liveToggle').classList.toggle('on', cfg.live); $('#settings').classList.add('open');
-};
-$('#closeSettings').onclick = () => $('#settings').classList.remove('open');
-$('#settings').addEventListener('click', e => { if (e.target.id === 'settings') $('#settings').classList.remove('open'); });
+  $('#liveToggle').classList.toggle('on', cfg.live); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
+}
+function closeDrawer(){ $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open'); }
+$('#openSettings').onclick = openDrawer; $('#closeSettings').onclick = closeDrawer; $('#overlay').onclick = closeDrawer;
 $('#liveToggle').onclick = e => e.currentTarget.classList.toggle('on');
 $('#saveSettings').onclick = () => {
   const live = $('#liveToggle').classList.contains('on');
   const next = {live, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(), ref:$('#cRef').value.trim() || 'main'};
   if (live && (!next.owner || !next.repo || !next.token)) { toast('Live mode needs owner, repo and token.', 'err'); return; }
-  cfg = next; store.set('fsa_cfg', cfg); renderMode(); $('#settings').classList.remove('open');
-  toast(live ? 'Live mode on — runs will dispatch to GitHub Actions.' : 'Saved. Demo mode is on.', 'ok');
+  cfg = next; store.set('fsa_cfg', cfg); renderMode(); closeDrawer();
+  toast(live ? 'Live mode on — runs dispatch to GitHub Actions.' : 'Saved. Demo mode is on.', 'ok');
 };
 
 /* GitHub workflow_dispatch + polling */
@@ -635,18 +937,18 @@ async function dispatchAndWatch(workflow, inputs, log, statusEl){
     const r = await gh(`/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=5&created=>=${started}`);
     if (r.ok){ const j = await r.json(); run = (j.workflow_runs||[])[0] || null; }
   }
-  if (!run) { log('<span class="warn">!</span> run queued but not visible yet — check the Actions tab'); return null; }
+  if (!run) { log('<span class="warn">!</span> run queued but not visible yet — check the Run Log'); return null; }
   log(`run #${run.run_number} → <a class="run-link" href="${run.html_url}" target="_blank" rel="noopener">open on GitHub</a>`);
   let status = run.status;
   while (status !== 'completed'){
-    statusEl.textContent = status;
+    statusEl.textContent = status.toUpperCase();
     await sleep(6000);
     const r = await gh(`/actions/runs/${run.id}`);
     if (!r.ok) break;
     run = await r.json(); status = run.status;
   }
-  statusEl.textContent = run.conclusion || status;
-  log(run.conclusion === 'success' ? '<span class="ok">✓ run finished — results saved to the Drive Output folder</span>' : `<span class="warn">! run ended: ${run.conclusion}</span>`);
+  statusEl.textContent = (run.conclusion || status).toUpperCase();
+  log(run.conclusion === 'success' ? '<span class="ok">✓ run finished</span>' : `<span class="warn">! run ended: ${run.conclusion}</span>`);
   return run;
 }
 
@@ -659,7 +961,7 @@ function buildPipe(el, steps){
 async function animatePipe(el, durations, onStep){
   const steps = [...el.children];
   for (let i = 0; i < steps.length; i++){
-    const d = durations[i] || 800;
+    const d = reduced ? 60 : (durations[i] || 800);
     steps[i].style.setProperty('--d', d + 'ms'); steps[i].classList.add('run');
     onStep && onStep(i);
     await sleep(d);
@@ -669,118 +971,107 @@ async function animatePipe(el, durations, onStep){
 function resetPipe(el){ [...el.children].forEach(s => s.classList.remove('run','done')); }
 
 /* =========================================================
-   1) THUMBNAIL GENERATOR
+   02 THUMBNAIL FORGE
    ========================================================= */
-const tSteps = ['Read Drive folders','Rank Pinterest refs','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose HTML','Render PNGs'];
-buildPipe($('#tPipe'), tSteps);
+buildPipe($('#tPipe'), ['Read Drive folders','Rank Pinterest refs','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose HTML','Render PNGs']);
 const tLogEl = $('#tLog');
 const tLog = html => { tLogEl.innerHTML += `<br>${html}`; tLogEl.scrollTop = tLogEl.scrollHeight; };
-
 function headlinesFrom(idea, given){
-  if (given) return [given, given, given, given];
+  if (given) return [given, given, given, given].map(esc);
   const money = (idea.match(/₹\s?[\d,.]+\s?(lakh|k|cr|crore)?/i) || [''])[0].toUpperCase();
-  const pref = (idea.match(/\b(funnels?|webinars?|ads|leads|business|clients?|sales|course|coaching|landing page|ai)\b/gi) || []);
-  const rest = idea.replace(/[^\w₹\s]/g,'').split(/\s+/).filter(w => w.length > 3 && !/^(with|that|this|from|your|have|just|about|beginner|friendly|breakdown|how|built|build|made|make|month|every|should|before|using|without|lakh)$/i.test(w));
-  const words = [...new Set([...pref, ...rest].map(w => w.toLowerCase()))];
-  const k = (words[0] || 'FUNNEL').toUpperCase(), k2 = (words[1] || 'SYSTEM').toUpperCase();
+  const pref = (idea.match(/\b(funnels?|webinars?|ads|leads|business|clients?|sales|course|coaching|ai)\b/gi) || []);
+  const words = [...new Set(pref.map(w => w.toUpperCase()))];
+  const k = esc(words[0] || 'FUNNEL'), m = esc(money);
   return [
-    money ? `${money} WITH <mark>1 ${k}</mark>` : `MY <mark>${k}</mark> ${k2}`,
+    m ? `${m} WITH <mark>1 ${k}</mark>` : `MY <mark>${k}</mark> SYSTEM`,
     `STOP DOING <mark>THIS</mark>`,
-    money ? `<mark>${money}</mark> IN 30 DAYS?` : `${k} = <mark>MONEY</mark>`,
+    m ? `<mark>${m}</mark> IN 30 DAYS?` : `${k} = <mark>MONEY</mark>`,
     `NOBODY TELLS YOU <mark>THIS</mark>`
   ];
 }
 const palettes = [
-  {bg:'radial-gradient(circle at 75% 40%,#ff6a3d 0%,#7a1f8f 45%,#14051f 100%)', hl:'#ffd23d', badge:'#ff6a3d'},
-  {bg:'linear-gradient(135deg,#0d1b4b 0%,#3b1d8f 55%,#7c5cff 100%)', hl:'#3dffb5', badge:'#7c5cff'},
+  {bg:'radial-gradient(circle at 75% 40%,#2fcc4f 0%,#0b5a2a 45%,#020a06 100%)', hl:'#f4ff3a', badge:'#2fcc4f'},
+  {bg:'linear-gradient(135deg,#0d0630 0%,#4a0d6b 55%,#ff2bd6 130%)', hl:'#39ff6a', badge:'#ff2bd6'},
   {bg:'radial-gradient(circle at 30% 60%,#ffe24a 0%,#ff8a1d 40%,#c72b2b 100%)', hl:'#ffffff', badge:'#111'},
-  {bg:'linear-gradient(160deg,#050505 0%,#1d1d1d 60%,#7c5cff 140%)', hl:'#ff6a3d', badge:'#22d3a6'}
+  {bg:'linear-gradient(160deg,#020205 0%,#101028 60%,#00e5ff 150%)', hl:'#ff2bd6', badge:'#00e5ff'}
 ];
 const layouts = ['Face left · text right','Face right · text left','Face left · stacked text','Face right · bold strip'];
-function personSVG(color){
-  return `<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%"><defs><linearGradient id="pg${color.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".85"/></linearGradient></defs>
-  <circle cx="100" cy="78" r="46" fill="url(#pg${color.slice(1)})"/><path d="M20 260c0-70 36-112 80-112s80 42 80 112z" fill="url(#pg${color.slice(1)})"/></svg>`;
+function personSVG(color, i){
+  return `<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%"><defs><linearGradient id="pg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".9"/></linearGradient></defs>
+  <circle cx="100" cy="78" r="46" fill="url(#pg${i})"/><path d="M20 260c0-70 36-112 80-112s80 42 80 112z" fill="url(#pg${i})"/></svg>`;
 }
 function thumbHTML(i, hl){
   const p = palettes[i % 4], faceLeft = i % 2 === 0;
-  const side = faceLeft ? 'left:2%' : 'right:2%';
-  const textPos = faceLeft ? 'right:5%;text-align:right' : 'left:5%;text-align:left';
-  const size = i === 2 ? '9.5cqw' : '8.4cqw';
   return `<div class="thumb" style="container-type:inline-size">
     <div class="bgfx" style="background:${p.bg}"></div>
-    <div class="person" style="${side}">${personSVG(p.badge)}</div>
+    <div class="person" style="${faceLeft ? 'left:2%' : 'right:2%'}">${personSVG(p.badge, i)}</div>
     <div class="badge" style="${faceLeft?'right:5%':'left:5%'};background:${p.badge};color:#fff">FLEXIFUNNELS</div>
-    <div class="hl" style="${textPos};top:28%;width:52%;font-size:${size};--hlc:${p.hl}">${hl}</div>
+    <div class="hl" style="${faceLeft ? 'right:5%;text-align:right' : 'left:5%;text-align:left'};top:28%;width:52%;font-size:${i === 2 ? '9.5cqw' : '8.4cqw'};--hlc:${p.hl}">${hl}</div>
     <div class="demo-flag">demo preview</div>
   </div>`;
 }
-
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
 $('#tGo').addEventListener('click', async () => {
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
   if (!/drive\.google\.com/.test(drive)) { toast('Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (idea.length < 8) { toast('Add a bit more context about the video.', 'err'); $('#tIdea').focus(); return; }
   const variants = +segVal('variants'), style = chipVal('tStyle'), headline = $('#tHeadline').value.trim();
-  const btn = $('#tGo'); btn.disabled = true; resetPipe($('#tPipe'));
-  tLogEl.innerHTML = `<span class="hi">$</span> run thumbnail · variants=${variants} · emphasis=${style}`;
-  $('#tStatus').textContent = 'running';
-  $('#tOut').innerHTML = '';
-
+  const btn = $('#tGo'); busy(btn, true); resetPipe($('#tPipe'));
+  tLogEl.innerHTML = `<span class="hi">$</span> run thumbnail --variants ${variants} --emphasis ${style}`;
+  $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
   try{
     if (cfg.live){
-      tLog('↳ agent working on GitHub Actions: Drive → Groq vision → cutout → layout → render (≈2-4 min)');
-      $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on GitHub…</h4>The first run takes longer while models download. You can leave this tab open.</div>`;
+      tLog('<span class="cy">↳</span> agent working on GitHub Actions: Drive → vision → cutout → layout → render (≈2-4 min)');
+      $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on GitHub…</h4>The first run takes longer while models download. You can leave this tab open.</div>`;
       const run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style}, tLog, $('#tStatus'));
       const ok = run && run.conclusion === 'success';
-      const runLink = run ? `<a class="run-link" href="${run.html_url}" target="_blank" rel="noopener">open the run log</a>` : 'check the Actions tab';
+      const runLink = run ? `<a class="run-link" href="${run.html_url}" target="_blank" rel="noopener">open the run log</a>` : 'check the Run Log';
       $('#tOut').innerHTML = ok
-        ? `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
-            <h4>${variants} thumbnail${variants > 1 ? 's' : ''} ready</h4>Saved in your Drive project → <b>Output</b> → newest folder, with a preview sheet.<br><br>
-            <a class="cta" style="display:inline-flex;width:auto;padding:12px 22px;text-decoration:none" href="${esc(drive)}" target="_blank" rel="noopener"><span class="cta-inner">Open Drive project</span></a>
+        ? `<div class="empty"><div class="orb">${ICON_OK}</div><h4>${variants} thumbnail${variants > 1 ? 's' : ''} ready</h4>Saved in your Drive project → <b>Output</b> → newest folder, with a preview sheet.<br><br>
+            <a class="btn" href="${esc(drive)}" target="_blank" rel="noopener"><span class="lbl">Open Drive project</span></a>
             <div style="margin-top:12px;font-size:12px">Headlines and readability check: ${runLink}</div></div>`
-        : `<div class="empty"><div class="orb" style="background:linear-gradient(120deg,#ff5d6c,#ff6a3d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div>
-            <h4>Run didn't finish</h4>The reason is at the top of the run's summary — ${runLink}.</div>`;
-      if (ok) { bumpStats(variants); toast('Thumbnails saved to Drive → Output.', 'ok'); }
+        : `<div class="empty"><div class="orb" style="filter:hue-rotate(200deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div><h4>Run didn't finish</h4>The reason is at the top of the run's summary — ${runLink}.</div>`;
+      record('thumbnail', idea, ok ? 'success' : (run ? run.conclusion : 'unknown'), ok ? variants : 0);
+      if (ok) toast('Thumbnails saved to Drive → Output.', 'ok');
     } else {
       const logs = [
         '↳ found <span class="hi">Pinterest Research</span> (12 images) + <span class="hi">SB Reference</span> (18 images)',
-        '↳ groq-vision ranked refs · top pick: <span class="hi">pin_07.jpg</span> (score 0.91)',
+        '↳ vision model ranked refs · top pick: <span class="hi">ref 07</span> (score 0.91)',
         '↳ layout json: face=left 42% · headline=right 2 lines · bg=radial glow',
-        '↳ matched pose: <span class="hi">sb_pointing_03.png</span>',
-        '↳ rembg cutout done · edge feather 2px',
+        '↳ matched pose: <span class="hi">SB pointing, photo 03</span>',
+        '↳ cutout done · edge feather 2px',
         '↳ headlines drafted in FlexiFunnels tone',
         `↳ composed ${variants} HTML variants with brand colors + logo`,
-        '↳ playwright: 1280×720 PNG + 168×94 mobile check ✓'
+        '↳ playwright: 1280×720 PNG + 168px readability check <span class="ok">✓</span>'
       ];
-      await animatePipe($('#tPipe'), [700,900,800,700,800,700,700,1000], i => tLog(logs[i]));
+      await animatePipe($('#tPipe'), [650,850,750,650,750,650,650,950], i => tLog(logs[i]));
       const hls = headlinesFrom(idea, headline);
       $('#tOut').innerHTML = `<div class="thumb-grid">${Array.from({length:variants},(_,i)=>`
         <div class="thumb-card" style="animation-delay:${i*0.1}s">${thumbHTML(i, hls[i])}
           <div class="thumb-meta"><div><b>Variant ${String.fromCharCode(65+i)}</b><small>${layouts[i]}</small></div>
             <div class="mini-btns">
-              <button class="icon-btn" title="Pick this one" onclick="toast('Variant ${String.fromCharCode(65+i)} marked as the pick.','ok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></button>
-              <button class="icon-btn" title="Download" onclick="toast('Demo preview — in live mode the PNG is in Drive / Output.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
+              <button class="icon-btn" title="Pick this one" aria-label="Pick variant" onclick="toast('Variant ${String.fromCharCode(65+i)} marked as the pick.','ok')">${ICON_OK}</button>
+              <button class="icon-btn" title="Download" aria-label="Download" onclick="toast('Demo preview — in live mode the PNG is in Drive / Output.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
             </div></div></div>`).join('')}</div>`;
       tLog('<span class="ok">✓ done · demo previews use placeholders, live runs use the real SB cutout</span>');
-      $('#tStatus').textContent = 'done';
-      bumpStats(variants);
+      $('#tStatus').textContent = 'DONE';
+      record('thumbnail', idea, 'success', variants);
     }
   }catch(err){
-    tLog(`<span class="warn">✗ ${esc(err.message)}</span>`); $('#tStatus').textContent = 'failed'; toast(esc(err.message), 'err');
+    tLog(`<span class="warn">✗ ${esc(err.message)}</span>`); $('#tStatus').textContent = 'FAILED'; toast(esc(err.message), 'err');
+    record('thumbnail', idea, 'failure', 0);
   }
-  btn.disabled = false;
+  busy(btn, false);
 });
 
 /* =========================================================
-   2) B-ROLL GENERATOR
+   03 B-ROLL LAB
    ========================================================= */
-const bSteps = ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords'];
-buildPipe($('#bPipe'), bSteps);
+buildPipe($('#bPipe'), ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords']);
 const stop = new Set('the a an and or but to of in on at for with is are was were be been it this that these those you your we our i my me so just very really can will would should could have has had do does did not no yes from as by about into than then them they he she his her its if when what which who how why all any more most some such only also there here up out get got make made'.split(' '));
 $('#bScript').addEventListener('input', e => { const n = e.target.value.trim().split(/\s+/).filter(Boolean).length; $('#bCount').textContent = n + ' words'; });
 $('#bPace').addEventListener('input', e => $('#bPaceVal').textContent = e.target.value + ' words/sec');
-const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const shotTypes = ['Close-up','Screen recording','Wide establishing','Over-the-shoulder','Motion graphic','Overhead flat-lay','Reaction cut'];
-
 function buildShots(script, style, aspect, source, pace){
   const lines = script.replace(/\n+/g,' ').split(/(?<=[.!?।])\s+/).map(s => s.trim()).filter(s => s.length > 2);
   let t = 0;
@@ -788,22 +1079,21 @@ function buildShots(script, style, aspect, source, pace){
     const words = line.split(/\s+/).length, dur = Math.max(2, words / pace);
     const keys = line.toLowerCase().replace(/[^\w\s₹]/g,'').split(/\s+/).filter(w => w.length > 3 && !stop.has(w)).slice(0,4);
     const type = /screen|dashboard|funnel|page|website|click|builder|app/i.test(line) ? 'Screen recording'
-               : /₹|\d|lakh|revenue|sales|money|growth/i.test(line) ? 'Motion graphic'
-               : shotTypes[i % shotTypes.length];
+               : /₹|\d|lakh|revenue|sales|money|growth/i.test(line) ? 'Motion graphic' : shotTypes[i % shotTypes.length];
     const subject = keys.length ? keys.join(', ') : 'creator working on laptop';
-    const ai = `${type} shot of ${subject}, ${style}, shallow depth of field, ${aspect}`;
-    const stock = `${keys.slice(0,3).join(' ') || 'entrepreneur laptop'} ${type === 'Screen recording' ? 'computer screen' : 'b-roll'}`;
-    const shot = {start:t, end:t+dur, line, type, ai, stock, source};
+    const shot = {start:t, end:t+dur, line, type, source,
+      ai:`${type} shot of ${subject}, ${style}, shallow depth of field, ${aspect}`,
+      stock:`${keys.slice(0,3).join(' ') || 'entrepreneur laptop'} ${type === 'Screen recording' ? 'computer screen' : 'b-roll'}`};
     t += dur; return shot;
   });
 }
 function shotHTML(s, i){
   const prompt = s.source === 'stock' ? `<b>Stock search:</b> ${esc(s.stock)}` : s.source === 'both' ? `${esc(s.ai)}<br><span style="color:var(--muted)">Stock: ${esc(s.stock)}</span>` : esc(s.ai);
   const copy = s.source === 'stock' ? s.stock : s.ai;
-  return `<div class="shot" style="animation-delay:${i*0.06}s">
+  return `<div class="shot" style="animation-delay:${Math.min(i,12)*0.05}s">
     <div><div class="time">${fmt(s.start)}–${fmt(s.end)}</div><span class="type">${s.type}</span></div>
     <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${prompt}</div></div>
-    <button class="icon-btn" title="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    <button class="icon-btn" title="Copy prompt" aria-label="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
   </div>`;
 }
 let lastShots = [];
@@ -811,22 +1101,23 @@ $('#bGo').addEventListener('click', async () => {
   const script = $('#bScript').value.trim();
   if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
   const style = $('#bStyle').value, aspect = $('#bAspect').value, source = segVal('bSource'), pace = +$('#bPace').value;
-  const btn = $('#bGo'); btn.disabled = true; resetPipe($('#bPipe')); $('#bStatus').textContent = 'running';
-  $('#bOut').innerHTML = '';
+  const btn = $('#bGo'); busy(btn, true); resetPipe($('#bPipe')); $('#bStatus').textContent = 'RUNNING'; $('#bOut').innerHTML = '';
+  const title = script.split(/[.!?]/)[0].slice(0,60);
   try{
     if (cfg.live){
-      const log = html => { $('#bOut').innerHTML = `<div class="console" style="height:auto;max-height:160px">${($('#bOut .console')?.innerHTML||'')}<br>${html}</div>`; };
-      await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace:String(pace)}, log, $('#bStatus'));
-      bumpStats(1);
+      $('#bOut').innerHTML = '<div class="console" id="bLog" style="height:auto;max-height:180px"><span class="hi">$</span> run broll</div>';
+      const log = html => { const c = $('#bLog'); c.innerHTML += '<br>' + html; };
+      const run = await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace:String(pace)}, log, $('#bStatus'));
+      record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
-      await animatePipe($('#bPipe'), [500,600,600,800,500]);
+      await animatePipe($('#bPipe'), [450,550,550,750,450]);
       lastShots = buildShots(script, style, aspect, source, pace);
       $('#bOut').innerHTML = `<div class="toolbar">
-          <button class="small-btn" id="bCopyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
+          <button class="small-btn" id="bCopyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
           <button class="small-btn" id="bCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>Download CSV</button>
         </div><div class="shot-list">${lastShots.map(shotHTML).join('')}</div>`;
-      $('#bStatus').textContent = `${lastShots.length} shots · ${fmt(lastShots.at(-1).end)}`;
-      bumpStats(lastShots.length);
+      $('#bStatus').textContent = `${lastShots.length} SHOTS · ${fmt(lastShots.at(-1).end)}`;
+      record('broll', title, 'success', lastShots.length);
       $('#bCopyAll').onclick = () => copyText(lastShots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source==='stock'?s.stock:s.ai}`).join('\n'));
       $('#bCsv').onclick = () => {
         const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(lastShots.map(s => [fmt(s.start),fmt(s.end),s.type,s.line,s.ai,s.stock]));
@@ -834,8 +1125,8 @@ $('#bGo').addEventListener('click', async () => {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'broll-shotlist.csv'; a.click();
       };
     }
-  }catch(err){ $('#bStatus').textContent = 'failed'; toast(esc(err.message), 'err'); }
-  btn.disabled = false;
+  }catch(err){ $('#bStatus').textContent = 'FAILED'; toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
+  busy(btn, false);
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
 function copyText(t){
@@ -847,10 +1138,9 @@ function copyText(t){
 }
 
 /* =========================================================
-   3) SCRIPT GENERATOR
+   04 SCRIPT STUDIO
    ========================================================= */
-const sSteps = ['Angle & hook','Outline','Write draft','Tone pass'];
-buildPipe($('#sPipe'), sSteps);
+buildPipe($('#sPipe'), ['Angle & hook','Outline','Write draft','Tone pass']);
 function draftScript(topic, format, len, lang, tone, cta){
   const hin = lang === 'Hinglish';
   const T = topic.replace(/\.$/,'');
@@ -868,53 +1158,91 @@ function draftScript(topic, format, len, lang, tone, cta){
       hin ? 'Point 4 — Galtiyaan jo avoid karni hain: bahut saare offers, koi follow-up nahi, aur launch se pehle perfection ka wait.' : 'Point 4 — Mistakes to avoid: too many offers, no follow-up, and waiting for perfection before launching.'
     ];
   const close = cta || (hin ? 'Description mein link hai — free webinar join karo.' : 'The link is in the description — join the free webinar.');
-  const secs = [
+  return [
     ['Hook · 0–5s', hook],
     ...(format === 'shorts' ? [] : [['Intro', hin ? `Namaste doston, main SB. Is video mein ${len} mein aapko ${T} ka poora breakdown milega — step by step.` : `Hey everyone, SB here. In the next ${len}, you'll get the full breakdown of ${T}, step by step.`]]),
     ['Body', body.join('\n\n')],
     ['CTA', close]
   ];
-  return {secs, note:`[${tone} · ${format} · ${lang}]`};
 }
 let lastScript = '';
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
   if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
   const format = segVal('sFormat'), len = $('#sLen').value, lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
-  const btn = $('#sGo'); btn.disabled = true; resetPipe($('#sPipe'));
+  const btn = $('#sGo'); busy(btn, true); resetPipe($('#sPipe'));
   const out = $('#sOut');
   try{
     if (cfg.live){
       out.innerHTML = '<span style="color:var(--muted)">Dispatching to GitHub Actions…</span>';
       const log = html => { out.innerHTML += '<br>' + html; };
-      await dispatchAndWatch('script.yml', {topic, format, length:len, language:lang, tone, cta}, log, {set textContent(v){}});
-      bumpStats(1);
+      const run = await dispatchAndWatch('script.yml', {topic, format, length:len, language:lang, tone, cta}, log, {set textContent(v){}});
+      record('script', topic, run ? run.conclusion : 'unknown', 1);
     } else {
-      await animatePipe($('#sPipe'), [600,600,700,500]);
-      const {secs} = draftScript(topic, format, len, lang, tone, cta);
+      await animatePipe($('#sPipe'), [550,550,650,450]);
+      const secs = draftScript(topic, format, len, lang, tone, cta);
       out.innerHTML = '';
       lastScript = secs.map(([h,b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
       for (const [h, b] of secs){
-        const head = document.createElement('span'); head.className = 'sec'; head.textContent = h; out.appendChild(head);
+        const head = document.createElement('span'); head.className = 'sec'; head.textContent = '// ' + h; out.appendChild(head);
         const p = document.createElement('span'); out.appendChild(p);
         const caret = document.createElement('span'); caret.className = 'caret'; out.appendChild(caret);
-        for (let i = 0; i < b.length; i += 3){ p.textContent = b.slice(0, i + 3); await sleep(8); }
+        if (reduced) p.textContent = b; else for (let i = 0; i < b.length; i += 3){ p.textContent = b.slice(0, i + 3); await sleep(7); }
         caret.remove(); out.appendChild(document.createTextNode('\n'));
       }
       const words = lastScript.split(/\s+/).length;
       countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.5); countUp($('#sSecs'), secs.length);
-      toast('Demo draft ready. Live mode writes it with Groq.', 'ok');
-      bumpStats(1);
+      toast('Demo draft ready. Live mode writes it with AI.', 'ok');
+      record('script', topic, 'success', 1);
     }
-  }catch(err){ toast(esc(err.message), 'err'); }
-  btn.disabled = false;
+  }catch(err){ toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
+  busy(btn, false);
 });
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
   if (!lastScript) { toast('Generate a script first.', 'err'); return; }
   $('#bScript').value = lastScript.split('\n').filter(l => l && l !== l.toUpperCase()).join(' ');
-  $('#bScript').dispatchEvent(new Event('input')); go('broll'); toast('Script sent to the B-roll generator.', 'ok');
+  $('#bScript').dispatchEvent(new Event('input')); go('broll'); toast('Script sent to the B-roll Lab.', 'ok');
 };
+
+/* =========================================================
+   05 RUN LOG
+   ========================================================= */
+let runsCache = [];
+const wfKey = path => /thumbnail/.test(path) ? 'thumbnail' : /broll/.test(path) ? 'broll' : /script/.test(path) ? 'script' : null;
+async function loadRuns(){
+  if (!cfg.live){
+    runsCache = history.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
+    $('#runsSub').textContent = 'Runs from this browser. Turn on Live mode to read every team run from GitHub Actions.';
+    renderRuns(); return;
+  }
+  $('#runsSub').textContent = `Live from ${cfg.owner}/${cfg.repo} · GitHub Actions`;
+  $('#runsBody').innerHTML = '<tr><td colspan="5" class="mono">Loading runs…</td></tr>';
+  try{
+    const r = await gh('/actions/runs?per_page=40');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const j = await r.json();
+    runsCache = (j.workflow_runs || []).map(x => ({
+      module: wfKey((x.path || '') + ' ' + (x.name || '').toLowerCase()),
+      status: x.status === 'completed' ? x.conclusion : x.status, demo:false, at:x.run_started_at || x.created_at,
+      dur: x.status === 'completed' ? (new Date(x.updated_at) - new Date(x.run_started_at || x.created_at))/1000 : null,
+      title: x.display_title || x.name, url: x.html_url
+    })).filter(x => x.module);
+    renderRuns();
+  }catch(e){ $('#runsBody').innerHTML = `<tr><td colspan="5" class="mono">Couldn't load runs (${esc(e.message)}). Check the token in Connections.</td></tr>`; }
+}
+function renderRuns(){
+  const f = chipVal('runFilter');
+  const rows = runsCache.filter(r => f === 'all' || r.module === f);
+  $('#runsBody').innerHTML = rows.length ? rows.map((r,i) => `<tr style="animation-delay:${Math.min(i,15)*.03}s">
+      <td><div class="wf" style="color:${MOD[r.module].c}">${MOD[r.module].name}</div><div class="mono">${esc(r.title||'').slice(0,60)}</div></td>
+      <td>${chipFor(r.status, r.demo)}</td>
+      <td class="hide-s mono">${ago(r.at)}</td>
+      <td class="hide-s mono">${r.dur ? fmt(r.dur) : '—'}</td>
+      <td>${r.url ? `<a class="small-btn" href="${r.url}" target="_blank" rel="noopener">Open</a>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="mono">No runs yet.</td></tr>';
+}
+$('#runsRefresh').onclick = loadRuns;
 </script>
 </body>
 </html>
