@@ -47,12 +47,50 @@ def token() -> str:
 
 
 def load_drive_secret():
-    """Optional: Drive links in local runs use ~/.flexi-studio/gdrive.json (same JSON as GDRIVE_OAUTH_JSON)."""
+    """Drive links in local runs use ~/.flexi-studio/gdrive.json (same JSON as the cloud Drive key).
+    It is saved from the dashboard (POST /drive) and never leaves this computer."""
+    os.environ["FLEXI_LOCAL_RUNNER"] = "1"
     f = HOME / "gdrive.json"
     if f.exists() and not os.environ.get("GDRIVE_OAUTH_JSON") and not os.environ.get("GDRIVE_SA_JSON"):
         txt = f.read_text()
         key = "GDRIVE_SA_JSON" if '"private_key"' in txt else "GDRIVE_OAUTH_JSON"
         os.environ[key] = txt
+
+
+def drive_connected() -> bool:
+    return bool(os.environ.get("GDRIVE_OAUTH_JSON") or os.environ.get("GDRIVE_SA_JSON"))
+
+
+def save_drive_secret(raw: str) -> str:
+    """Validate a pasted Drive key by actually talking to Drive, then store it (owner-only file)."""
+    from agent import drive as gd
+    raw = (raw or "").strip()
+    info = gd._load_secret("Drive key", raw)
+    key = "GDRIVE_SA_JSON" if "private_key" in info else "GDRIVE_OAUTH_JSON"
+    if key == "GDRIVE_OAUTH_JSON":
+        missing = [k for k in ("client_id", "client_secret", "refresh_token") if not str(info.get(k, "")).strip()]
+        if missing:
+            raise gd.DriveError("The Drive key is missing: " + ", ".join(missing))
+    old = {k: os.environ.pop(k, None) for k in ("GDRIVE_OAUTH_JSON", "GDRIVE_SA_JSON")}
+    os.environ[key] = raw
+    try:
+        who = gd.Drive().svc.about().get(fields="user(emailAddress)").execute().get("user", {}).get("emailAddress", "")
+    except Exception as e:
+        os.environ.pop(key, None)
+        for k, v in old.items():
+            if v:
+                os.environ[k] = v
+        msg = str(e)
+        if "invalid_grant" in msg:
+            msg = "Google rejected the refresh token (expired or revoked). Make a new one in the OAuth Playground."
+        elif "invalid_client" in msg:
+            msg = "Google rejected the client ID / secret. Copy them again from Google Cloud → Credentials."
+        raise gd.DriveError(msg) from None
+    HOME.mkdir(parents=True, exist_ok=True)
+    f = HOME / "gdrive.json"
+    f.write_text(raw)
+    os.chmod(f, 0o600)
+    return who
 
 
 # ------------------------------------------------------------------ jobs
@@ -238,7 +276,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/health":
             info = {"ok": True, "app": "flexi-studio-runner", "version": VERSION, "paired": self._authed(q)}
             if info["paired"]:
-                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(),
+                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}})
             return self._send(200, info)
         if not self._authed(q):
@@ -268,6 +306,18 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except Exception:
             return self._send(400, {"error": "Bad JSON"})
+        if u.path == "/drive":
+            if body.get("remove"):
+                for k in ("GDRIVE_OAUTH_JSON", "GDRIVE_SA_JSON"):
+                    os.environ.pop(k, None)
+                (HOME / "gdrive.json").unlink(missing_ok=True)
+                return self._send(200, {"ok": True, "drive": False})
+            try:
+                who = save_drive_secret(body.get("key", ""))
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+            print(f"  Google Drive connected{(' as ' + who) if who else ''}.", flush=True)
+            return self._send(200, {"ok": True, "drive": True, "account": who})
         provider = (body.get("provider") or "claude").lower()
         if provider not in ("claude", "codex"):
             return self._send(400, {"error": "provider must be claude or codex"})
@@ -314,6 +364,7 @@ def main():
     print(f"\n{line}\n  Flexi Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
     print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
     print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
+    print(f"  Google Drive    : {'connected' if drive_connected() else 'not connected  (dashboard → Settings → Local run → Google Drive access)'}")
     print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
     print(f"  Keep this window open while you use Local run. Ctrl+C to stop.\n{line}\n", flush=True)
     try:

@@ -133,6 +133,7 @@ main{overflow-y:auto;overflow-x:hidden;position:relative}
 .rs-note{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 10px}
 .rs-note b{color:var(--neon);font-weight:500}
 .rs-note .bad{color:var(--red)}
+.linkish{background:none;border:0;color:var(--cy);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .console .ailine{color:#e9b8ff}
 .console .ailine b{color:#fff;font-weight:500}
 .console .setline{color:var(--cy)}
@@ -832,6 +833,11 @@ main::-webkit-scrollbar-track{background:transparent}
     </div>
     <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
     <div class="test-out" id="testOut"></div>
+    <div class="field" style="margin-top:16px"><label>Google Drive access <em>only needed for Drive links · stays on this computer</em></label>
+      <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea></div>
+    <p style="font-size:12.5px;margin:-4px 0 10px">Paste the same Drive key you used for Cloud run setup. It's checked with Google, then saved only on your Mac (never uploaded). Prefer no key? Use a local folder path instead — e.g. a folder synced by Google Drive for desktop.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="connectDrive" type="button">Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect</button></div>
+    <div class="test-out" id="driveOut"></div>
   </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -1059,7 +1065,7 @@ function fillModels(sel, provider, value){
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
 const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
-let localOnline = null;
+let localOnline = null, localDrive = null;
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){
   const live = cfg.mode !== 'demo';
@@ -1086,7 +1092,7 @@ function renderRunSettings(){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude Code'],['codex','Codex']], cfg.provider)}</div>`;
       h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
       h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
-      h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'} · higher effort = better thinking, slower run</div>`;
+      h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'}${localOnline ? ` · Drive: ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''} · higher effort = better thinking, slower run</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">AI: <b>Groq · qwen3.8-27b</b> (cloud, fixed) · effort: automatic · works with your computer off</div>`;
     } else {
@@ -1118,13 +1124,14 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
 }
 async function pingLocal(){
   if (!cfg.runnerToken) { localOnline = null; renderMode(); return; }
-  const h = await runnerHealth(); localOnline = !!(h && h.paired); renderMode();
+  const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; renderMode();
 }
 renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && document.visibilityState === 'visible') pingLocal(); }, 20000);
 
 function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
-  $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = '';
+  $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = ''; $('#cDriveKey').value = ''; $('#driveOut').innerHTML = localDrive ? '<span class="ok">✓ Drive connected on this computer</span>' : '';
+  $('#removeDrive').style.display = localDrive ? '' : 'none';
   setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
 function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); }
@@ -1149,7 +1156,31 @@ $('#testRunner').onclick = async () => {
   if (!h) { out.innerHTML = '<span class="bad">✗ Can\'t reach the runner.</span> Is it running? Double-click local-runner/start-mac.command, and use Chrome.'; return; }
   if (!h.paired) { out.innerHTML = '<span class="bad">✗ Runner found, but the pairing token is wrong.</span> Copy it from the runner window.'; return; }
   const p = h.providers || {};
-  out.innerHTML = `<span class="ok">✓ Connected</span> · Claude Code ${p.claude ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Codex ${p.codex ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'}`;
+  out.innerHTML = `<span class="ok">✓ Connected</span> · Claude Code ${p.claude ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Codex ${p.codex ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Drive ${h.drive ? '<span class="ok">connected</span>' : '<span class="bad">not connected</span>'}`;
+};
+async function driveCall(payload){
+  const base = ($('#cRunner').value.trim() || runnerBase()).replace(/\/+$/,''), tok = $('#cRunnerTok').value.trim() || cfg.runnerToken;
+  const r = await fetch(base + '/drive', {method:'POST', headers:{'Content-Type':'application/json','X-Runner-Token':tok}, body: JSON.stringify(payload)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Runner error ' + r.status));
+  return j;
+}
+$('#connectDrive').onclick = async () => {
+  const out = $('#driveOut'), key = $('#cDriveKey').value.trim();
+  if (!key) { out.innerHTML = '<span class="bad">✗ Paste the Drive key first.</span>'; return; }
+  out.textContent = 'Checking with Google…';
+  try{
+    const j = await driveCall({key});
+    localDrive = true; $('#cDriveKey').value = ''; $('#removeDrive').style.display = '';
+    out.innerHTML = `<span class="ok">✓ Drive connected${j.account ? ' as ' + esc(j.account) : ''}.</span> Drive links now work in Local run.`;
+    renderMode();
+  }catch(e){
+    out.innerHTML = /Failed to fetch|NetworkError/.test(e.message) ? '<span class="bad">✗ Can\'t reach the runner.</span> Start it first, then try again.' : `<span class="bad">✗ ${esc(e.message)}</span>`;
+  }
+};
+$('#removeDrive').onclick = async () => {
+  try{ await driveCall({remove: true}); localDrive = false; $('#removeDrive').style.display = 'none'; $('#driveOut').innerHTML = 'Drive disconnected on this computer.'; renderMode(); }
+  catch(e){ $('#driveOut').innerHTML = `<span class="bad">✗ ${esc(e.message)}</span>`; }
 };
 $('#saveSettings').onclick = () => {
   const mode = segVal('setMode');
@@ -1192,7 +1223,7 @@ async function runLocalJob(kind, body, pipeEl, log, statusEl){
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (statusEl) statusEl.textContent = st.status.toUpperCase();
     if (st.status === 'done'){ timer.finish(); return {job: j.job, ...st}; }
-    if (st.status === 'error'){ timer.stop(); throw new Error(st.error || 'Run failed'); }
+    if (st.status === 'error'){ timer.stop(); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
 }
 const fileUrl = (job, id) => `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
@@ -1414,6 +1445,10 @@ $('#tGo').addEventListener('click', async () => {
   $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
   try{
     if (cfg.mode === 'local'){
+      if (/drive\.google\.com/.test(drive)){
+        const h = await runnerHealth();
+        if (h && h.paired && !h.drive){ localDrive = false; renderMode(); const e = new Error("Drive isn't connected on this computer yet. Open Settings → Local run → Google Drive access, paste your Drive key and press Connect Drive."); e.showSettings = true; throw e; }
+      }
       await localThumb(drive, idea);
     } else if (cfg.mode === 'cloud'){
       await cloudThumb(drive, idea);
@@ -1436,7 +1471,9 @@ $('#tGo').addEventListener('click', async () => {
       record('thumbnail', idea || 'Reel covers', 'success', 4);
     }
   }catch(err){
-    tLog(`<span class="warn">✗ ${esc(err.message)}</span>`); $('#tStatus').textContent = 'FAILED'; toast(esc(err.message), 'err');
+    if (!err.logged) tLog(`<span class="warn">✗ ${esc(err.message)}</span>`);
+    $('#tStatus').textContent = 'FAILED'; toast(esc(err.message), 'err');
+    $('#tOut').innerHTML = `<div class="empty"><div class="orb" style="filter:hue-rotate(200deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div><h4>Run didn't finish</h4>${esc(err.message)}${err.showSettings ? '<br><button class="btn" type="button" data-open-settings style="margin-top:14px"><span class="lbl">Open Settings</span></button>' : ''}</div>`;
     record('thumbnail', idea || 'Reel covers', 'failure', 0);
   }
   busy(btn, false);
