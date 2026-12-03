@@ -10,6 +10,20 @@ from . import imaging
 
 W, H = imaging.W, imaging.H
 
+REEL = (1080, 1920)      # Instagram / YouTube Shorts cover, 9:16
+YOUTUBE = (1280, 720)    # YouTube thumbnail, 16:9
+
+
+def set_canvas(w: int, h: int):
+    """Switch every module to a new canvas size (all functions read these globals at call time)."""
+    global W, H
+    W, H = w, h
+    imaging.W, imaging.H = w, h
+
+
+def is_vertical() -> bool:
+    return H > W
+
 GOOGLE_FONTS = {
     "condensed": ("Anton", "Anton", 400),
     "heavy": ("Montserrat", "Montserrat:wght@900", 900),
@@ -18,11 +32,18 @@ GOOGLE_FONTS = {
     "handwritten": ("Permanent Marker", "Permanent+Marker", 400),
 }
 
-EMPHASIS = {
-    "high-contrast": {"text_color": "#ffffff", "highlight_color": "#ffe600", "text_stroke": True, "text_stroke_color": "#000000", "darken_bg": 0.35},
-    "money-proof": {"highlight_color": "#22e07a"},
-    "curiosity": {"highlight_color": "#ff3b3b"},
+# The four reel angles. Only colours change per angle; the layout always copies the reference.
+ANGLES = {
+    "money": {"label": "Money", "brief": "lead with a concrete result: a ₹ amount, sales, clients or time saved",
+              "style": {"highlight_color": "#22e07a"}},
+    "hype": {"label": "Hype", "brief": "high energy and urgency: bold claim, punchy verbs, feels like news",
+             "style": {"text_color": "#ffffff", "highlight_color": "#ffe600", "text_stroke": True, "text_stroke_color": "#000000", "darken_bg": 0.3}},
+    "curiosity": {"label": "Curiosity", "brief": "open a loop: a secret, a mistake or a surprising fact they must watch to resolve",
+                  "style": {"highlight_color": "#ff3b3b"}},
+    "authority": {"label": "Authority", "brief": "SB's experience and proof: what he has done, taught or built; calm confidence",
+                  "style": {}},
 }
+ANGLE_ORDER = ["money", "hype", "curiosity", "authority"]
 
 
 def _darken(hex_c: str, amt: float) -> str:
@@ -58,7 +79,8 @@ def place_subject(cut: dict, subj: dict, work: Path, tag: str) -> dict:
 
 
 def _logo_box(lay: dict, logo_aspect: float) -> dict:
-    lw = 170.0
+    lw = 170.0 * (W / 1280 if W < H else 1)
+    lw = max(lw, 150.0)
     lh = min(lw / max(logo_aspect, 0.3), 80.0)
     lw = lh * logo_aspect
     m = 30
@@ -78,15 +100,16 @@ def _logo_box(lay: dict, logo_aspect: float) -> dict:
 
 def build_html(lay: dict, headline: dict, subject: dict | None, brand: dict, style: str) -> str:
     lay = json.loads(json.dumps(lay, default=str))  # copy
-    for k, v in EMPHASIS.get(style, {}).items():
+    angle_style = ANGLES.get(style, {}).get("style", {})
+    for k, v in angle_style.items():
         if k != "darken_bg":
             lay[k] = v
-    if style == "match-reference" and brand.get("highlight"):
+    if style in ("authority", "match-reference") and brand.get("highlight"):
         lay["highlight_color"] = brand["highlight"]
     bg = lay["background"]
     colors = list(bg["colors"]) or ["#151515", "#3a1c71"]
-    if EMPHASIS.get(style, {}).get("darken_bg"):
-        colors = [_darken(c, EMPHASIS[style]["darken_bg"]) for c in colors]
+    if angle_style.get("darken_bg"):
+        colors = [_darken(c, angle_style["darken_bg"]) for c in colors]
     while len(colors) < 2:
         colors.append(_darken(colors[0], 0.45))
 
@@ -247,16 +270,24 @@ class Renderer:
         self._pw.stop()
 
 
-def readability(metrics: dict) -> dict:
-    """At YouTube's smallest list size (168px wide) text shrinks by 168/1280."""
-    small_px = metrics.get("fontSize", 0) * 168 / W
-    return {"small_size_px": round(small_px, 1), "ok": small_px >= 7.0 and not metrics.get("overflow")}
+def readability(metrics: dict, lay: dict | None = None) -> dict:
+    """Text size at the smallest place the cover is seen: a profile-grid tile (~120px wide) for reels,
+    YouTube's 168px list size for 16:9. Reels also check the headline sits inside the 3:4 grid crop."""
+    small_w = 120 if is_vertical() else 168
+    small_px = metrics.get("fontSize", 0) * small_w / W
+    in_crop = True
+    if lay and is_vertical():
+        hb = lay["headline_box"]
+        in_crop = hb["y"] >= 0.11 and hb["y"] + hb["h"] <= 0.89
+    return {"small_size_px": round(small_px, 1), "ok": small_px >= 7.0 and not metrics.get("overflow"), "in_grid_crop": in_crop}
 
 
 def contact_sheet(pngs: list[Path], out: Path):
-    cols = 2 if len(pngs) > 1 else 1
+    if is_vertical():
+        cols, tw, th, gap = min(4, len(pngs)), 360, 640, 16
+    else:
+        cols, tw, th, gap = (2 if len(pngs) > 1 else 1), 640, 360, 16
     rows = (len(pngs) + cols - 1) // cols
-    tw, th, gap = 640, 360, 16
     sheet = Image.new("RGB", (cols * tw + (cols + 1) * gap, rows * th + (rows + 1) * gap), (14, 14, 20))
     for i, p in enumerate(pngs):
         im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)

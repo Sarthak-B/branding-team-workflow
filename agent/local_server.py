@@ -63,11 +63,19 @@ def new_job(kind: str, steps: list[str]) -> dict:
     return JOBS[jid]
 
 
-def run_job(job: dict, provider: str, fn):
+CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": "Haiku (fastest)"}
+
+
+def run_job(job: dict, provider: str, fn, model: str = ""):
     def work():
         with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
             job["status"] = "running"
             os.environ["AI_PROVIDER"] = provider
+            key = "CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL"
+            if model:
+                os.environ[key] = model
+            else:
+                os.environ.pop(key, None)
             try:
                 job["result"] = fn(job)
                 job["status"] = "done"
@@ -91,8 +99,7 @@ def logger(job):
 def thumb_fn(body):
     def fn(job):
         res = thumbnail.generate(
-            {"source": body.get("source", ""), "idea": body.get("idea", ""), "headline": body.get("headline", ""),
-             "variants": body.get("variants", 4), "style": body.get("style", "match-reference")},
+            {"source": body.get("source", ""), "idea": body.get("idea", "")},
             log=logger(job), step=lambda i: job.__setitem__("step", i))
         files = {}
         for p in res["pngs"] + [res["preview"]]:
@@ -116,7 +123,7 @@ def script_fn(body):
             raise ValueError("Add a topic first.")
         fmt, length, lang = body.get("format", "youtube"), body.get("length", "8min"), body.get("language", "Hinglish")
         tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
-        log(f"Writing a {length} {fmt} script in {lang} ({tone}) with {os.environ['AI_PROVIDER']}")
+        log(f"Writing a {length} {fmt} script in {lang} ({tone}) with {os.environ['AI_PROVIDER']} {os.environ.get('CLAUDE_MODEL', '')}".strip())
         job["step"] = 1
         prompt = (
             "You write video scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
@@ -229,7 +236,8 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/health":
             info = {"ok": True, "app": "flexi-studio-runner", "version": VERSION, "paired": self._authed(q)}
             if info["paired"]:
-                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system())
+                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(),
+                            models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}})
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -261,6 +269,11 @@ class Handler(BaseHTTPRequestHandler):
         provider = (body.get("provider") or "claude").lower()
         if provider not in ("claude", "codex"):
             return self._send(400, {"error": "provider must be claude or codex"})
+        model = str(body.get("model") or "").strip()
+        if provider == "claude" and model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+            return self._send(400, {"error": f"Unknown Claude model: {model}"})
+        if provider == "codex" and model and not re.fullmatch(r"[A-Za-z0-9.\-]+", model):
+            return self._send(400, {"error": f"Unknown Codex model: {model}"})
         if not cli_ai.installed().get(provider):
             return self._send(400, {"error": f"`{provider}` isn't installed on this computer (or not on PATH)"})
         if RUN_LOCK.locked():
@@ -270,7 +283,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in kinds:
             kind, steps, make = kinds[u.path]
             job = new_job(kind, steps)
-            run_job(job, provider, make(body))
+            run_job(job, provider, make(body), model)
             return self._send(202, {"job": job["id"]})
         if u.path == "/reveal":
             job = JOBS.get(body.get("job", ""))

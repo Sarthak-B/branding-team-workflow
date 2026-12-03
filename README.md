@@ -4,7 +4,7 @@ Flexi Studio Agent — the FlexiFunnels branding team's content automation dashb
 
 | Generator | Workflow | What it does |
 |---|---|---|
-| Thumbnail | `.github/workflows/thumbnail.yml` | Pinterest references + SB reference (from one Drive project) → on-brand YouTube thumbnails |
+| Thumbnails | `.github/workflows/thumbnail.yml` | Pinterest references + SB reference (from one Drive project) → 4 reel covers (9:16): money, hype, curiosity and authority angles |
 | B-roll | `.github/workflows/broll.yml` | Script → timed shot list with AI prompts / stock search terms |
 | Script | `.github/workflows/script.yml` | Topic → hook-first script in FlexiFunnels tone |
 
@@ -27,7 +27,7 @@ Switch in the dashboard's top bar (or Settings):
 |---|---|---|---|
 | **Demo** | In the browser (simulated) | none | nothing |
 | **Cloud run** | GitHub Actions | Groq API (free tier) | GitHub token in Settings; `GROQ_API_KEY` + Drive secret in the repo |
-| **Local run** | Your Mac | Claude Code (`claude -p`) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
+| **Local run** | Your Mac | Claude Code (`claude -p`, model: Opus / Sonnet / Haiku, picked in the dashboard) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
 
 ### Local run setup (once)
 1. Install and sign in to at least one CLI: `npm i -g @anthropic-ai/claude-code` then run `claude` once to sign in, and/or `npm i -g @openai/codex` then run `codex` once.
@@ -106,7 +106,7 @@ Google does not let service accounts upload into a normal *My Drive* folder. Pic
 4. Groq describes the SB photos and picks the one whose pose/expression matches each reference person.
 5. rembg cuts SB out; Groq writes the headlines (or uses yours).
 6. The layout is rebuilt as HTML (SB placed where the reference person was, headline fitted into the reference text box, brand logo in the free corner) and Playwright renders a 1280×720 PNG, plus a readability check at YouTube's 168px list size.
-7. Results go to `Output/<date time> - <idea>/` in the Drive project: `Variant A.png …`, `Preview - all variants.jpg`, `summary.json`.
+7. Results go to `Output/<date time> - <idea>/` in the Drive project: `1 Money.png`, `2 Hype.png`, `3 Curiosity.png`, `4 Authority.png` (1080×1920), `Preview - all covers.jpg`, `summary.json`.
 
 The reference image itself is never copied into the result. Only its layout and colour mood are used.
 

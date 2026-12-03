@@ -1,5 +1,5 @@
-name: Thumbnail Generator
-run-name: "Thumbnail · ${{ inputs.variants }} variant(s) · ${{ inputs.style }}"
+name: Reel Covers
+run-name: "Reel covers · 4 angles"
 
 # Triggered from the dashboard (index.html) in Live mode.
 # Drive project → Groq vision (rank refs, read layout, match SB pose, headlines)
@@ -13,24 +13,9 @@ on:
         required: true
         type: string
       idea:
-        description: "Video idea / context"
-        required: true
-        type: string
-      headline:
-        description: "Optional headline (AI writes them if empty)"
+        description: "What the reel is about (optional, helps the headlines)"
         required: false
         type: string
-        default: ""
-      variants:
-        description: "Number of variants (1-4)"
-        required: false
-        type: string
-        default: "4"
-      style:
-        description: "match-reference, high-contrast, money-proof or curiosity"
-        required: false
-        type: string
-        default: "match-reference"
       progress_channel:
         description: "Random channel name the dashboard listens on for live progress (optional)"
         required: false

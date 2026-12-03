@@ -2,7 +2,7 @@
 
 Cloud run (GitHub Actions, Groq):   python -m agent.thumbnail            (reads INPUT_* env vars)
 Local run (this computer):          started by agent.local_server, AI_PROVIDER=claude|codex
-Local test:                         python -m agent.thumbnail --local ./project --idea "..." --variants 2
+Local test:                         python -m agent.thumbnail --local ./project --idea "..."
 """
 from __future__ import annotations
 
@@ -53,15 +53,16 @@ def brand_kit(pf: drive.ProjectFiles) -> dict:
 
 
 def generate(opts: dict, log=print, step=lambda i: None) -> dict:
-    """opts: source ('https://drive…' link or a local folder path), idea, headline, variants, style, out (optional).
-    Returns {'pngs': [...], 'preview': path, 'report': [...], 'folder_name': str, 'saved_to': str}."""
+    """Makes 4 reel covers (9:16), one per angle: money, hype, curiosity, authority.
+    opts: source ('https://drive…' link or a local folder path), idea (optional), headline (optional, same text on all),
+    out (optional). Returns {'pngs': [...], 'preview': path, 'report': [...], 'folder_name': str, 'saved_to': str}."""
     t0 = time.time()
     say = lambda m: log(f"[{time.time() - t0:5.1f}s] {m}")
     analysis.LOG = say
-    n = max(1, min(4, int(opts.get("variants") or 4)))
-    idea, style, given = (opts.get("idea") or "").strip(), opts.get("style") or "match-reference", (opts.get("headline") or "").strip()
-    if len(idea) < 3:
-        raise ValueError("Add the video idea first.")
+    render.set_canvas(*render.REEL)
+    angles = list(render.ANGLE_ORDER)
+    n = len(angles)
+    idea, given = (opts.get("idea") or "").strip(), (opts.get("headline") or "").strip()
     source = (opts.get("source") or "").strip()
     work = Path(tempfile.mkdtemp(prefix="thumb_"))
     say(f"AI: {groq_ai.describe()}")
@@ -100,20 +101,25 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
             cache[r] = analysis.extract_layout(frames[r], idea)
             L = cache[r]
             s_, h_ = L["subject"], L["headline_box"]
-            side = "left" if s_["x"] + s_["w"] / 2 < 0.5 else "right"
-            tside = "left" if h_["x"] + h_["w"] / 2 < 0.5 else "right"
+            def where(b):
+                cx, cy = b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
+                if imaging.H > imaging.W:
+                    return ("at the top" if cy < 0.4 else "at the bottom" if cy > 0.6 else "in the middle") + \
+                           ("" if 0.38 <= cx <= 0.62 else " left" if cx < 0.38 else " right")
+                return "on the left" if cx < 0.4 else "on the right" if cx > 0.6 else "in the centre"
+            side, tside = where(s_), where(h_)
             pose = f", {s_['pose']}" if s_.get("pose") else ""
             mood = f" ({s_['expression']})" if s_.get("expression") else ""
             bg = {"radial": "glow background", "linear": "gradient background", "solid": "solid background",
                   "split": "split background", "photo": "photo-style background"}.get(L["background"]["type"], "background")
-            say(f"Reference #{r + 1}: person on the {side}{pose}{mood}; {L['lines']}-line headline on the {tside}; "
+            say(f"Reference #{r + 1}: person {side}{pose}{mood}; {L['lines']}-line headline {tside}; "
                 f"{bg}; {L['font_style']} font" + (f"; {len(L['extras'])} arrow/badge" if L.get("extras") else ""))
         layouts.append(cache[r])
 
     # 4. Match SB
     step(3)
     match = analysis.match_sb(layouts, analysis.describe_sb(pf.sb_photos))
-    say("Matched SB photos: " + ", ".join(f"{chr(65 + i)} → photo {m + 1}" for i, m in enumerate(match)))
+    say("Matched SB photos: " + ", ".join(f"{render.ANGLES[a]['label']} → photo {m + 1}" for a, m in zip(angles, match)))
 
     # 5. Cutouts
     step(4)
@@ -134,14 +140,17 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         raise ValueError("Could not find a person in any SB Reference photo.")
     match = [m if m in cutouts else next(iter(cutouts)) for m in match]
 
-    # 6. Headlines
+    # 6. Headlines, one per angle
     step(5)
-    heads = analysis.write_headlines(idea, n, style, given, layouts)
-    say("Headlines: " + " | ".join(h["text"] for h in heads))
+    if given:
+        heads = [{"text": given, "highlight": "", "angle": a} for a in angles]
+    else:
+        heads = analysis.write_angle_headlines(idea, angles, {a: render.ANGLES[a]["brief"] for a in angles}, layouts)
+    say("Headlines: " + " | ".join(f"{render.ANGLES[h['angle']]['label']}: {h['text']}" for h in heads))
 
     # 7–8. Compose + render
     step(6)
-    folder_name = f"{dt.datetime.now().strftime('%Y-%m-%d %H%M')} - {slug(idea)}"
+    folder_name = f"{dt.datetime.now().strftime('%Y-%m-%d %H%M')} - {slug(idea) if idea else 'reel covers'}"
     if opts.get("out"):
         out_dir = Path(opts["out"])
     elif d is None:
@@ -155,21 +164,26 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         for i, (lay, h, sb) in enumerate(zip(layouts, heads, match)):
             if i == 0:
                 step(7)
-            tag = chr(65 + i)
-            subject = render.place_subject(cutouts[sb], lay["subject"], work, tag) if lay["subject"].get("present", True) else None
-            html = render.build_html(lay, h, subject, kit, style)
-            png = out_dir / f"Variant {tag}.png"
+            angle = h.get("angle") or angles[i]
+            label = render.ANGLES[angle]["label"]
+            subject = render.place_subject(cutouts[sb], lay["subject"], work, angle) if lay["subject"].get("present", True) else None
+            html = render.build_html(lay, h, subject, kit, angle)
+            png = out_dir / f"{i + 1} {label}.png"
             metrics = rnd.render(html, png)
-            read = render.readability(metrics)
+            read = render.readability(metrics, lay)
             pngs.append(png)
-            report.append({"variant": tag, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
-                           "font_px": metrics.get("fontSize"), "small_size_px": read["small_size_px"], "readable_small": read["ok"]})
-            say(f"Variant {tag} rendered: \"{h['text']}\" — " + ("✓ readable on phones" if read["ok"] else "⚠ text may be small on phones"))
+            report.append({"variant": label, "angle": angle, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
+                           "font_px": metrics.get("fontSize"), "small_size_px": read["small_size_px"],
+                           "readable_small": read["ok"], "in_grid_crop": read["in_grid_crop"]})
+            notes = ["✓ readable on phones" if read["ok"] else "⚠ text may be small on phones"]
+            if not read["in_grid_crop"]:
+                notes.append("⚠ headline may be cut in the profile grid")
+            say(f"{label} cover rendered: \"{h['text']}\" — " + ", ".join(notes))
     finally:
         rnd.close()
-    sheet = out_dir / "Preview - all variants.jpg"
+    sheet = out_dir / "Preview - all covers.jpg"
     render.contact_sheet(pngs, sheet)
-    (out_dir / "summary.json").write_text(json.dumps({"idea": idea, "style": style, "ai": groq_ai.describe(), "variants": report},
+    (out_dir / "summary.json").write_text(json.dumps({"idea": idea, "format": "reel 9:16", "ai": groq_ai.describe(), "covers": report},
                                                      indent=2, ensure_ascii=False))
     saved_to = str(out_dir)
     if d:
@@ -198,8 +212,6 @@ def main():
     ap.add_argument("--local", default="", help="local project folder instead of Drive")
     ap.add_argument("--idea", default=os.environ.get("INPUT_IDEA", ""))
     ap.add_argument("--headline", default=os.environ.get("INPUT_HEADLINE", ""))
-    ap.add_argument("--variants", type=int, default=int(os.environ.get("INPUT_VARIANTS") or 4))
-    ap.add_argument("--style", default=os.environ.get("INPUT_STYLE", "match-reference"))
     ap.add_argument("--out", default="")
     ap.add_argument("--from-event", action="store_true", help="read the brief from the GitHub workflow_dispatch event")
     a = ap.parse_args()
@@ -209,22 +221,19 @@ def main():
         RELAY = Relay(ev.get("progress_channel"))
         RELAY.log("Cloud agent started")
         a.drive_link, a.idea, a.headline = ev.get("drive_link", ""), ev.get("idea", ""), ev.get("headline", "")
-        a.variants, a.style = int(ev.get("variants") or 4), ev.get("style") or "match-reference"
         if not re.match(r"^https://drive\.google\.com/", a.drive_link.strip()):
             raise ValueError("drive_link must be a Google Drive folder link")
-        if not 1 <= a.variants <= 4:
-            raise ValueError("variants must be 1-4")
     res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
-                    "variants": a.variants, "style": a.style, "out": a.out}, log=RELAY.log, step=RELAY.step)
+                    "out": a.out}, log=RELAY.log, step=RELAY.step)
     RELAY.done(saved_to=res["saved_to"], folder=res["folder_name"],
                variants=[{"v": r["variant"], "headline": r["headline"], "readable": r["readable_small"],
-                          "px": r["small_size_px"]} for r in res["report"]])
+                          "crop": r["in_grid_crop"], "px": r["small_size_px"]} for r in res["report"]])
     write_summary([
-        "### Thumbnail run ✓",
-        f"- Variants: {len(res['pngs'])} · Emphasis: {a.style} · AI: {groq_ai.describe()}",
+        "### Reel covers ✓",
+        f"- Covers: {len(res['pngs'])} (money, hype, curiosity, authority) · AI: {groq_ai.describe()}",
         f"- Saved to: `{res['saved_to']}`",
         "",
-        "| Variant | Headline | Font | Readable at 168px |",
+        "| Angle | Headline | Font | Readable small |",
         "|---|---|---|---|",
         *[f"| {r['variant']} | {r['headline']} | {r['font_px']}px | {'✓' if r['readable_small'] else '⚠'} |" for r in res["report"]],
     ])

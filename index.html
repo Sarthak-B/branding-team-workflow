@@ -124,7 +124,7 @@ main{overflow-y:auto;overflow-x:hidden;position:relative}
 .where{font-family:var(--mono);font-size:11px;color:var(--muted);margin:-6px 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .where b{color:var(--neon);font-weight:500}
 .where button{background:none;border:0;color:var(--cy);cursor:pointer;font:inherit;text-decoration:underline}
-.real-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.real-thumb img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
 .wrap{padding:30px 34px 60px}
 
 /* =============== HUD PANELS =============== */
@@ -325,18 +325,22 @@ input[type=range]{accent-color:var(--neon);width:100%}
 .empty h4{font-family:var(--display);color:var(--text);font-size:19px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 
 /* thumbnails */
-.thumb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.thumb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .thumb-card{border:1px solid var(--line-2);overflow:hidden;background:rgba(2,2,8,.8);animation:pop .7s var(--ease) both;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}
 .thumb-card:hover{transform:translateY(-4px);border-color:var(--neon);box-shadow:0 0 30px -8px var(--neon)}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
-.thumb{aspect-ratio:16/9;position:relative;overflow:hidden}
+.thumb{aspect-ratio:9/16;position:relative;overflow:hidden}
 .thumb .bgfx{position:absolute;inset:0}
 .thumb .person{position:absolute;bottom:0;width:44%;height:92%}
 .thumb .hl{position:absolute;font-family:var(--display);font-weight:700;text-transform:uppercase;line-height:.92;text-shadow:0 4px 18px rgba(0,0,0,.5)}
 .thumb .hl mark{background:none;color:var(--hlc,#ffd23d)}
 .thumb .badge{position:absolute;top:8%;font-size:10px;font-weight:700;padding:4px 8px;letter-spacing:.06em;font-family:var(--mono)}
 .thumb .demo-flag{position:absolute;bottom:8px;right:8px;font-family:var(--mono);font-size:9.5px;background:rgba(0,0,0,.6);padding:3px 7px;color:#ddd}
-.thumb-meta{display:flex;align-items:center;justify-content:space-between;padding:11px 13px}
+.thumb-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:10px 10px 12px}
+.thumb-meta small{line-height:1.35;margin-top:2px}
+.angles{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 16px}
+.angles span{font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid var(--line-2);color:var(--muted)}
+.angles span b{color:var(--c);font-weight:500}
 .thumb-meta b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:13.5px}
 .thumb-meta small{color:var(--muted);font-size:11.5px;display:block}
 .mini-btns{display:flex;gap:6px}
@@ -428,7 +432,7 @@ main::-webkit-scrollbar-track{background:transparent}
   .hero{padding:28px 22px}
   .hero-grid{grid-template-columns:1fr;gap:26px}
   .emblem{order:-1;width:150px;margin:18px 0 0 18px}
-  .thumb-grid{grid-template-columns:1fr}
+  .thumb-grid{grid-template-columns:repeat(2,1fr)}
   .shot{grid-template-columns:1fr;gap:8px}
   .runs .hide-s{display:none}
   .folders,.row2{grid-template-columns:1fr}
@@ -582,7 +586,7 @@ main::-webkit-scrollbar-track{background:transparent}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Thumbnails"><em>Thumbnails</em></div>
-          <div class="sub">Make YouTube thumbnails that copy the layout of your Pinterest references, using SB photos.</div>
+          <div class="sub">Drop the Drive link and get 4 reel covers that copy your Pinterest references' layout with SB, one for each angle.</div>
         </div>
       </div>
       <div class="split">
@@ -600,30 +604,14 @@ main::-webkit-scrollbar-track{background:transparent}
             <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#39ff6a" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>SB Reference</b>photos + brand kit</div></div>
           </div>
           <div class="field">
-            <label>Video idea / context</label>
-            <textarea id="tIdea" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel — beginner-friendly breakdown"></textarea>
+            <label>What's the reel about? <em>optional — helps the headlines</em></label>
+            <textarea id="tIdea" style="min-height:72px" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel"></textarea>
           </div>
-          <div class="field">
-            <label>Headline <em>optional — AI writes them if empty</em></label>
-            <input class="input" id="tHeadline" placeholder="e.g. ₹1 LAKH WITH 1 FUNNEL">
-          </div>
-          <div class="field">
-            <label>Variants</label>
-            <div class="seg" data-seg="variants"><div class="seg-pill"></div>
-              <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Emphasis</label>
-            <div class="chips" data-chips="tStyle">
-              <button class="ch on" data-v="match-reference">Match reference</button>
-              <button class="ch" data-v="high-contrast">High contrast</button>
-              <button class="ch" data-v="money-proof">Money proof</button>
-              <button class="ch" data-v="curiosity">Curiosity gap</button>
-            </div>
-          </div>
+          <div class="field" style="margin-bottom:8px"><label>You get 4 reel covers (9:16)</label></div>
+          <div class="angles"><span style="--c:#22e07a"><b>01</b> Money</span><span style="--c:#ffe600"><b>02</b> Hype</span><span style="--c:#ff3b3b"><b>03</b> Curiosity</span><span style="--c:var(--cy)"><b>04</b> Authority</span></div>
+          <div class="field local-only" id="tModelRow"><label>AI model <em>local run</em></label><select id="tModel"></select></div>
           <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
-          <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate thumbnails</span></button>
+          <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate 4 reel covers</span></button>
         </div>
 
         <div class="panel m rise">
@@ -632,7 +620,7 @@ main::-webkit-scrollbar-track{background:transparent}
           <div class="console" id="tLog"><span class="hi">$</span> waiting for a brief…</div>
           <div id="tOut">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
-              <h4>Your thumbnails will show here</h4>Paste the Drive link, add the idea and hit generate.</div>
+              <h4>Your 4 reel covers will show here</h4>Paste the Drive link and hit generate.</div>
           </div>
         </div>
       </div>
@@ -821,6 +809,7 @@ main::-webkit-scrollbar-track{background:transparent}
     <p>Runs on your Mac with <b>Claude Code</b> (<code>claude -p</code>) or <b>Codex</b> (<code>codex exec</code>), using the plans you're signed in with. Start the runner by double-clicking <code>local-runner/start-mac.command</code> in the repo, then paste the pairing token it shows. Results appear right here and save next to your project folder.</p>
     <div class="field"><label>AI</label>
       <div class="seg" data-seg="provider"><div class="seg-pill"></div><button data-v="claude">Claude Code</button><button data-v="codex">Codex</button></div></div>
+    <div class="field"><label>Model</label><select id="cModel"></select></div>
     <div class="row2">
       <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
       <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="from the runner window"></div>
@@ -1041,10 +1030,17 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
    Settings / live mode
    ========================================================= */
 let cfg = Object.assign({mode:'demo', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
-  runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude'}, store.get('fsa_cfg', {}));
+  runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus'}, store.get('fsa_cfg', {}));
 if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; if (!cfg.mode) cfg.mode = 'demo'; store.set('fsa_cfg', cfg); }
 const AI_NAME = {claude:'Claude Code', codex:'Codex'};
-const aiName = () => AI_NAME[cfg.provider] || 'Claude Code';
+const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest']], codex: [['','Codex — default model']]};
+const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', '':'default'};
+const aiName = () => cfg.provider === 'codex' ? 'Codex' : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus');
+function fillModels(sel, provider, value){
+  const list = MODELS[provider] || MODELS.claude;
+  sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+  sel.value = list.some(([v]) => v === value) ? value : list[0][0];
+}
 const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
 let localOnline = null;
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
@@ -1064,6 +1060,8 @@ function renderMode(){
   $('#tSrcLabel').textContent = cfg.mode === 'local' ? 'Project folder on this computer (or Drive link)' : 'Google Drive project link';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
   setSeg('runMode', cfg.mode);
+  $('#tModelRow').style.display = cfg.mode === 'local' ? '' : 'none';
+  fillModels($('#tModel'), cfg.provider, cfg.model);
 }
 const runnerBase = () => (cfg.runnerUrl || 'http://127.0.0.1:8787').replace(/\/+$/,'');
 async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
@@ -1078,10 +1076,12 @@ renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && docum
 function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
   $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = '';
-  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); markBlocks(cfg.mode);
+  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
 function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
+$('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
+$('#tModel').addEventListener('change', e => { cfg.model = e.target.value; store.set('fsa_cfg', cfg); renderMode(); toast(`Local run will use ${aiName()}.`, 'ok'); });
 function openDrawer(fromHistory){
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
   requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
@@ -1106,7 +1106,7 @@ $('#testRunner').onclick = async () => {
 $('#saveSettings').onclick = () => {
   const mode = segVal('setMode');
   const next = Object.assign({}, cfg, {mode, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
-    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider')});
+    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
   if (mode === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
   cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
@@ -1127,7 +1127,7 @@ $('#runMode').addEventListener('click', e => {
 const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
 async function runLocalJob(kind, body, pipeEl, log, statusEl){
   let r;
-  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider})}); }
+  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || ''})}); }
   catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
@@ -1139,7 +1139,7 @@ async function runLocalJob(kind, body, pipeEl, log, statusEl){
     let st;
     try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
     catch(e){ if (++misses > 8) throw new Error('Lost contact with the local runner.'); continue; }
-    (st.log || []).forEach(l => log(esc(l).replace(/✓/g,'<span class="ok">✓</span>')));
+    (st.log || []).forEach(l => log(prettyLine(l)));
     since = st.log_total ?? since;
     if (st.step !== lastStep){
       steps.forEach((x,i) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', i < st.step); x.classList.toggle('run', i === st.step && st.status === 'running'); });
@@ -1228,58 +1228,48 @@ function resetPipe(el){ [...el.children].forEach(s => s.classList.remove('run','
 /* =========================================================
    02 THUMBNAIL FORGE
    ========================================================= */
-buildPipe($('#tPipe'), ['Read Drive folders','Rank Pinterest refs','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose HTML','Render PNGs']);
+buildPipe($('#tPipe'), ['Read folders','Rank references','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose covers','Render PNGs']);
 const tLogEl = $('#tLog');
 const tLog = html => { tLogEl.innerHTML += `<br>${html}`; tLogEl.scrollTop = tLogEl.scrollHeight; };
-function headlinesFrom(idea, given){
-  if (given) return [given, given, given, given].map(esc);
-  const money = (idea.match(/₹\s?[\d,.]+\s?(lakh|k|cr|crore)?/i) || [''])[0].toUpperCase();
-  const pref = (idea.match(/\b(funnels?|webinars?|ads|leads|business|clients?|sales|course|coaching|ai)\b/gi) || []);
-  const words = [...new Set(pref.map(w => w.toUpperCase()))];
-  const k = esc(words[0] || 'FUNNEL'), m = esc(money);
-  return [
-    m ? `${m} WITH <mark>1 ${k}</mark>` : `MY <mark>${k}</mark> SYSTEM`,
-    `STOP DOING <mark>THIS</mark>`,
-    m ? `<mark>${m}</mark> IN 30 DAYS?` : `${k} = <mark>MONEY</mark>`,
-    `NOBODY TELLS YOU <mark>THIS</mark>`
-  ];
-}
-const palettes = [
-  {bg:'radial-gradient(circle at 75% 40%,#2fcc4f 0%,#0b5a2a 45%,#020a06 100%)', hl:'#f4ff3a', badge:'#2fcc4f'},
-  {bg:'linear-gradient(135deg,#0d0630 0%,#4a0d6b 55%,#ff2bd6 130%)', hl:'#39ff6a', badge:'#ff2bd6'},
-  {bg:'radial-gradient(circle at 30% 60%,#ffe24a 0%,#ff8a1d 40%,#c72b2b 100%)', hl:'#ffffff', badge:'#111'},
-  {bg:'linear-gradient(160deg,#020205 0%,#101028 60%,#00e5ff 150%)', hl:'#ff2bd6', badge:'#00e5ff'}
+const ANGLES = [
+  {key:'money', label:'Money', c:'#22e07a', bg:'radial-gradient(circle at 50% 70%,#2fcc4f 0%,#0b5a2a 45%,#020a06 100%)', hl:(m)=>`${m || '₹1 LAKH'} WITH <mark>1 FUNNEL</mark>`},
+  {key:'hype', label:'Hype', c:'#ffe600', bg:'linear-gradient(170deg,#0d0630 0%,#4a0d6b 60%,#ff2bd6 140%)', hl:()=>`THIS CHANGES <mark>EVERYTHING</mark>`},
+  {key:'curiosity', label:'Curiosity', c:'#ff3b3b', bg:'radial-gradient(circle at 50% 75%,#ff8a1d 0%,#a8231f 50%,#1a0505 100%)', hl:()=>`NOBODY TELLS YOU <mark>THIS</mark>`},
+  {key:'authority', label:'Authority', c:'#00e5ff', bg:'linear-gradient(175deg,#020205 0%,#101028 60%,#00e5ff 160%)', hl:()=>`WHAT I TEACH <mark>MY STUDENTS</mark>`},
 ];
-const layouts = ['Face left · text right','Face right · text left','Face left · stacked text','Face right · bold strip'];
+const ANGLE_C = Object.fromEntries(ANGLES.map(a => [a.label, a.c]));
 function personSVG(color, i){
   return `<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%"><defs><linearGradient id="pg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".9"/></linearGradient></defs>
   <circle cx="100" cy="78" r="46" fill="url(#pg${i})"/><path d="M20 260c0-70 36-112 80-112s80 42 80 112z" fill="url(#pg${i})"/></svg>`;
 }
-function thumbHTML(i, hl){
-  const p = palettes[i % 4], faceLeft = i % 2 === 0;
+function coverHTML(i, idea){
+  const a = ANGLES[i], money = esc(((idea || '').match(/₹\s?[\d,.]+\s?(lakh|k|cr|crore)?/i) || [''])[0].toUpperCase());
   return `<div class="thumb" style="container-type:inline-size">
-    <div class="bgfx" style="background:${p.bg}"></div>
-    <div class="person" style="${faceLeft ? 'left:2%' : 'right:2%'}">${personSVG(p.badge, i)}</div>
-    <div class="badge" style="${faceLeft?'right:5%':'left:5%'};background:${p.badge};color:#fff">FLEXIFUNNELS</div>
-    <div class="hl" style="${faceLeft ? 'right:5%;text-align:right' : 'left:5%;text-align:left'};top:28%;width:52%;font-size:${i === 2 ? '9.5cqw' : '8.4cqw'};--hlc:${p.hl}">${hl}</div>
-    <div class="demo-flag">demo preview</div>
+    <div class="bgfx" style="background:${a.bg}"></div>
+    <div class="person" style="left:12%;width:76%;height:54%">${personSVG(a.c, i)}</div>
+    <div class="badge" style="left:7%;top:4%;background:#2fcc4f;color:#fff">FLEXIFUNNELS</div>
+    <div class="hl" style="left:7%;top:14%;width:86%;font-size:15cqw;--hlc:${a.c}">${a.hl(money)}</div>
+    <div class="demo-flag">demo</div>
   </div>`;
 }
-async function localThumb(source, idea, headline, variants, style){
-  $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on this computer…</h4>${aiName()} is reading the references. Usually 1–3 minutes.</div>`;
-  const res = await runLocalJob('thumbnail', {source, idea, headline, variants, style}, $('#tPipe'), tLog, $('#tStatus'));
+function coverMeta(label, headline, notes, extra = ''){
+  return `<div class="thumb-meta"><div><b style="color:${ANGLE_C[label] || 'var(--neon)'}">${esc(label)}</b><small>${esc(headline || '')}${notes ? ' · ' + notes : ''}</small></div>${extra}</div>`;
+}
+async function localThumb(source, idea){
+  $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="1"/><path d="m18 16-4-4-6 6"/></svg></div><h4>Generating on this computer…</h4>${aiName()} is reading the references. Usually 2–5 minutes.</div>`;
+  const res = await runLocalJob('thumbnail', {source, idea}, $('#tPipe'), tLog, $('#tStatus'));
   const r = res.result, imgs = r.images.filter(i => /\.png$/i.test(i.name));
   $('#tOut').innerHTML = `<div class="toolbar">
-      <span class="mono" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved: ${esc(r.saved_to)}</span>
+      <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved: ${esc(r.saved_to)}</span>
       <button class="small-btn" id="tReveal">Open folder</button></div>
-    <div class="thumb-grid">${imgs.map((im,i) => { const rep = r.report[i] || {}; const u = fileUrl(res.job, im.id); return `
-      <div class="thumb-card real-thumb" style="animation-delay:${i*0.1}s"><img src="${u}" alt="${esc(rep.headline || im.name)}">
-        <div class="thumb-meta"><div><b>Variant ${esc(rep.variant || String.fromCharCode(65+i))}</b><small>${esc(rep.headline || '')}${rep.readable_small === false ? ' · ⚠ small text' : ''}</small></div>
-          <div class="mini-btns"><a class="icon-btn" title="Open full size" aria-label="Open full size" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></a></div></div></div>`; }).join('')}</div>`;
+    <div class="thumb-grid">${imgs.map((im,i) => { const rep = r.report[i] || {}; const u = fileUrl(res.job, im.id);
+      const notes = [rep.readable_small === false ? '⚠ small text' : '', rep.in_grid_crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
+      return `<div class="thumb-card real-thumb" style="animation-delay:${i*0.08}s"><img src="${u}" alt="${esc(rep.headline || im.name)}">
+        ${coverMeta(rep.variant || ANGLES[i].label, rep.headline, notes, `<a class="icon-btn" title="Open full size" aria-label="Open full size" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></a>`)}</div>`; }).join('')}</div>`;
   $('#tReveal').onclick = () => runner('/reveal', {method:'POST', body: JSON.stringify({job: res.job})}).catch(() => toast('Could not open the folder.', 'err'));
   $('#tStatus').textContent = 'DONE';
-  record('thumbnail', idea, 'success', imgs.length);
-  toast(`${imgs.length} thumbnails ready.`, 'ok');
+  record('thumbnail', idea || 'Reel covers', 'success', imgs.length);
+  toast(`${imgs.length} reel covers ready.`, 'ok');
 }
 /* Live progress from the cloud agent: it publishes to a one-off random channel on the ntfy.sh relay */
 function newChannel(){ const a = new Uint8Array(18); crypto.getRandomValues(a); return 'ffs' + [...a].map(b => (b % 36).toString(36)).join(''); }
@@ -1298,7 +1288,7 @@ function prettyLine(l){
   h = h.replace(/^(.*?)(Headlines:)(.*)$/, '$1<span class="hi">$2</span><b style="color:#fff">$3</b>');
   return h.replace(/✓/g, '<span class="ok">✓</span>').replace(/⚠/g, '<span class="warn">⚠</span>');
 }
-async function cloudThumb(drive, idea, headline, variants, style){
+async function cloudThumb(drive, idea){
   const chan = newChannel(), steps = [...$('#tPipe').children];
   let result = null, agentLive = false, lastMachine = '';
   const setStep = i => steps.forEach((x,k) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', k < i); x.classList.toggle('run', k === i); });
@@ -1311,7 +1301,7 @@ async function cloudThumb(drive, idea, headline, variants, style){
   $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating in the cloud…</h4>Usually 2–4 minutes. Watch the agent's analysis above as it works.</div>`;
   let run = null;
   try{
-    run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style, progress_channel: chan}, tLog, $('#tStatus'), {
+    run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, progress_channel: chan}, tLog, $('#tStatus'), {
       onJobStep: name => { if (agentLive) return; const f = MACHINE_STEP(name); if (f && f !== lastMachine){ lastMachine = f; tLog(`<span class="cy">↳</span> ${f}`); } }
     });
     for (let i = 0; i < 8 && !result; i++) await sleep(500);   // let the last live events arrive
@@ -1320,56 +1310,48 @@ async function cloudThumb(drive, idea, headline, variants, style){
   if (ok) steps.forEach(x => { x.classList.remove('run'); x.classList.add('done'); });
   const vs = (result && result.variants) || [];
   const list = vs.length ? `<div style="text-align:left;max-width:520px;margin:16px auto 0;font-size:13px;line-height:1.9">${vs.map(v =>
-      `<div><b style="color:var(--neon);font-family:var(--mono)">${esc(v.v)}</b> &nbsp;${esc(v.headline)} <span style="color:${v.readable ? 'var(--neon)' : 'var(--acid)'}">· ${v.readable ? '✓ readable on phones' : '⚠ small on phones'}</span></div>`).join('')}</div>` : '';
+      `<div><b style="color:${ANGLE_C[v.v] || 'var(--neon)'};font-family:var(--mono)">${esc(v.v)}</b> &nbsp;${esc(v.headline)} <span style="color:${v.readable ? 'var(--neon)' : 'var(--acid)'}">· ${v.readable ? '✓ readable on phones' : '⚠ small on phones'}</span>${v.crop === false ? ' <span style="color:var(--acid)">· ⚠ may be cut in grid</span>' : ''}</div>`).join('')}</div>` : '';
   const reason = result && result.t === 'error' ? result.msg : run ? `The cloud run stopped (${run.conclusion || 'unknown'}). Try again in a minute.` : "The run didn't start. Check Settings → Cloud run.";
   $('#tOut').innerHTML = ok
-    ? `<div class="empty"><div class="orb">${ICON_OK}</div><h4>${vs.length || variants} thumbnail${(vs.length || variants) > 1 ? 's' : ''} ready</h4>Saved in your Drive project → <b>Output</b> → <b>${esc((result && result.folder) || 'newest folder')}</b>, with a preview sheet.${list}<br>
+    ? `<div class="empty"><div class="orb">${ICON_OK}</div><h4>${vs.length || 4} reel covers ready</h4>Saved in your Drive project → <b>Output</b> → <b>${esc((result && result.folder) || 'newest folder')}</b>, with a preview sheet.${list}<br>
         <a class="btn" href="${esc(drive)}" target="_blank" rel="noopener"><span class="lbl">Open Drive project</span></a></div>`
     : `<div class="empty"><div class="orb" style="filter:hue-rotate(200deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div><h4>Run didn't finish</h4>${esc(reason)}</div>`;
-  record('thumbnail', idea, ok ? 'success' : (run ? run.conclusion : 'unknown'), ok ? (vs.length || variants) : 0);
-  if (ok) toast('Thumbnails saved to Drive → Output.', 'ok');
+  record('thumbnail', idea || 'Reel covers', ok ? 'success' : (run ? run.conclusion : 'unknown'), ok ? (vs.length || 4) : 0);
+  if (ok) toast('Reel covers saved to Drive → Output.', 'ok');
 }
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
 $('#tGo').addEventListener('click', async () => {
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
   if (cfg.mode === 'local' ? drive.length < 2 : !/drive\.google\.com/.test(drive)) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
-  if (idea.length < 8) { toast('Add a bit more context about the video.', 'err'); $('#tIdea').focus(); return; }
-  const variants = +segVal('variants'), style = chipVal('tStyle'), headline = $('#tHeadline').value.trim();
   const btn = $('#tGo'); busy(btn, true); resetPipe($('#tPipe'));
-  tLogEl.innerHTML = `<span class="hi">$</span> run thumbnail --variants ${variants} --emphasis ${style}`;
+  tLogEl.innerHTML = `<span class="hi">$</span> make 4 reel covers · money · hype · curiosity · authority${cfg.mode === 'local' ? ' · ' + esc(aiName()) : ''}`;
   $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
   try{
     if (cfg.mode === 'local'){
-      await localThumb(drive, idea, headline, variants, style);
+      await localThumb(drive, idea);
     } else if (cfg.mode === 'cloud'){
-      await cloudThumb(drive, idea, headline, variants, style);
+      await cloudThumb(drive, idea);
     } else {
       const logs = [
-        '↳ found <span class="hi">Pinterest Research</span> (12 images) + <span class="hi">SB Reference</span> (18 images)',
-        '↳ vision model ranked refs · top pick: <span class="hi">ref 07</span> (score 0.91)',
-        '↳ layout json: face=left 42% · headline=right 2 lines · bg=radial glow',
-        '↳ matched pose: <span class="hi">SB pointing, photo 03</span>',
-        '↳ cutout done · edge feather 2px',
-        '↳ headlines drafted in FlexiFunnels tone',
-        `↳ composed ${variants} HTML variants with brand colors + logo`,
-        '↳ playwright: 1280×720 PNG + 168px readability check <span class="ok">✓</span>'
+        '↳ found 6 Pinterest references and 12 SB photos, plus the logo',
+        '↳ best references for this idea: #2, #5, #1, #4',
+        '↳ reference #2: person at the bottom, pointing up; 2-line headline at the top',
+        '↳ matched SB photos: Money → photo 3, Hype → photo 7, Curiosity → photo 1, Authority → photo 9',
+        '↳ SB cut out from 4 photos',
+        '↳ headlines written for money, hype, curiosity and authority',
+        '↳ composed 4 covers with brand colours and logo',
+        '↳ rendered 1080×1920 covers <span class="ok">✓</span> readable in the profile grid'
       ];
       await animatePipe($('#tPipe'), [650,850,750,650,750,650,650,950], i => tLog(logs[i]));
-      const hls = headlinesFrom(idea, headline);
-      $('#tOut').innerHTML = `<div class="thumb-grid">${Array.from({length:variants},(_,i)=>`
-        <div class="thumb-card" style="animation-delay:${i*0.1}s">${thumbHTML(i, hls[i])}
-          <div class="thumb-meta"><div><b>Variant ${String.fromCharCode(65+i)}</b><small>${layouts[i]}</small></div>
-            <div class="mini-btns">
-              <button class="icon-btn" title="Pick this one" aria-label="Pick variant" onclick="toast('Variant ${String.fromCharCode(65+i)} marked as the pick.','ok')">${ICON_OK}</button>
-              <button class="icon-btn" title="Download" aria-label="Download" onclick="toast('Demo preview — in live mode the PNG is in Drive / Output.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
-            </div></div></div>`).join('')}</div>`;
-      tLog('<span class="ok">✓ done · demo previews use placeholders, live runs use the real SB cutout</span>');
+      $('#tOut').innerHTML = `<div class="thumb-grid">${ANGLES.map((a,i)=>`
+        <div class="thumb-card" style="animation-delay:${i*0.08}s">${coverHTML(i, idea)}${coverMeta(a.label, 'demo preview', '')}</div>`).join('')}</div>`;
+      tLog('<span class="ok">✓ done · demo previews use placeholders; Cloud and Local runs use real SB photos</span>');
       $('#tStatus').textContent = 'DONE';
-      record('thumbnail', idea, 'success', variants);
+      record('thumbnail', idea || 'Reel covers', 'success', 4);
     }
   }catch(err){
     tLog(`<span class="warn">✗ ${esc(err.message)}</span>`); $('#tStatus').textContent = 'FAILED'; toast(esc(err.message), 'err');
-    record('thumbnail', idea, 'failure', 0);
+    record('thumbnail', idea || 'Reel covers', 'failure', 0);
   }
   busy(btn, false);
 });

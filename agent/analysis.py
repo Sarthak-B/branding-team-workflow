@@ -74,7 +74,7 @@ def rank_references(frames: list, idea: str) -> list[int]:
 
 
 # ------------------------------------------------------------------ layout
-LAYOUT_PROMPT = """You are a thumbnail designer measuring a YouTube thumbnail (1280x720) so it can be rebuilt exactly.
+LAYOUT_PROMPT = """You are a designer measuring a thumbnail / reel cover so it can be rebuilt exactly with a different presenter and headline.
 Give every box as fractions of the full image: x,y = top-left corner, w,h = size, all between 0 and 1.
 
 Reply JSON only, with this shape:
@@ -100,11 +100,19 @@ Rules: headline_box covers ONLY the main headline words. text_bg_color is the co
 
 
 def default_layout(subject: dict | None, pal: list[dict]) -> dict:
-    subj = subject or {"x": 0.02, "y": 0.08, "w": 0.42, "h": 0.92, "touches_bottom": True}
-    on_left = subj["x"] + subj["w"] / 2 < 0.5
-    hb = ({"x": subj["x"] + subj["w"] + 0.03, "y": 0.16, "w": 0.0, "h": 0.6} if on_left
-          else {"x": 0.05, "y": 0.16, "w": 0.0, "h": 0.6})
-    hb["w"] = max(0.3, (0.96 - hb["x"]) if on_left else (subj["x"] - 0.08))
+    vertical = imaging.H > imaging.W
+    if vertical:  # reel cover: headline up top, presenter in the lower half
+        subj = subject or {"x": 0.1, "y": 0.42, "w": 0.8, "h": 0.58, "touches_bottom": True}
+        top_free = subj["y"] - 0.04
+        hb = ({"x": 0.06, "y": 0.13, "w": 0.88, "h": max(0.18, min(0.3, top_free - 0.11))} if top_free > 0.25
+              else {"x": 0.06, "y": 0.13, "w": 0.88, "h": 0.22})
+        on_left = True
+    else:
+        subj = subject or {"x": 0.02, "y": 0.08, "w": 0.42, "h": 0.92, "touches_bottom": True}
+        on_left = subj["x"] + subj["w"] / 2 < 0.5
+        hb = ({"x": subj["x"] + subj["w"] + 0.03, "y": 0.16, "w": 0.0, "h": 0.6} if on_left
+              else {"x": 0.05, "y": 0.16, "w": 0.0, "h": 0.6})
+        hb["w"] = max(0.3, (0.96 - hb["x"]) if on_left else (subj["x"] - 0.08))
     colors = [p["hex"] for p in pal[:3]] or ["#141414", "#3a1c71"]
     return {
         "headline_box": hb, "text_align": "left", "lines": 2, "text_case": "upper",
@@ -183,13 +191,19 @@ def extract_layout(frame, idea: str) -> dict:
 
     # Keep the headline off the face: if they overlap a lot, move the text into the larger free side.
     if lay["subject"]["present"] and _overlap(lay["headline_box"], lay["subject"]) > 0.35:
-        s = lay["subject"]
-        left_free, right_free = s["x"] - 0.04, 0.96 - (s["x"] + s["w"])
-        hb = lay["headline_box"]
-        if right_free >= left_free and right_free > 0.22:
-            hb.update(x=s["x"] + s["w"] + 0.02, w=right_free - 0.02)
-        elif left_free > 0.22:
-            hb.update(x=0.04, w=left_free - 0.02)
+        s, hb = lay["subject"], lay["headline_box"]
+        if imaging.H > imaging.W:  # reel: move the text into the larger free band above or below the person
+            above, below = s["y"] - 0.04, 0.96 - (s["y"] + s["h"])
+            if above >= below and above > 0.12:
+                hb.update(y=max(0.11, s["y"] - min(above, 0.3)), h=min(above, 0.3) - 0.01)
+            elif below > 0.12:
+                hb.update(y=s["y"] + s["h"] + 0.01, h=min(below, 0.3) - 0.01)
+        else:
+            left_free, right_free = s["x"] - 0.04, 0.96 - (s["x"] + s["w"])
+            if right_free >= left_free and right_free > 0.22:
+                hb.update(x=s["x"] + s["w"] + 0.02, w=right_free - 0.02)
+            elif left_free > 0.22:
+                hb.update(x=0.04, w=left_free - 0.02)
     lay["palette"] = pal
     lay["headline_luma"] = imaging.region_luma(frame, lay["headline_box"])
     return lay
@@ -295,3 +309,43 @@ def write_headlines(idea: str, n: int, style: str, given: str, layouts: list[dic
     except Exception as e:
         LOG(f"  headline writing failed ({type(e).__name__}); using fallback headlines")
         return _fallback_headlines(idea, n)
+
+
+# ------------------------------------------------------------------ angle headlines (reels)
+def _fallback_angle(idea: str, angle: str) -> dict:
+    money = re.search(r"₹\s?[\d,.]+\s?(lakh|k|cr|crore)?", idea, re.I)
+    m = money.group(0).upper() if money else "₹1 LAKH"
+    return {
+        "money": {"text": f"{m} WITH 1 FUNNEL", "highlight": m},
+        "hype": {"text": "THIS CHANGES EVERYTHING", "highlight": "EVERYTHING"},
+        "curiosity": {"text": "NOBODY TELLS YOU THIS", "highlight": "THIS"},
+        "authority": {"text": "WHAT I TEACH MY STUDENTS", "highlight": "MY STUDENTS"},
+    }[angle]
+
+
+def write_angle_headlines(idea: str, angles: list[str], briefs: dict, layouts: list[dict]) -> list[dict]:
+    """One headline per angle (money, hype, curiosity, authority) for reel covers."""
+    if not groq_ai.available():
+        return [{**_fallback_angle(idea, a), "angle": a} for a in angles]
+    spec = "\n".join(f'- "{a}": {briefs[a]}; fits {l["lines"]} line(s)' for a, l in zip(angles, layouts))
+    prompt = (
+        "Write Instagram Reel / YouTube Shorts cover headlines for FlexiFunnels (Indian funnel and website builder; "
+        "presenter SB teaches coaches, creators and small businesses to sell online). Simple English an Indian audience "
+        "reads instantly, ₹ for money, no false promises.\n"
+        f"Reel topic: \"{idea or 'a FlexiFunnels reel about selling online with funnels'}\"\n"
+        f"Write ONE headline per angle, 2-5 words each, all clearly different:\n{spec}\n"
+        "For each, pick 1-2 consecutive words to highlight in colour.\n"
+        'Reply JSON only: {"headlines":[{"angle":"money","text":"₹1 LAKH WITH 1 FUNNEL","highlight":"₹1 LAKH"}]}'
+    )
+    try:
+        res = groq_ai.chat_json(prompt, temperature=0.8)
+        got = {}
+        for h in res.get("headlines", []):
+            a = str(h.get("angle", "")).lower().strip()
+            t = re.sub(r"\s+", " ", str(h.get("text", ""))).strip().strip('"')
+            if a in angles and 1 <= len(t.split()) <= 7:
+                got[a] = {"text": t, "highlight": str(h.get("highlight", "")).strip(), "angle": a}
+        return [got.get(a) or {**_fallback_angle(idea, a), "angle": a} for a in angles]
+    except Exception as e:
+        LOG(f"AI headline writing failed ({type(e).__name__}); using fallback headlines")
+        return [{**_fallback_angle(idea, a), "angle": a} for a in angles]

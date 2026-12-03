@@ -40,7 +40,8 @@ def available() -> bool:
 def describe() -> str:
     p = provider()
     if p in ("claude", "codex"):
-        return f"{p} (local CLI)"
+        model = os.environ.get("CLAUDE_MODEL" if p == "claude" else "CODEX_MODEL") or "default model"
+        return f"{'Claude Code' if p == 'claude' else 'Codex'} · {model} (this computer)"
     return f"groq ({vision_model()})" if available() else "OFF — using measured fallbacks only"
 
 
