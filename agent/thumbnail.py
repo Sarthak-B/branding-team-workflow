@@ -1,7 +1,8 @@
-"""Thumbnail agent entry point.
+"""Thumbnail agent. One pipeline, two ways to run it:
 
-GitHub Actions:  python -m agent.thumbnail            (reads INPUT_* env vars set by thumbnail.yml)
-Local test:      python -m agent.thumbnail --local ./sample-project --idea "..." --variants 2
+Cloud run (GitHub Actions, Groq):   python -m agent.thumbnail            (reads INPUT_* env vars)
+Local run (this computer):          started by agent.local_server, AI_PROVIDER=claude|codex
+Local test:                         python -m agent.thumbnail --local ./project --idea "..." --variants 2
 """
 from __future__ import annotations
 
@@ -19,18 +20,12 @@ from PIL import Image
 
 from . import analysis, drive, groq_ai, imaging, render
 
-T0 = time.time()
-
-
-def log(msg: str):
-    print(f"[{time.time() - T0:6.1f}s] {msg}", flush=True)
-
-
-analysis.LOG = log
+STEPS = ["Read folders", "Rank references", "Extract layout", "Match SB pose",
+         "Cut out SB", "Write headlines", "Compose HTML", "Render PNGs"]
 
 
 def slug(s: str, n: int = 40) -> str:
-    s = re.sub(r"[^A-Za-z0-9₹ ]+", "", s).strip()
+    s = re.sub(r"[^A-Za-z0-9₹ ]+", " ", s).strip()
     return re.sub(r"\s+", " ", s)[:n].strip() or "thumbnail"
 
 
@@ -54,6 +49,133 @@ def brand_kit(pf: drive.ProjectFiles) -> dict:
     return kit
 
 
+def generate(opts: dict, log=print, step=lambda i: None) -> dict:
+    """opts: source ('https://drive…' link or a local folder path), idea, headline, variants, style, out (optional).
+    Returns {'pngs': [...], 'preview': path, 'report': [...], 'folder_name': str, 'saved_to': str}."""
+    t0 = time.time()
+    say = lambda m: log(f"[{time.time() - t0:5.1f}s] {m}")
+    analysis.LOG = say
+    n = max(1, min(4, int(opts.get("variants") or 4)))
+    idea, style, given = (opts.get("idea") or "").strip(), opts.get("style") or "match-reference", (opts.get("headline") or "").strip()
+    if len(idea) < 3:
+        raise ValueError("Add the video idea first.")
+    source = (opts.get("source") or "").strip()
+    work = Path(tempfile.mkdtemp(prefix="thumb_"))
+    say(f"AI: {groq_ai.describe()}")
+
+    # 1. Inputs
+    step(0)
+    d = project_id = None
+    if source.startswith("http"):
+        d = drive.Drive()
+        project_id = drive.folder_id_from_link(source)
+        say(f"Drive auth: {d.auth_kind}")
+        pf = d.fetch_project(project_id, work)
+    else:
+        root = Path(os.path.expanduser(source))
+        if not root.is_dir():
+            raise drive.DriveError(f"Folder not found on this computer: {source}")
+        pf = drive.load_local_project(root)
+    say(f"Inputs: {len(pf.pinterest)} references, {len(pf.sb_photos)} SB photos, {len(pf.logos)} logo(s), "
+        f"{len(pf.fonts)} font(s), colors.json {'yes' if pf.colors else 'no'}")
+    if not pf.pinterest or not pf.sb_photos:
+        raise drive.DriveError("Need images in both 'Pinterest Research' and 'SB Reference'.")
+    kit = brand_kit(pf)
+
+    # 2. Rank
+    step(1)
+    frames = [imaging.to_frame(imaging.load_rgb(p)) for p in pf.pinterest]
+    order = analysis.rank_references(frames, idea)
+    picks = [order[i % len(order)] for i in range(n)]
+    say(f"Reference order: {order} → using {picks}")
+
+    # 3. Layouts
+    step(2)
+    layouts, cache = [], {}
+    for r in picks:
+        if r not in cache:
+            cache[r] = analysis.extract_layout(frames[r], idea)
+            L = cache[r]
+            say(f"  ref {r}: person x={L['subject']['x']:.2f} w={L['subject']['w']:.2f}; headline x={L['headline_box']['x']:.2f} "
+                f"w={L['headline_box']['w']:.2f}; bg={L['background']['type']}; font={L['font_style']}")
+        layouts.append(cache[r])
+
+    # 4. Match SB
+    step(3)
+    match = analysis.match_sb(layouts, analysis.describe_sb(pf.sb_photos))
+    say(f"SB photo per variant: {match}")
+
+    # 5. Cutouts
+    step(4)
+    cutouts = {}
+    for i in sorted(set(match)):
+        try:
+            cutouts[i] = imaging.cutout(pf.sb_photos[i], work / "cut" / f"sb_{i:02d}.png")
+        except Exception as e:
+            say(f"  cutout failed for SB photo {i} ({e}); trying another")
+    if not cutouts:
+        for i, p in enumerate(pf.sb_photos):
+            try:
+                cutouts[i] = imaging.cutout(p, work / "cut" / f"sb_{i:02d}.png")
+                break
+            except Exception:
+                continue
+    if not cutouts:
+        raise ValueError("Could not find a person in any SB Reference photo.")
+    match = [m if m in cutouts else next(iter(cutouts)) for m in match]
+
+    # 6. Headlines
+    step(5)
+    heads = analysis.write_headlines(idea, n, style, given, layouts)
+    say("Headlines: " + " | ".join(h["text"] for h in heads))
+
+    # 7–8. Compose + render
+    step(6)
+    folder_name = f"{dt.datetime.now().strftime('%Y-%m-%d %H%M')} - {slug(idea)}"
+    if opts.get("out"):
+        out_dir = Path(opts["out"])
+    elif d is None:
+        out_dir = Path(os.path.expanduser(source)) / "Output" / folder_name
+    else:
+        out_dir = work / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rnd = render.Renderer()
+    pngs, report = [], []
+    try:
+        for i, (lay, h, sb) in enumerate(zip(layouts, heads, match)):
+            if i == 0:
+                step(7)
+            tag = chr(65 + i)
+            subject = render.place_subject(cutouts[sb], lay["subject"], work, tag) if lay["subject"].get("present", True) else None
+            html = render.build_html(lay, h, subject, kit, style)
+            png = out_dir / f"Variant {tag}.png"
+            metrics = rnd.render(html, png)
+            read = render.readability(metrics)
+            pngs.append(png)
+            report.append({"variant": tag, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
+                           "font_px": metrics.get("fontSize"), "small_size_px": read["small_size_px"], "readable_small": read["ok"]})
+            say(f"  Variant {tag}: font {metrics.get('fontSize')}px, ≈{read['small_size_px']}px at 168px wide "
+                f"{'✓ readable' if read['ok'] else '⚠ small'}{'' if metrics.get('fontLoaded', True) else ' (fallback font)'}")
+    finally:
+        rnd.close()
+    sheet = out_dir / "Preview - all variants.jpg"
+    render.contact_sheet(pngs, sheet)
+    (out_dir / "summary.json").write_text(json.dumps({"idea": idea, "style": style, "ai": groq_ai.describe(), "variants": report},
+                                                     indent=2, ensure_ascii=False))
+    saved_to = str(out_dir)
+    if d:
+        out_root = d.ensure_folder(project_id, "Output")
+        run_folder = d.ensure_folder(out_root, folder_name)
+        for p in pngs + [sheet, out_dir / "summary.json"]:
+            mime = "image/png" if p.suffix == ".png" else ("image/jpeg" if p.suffix == ".jpg" else "application/json")
+            d.upload(run_folder, p, mime)
+        saved_to = f"Drive: Output/{folder_name}"
+        say(f"Uploaded {len(pngs)} thumbnails + preview to {saved_to}")
+    else:
+        say(f"Saved to {saved_to}")
+    return {"pngs": pngs, "preview": sheet, "report": report, "folder_name": folder_name, "saved_to": saved_to}
+
+
 def write_summary(lines: list[str]):
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
@@ -70,123 +192,24 @@ def main():
     ap.add_argument("--variants", type=int, default=int(os.environ.get("INPUT_VARIANTS") or 4))
     ap.add_argument("--style", default=os.environ.get("INPUT_STYLE", "match-reference"))
     ap.add_argument("--out", default="")
-    args = ap.parse_args()
-
-    n = max(1, min(4, args.variants))
-    if not args.idea.strip():
-        sys.exit("idea is required")
-    work = Path(tempfile.mkdtemp(prefix="thumb_"))
-    out_dir = Path(args.out) if args.out else work / "out"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    log(f"Groq: {'on (' + groq_ai.vision_model() + ')' if groq_ai.available() else 'OFF — using measured fallbacks only'}")
-
-    # 1. Inputs -----------------------------------------------------------
-    d = None
-    if args.local:
-        pf = drive.load_local_project(Path(args.local))
-        log("Loaded local project")
-    else:
-        d = drive.Drive()
-        project_id = drive.folder_id_from_link(args.drive_link)
-        log(f"Drive auth: {d.auth_kind}")
-        pf = d.fetch_project(project_id, work)
-    log(f"Inputs: {len(pf.pinterest)} references, {len(pf.sb_photos)} SB photos, "
-        f"{len(pf.logos)} logo(s), {len(pf.fonts)} font(s), colors.json {'yes' if pf.colors else 'no'}")
-    kit = brand_kit(pf)
-
-    # 2. Rank references --------------------------------------------------
-    frames = [imaging.to_frame(imaging.load_rgb(p)) for p in pf.pinterest]
-    order = analysis.rank_references(frames, args.idea)
-    picks = [order[i % len(order)] for i in range(n)]
-    log(f"Reference order: {order} -> using {picks}")
-
-    # 3. Layouts ----------------------------------------------------------
-    layouts, cache = [], {}
-    for r in picks:
-        if r not in cache:
-            cache[r] = analysis.extract_layout(frames[r], args.idea)
-            L = cache[r]
-            log(f"  ref {r}: subject {'measured' if L['subject'].get('present') else 'none'} "
-                f"at x={L['subject']['x']:.2f} w={L['subject']['w']:.2f}; headline box x={L['headline_box']['x']:.2f} "
-                f"w={L['headline_box']['w']:.2f}; bg={L['background']['type']}; font={L['font_style']}")
-        layouts.append(cache[r])
-
-    # 4. SB photos: describe, match pose, cut out --------------------------
-    desc = analysis.describe_sb(pf.sb_photos)
-    match = analysis.match_sb(layouts, desc)
-    log(f"SB photo per variant: {match}")
-    cutouts = {}
-    for i in sorted(set(match)):
-        try:
-            cutouts[i] = imaging.cutout(pf.sb_photos[i], work / "cut" / f"sb_{i:02d}.png")
-        except Exception as e:
-            log(f"  cutout failed for SB photo {i} ({e}); will try another")
-    if not cutouts:
-        for i, p in enumerate(pf.sb_photos):
-            try:
-                cutouts[i] = imaging.cutout(p, work / "cut" / f"sb_{i:02d}.png")
-                break
-            except Exception:
-                continue
-    if not cutouts:
-        sys.exit("Could not find a person in any SB Reference photo.")
-    match = [m if m in cutouts else next(iter(cutouts)) for m in match]
-    log(f"Cutouts ready: {len(cutouts)}")
-
-    # 5. Headlines --------------------------------------------------------
-    heads = analysis.write_headlines(args.idea, n, args.style, args.headline, layouts)
-    log("Headlines: " + " | ".join(h["text"] for h in heads))
-
-    # 6. Compose + render -------------------------------------------------
-    rnd = render.Renderer()
-    pngs, report = [], []
-    try:
-        for i, (lay, h, sb) in enumerate(zip(layouts, heads, match)):
-            tag = chr(65 + i)
-            subject = render.place_subject(cutouts[sb], lay["subject"], work, tag) if lay["subject"].get("present", True) else None
-            html = render.build_html(lay, h, subject, kit, args.style)
-            png = out_dir / f"Variant {tag}.png"
-            metrics = rnd.render(html, png)
-            read = render.readability(metrics)
-            pngs.append(png)
-            report.append({"variant": tag, "reference": picks[i], "sb_photo": sb, "headline": h["text"],
-                           "font_px": metrics.get("fontSize"), "small_size_px": read["small_size_px"], "readable_small": read["ok"]})
-            log(f"  Variant {tag}: font {metrics.get('fontSize')}px, at 168px wide ≈ {read['small_size_px']}px "
-                f"{'✓ readable' if read['ok'] else '⚠ small'}{'' if metrics.get('fontLoaded', True) else ' (web font not loaded, used fallback)'}")
-    finally:
-        rnd.close()
-    sheet = out_dir / "Preview - all variants.jpg"
-    render.contact_sheet(pngs, sheet)
-    (out_dir / "summary.json").write_text(json.dumps({"idea": args.idea, "style": args.style, "variants": report}, indent=2, ensure_ascii=False))
-
-    # 7. Upload -----------------------------------------------------------
-    folder_name = f"{dt.datetime.now().strftime('%Y-%m-%d %H%M')} - {slug(args.idea)}"
-    if d:
-        out_root = d.ensure_folder(project_id, "Output")
-        run_folder = d.ensure_folder(out_root, folder_name)
-        for p in pngs + [sheet, out_dir / "summary.json"]:
-            mime = "image/png" if p.suffix == ".png" else ("image/jpeg" if p.suffix == ".jpg" else "application/json")
-            d.upload(run_folder, p, mime)
-        log(f"Uploaded {len(pngs)} thumbnails + preview to Drive: Output/{folder_name}")
-    else:
-        log(f"Saved locally: {out_dir}")
-
+    a = ap.parse_args()
+    res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
+                    "variants": a.variants, "style": a.style, "out": a.out}, log=lambda m: print(m, flush=True))
     write_summary([
         "### Thumbnail run ✓",
-        f"- Variants: {len(pngs)} · Emphasis: {args.style}",
-        f"- Saved to Drive: `Output/{folder_name}`" if d else f"- Saved locally: `{out_dir}`",
+        f"- Variants: {len(res['pngs'])} · Emphasis: {a.style} · AI: {groq_ai.describe()}",
+        f"- Saved to: `{res['saved_to']}`",
         "",
         "| Variant | Headline | Font | Readable at 168px |",
         "|---|---|---|---|",
-        *[f"| {r['variant']} | {r['headline']} | {r['font_px']}px | {'✓' if r['readable_small'] else '⚠'} |" for r in report],
+        *[f"| {r['variant']} | {r['headline']} | {r['font_px']}px | {'✓' if r['readable_small'] else '⚠'} |" for r in res["report"]],
     ])
-    log("Done")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (drive.DriveError, groq_ai.GroqError) as e:
+    except (drive.DriveError, groq_ai.GroqError, ValueError) as e:
         print(f"::error::{e}")
-        write_summary([f"### Thumbnail run failed", f"{e}"])
+        write_summary(["### Thumbnail run failed", f"{e}"])
         sys.exit(1)

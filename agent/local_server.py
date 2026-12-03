@@ -1,0 +1,308 @@
+"""Local runner: lets the dashboard run the agents on this computer with the signed-in
+Claude Code (`claude -p`) or Codex (`codex exec`) CLI instead of GitHub Actions + Groq.
+
+Start:   python -m agent.local_server            (or double-click local-runner/start-mac.command)
+Then paste the pairing token it prints into the dashboard → Settings → Local run.
+
+Only 127.0.0.1 is served, and every request (except /health) needs the pairing token,
+so other websites can't use the runner even though the browser can reach it.
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import os
+import platform
+import re
+import secrets
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import cli_ai, thumbnail
+
+VERSION = "1.0"
+HOME = Path.home() / ".flexi-studio"
+PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
+JOBS: dict[str, dict] = {}
+RUN_LOCK = threading.Lock()
+
+
+def token() -> str:
+    HOME.mkdir(parents=True, exist_ok=True)
+    f = HOME / "runner-token"
+    if not f.exists():
+        f.write_text(secrets.token_urlsafe(18))
+        try:
+            f.chmod(0o600)
+        except Exception:
+            pass
+    return f.read_text().strip()
+
+
+def load_drive_secret():
+    """Optional: Drive links in local runs use ~/.flexi-studio/gdrive.json (same JSON as GDRIVE_OAUTH_JSON)."""
+    f = HOME / "gdrive.json"
+    if f.exists() and not os.environ.get("GDRIVE_OAUTH_JSON") and not os.environ.get("GDRIVE_SA_JSON"):
+        txt = f.read_text()
+        key = "GDRIVE_SA_JSON" if '"private_key"' in txt else "GDRIVE_OAUTH_JSON"
+        os.environ[key] = txt
+
+
+# ------------------------------------------------------------------ jobs
+def new_job(kind: str, steps: list[str]) -> dict:
+    jid = uuid.uuid4().hex[:12]
+    JOBS[jid] = {"id": jid, "kind": kind, "status": "queued", "step": -1, "steps": steps, "log": [],
+                 "result": None, "error": None, "started": time.time(), "files": {}}
+    return JOBS[jid]
+
+
+def run_job(job: dict, provider: str, fn):
+    def work():
+        with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
+            job["status"] = "running"
+            os.environ["AI_PROVIDER"] = provider
+            try:
+                job["result"] = fn(job)
+                job["status"] = "done"
+            except Exception as e:
+                job["error"] = str(e) or type(e).__name__
+                job["log"].append("✗ " + job["error"])
+                traceback.print_exc()
+                job["status"] = "error"
+            job["ended"] = time.time()
+    threading.Thread(target=work, daemon=True).start()
+
+
+def logger(job):
+    def log(m):
+        job["log"].append(str(m))
+        print(f"[{job['kind']} {job['id']}] {m}", flush=True)
+    return log
+
+
+# ---- thumbnails
+def thumb_fn(body):
+    def fn(job):
+        res = thumbnail.generate(
+            {"source": body.get("source", ""), "idea": body.get("idea", ""), "headline": body.get("headline", ""),
+             "variants": body.get("variants", 4), "style": body.get("style", "match-reference")},
+            log=logger(job), step=lambda i: job.__setitem__("step", i))
+        files = {}
+        for p in res["pngs"] + [res["preview"]]:
+            fid = uuid.uuid4().hex[:10]
+            files[fid] = str(p)
+            job["files"][fid] = str(p)
+        out_dir = str(Path(res["pngs"][0]).parent)
+        job["out_dir"] = out_dir
+        return {"saved_to": res["saved_to"], "folder_name": res["folder_name"], "report": res["report"],
+                "images": [{"id": fid, "name": Path(p).name} for fid, p in files.items()]}
+    return fn
+
+
+# ---- scripts
+def script_fn(body):
+    def fn(job):
+        log = logger(job)
+        job["step"] = 0
+        topic = body.get("topic", "").strip()
+        if len(topic) < 4:
+            raise ValueError("Add a topic first.")
+        fmt, length, lang = body.get("format", "youtube"), body.get("length", "8min"), body.get("language", "Hinglish")
+        tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
+        log(f"Writing a {length} {fmt} script in {lang} ({tone}) with {os.environ['AI_PROVIDER']}")
+        job["step"] = 1
+        prompt = (
+            "You write video scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
+            "all-in-one funnel and website builder. Audience: Indian coaches, creators and small-business owners who "
+            "want to sell online. Voice: warm, confident teacher; simple words; concrete examples with ₹ figures; "
+            "no hype or false promises.\n"
+            f"Topic: {topic}\nFormat: {fmt}\nTarget length: {length}\nLanguage: {lang} "
+            "(Hinglish = natural Hindi-English mix written in Roman script)\n"
+            f"Tone: {tone}\nCall to action: {cta or 'invite them to the free FlexiFunnels webinar (link in description)'}\n"
+            "Structure: a hook for the first 5 seconds, a short intro (skip it for shorts), the body as clear numbered "
+            "points with one example, and the CTA. Write the full spoken words, not an outline.\n"
+            'Return JSON: {"sections":[{"title":"Hook · 0–5s","body":"..."},{"title":"Intro","body":"..."},'
+            '{"title":"Body","body":"..."},{"title":"CTA","body":"..."}]}'
+        )
+        res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
+        job["step"] = 3
+        secs = [{"title": str(s.get("title", ""))[:60], "body": str(s.get("body", ""))} for s in res.get("sections", []) if s.get("body")]
+        if not secs:
+            raise ValueError("The AI reply had no script sections.")
+        log(f"✓ {len(secs)} sections, {sum(len(s['body'].split()) for s in secs)} words")
+        return {"sections": secs}
+    return fn
+
+
+# ---- b-roll
+def broll_fn(body):
+    def fn(job):
+        log = logger(job)
+        job["step"] = 0
+        script = body.get("script", "").strip()
+        lines = [l.strip() for l in re.split(r"(?<=[.!?।])\s+", re.sub(r"\n+", " ", script)) if len(l.strip()) > 2][:80]
+        if len(lines) < 2:
+            raise ValueError("Paste a script with at least two sentences.")
+        pace = float(body.get("pace") or 2.5)
+        t, timed = 0.0, []
+        for l in lines:
+            dur = max(2.0, len(l.split()) / pace)
+            timed.append({"i": len(timed), "start": round(t, 1), "end": round(t + dur, 1), "line": l})
+            t += dur
+        job["step"] = 1
+        style, aspect, source = body.get("style", ""), body.get("aspect", "16:9"), body.get("source", "ai")
+        log(f"{len(timed)} lines · {t:.0f}s total · asking {os.environ['AI_PROVIDER']} for shots")
+        job["step"] = 2
+        prompt = (
+            "You are a video editor planning B-roll for a FlexiFunnels YouTube video (Indian funnel-building SaaS; "
+            "presenter SB). For EVERY numbered voiceover line, choose a shot that shows what is being said.\n"
+            f"Visual style: {style}. Aspect ratio: {aspect}.\n"
+            "shot types: Close-up, Screen recording, Wide establishing, Over-the-shoulder, Motion graphic, Overhead flat-lay, Reaction cut, Text callout.\n"
+            "Use 'Screen recording' for anything happening inside FlexiFunnels or a website, 'Motion graphic' for numbers and ₹ figures.\n"
+            "ai_prompt: one vivid sentence for an AI video/image generator (subject, action, setting, light, camera). "
+            "stock: 2-4 words to search on a stock site.\n"
+            f"Lines: {json.dumps(timed, ensure_ascii=False)}\n"
+            'Return JSON: {"shots":[{"i":0,"type":"Close-up","ai_prompt":"...","stock":"..."}]}'
+        )
+        res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
+        job["step"] = 4
+        by_i = {int(s.get("i", -1)): s for s in res.get("shots", []) if isinstance(s, dict)}
+        shots = []
+        for row in timed:
+            s = by_i.get(row["i"], {})
+            shots.append({**row, "type": s.get("type") or "Close-up", "ai": s.get("ai_prompt") or row["line"],
+                          "stock": s.get("stock") or "", "source": source})
+        log(f"✓ {len(shots)} shots ({sum(1 for r in timed if r['i'] in by_i)} written by AI)")
+        return {"shots": shots}
+    return fn
+
+
+THUMB_STEPS = thumbnail.STEPS
+SCRIPT_STEPS = ["Angle & hook", "Outline", "Write draft", "Tone pass"]
+BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords"]
+
+
+# ------------------------------------------------------------------ http
+class Handler(BaseHTTPRequestHandler):
+    server_version = "FlexiRunner/" + VERSION
+
+    def log_message(self, *a):
+        pass
+
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin") or "*")
+        self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Runner-Token")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def _send(self, code, obj=None, raw=None, ctype="application/json"):
+        data = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self._cors()
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _authed(self, q=None):
+        given = self.headers.get("X-Runner-Token") or (q or {}).get("token", [""])[0]
+        return secrets.compare_digest(given or "", TOKEN)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        if u.path == "/health":
+            info = {"ok": True, "app": "flexi-studio-runner", "version": VERSION, "paired": self._authed(q)}
+            if info["paired"]:
+                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system())
+            return self._send(200, info)
+        if not self._authed(q):
+            return self._send(401, {"error": "Wrong or missing pairing token"})
+        m = re.fullmatch(r"/jobs/([a-f0-9]{12})", u.path)
+        if m:
+            job = JOBS.get(m.group(1))
+            if not job:
+                return self._send(404, {"error": "No such job"})
+            since = int(q.get("since", ["0"])[0] or 0)
+            out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error")}
+            out["log"], out["log_total"] = job["log"][since:], len(job["log"])
+            return self._send(200, out)
+        if u.path == "/file":
+            job = JOBS.get(q.get("job", [""])[0])
+            path = job and job["files"].get(q.get("id", [""])[0])
+            if not path or not Path(path).exists():
+                return self._send(404, {"error": "No such file"})
+            return self._send(200, raw=Path(path).read_bytes(), ctype=mimetypes.guess_type(path)[0] or "application/octet-stream")
+        return self._send(404, {"error": "Not found"})
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        if not self._authed():
+            return self._send(401, {"error": "Wrong or missing pairing token"})
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except Exception:
+            return self._send(400, {"error": "Bad JSON"})
+        provider = (body.get("provider") or "claude").lower()
+        if provider not in ("claude", "codex"):
+            return self._send(400, {"error": "provider must be claude or codex"})
+        if not cli_ai.installed().get(provider):
+            return self._send(400, {"error": f"`{provider}` isn't installed on this computer (or not on PATH)"})
+        if RUN_LOCK.locked():
+            return self._send(409, {"error": "Another run is in progress on this computer. Try again when it finishes."})
+        kinds = {"/run/thumbnail": ("thumbnail", THUMB_STEPS, thumb_fn), "/run/script": ("script", SCRIPT_STEPS, script_fn),
+                 "/run/broll": ("broll", BROLL_STEPS, broll_fn)}
+        if u.path in kinds:
+            kind, steps, make = kinds[u.path]
+            job = new_job(kind, steps)
+            run_job(job, provider, make(body))
+            return self._send(202, {"job": job["id"]})
+        if u.path == "/reveal":
+            job = JOBS.get(body.get("job", ""))
+            folder = job and job.get("out_dir")
+            if not folder:
+                return self._send(404, {"error": "Nothing to open"})
+            opener = {"Darwin": ["open"], "Windows": ["explorer"]}.get(platform.system(), ["xdg-open"])
+            subprocess.Popen(opener + [folder])
+            return self._send(200, {"ok": True})
+        return self._send(404, {"error": "Not found"})
+
+
+TOKEN = ""
+
+
+def main():
+    global TOKEN
+    TOKEN = token()
+    load_drive_secret()
+    tools = cli_ai.installed()
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    line = "─" * 58
+    print(f"\n{line}\n  Flexi Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
+    print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
+    print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
+    print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
+    print(f"  Keep this window open while you use Local run. Ctrl+C to stop.\n{line}\n", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("Stopped.")
+
+
+if __name__ == "__main__":
+    main()

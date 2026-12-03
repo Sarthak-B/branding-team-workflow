@@ -19,6 +19,26 @@ To trigger the real workflows, click **Connections & settings**, turn on **Live 
 - Branch: `main`
 - A fine-grained personal access token scoped to **only this repo** with **Actions: Read and write**. It is stored only in your browser. Never commit it or share it.
 
+## Run modes
+
+Switch in the dashboard's top bar (or Settings):
+
+| Mode | Where it runs | AI | Needs |
+|---|---|---|---|
+| **Demo** | In the browser (simulated) | none | nothing |
+| **Cloud run** | GitHub Actions | Groq API (free tier) | GitHub token in Settings; `GROQ_API_KEY` + Drive secret in the repo |
+| **Local run** | Your Mac | Claude Code (`claude -p`) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
+
+### Local run setup (once)
+1. Install and sign in to at least one CLI: `npm i -g @anthropic-ai/claude-code` then run `claude` once to sign in, and/or `npm i -g @openai/codex` then run `codex` once.
+2. Clone this repo, then double-click `local-runner/start-mac.command` (the first start installs Python packages and Chromium, a few minutes). Needs Python 3.10+ (`brew install python@3.12`).
+3. Copy the **pairing token** from the runner window → dashboard → Settings → Local run → paste → *Test connection* → Save.
+4. Use Chrome. If Chrome asks to let the page access devices on your local network, allow it.
+
+Local runs read a **project folder on your Mac** (with `Pinterest Research` and `SB Reference` inside; Google Drive for desktop folders work too) and save results to `<project>/Output/<date time> - <idea>/`. The thumbnails also show up in the dashboard. Drive links work in local runs too if you save the Drive OAuth JSON as `~/.flexi-studio/gdrive.json`.
+
+The runner listens only on `127.0.0.1`, runs one job at a time, and refuses any request without the pairing token, so other websites can't use it.
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

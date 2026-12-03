@@ -28,8 +28,20 @@ def text_model() -> str:
     return os.environ.get("GROQ_TEXT_MODEL") or vision_model()
 
 
+def provider() -> str:
+    """groq (cloud run) or claude / codex (local run through the signed-in CLI)."""
+    return (os.environ.get("AI_PROVIDER") or "groq").lower()
+
+
 def available() -> bool:
-    return bool(os.environ.get("GROQ_API_KEY"))
+    return provider() in ("claude", "codex") or bool(os.environ.get("GROQ_API_KEY"))
+
+
+def describe() -> str:
+    p = provider()
+    if p in ("claude", "codex"):
+        return f"{p} (local CLI)"
+    return f"groq ({vision_model()})" if available() else "OFF — using measured fallbacks only"
 
 
 def image_part(path_or_img, max_side: int = 768) -> dict:
@@ -55,6 +67,9 @@ def _extract_json(text: str):
 
 def chat_json(prompt: str, images: list | None = None, model: str | None = None,
               system: str | None = None, temperature: float = 0.3, retries: int = 4) -> dict:
+    if provider() in ("claude", "codex"):
+        from . import cli_ai
+        return cli_ai.chat_json((system + "\n\n" + prompt) if system else prompt, images, provider=provider())
     key = os.environ.get("GROQ_API_KEY")
     if not key:
         raise GroqError("GROQ_API_KEY is not set")

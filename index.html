@@ -111,6 +111,20 @@ main{overflow-y:auto;overflow-x:hidden;position:relative}
 .ticker span{display:inline-block;padding-left:100%;animation:tick 32s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
 .hud .clock{color:var(--cy)}
+.hud .runmode{padding:2px;flex:none}
+.hud .runmode button{padding:4px 11px;font-size:12px;letter-spacing:.04em}
+.set-block{border:1px solid var(--line-2);padding:16px 16px 4px;margin:16px 0;position:relative}
+.set-block h4{font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.set-block p{color:var(--muted);font-size:12.5px;line-height:1.55;margin-bottom:14px}
+.set-block.on{border-color:var(--neon);box-shadow:0 0 22px -10px var(--neon)}
+.set-block .badge-on{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--neon);display:none}
+.set-block.on .badge-on{display:block}
+.test-out{font-family:var(--mono);font-size:12px;color:var(--muted);margin:-4px 0 14px;min-height:18px}
+.test-out .ok{color:var(--neon)} .test-out .bad{color:var(--red)}
+.where{font-family:var(--mono);font-size:11px;color:var(--muted);margin:-6px 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.where b{color:var(--neon);font-weight:500}
+.where button{background:none;border:0;color:var(--cy);cursor:pointer;font:inherit;text-decoration:underline}
+.real-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 .wrap{padding:30px 34px 60px}
 
 /* =============== HUD PANELS =============== */
@@ -407,6 +421,7 @@ main::-webkit-scrollbar-track{background:transparent}
   main{overflow:visible}
   .hud{top:61px;padding:10px 16px}
   .ticker{display:none}
+  .hud .runmode button{padding:4px 8px}
   .wrap{padding:22px 16px 50px}
   .page-head{flex-direction:column;align-items:flex-start}
   .launch-grid{grid-template-columns:1fr}
@@ -419,6 +434,9 @@ main::-webkit-scrollbar-track{background:transparent}
   .folders,.row2{grid-template-columns:1fr}
 }
 @media (max-width:520px){
+  .hud .clock{display:none}
+  .hud .path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .hud{gap:10px}
   .brand img{width:96px}
   .nav-btn{padding:9px 8px}
   aside{gap:6px;padding:10px 8px}
@@ -470,7 +488,7 @@ main::-webkit-scrollbar-track{background:transparent}
     <div class="side-foot">
       <div class="sys">
         <div class="row"><span>MODE</span><span class="pill"><span class="led" id="modeLed"></span><b id="modeLabel">DEMO</b></span></div>
-        <div class="row"><span>REPO</span><b id="repoLabel">—</b></div>
+        <div class="row"><span>AI</span><b id="aiLabel">—</b></div>
         <div class="row"><span>COST</span><b>₹0.00</b></div>
       </div>
       <button class="ghost-btn" id="openSettings" aria-label="Connections and settings">
@@ -483,6 +501,7 @@ main::-webkit-scrollbar-track{background:transparent}
   <main id="main">
     <div class="hud">
       <span class="path" id="hudPath">Studio / Home</span>
+      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud</button><button data-v="local">Local</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
       <span class="clock" id="clock">--:--:-- IST</span>
     </div>
@@ -547,9 +566,9 @@ main::-webkit-scrollbar-track{background:transparent}
             <div class="stat"><b id="statAssets">0</b><small>Assets</small></div>
           </div>
           <div class="engines">
-            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>GitHub Actions</b><small id="engGh">Demo mode — not connected</small></div><span class="pill"><span class="led" id="engGhLed"></span></span></div>
+            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>Cloud run</b><small id="engGh">GitHub Actions + Groq · not set up</small></div><span class="pill"><span class="led" id="engGhLed"></span></span></div>
             <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><b>Google Drive</b><small>Reads inputs, saves results</small></div><span class="pill"><span class="led live"></span></span></div>
-            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><div><b>AI</b><small>Groq · free tier</small></div><span class="pill"><span class="led live"></span></span></div>
+            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><div><b>Local run</b><small id="engLocal">This computer · not paired</small></div><span class="pill"><span class="led" id="engLocalLed"></span></span></div>
           </div>
           <div style="margin-top:18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim)">RUNS · LAST 7 DAYS</div>
           <div class="bars" id="bars"></div>
@@ -570,7 +589,7 @@ main::-webkit-scrollbar-track{background:transparent}
         <div class="panel rise">
           <div class="panel-h"><h3>Brief</h3><span class="tag">thumbnail.yml</span></div>
           <div class="field">
-            <label>Google Drive project link</label>
+            <label id="tSrcLabel">Google Drive project link</label>
             <div class="input-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…">
@@ -603,6 +622,7 @@ main::-webkit-scrollbar-track{background:transparent}
               <button class="ch" data-v="curiosity">Curiosity gap</button>
             </div>
           </div>
+          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
           <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate thumbnails</span></button>
         </div>
 
@@ -663,6 +683,7 @@ main::-webkit-scrollbar-track{background:transparent}
             <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
             <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5">
           </div>
+          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
           <button class="btn full" id="bGo" style="background:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.55),0 0 34px rgba(0,229,255,.25)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
         </div>
         <div class="panel m rise">
@@ -726,6 +747,7 @@ main::-webkit-scrollbar-track{background:transparent}
             <label>Call to action</label>
             <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
           </div>
+          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
           <button class="btn m full" id="sGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Write script</span></button>
         </div>
         <div class="panel m rise">
@@ -779,20 +801,32 @@ main::-webkit-scrollbar-track{background:transparent}
 <div class="overlay" id="overlay"></div>
 <div class="drawer" id="drawer" role="dialog" aria-label="Connections">
   <div class="kicker">SETTINGS</div>
-  <h3>Connect GitHub</h3>
-  <p class="sub2">Live mode triggers the GitHub Actions workflows with <code>workflow_dispatch</code>. The workflows do the Drive, AI, cutout and render work; outputs save to the Drive project's <b>Output</b> folder. Use a fine-grained token scoped to this one repo with <b>Actions: Read and write</b>.</p>
-  <div class="switch">
-    <div><b>LIVE MODE</b><small>Off = simulated runs for previewing the dashboard</small></div>
-    <button class="toggle" id="liveToggle" aria-label="Live mode"></button>
-  </div>
-  <div class="row2">
-    <div class="field"><label>GitHub owner</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
-    <div class="field"><label>Repository</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
-  </div>
-  <div class="field"><label>Fine-grained token <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="github_pat_…"></div>
-  <div class="row2">
+  <h3>Where runs happen</h3>
+  <p class="sub2">Pick one. You can also switch from the top bar at any time.</p>
+  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud run</button><button data-v="local">Local run</button></div>
+
+  <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
+    <h4>Cloud run · GitHub + Groq</h4>
+    <p>Runs on GitHub Actions with the free Groq API. Works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder. Token: fine-grained, this repo only, <b>Actions: Read and write</b>.</p>
+    <div class="row2">
+      <div class="field"><label>GitHub owner</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
+      <div class="field"><label>Repository</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
+    </div>
+    <div class="field"><label>Fine-grained token <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="github_pat_…"></div>
     <div class="field"><label>Branch</label><input class="input" id="cRef" placeholder="main"></div>
-    <div class="field"><label>Workflows</label><input class="input" value="thumbnail · broll · script" disabled></div>
+  </div>
+
+  <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
+    <h4>Local run · this computer</h4>
+    <p>Runs on your Mac with <b>Claude Code</b> (<code>claude -p</code>) or <b>Codex</b> (<code>codex exec</code>), using the plans you're signed in with. Start the runner by double-clicking <code>local-runner/start-mac.command</code> in the repo, then paste the pairing token it shows. Results appear right here and save next to your project folder.</p>
+    <div class="field"><label>AI</label>
+      <div class="seg" data-seg="provider"><div class="seg-pill"></div><button data-v="claude">Claude Code</button><button data-v="codex">Codex</button></div></div>
+    <div class="row2">
+      <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
+      <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="from the runner window"></div>
+    </div>
+    <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
+    <div class="test-out" id="testOut"></div>
   </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -869,7 +903,7 @@ if (stats.day !== today) stats = {day: today, runs:0, assets:0};
 let runHistory = store.get('fsa_history', []);
 const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, script:{name:'Script Studio',c:'var(--mag)'}};
 function record(module, title, status, assets){
-  runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: !cfg.live});
+  runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: cfg.mode === 'demo', via: cfg.mode});
   runHistory = runHistory.slice(0, 40); store.set('fsa_history', runHistory);
   if (status === 'success'){ stats.runs++; stats.assets += assets; store.set('fsa_stats', stats); countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets); }
   renderFeed(); renderBars();
@@ -1006,20 +1040,51 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
 /* =========================================================
    Settings / live mode
    ========================================================= */
-let cfg = store.get('fsa_cfg', {live:false, owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main'});
+let cfg = Object.assign({mode:'demo', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
+  runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude'}, store.get('fsa_cfg', {}));
+if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; if (!cfg.mode) cfg.mode = 'demo'; store.set('fsa_cfg', cfg); }
+const AI_NAME = {claude:'Claude Code', codex:'Codex'};
+const aiName = () => AI_NAME[cfg.provider] || 'Claude Code';
+const modeName = m => ({demo:'Demo', cloud:'Cloud · GitHub + Groq', local:'Local · ' + aiName()}[m]);
+let localOnline = null;
+function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){
-  $('#modeLed').classList.toggle('live', cfg.live);
-  $('#modeLabel').textContent = cfg.live ? 'LIVE' : 'DEMO';
-  $('#repoLabel').textContent = cfg.repo ? cfg.repo.slice(0,18) : '—';
-  $('#sysTag').textContent = cfg.live ? 'LIVE' : 'DEMO';
-  $('#engGh').textContent = cfg.live ? `${cfg.owner}/${cfg.repo} @ ${cfg.ref}` : 'Demo mode — not connected';
-  $('#engGhLed').classList.toggle('live', cfg.live);
-  $('#runsTag').textContent = cfg.live ? 'GITHUB' : 'LOCAL';
+  const live = cfg.mode !== 'demo';
+  $('#modeLed').classList.toggle('live', live);
+  $('#modeLabel').textContent = cfg.mode.toUpperCase();
+  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' ? aiName() : '—';
+  $('#sysTag').textContent = cfg.mode.toUpperCase();
+  const cloudReady = !!(cfg.owner && cfg.repo && cfg.token);
+  $('#engGh').textContent = cloudReady ? `${cfg.owner}/${cfg.repo} @ ${cfg.ref}` : 'GitHub Actions + Groq · not set up';
+  $('#engGhLed').classList.toggle('live', cloudReady);
+  $('#engLocal').textContent = !cfg.runnerToken ? 'This computer · not paired' : localOnline === true ? `This computer · ${aiName()} · online` : localOnline === false ? 'This computer · runner offline' : 'This computer · checking…';
+  $('#engLocalLed').classList.toggle('live', localOnline === true);
+  $('#runsTag').textContent = cfg.mode === 'cloud' ? 'GITHUB' : 'THIS BROWSER';
+  $$('.whereLbl').forEach(e => e.textContent = modeName(cfg.mode));
+  $('#tSrcLabel').textContent = cfg.mode === 'local' ? 'Project folder on this computer (or Drive link)' : 'Google Drive project link';
+  $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
+  setSeg('runMode', cfg.mode);
 }
-renderMode();
-function openDrawer(fromHistory){
+const runnerBase = () => (cfg.runnerUrl || 'http://127.0.0.1:8787').replace(/\/+$/,'');
+async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
+  try{ const r = await fetch(`${base}/health?token=${encodeURIComponent(tok)}`, {cache:'no-store'}); return await r.json(); }catch(e){ return null; }
+}
+async function pingLocal(){
+  if (!cfg.runnerToken) { localOnline = null; renderMode(); return; }
+  const h = await runnerHealth(); localOnline = !!(h && h.paired); renderMode();
+}
+renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && document.visibilityState === 'visible') pingLocal(); }, 20000);
+
+function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
-  $('#liveToggle').classList.toggle('on', cfg.live); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
+  $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = '';
+  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); markBlocks(cfg.mode);
+}
+function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); }
+$('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
+function openDrawer(fromHistory){
+  fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
+  requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
   if (fromHistory !== true) hist('pushState', {page: current, drawer: true}, SLUG[current] + '/settings');
 }
 /* Closing goes back through history when the drawer added an entry, so the back gesture and the X agree. */
@@ -1029,14 +1094,63 @@ function closeDrawer(fromHistory){
   $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open');
 }
 $('#openSettings').onclick = () => openDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
-$('#liveToggle').onclick = e => e.currentTarget.classList.toggle('on');
-$('#saveSettings').onclick = () => {
-  const live = $('#liveToggle').classList.contains('on');
-  const next = {live, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(), ref:$('#cRef').value.trim() || 'main'};
-  if (live && (!next.owner || !next.repo || !next.token)) { toast('Live mode needs owner, repo and token.', 'err'); return; }
-  cfg = next; store.set('fsa_cfg', cfg); renderMode(); closeDrawer();
-  toast(live ? 'Live mode on — runs dispatch to GitHub Actions.' : 'Saved. Demo mode is on.', 'ok');
+document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); });
+$('#testRunner').onclick = async () => {
+  const out = $('#testOut'); out.textContent = 'Checking…';
+  const h = await runnerHealth(($('#cRunner').value.trim() || 'http://127.0.0.1:8787').replace(/\/+$/,''), $('#cRunnerTok').value.trim());
+  if (!h) { out.innerHTML = '<span class="bad">✗ Can\'t reach the runner.</span> Is it running? Double-click local-runner/start-mac.command, and use Chrome.'; return; }
+  if (!h.paired) { out.innerHTML = '<span class="bad">✗ Runner found, but the pairing token is wrong.</span> Copy it from the runner window.'; return; }
+  const p = h.providers || {};
+  out.innerHTML = `<span class="ok">✓ Connected</span> · Claude Code ${p.claude ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Codex ${p.codex ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'}`;
 };
+$('#saveSettings').onclick = () => {
+  const mode = segVal('setMode');
+  const next = Object.assign({}, cfg, {mode, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
+    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider')});
+  if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the GitHub owner, repo and token.', 'err'); return; }
+  if (mode === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
+  cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
+  toast(`Saved. Runs now happen on: ${modeName(cfg.mode)}.`, 'ok');
+};
+/* quick switch in the top bar */
+$('#runMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = b.dataset.v;
+  if (m === 'cloud' && !cfg.token) { setSeg('runMode', cfg.mode); toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
+  if (m === 'local' && !cfg.runnerToken) { setSeg('runMode', cfg.mode); toast('Pair the local runner first.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+  cfg.mode = m; store.set('fsa_cfg', cfg); renderMode(); if (m === 'local') pingLocal();
+  if (current === 'runs') loadRuns();
+  toast(`Runs now happen on: ${modeName(m)}.`, 'ok');
+});
+
+/* Local runner: start a job and stream its progress into a pipeline + log */
+const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
+async function runLocalJob(kind, body, pipeEl, log, statusEl){
+  let r;
+  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider})}); }
+  catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
+  localOnline = true; renderMode();
+  log(`<span class="cy">↳</span> running on this computer with ${aiName()}`);
+  const steps = [...pipeEl.children]; let since = 0, lastStep = -2, misses = 0;
+  while (true){
+    await sleep(1200);
+    let st;
+    try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
+    catch(e){ if (++misses > 8) throw new Error('Lost contact with the local runner.'); continue; }
+    (st.log || []).forEach(l => log(esc(l).replace(/✓/g,'<span class="ok">✓</span>')));
+    since = st.log_total ?? since;
+    if (st.step !== lastStep){
+      steps.forEach((x,i) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', i < st.step); x.classList.toggle('run', i === st.step && st.status === 'running'); });
+      lastStep = st.step;
+    }
+    if (statusEl) statusEl.textContent = st.status.toUpperCase();
+    if (st.status === 'done'){ steps.forEach(x => { x.classList.remove('run'); x.classList.add('done'); }); return {job: j.job, ...st}; }
+    if (st.status === 'error') throw new Error(st.error || 'Run failed');
+  }
+}
+const fileUrl = (job, id) => `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
 
 /* GitHub workflow_dispatch + polling */
 const gh = (path, opts={}) => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
@@ -1126,17 +1240,35 @@ function thumbHTML(i, hl){
     <div class="demo-flag">demo preview</div>
   </div>`;
 }
+async function localThumb(source, idea, headline, variants, style){
+  $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on this computer…</h4>${aiName()} is reading the references. Usually 1–3 minutes.</div>`;
+  const res = await runLocalJob('thumbnail', {source, idea, headline, variants, style}, $('#tPipe'), tLog, $('#tStatus'));
+  const r = res.result, imgs = r.images.filter(i => /\.png$/i.test(i.name));
+  $('#tOut').innerHTML = `<div class="toolbar">
+      <span class="mono" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved: ${esc(r.saved_to)}</span>
+      <button class="small-btn" id="tReveal">Open folder</button></div>
+    <div class="thumb-grid">${imgs.map((im,i) => { const rep = r.report[i] || {}; const u = fileUrl(res.job, im.id); return `
+      <div class="thumb-card real-thumb" style="animation-delay:${i*0.1}s"><img src="${u}" alt="${esc(rep.headline || im.name)}">
+        <div class="thumb-meta"><div><b>Variant ${esc(rep.variant || String.fromCharCode(65+i))}</b><small>${esc(rep.headline || '')}${rep.readable_small === false ? ' · ⚠ small text' : ''}</small></div>
+          <div class="mini-btns"><a class="icon-btn" title="Open full size" aria-label="Open full size" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></a></div></div></div>`; }).join('')}</div>`;
+  $('#tReveal').onclick = () => runner('/reveal', {method:'POST', body: JSON.stringify({job: res.job})}).catch(() => toast('Could not open the folder.', 'err'));
+  $('#tStatus').textContent = 'DONE';
+  record('thumbnail', idea, 'success', imgs.length);
+  toast(`${imgs.length} thumbnails ready.`, 'ok');
+}
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
 $('#tGo').addEventListener('click', async () => {
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
-  if (!/drive\.google\.com/.test(drive)) { toast('Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
+  if (cfg.mode === 'local' ? drive.length < 2 : !/drive\.google\.com/.test(drive)) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (idea.length < 8) { toast('Add a bit more context about the video.', 'err'); $('#tIdea').focus(); return; }
   const variants = +segVal('variants'), style = chipVal('tStyle'), headline = $('#tHeadline').value.trim();
   const btn = $('#tGo'); busy(btn, true); resetPipe($('#tPipe'));
   tLogEl.innerHTML = `<span class="hi">$</span> run thumbnail --variants ${variants} --emphasis ${style}`;
   $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
   try{
-    if (cfg.live){
+    if (cfg.mode === 'local'){
+      await localThumb(drive, idea, headline, variants, style);
+    } else if (cfg.mode === 'cloud'){
       tLog('<span class="cy">↳</span> agent working on GitHub Actions: Drive → vision → cutout → layout → render (≈2-4 min)');
       $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on GitHub…</h4>The first run takes longer while models download. You can leave this tab open.</div>`;
       const run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style}, tLog, $('#tStatus'));
@@ -1220,14 +1352,21 @@ $('#bGo').addEventListener('click', async () => {
   const btn = $('#bGo'); busy(btn, true); resetPipe($('#bPipe')); $('#bStatus').textContent = 'RUNNING'; $('#bOut').innerHTML = '';
   const title = script.split(/[.!?]/)[0].slice(0,60);
   try{
-    if (cfg.live){
+    if (cfg.mode === 'cloud'){
       $('#bOut').innerHTML = '<div class="console" id="bLog" style="height:auto;max-height:180px"><span class="hi">$</span> run broll</div>';
       const log = html => { const c = $('#bLog'); c.innerHTML += '<br>' + html; };
       const run = await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace:String(pace)}, log, $('#bStatus'));
       record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
-      await animatePipe($('#bPipe'), [450,550,550,750,450]);
-      lastShots = buildShots(script, style, aspect, source, pace);
+      if (cfg.mode === 'local'){
+        $('#bOut').innerHTML = '<div class="console" id="bLog" style="height:auto;max-height:170px"><span class="hi">$</span> local run</div>';
+        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace}, $('#bPipe'),
+          html => { const c = $('#bLog'); if (c){ c.innerHTML += '<br>' + html; c.scrollTop = c.scrollHeight; } }, $('#bStatus'));
+        lastShots = res.result.shots;
+      } else {
+        await animatePipe($('#bPipe'), [450,550,550,750,450]);
+        lastShots = buildShots(script, style, aspect, source, pace);
+      }
       $('#bOut').innerHTML = `<div class="toolbar">
           <button class="small-btn" id="bCopyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
           <button class="small-btn" id="bCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>Download CSV</button>
@@ -1289,14 +1428,21 @@ $('#sGo').addEventListener('click', async () => {
   const btn = $('#sGo'); busy(btn, true); resetPipe($('#sPipe'));
   const out = $('#sOut');
   try{
-    if (cfg.live){
+    if (cfg.mode === 'cloud'){
       out.innerHTML = '<span style="color:var(--muted)">Dispatching to GitHub Actions…</span>';
       const log = html => { out.innerHTML += '<br>' + html; };
       const run = await dispatchAndWatch('script.yml', {topic, format, length:len, language:lang, tone, cta}, log, {set textContent(v){}});
       record('script', topic, run ? run.conclusion : 'unknown', 1);
     } else {
-      await animatePipe($('#sPipe'), [550,550,650,450]);
-      const secs = draftScript(topic, format, len, lang, tone, cta);
+      let secs;
+      if (cfg.mode === 'local'){
+        out.innerHTML = `<span style="color:var(--muted)">Writing on this computer with ${aiName()}…</span>`;
+        const res = await runLocalJob('script', {topic, format, length:len, language:lang, tone, cta}, $('#sPipe'), () => {}, null);
+        secs = res.result.sections.map(x => [x.title, x.body]);
+      } else {
+        await animatePipe($('#sPipe'), [550,550,650,450]);
+        secs = draftScript(topic, format, len, lang, tone, cta);
+      }
       out.innerHTML = '';
       lastScript = secs.map(([h,b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
       for (const [h, b] of secs){
@@ -1308,7 +1454,7 @@ $('#sGo').addEventListener('click', async () => {
       }
       const words = lastScript.split(/\s+/).length;
       countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.5); countUp($('#sSecs'), secs.length);
-      toast('Demo draft ready. Live mode writes it with AI.', 'ok');
+      toast(cfg.mode === 'local' ? 'Script ready.' : 'Demo draft ready. Switch to Local run to write it with AI.', 'ok');
       record('script', topic, 'success', 1);
     }
   }catch(err){ toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
@@ -1327,9 +1473,9 @@ $('#sToBroll').onclick = () => {
 let runsCache = [];
 const wfKey = path => /thumbnail/.test(path) ? 'thumbnail' : /broll/.test(path) ? 'broll' : /script/.test(path) ? 'script' : null;
 async function loadRuns(){
-  if (!cfg.live){
+  if (cfg.mode !== 'cloud'){
     runsCache = runHistory.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
-    $('#runsSub').textContent = 'Runs from this browser. Turn on Live mode in Settings to see the whole team\'s runs.';
+    $('#runsSub').textContent = cfg.mode === 'local' ? 'Demo and local runs from this browser. Switch to Cloud to see the whole team\'s GitHub runs.' : 'Runs from this browser. Switch to Cloud to see the whole team\'s GitHub runs.';
     renderRuns(); return;
   }
   $('#runsSub').textContent = `All team runs from ${cfg.owner}/${cfg.repo}`;
