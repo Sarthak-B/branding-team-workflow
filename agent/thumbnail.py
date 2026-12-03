@@ -65,7 +65,8 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     idea, given = (opts.get("idea") or "").strip(), (opts.get("headline") or "").strip()
     source = (opts.get("source") or "").strip()
     work = Path(tempfile.mkdtemp(prefix="thumb_"))
-    say(f"AI: {groq_ai.describe()}")
+    groq_ai.CALL_HOOK = lambda info: say(groq_ai.format_call(info))
+    say(f"Settings: 4 reel covers (1080×1920) · angles money, hype, curiosity, authority · AI {groq_ai.describe()}")
 
     # 1. Inputs
     step(0)
@@ -186,17 +187,20 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     (out_dir / "summary.json").write_text(json.dumps({"idea": idea, "format": "reel 9:16", "ai": groq_ai.describe(), "covers": report},
                                                      indent=2, ensure_ascii=False))
     saved_to = str(out_dir)
+    links = {}
     if d:
         out_root = d.ensure_folder(project_id, "Output")
         run_folder = d.ensure_folder(out_root, folder_name)
         for p in pngs + [sheet, out_dir / "summary.json"]:
             mime = "image/png" if p.suffix == ".png" else ("image/jpeg" if p.suffix == ".jpg" else "application/json")
-            d.upload(run_folder, p, mime)
+            up = d.upload(run_folder, p, mime)
+            links[p.name] = up.get("webViewLink", "")
         saved_to = f"Drive: Output/{folder_name}"
         say(f"Uploaded {len(pngs)} thumbnails + preview to {saved_to}")
     else:
         say(f"Saved to {saved_to}")
-    return {"pngs": pngs, "preview": sheet, "report": report, "folder_name": folder_name, "saved_to": saved_to}
+    return {"pngs": pngs, "preview": sheet, "report": report, "folder_name": folder_name, "saved_to": saved_to,
+            "links": links, "folder_link": d.folder_link(run_folder) if d else ""}
 
 
 def write_summary(lines: list[str]):
@@ -225,9 +229,16 @@ def main():
             raise ValueError("drive_link must be a Google Drive folder link")
     res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
                     "out": a.out}, log=RELAY.log, step=RELAY.step)
-    RELAY.done(saved_to=res["saved_to"], folder=res["folder_name"],
+    # small previews so the dashboard can show the covers right away (the full PNGs are in Drive)
+    for png, r in zip(res["pngs"], res["report"]):
+        prev = Path(tempfile.gettempdir()) / f"preview_{r['angle']}.jpg"
+        with Image.open(png) as im:
+            im.convert("RGB").resize((540, 960), Image.LANCZOS).save(prev, "JPEG", quality=82)
+        RELAY.image(prev, {"t": "image", "v": r["variant"], "angle": r["angle"]})
+    RELAY.done(saved_to=res["saved_to"], folder=res["folder_name"], folder_link=res.get("folder_link", ""),
                variants=[{"v": r["variant"], "headline": r["headline"], "readable": r["readable_small"],
-                          "crop": r["in_grid_crop"], "px": r["small_size_px"]} for r in res["report"]])
+                          "crop": r["in_grid_crop"], "px": r["small_size_px"],
+                          "link": res["links"].get(Path(png).name, "")} for png, r in zip(res["pngs"], res["report"])])
     write_summary([
         "### Reel covers ✓",
         f"- Covers: {len(res['pngs'])} (money, hype, curiosity, authority) · AI: {groq_ai.describe()}",

@@ -121,6 +121,21 @@ main{overflow-y:auto;overflow-x:hidden;position:relative}
 .set-block.on .badge-on{display:block}
 .test-out{font-family:var(--mono);font-size:12px;color:var(--muted);margin:-4px 0 14px;min-height:18px}
 .test-out .ok{color:var(--neon)} .test-out .bad{color:var(--red)}
+.step .tm{font-family:var(--mono);font-size:10px;color:var(--cy);margin-top:5px;min-height:12px;letter-spacing:.04em}
+.step.done .tm{color:var(--neon)}
+.runset{border:1px solid var(--line-2);background:rgba(2,2,8,.6);padding:12px 12px 4px;margin:4px 0 16px}
+.runset .rs-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--mag);margin-bottom:10px}
+.rs-row{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.rs-l{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.runset .seg{padding:2px}
+.runset .seg button{padding:6px 4px;font-size:12.5px}
+.runset select{padding:8px 12px;font-size:13px}
+.rs-note{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.rs-note b{color:var(--neon);font-weight:500}
+.rs-note .bad{color:var(--red)}
+.console .ailine{color:#e9b8ff}
+.console .ailine b{color:#fff;font-weight:500}
+.console .setline{color:var(--cy)}
 .where{font-family:var(--mono);font-size:11px;color:var(--muted);margin:-6px 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .where b{color:var(--neon);font-weight:500}
 .where button{background:none;border:0;color:var(--cy);cursor:pointer;font:inherit;text-decoration:underline}
@@ -609,8 +624,7 @@ main::-webkit-scrollbar-track{background:transparent}
           </div>
           <div class="field" style="margin-bottom:8px"><label>You get 4 reel covers (9:16)</label></div>
           <div class="angles"><span style="--c:#22e07a"><b>01</b> Money</span><span style="--c:#ffe600"><b>02</b> Hype</span><span style="--c:#ff3b3b"><b>03</b> Curiosity</span><span style="--c:var(--cy)"><b>04</b> Authority</span></div>
-          <div class="field local-only" id="tModelRow"><label>AI model <em>local run</em></label><select id="tModel"></select></div>
-          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
+          <div class="runset"></div>
           <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate 4 reel covers</span></button>
         </div>
 
@@ -671,7 +685,7 @@ main::-webkit-scrollbar-track{background:transparent}
             <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
             <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5">
           </div>
-          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
+          <div class="runset"></div>
           <button class="btn full" id="bGo" style="background:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.55),0 0 34px rgba(0,229,255,.25)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
         </div>
         <div class="panel m rise">
@@ -735,7 +749,7 @@ main::-webkit-scrollbar-track{background:transparent}
             <label>Call to action</label>
             <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
           </div>
-          <div class="where">Runs on: <b class="whereLbl">Demo</b> <button type="button" data-open-settings>change</button></div>
+          <div class="runset"></div>
           <button class="btn m full" id="sGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Write script</span></button>
         </div>
         <div class="panel m rise">
@@ -810,6 +824,8 @@ main::-webkit-scrollbar-track{background:transparent}
     <div class="field"><label>AI</label>
       <div class="seg" data-seg="provider"><div class="seg-pill"></div><button data-v="claude">Claude Code</button><button data-v="codex">Codex</button></div></div>
     <div class="field"><label>Model</label><select id="cModel"></select></div>
+    <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
+      <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
     <div class="row2">
       <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
       <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="from the runner window"></div>
@@ -1030,12 +1046,13 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
    Settings / live mode
    ========================================================= */
 let cfg = Object.assign({mode:'demo', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
-  runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus'}, store.get('fsa_cfg', {}));
+  runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus', effort:'medium'}, store.get('fsa_cfg', {}));
 if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; if (!cfg.mode) cfg.mode = 'demo'; store.set('fsa_cfg', cfg); }
 const AI_NAME = {claude:'Claude Code', codex:'Codex'};
-const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest']], codex: [['','Codex — default model']]};
-const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', '':'default'};
-const aiName = () => cfg.provider === 'codex' ? 'Codex' : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus');
+const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']]};
+const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
+const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', fable:'Fable', '':'default'};
+const aiName = () => (cfg.provider === 'codex' ? 'Codex' : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + (cfg.effort || 'medium') + ' effort';
 function fillModels(sel, provider, value){
   const list = MODELS[provider] || MODELS.claude;
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
@@ -1048,7 +1065,7 @@ function renderMode(){
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
-  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' ? aiName() : '—';
+  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + (cfg.effort || 'medium') : '—';
   $('#sysTag').textContent = cfg.mode.toUpperCase();
   const cloudReady = !!(cfg.owner && cfg.repo && cfg.token);
   $('#engGh').textContent = cloudReady ? 'Groq AI · connected' : 'Groq AI · not set up';
@@ -1056,13 +1073,45 @@ function renderMode(){
   $('#engLocal').textContent = !cfg.runnerToken ? 'This computer · not paired' : localOnline === true ? `This computer · ${aiName()} · online` : localOnline === false ? 'This computer · runner offline' : 'This computer · checking…';
   $('#engLocalLed').classList.toggle('live', localOnline === true);
   $('#runsTag').textContent = cfg.mode === 'cloud' ? 'WHOLE TEAM' : 'THIS BROWSER';
-  $$('.whereLbl').forEach(e => e.textContent = modeName(cfg.mode));
   $('#tSrcLabel').textContent = cfg.mode === 'local' ? 'Project folder on this computer (or Drive link)' : 'Google Drive project link';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
   setSeg('runMode', cfg.mode);
-  $('#tModelRow').style.display = cfg.mode === 'local' ? '' : 'none';
-  fillModels($('#tModel'), cfg.provider, cfg.model);
+  renderRunSettings();
 }
+const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+function renderRunSettings(){
+  const html = () => {
+    let h = `<div class="rs-title">RUN SETTINGS</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['demo','Demo'],['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
+    if (cfg.mode === 'local'){
+      h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude Code'],['codex','Codex']], cfg.provider)}</div>`;
+      h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+      h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
+      h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'} · higher effort = better thinking, slower run</div>`;
+    } else if (cfg.mode === 'cloud'){
+      h += `<div class="rs-note">AI: <b>Groq · qwen3.8-27b</b> (cloud, fixed) · effort: automatic · works with your computer off</div>`;
+    } else {
+      h += `<div class="rs-note">Simulated preview — no AI runs. Switch to Cloud or Local for real covers.</div>`;
+    }
+    return h;
+  };
+  $$('.runset').forEach(box => { box.innerHTML = html(); });
+  requestAnimationFrame(() => $$('.runset .seg').forEach(placeSeg));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.runset .seg button'); if (!b) return;
+  const rs = b.closest('.seg').dataset.rs, v = b.dataset.v;
+  if (rs === 'mode'){
+    if (v === 'cloud' && !cfg.token) { toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
+    if (v === 'local' && !cfg.runnerToken) { toast('Pair the local runner first.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+    cfg.mode = v; if (v === 'local') pingLocal();
+  } else if (rs === 'provider'){ cfg.provider = v; cfg.model = (MODELS[v] || MODELS.claude)[0][0]; }
+  else if (rs === 'effort'){ cfg.effort = v; }
+  store.set('fsa_cfg', cfg); renderMode();
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('.runset select[data-rs="model"]'); if (!sel) return;
+  cfg.model = sel.value; store.set('fsa_cfg', cfg); renderMode(); toast(`Local run will use ${aiName()}.`, 'ok');
+});
 const runnerBase = () => (cfg.runnerUrl || 'http://127.0.0.1:8787').replace(/\/+$/,'');
 async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
   try{ const r = await fetch(`${base}/health?token=${encodeURIComponent(tok)}`, {cache:'no-store'}); return await r.json(); }catch(e){ return null; }
@@ -1076,12 +1125,11 @@ renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && docum
 function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
   $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = '';
-  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
+  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
 function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
-$('#tModel').addEventListener('change', e => { cfg.model = e.target.value; store.set('fsa_cfg', cfg); renderMode(); toast(`Local run will use ${aiName()}.`, 'ok'); });
 function openDrawer(fromHistory){
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
   requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
@@ -1106,7 +1154,7 @@ $('#testRunner').onclick = async () => {
 $('#saveSettings').onclick = () => {
   const mode = segVal('setMode');
   const next = Object.assign({}, cfg, {mode, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
-    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value});
+    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value, effort: segVal('setEffort')});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
   if (mode === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
   cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
@@ -1127,27 +1175,24 @@ $('#runMode').addEventListener('click', e => {
 const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
 async function runLocalJob(kind, body, pipeEl, log, statusEl){
   let r;
-  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || ''})}); }
+  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}); }
   catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   log(`<span class="cy">↳</span> running on this computer with ${aiName()}`);
-  const steps = [...pipeEl.children]; let since = 0, lastStep = -2, misses = 0;
+  const timer = stageTimer(pipeEl); let since = 0, misses = 0;
   while (true){
     await sleep(1200);
     let st;
     try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
-    catch(e){ if (++misses > 8) throw new Error('Lost contact with the local runner.'); continue; }
+    catch(e){ if (++misses > 8) { timer.stop(); throw new Error('Lost contact with the local runner.'); } continue; }
     (st.log || []).forEach(l => log(prettyLine(l)));
     since = st.log_total ?? since;
-    if (st.step !== lastStep){
-      steps.forEach((x,i) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', i < st.step); x.classList.toggle('run', i === st.step && st.status === 'running'); });
-      lastStep = st.step;
-    }
+    if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (statusEl) statusEl.textContent = st.status.toUpperCase();
-    if (st.status === 'done'){ steps.forEach(x => { x.classList.remove('run'); x.classList.add('done'); }); return {job: j.job, ...st}; }
-    if (st.status === 'error') throw new Error(st.error || 'Run failed');
+    if (st.status === 'done'){ timer.finish(); return {job: j.job, ...st}; }
+    if (st.status === 'error'){ timer.stop(); throw new Error(st.error || 'Run failed'); }
   }
 }
 const fileUrl = (job, id) => `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
@@ -1214,16 +1259,37 @@ function buildPipe(el, steps){
   el.innerHTML = steps.map((s,i) => `<div class="step"><div class="n">0${i+1}</div><div class="t">${s}</div><div class="bar"></div></div>`).join('');
 }
 async function animatePipe(el, durations, onStep){
-  const steps = [...el.children];
+  const timer = stageTimer(el), steps = [...el.children];
   for (let i = 0; i < steps.length; i++){
     const d = reduced ? 60 : (durations[i] || 800);
-    steps[i].style.setProperty('--d', d + 'ms'); steps[i].classList.add('run');
+    timer.set(i); steps[i].style.setProperty('--d', d + 'ms');
     onStep && onStep(i);
     await sleep(d);
-    steps[i].classList.remove('run'); steps[i].classList.add('done');
   }
+  timer.finish();
 }
-function resetPipe(el){ [...el.children].forEach(s => s.classList.remove('run','done')); }
+function resetPipe(el){ [...el.children].forEach(s => { s.classList.remove('run','done'); const t = s.querySelector('.tm'); if (t) t.textContent = ''; }); }
+/* Per-stage timers: the running stage counts up, finished stages keep their time */
+function stageTimer(pipeEl){
+  const steps = [...pipeEl.children], start = [];
+  let cur = -1, iv = null;
+  steps.forEach(s => { if (!s.querySelector('.tm')) s.insertBefore(Object.assign(document.createElement('div'), {className:'tm'}), s.querySelector('.bar')); s.querySelector('.tm').textContent = ''; });
+  const lbl = sec => sec < 1 ? '<1s' : sec < 60 ? (sec < 10 ? sec.toFixed(1) : Math.round(sec)) + 's' : fmt(sec);
+  const tm = k => steps[k] && steps[k].querySelector('.tm');
+  const close = now => { if (cur >= 0 && start[cur] && tm(cur)) tm(cur).textContent = lbl((now - start[cur]) / 1000); };
+  return {
+    set(i){
+      if (i === cur || i < 0) return;
+      const now = Date.now(); close(now);
+      for (let k = Math.max(cur + 1, 0); k < i; k++) if (tm(k) && !tm(k).textContent) tm(k).textContent = '<1s';
+      cur = i; start[i] = now;
+      steps.forEach((x,k) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', k < i); x.classList.toggle('run', k === i); });
+      clearInterval(iv); iv = setInterval(() => { if (tm(cur) && start[cur]) tm(cur).textContent = lbl((Date.now() - start[cur]) / 1000); }, 500);
+    },
+    finish(){ close(Date.now()); clearInterval(iv); steps.forEach((x,k) => { x.classList.remove('run'); x.classList.add('done'); if (tm(k) && !tm(k).textContent) tm(k).textContent = '<1s'; }); cur = steps.length; },
+    stop(){ close(Date.now()); clearInterval(iv); steps.forEach(x => x.classList.remove('run')); }
+  };
+}
 
 /* =========================================================
    02 THUMBNAIL FORGE
@@ -1276,7 +1342,7 @@ function newChannel(){ const a = new Uint8Array(18); crypto.getRandomValues(a); 
 function listenRelay(chan, on){
   let es = null;
   try{ es = new EventSource(`https://ntfy.sh/${chan}/sse`); }catch(e){ return {close(){}}; }
-  es.onmessage = e => { try{ const d = JSON.parse(e.data); if (d.event && d.event !== 'message') return; on(JSON.parse(d.message)); }catch(_){} };
+  es.onmessage = e => { try{ const d = JSON.parse(e.data); if (d.event && d.event !== 'message') return; on({...JSON.parse(d.message), attachment: d.attachment || null}); }catch(_){} };
   return {close(){ try{ es.close(); }catch(_){} }};
 }
 const MACHINE_STEP = n => /^set up job/i.test(n) ? 'starting a cloud machine'
@@ -1286,16 +1352,24 @@ const MACHINE_STEP = n => /^set up job/i.test(n) ? 'starting a cloud machine'
 function prettyLine(l){
   let h = esc(l).replace(/^\[\s*([\d.]+)s\]\s*/, '<span style="color:var(--dim)">$1s</span> ');
   h = h.replace(/^(.*?)(Headlines:)(.*)$/, '$1<span class="hi">$2</span><b style="color:#fff">$3</b>');
+  h = h.replace(/^(.*?)AI · (\S+) (\S+)(.*)$/, '$1<span class="ailine">◆ AI · <b>$2 $3</b>$4</span>');
+  h = h.replace(/^(.*?)(Settings:)(.*)$/, '$1<span class="setline"><b>$2</b>$3</span>');
   return h.replace(/✓/g, '<span class="ok">✓</span>').replace(/⚠/g, '<span class="warn">⚠</span>');
 }
 async function cloudThumb(drive, idea){
   const chan = newChannel(), steps = [...$('#tPipe').children];
   let result = null, agentLive = false, lastMachine = '';
-  const setStep = i => steps.forEach((x,k) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', k < i); x.classList.toggle('run', k === i); });
+  const timer = stageTimer($('#tPipe')), images = {};
+  const showImages = () => {
+    const keys = ANGLES.map(a => a.label).filter(l => images[l]);
+    if (!keys.length) return;
+    $('#tOut').innerHTML = `<div class="thumb-grid">${keys.map((l,i) => `<div class="thumb-card real-thumb" style="animation-delay:${i*0.06}s"><img src="${images[l]}" alt="${esc(l)} cover">${coverMeta(l, 'rendered', '')}</div>`).join('')}</div>`;
+  };
   const relay = listenRelay(chan, m => {
     agentLive = true;
-    if (m.t === 'step') setStep(m.i);
+    if (m.t === 'step') timer.set(m.i);
     else if (m.t === 'log') (m.lines || []).forEach(l => tLog(prettyLine(l)));
+    else if (m.t === 'image' && m.attachment && m.attachment.url) { images[m.v] = m.attachment.url; showImages(); }
     else if (m.t === 'done' || m.t === 'error') result = m;
   });
   $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating in the cloud…</h4>Usually 2–4 minutes. Watch the agent's analysis above as it works.</div>`;
@@ -1307,8 +1381,20 @@ async function cloudThumb(drive, idea){
     for (let i = 0; i < 8 && !result; i++) await sleep(500);   // let the last live events arrive
   } finally { relay.close(); }
   const ok = run && run.conclusion === 'success';
-  if (ok) steps.forEach(x => { x.classList.remove('run'); x.classList.add('done'); });
+  if (ok) timer.finish(); else timer.stop();
   const vs = (result && result.variants) || [];
+  const DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>';
+  if (ok && Object.keys(images).length){
+    const folder = (result && result.folder_link) || drive;
+    $('#tOut').innerHTML = `<div class="toolbar"><span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved in Drive → Output → ${esc((result && result.folder) || 'newest folder')}</span>
+        <a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Open in Drive</a></div>
+      <div class="thumb-grid">${ANGLES.map(a => a.label).filter(l => images[l]).map((l,i) => { const v = vs.find(x => x.v === l) || {};
+        const notes = [v.readable === false ? '⚠ small text' : '', v.crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
+        return `<div class="thumb-card real-thumb" style="animation-delay:${i*0.06}s"><img src="${images[l]}" alt="${esc(l)} cover">${coverMeta(l, v.headline, notes, v.link ? `<a class="icon-btn" title="Open full size in Drive" aria-label="Open in Drive" href="${esc(v.link)}" target="_blank" rel="noopener">${DL}</a>` : '')}</div>`; }).join('')}</div>`;
+    record('thumbnail', idea || 'Reel covers', 'success', vs.length || 4);
+    toast('Reel covers ready — saved to Drive → Output.', 'ok');
+    return;
+  }
   const list = vs.length ? `<div style="text-align:left;max-width:520px;margin:16px auto 0;font-size:13px;line-height:1.9">${vs.map(v =>
       `<div><b style="color:${ANGLE_C[v.v] || 'var(--neon)'};font-family:var(--mono)">${esc(v.v)}</b> &nbsp;${esc(v.headline)} <span style="color:${v.readable ? 'var(--neon)' : 'var(--acid)'}">· ${v.readable ? '✓ readable on phones' : '⚠ small on phones'}</span>${v.crop === false ? ' <span style="color:var(--acid)">· ⚠ may be cut in grid</span>' : ''}</div>`).join('')}</div>` : '';
   const reason = result && result.t === 'error' ? result.msg : run ? `The cloud run stopped (${run.conclusion || 'unknown'}). Try again in a minute.` : "The run didn't start. Check Settings → Cloud run.";

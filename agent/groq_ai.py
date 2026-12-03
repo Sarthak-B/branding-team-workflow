@@ -20,6 +20,26 @@ class GroqError(RuntimeError):
     pass
 
 
+# Called after every AI call with {provider, model, effort, secs, purpose, ok} so the dashboard can show it.
+CALL_HOOK = None
+PURPOSES = [("Score each", "ranking references"), ("measuring a", "reading a reference layout"),
+            ("photos of the same presenter", "describing SB photos"), ("Pick the presenter photo", "matching SB poses"),
+            ("cover headlines", "writing headlines"), ("thumbnail headlines", "writing headlines"),
+            ("video scripts", "writing the script"), ("B-roll", "planning shots")]
+
+
+def purpose_of(prompt: str) -> str:
+    return next((p for k, p in PURPOSES if k in prompt), "thinking")
+
+
+def report_call(info: dict):
+    if CALL_HOOK:
+        try:
+            CALL_HOOK(info)
+        except Exception:
+            pass
+
+
 def vision_model() -> str:
     return os.environ.get("GROQ_VISION_MODEL") or "qwen/qwen3.8-27b"
 
@@ -37,11 +57,27 @@ def available() -> bool:
     return provider() in ("claude", "codex") or bool(os.environ.get("GROQ_API_KEY"))
 
 
+def format_call(i: dict) -> str:
+    """One readable line per AI call for the live log."""
+    who = {"claude": "Claude", "codex": "Codex", "groq": "Groq"}.get(i.get("provider"), i.get("provider", "AI"))
+    model = i.get("used") or i.get("model") or ""
+    eff = i.get("effort")
+    bits = [f"AI · {who} {model}".strip()]
+    if eff and eff != "default":
+        bits.append(f"{eff} effort")
+    bits.append(i.get("purpose", "thinking"))
+    if i.get("images"):
+        bits.append(f"{i['images']} image{'s' if i['images'] > 1 else ''}")
+    bits.append(f"{i.get('secs', 0)}s " + ("✓" if i.get("ok") else "✗ failed"))
+    return " · ".join(bits)
+
+
 def describe() -> str:
     p = provider()
     if p in ("claude", "codex"):
         model = os.environ.get("CLAUDE_MODEL" if p == "claude" else "CODEX_MODEL") or "default model"
-        return f"{'Claude Code' if p == 'claude' else 'Codex'} · {model} (this computer)"
+        effort = os.environ.get("CLAUDE_EFFORT" if p == "claude" else "CODEX_EFFORT") or "default"
+        return f"{'Claude Code' if p == 'claude' else 'Codex'} · model {model} · effort {effort} (this computer)"
     return f"groq ({vision_model()})" if available() else "OFF — using measured fallbacks only"
 
 
@@ -71,6 +107,19 @@ def chat_json(prompt: str, images: list | None = None, model: str | None = None,
     if provider() in ("claude", "codex"):
         from . import cli_ai
         return cli_ai.chat_json((system + "\n\n" + prompt) if system else prompt, images, provider=provider())
+    t0 = time.time()
+    try:
+        out = _groq_chat(prompt, images, model, system, temperature, retries)
+        report_call({"provider": "groq", "model": model or (vision_model() if images else text_model()), "effort": "",
+                     "secs": round(time.time() - t0, 1), "purpose": purpose_of(prompt), "images": len(images or []), "ok": True})
+        return out
+    except Exception:
+        report_call({"provider": "groq", "model": model or vision_model(), "effort": "", "secs": round(time.time() - t0, 1),
+                     "purpose": purpose_of(prompt), "images": len(images or []), "ok": False})
+        raise
+
+
+def _groq_chat(prompt, images, model, system, temperature, retries) -> dict:
     key = os.environ.get("GROQ_API_KEY")
     if not key:
         raise GroqError("GROQ_API_KEY is not set")

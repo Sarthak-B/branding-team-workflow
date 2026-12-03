@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, thumbnail
+from . import cli_ai, groq_ai, thumbnail
 
 VERSION = "1.0"
 HOME = Path.home() / ".flexi-studio"
@@ -66,16 +66,18 @@ def new_job(kind: str, steps: list[str]) -> dict:
 CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": "Haiku (fastest)"}
 
 
-def run_job(job: dict, provider: str, fn, model: str = ""):
+def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
     def work():
         with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
             job["status"] = "running"
             os.environ["AI_PROVIDER"] = provider
-            key = "CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL"
-            if model:
-                os.environ[key] = model
-            else:
-                os.environ.pop(key, None)
+            for key, val in (("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL", model),
+                             ("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT", effort)):
+                if val:
+                    os.environ[key] = val
+                else:
+                    os.environ.pop(key, None)
+            groq_ai.CALL_HOOK = lambda info: logger(job)(groq_ai.format_call(info))
             try:
                 job["result"] = fn(job)
                 job["status"] = "done"
@@ -123,7 +125,7 @@ def script_fn(body):
             raise ValueError("Add a topic first.")
         fmt, length, lang = body.get("format", "youtube"), body.get("length", "8min"), body.get("language", "Hinglish")
         tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
-        log(f"Writing a {length} {fmt} script in {lang} ({tone}) with {os.environ['AI_PROVIDER']} {os.environ.get('CLAUDE_MODEL', '')}".strip())
+        log(f"Settings: {length} {fmt} script · {lang} · {tone} · AI {groq_ai.describe()}")
         job["step"] = 1
         prompt = (
             "You write video scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
@@ -165,7 +167,7 @@ def broll_fn(body):
             t += dur
         job["step"] = 1
         style, aspect, source = body.get("style", ""), body.get("aspect", "16:9"), body.get("source", "ai")
-        log(f"{len(timed)} lines · {t:.0f}s total · asking {os.environ['AI_PROVIDER']} for shots")
+        log(f"Settings: {len(timed)} lines · {t:.0f}s total · {aspect} · AI {groq_ai.describe()}")
         job["step"] = 2
         prompt = (
             "You are a video editor planning B-roll for a FlexiFunnels YouTube video (Indian funnel-building SaaS; "
@@ -274,6 +276,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": f"Unknown Claude model: {model}"})
         if provider == "codex" and model and not re.fullmatch(r"[A-Za-z0-9.\-]+", model):
             return self._send(400, {"error": f"Unknown Codex model: {model}"})
+        effort = str(body.get("effort") or "").strip().lower()
+        if effort and effort not in ("low", "medium", "high", "xhigh", "max"):
+            return self._send(400, {"error": f"Unknown effort level: {effort}"})
         if not cli_ai.installed().get(provider):
             return self._send(400, {"error": f"`{provider}` isn't installed on this computer (or not on PATH)"})
         if RUN_LOCK.locked():
@@ -283,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in kinds:
             kind, steps, make = kinds[u.path]
             job = new_job(kind, steps)
-            run_job(job, provider, make(body), model)
+            run_job(job, provider, make(body), model, effort)
             return self._send(202, {"job": job["id"]})
         if u.path == "/reveal":
             job = JOBS.get(body.get("job", ""))

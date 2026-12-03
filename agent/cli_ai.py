@@ -40,25 +40,33 @@ def _save_images(images: list, folder: Path) -> list[Path]:
 JSON_RULE = "\n\nReply with ONLY the JSON object, no markdown fences and no extra text."
 
 
-def _claude(prompt: str, paths: list[Path], cwd: Path, model: str | None) -> str:
+LAST_MODEL = {"name": ""}
+
+
+def _claude(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort: str | None = None) -> str:
     if paths:
         listing = "\n".join(f"- image {i}: {p.name}" for i, p in enumerate(paths))
         prompt = (f"Use the Read tool to look at these image files in the current folder, in this order "
                   f"(index starts at 0):\n{listing}\n\n{prompt}")
-    cmd = ["claude", "-p", prompt + JSON_RULE, "--output-format", "json", "--allowedTools", "Read", "--max-turns", "8"]
+    base = ["claude", "-p", prompt + JSON_RULE, "--output-format", "json", "--allowedTools", "Read", "--max-turns", "8"]
     if model:
-        cmd += ["--model", model]
+        base += ["--model", model]
+    cmd = base + (["--effort", effort] if effort else [])
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+    if effort and r.returncode != 0 and "effort" in (r.stderr + r.stdout).lower():
+        r = subprocess.run(base, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)  # model doesn't take that effort level
     try:
         out = json.loads(r.stdout)
     except Exception:
         raise LocalAIError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+    used = list((out.get("modelUsage") or {}).keys())
+    LAST_MODEL["name"] = ", ".join(used) if used else (model or "")
     if out.get("is_error") or out.get("subtype") not in (None, "success"):
         raise LocalAIError(f"claude -p: {str(out.get('result') or out.get('subtype'))[:300]}")
     return out.get("result", "")
 
 
-def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None) -> str:
+def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort: str | None = None) -> str:
     last = cwd / "last_message.txt"
     if paths:
         prompt = f"The attached images are in order (index starts at 0).\n\n{prompt}"
@@ -67,7 +75,10 @@ def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None) -> str:
         cmd += ["-i", str(p)]
     if model:
         cmd += ["-m", model]
+    if effort:
+        cmd += ["-c", f"model_reasoning_effort={effort}"]
     cmd.append(prompt + JSON_RULE)
+    LAST_MODEL["name"] = model or "codex default"
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL)
     if last.exists() and last.read_text().strip():
         return last.read_text()
@@ -78,17 +89,28 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
     provider = provider or os.environ.get("AI_PROVIDER", "claude")
     if not installed().get(provider):
         raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
+    from .groq_ai import purpose_of, report_call
     model = os.environ.get("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL") or None
+    effort = os.environ.get("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT") or None
+    t0 = __import__("time").time()
+    info = {"provider": provider, "model": model or "default", "effort": effort or "default",
+            "purpose": purpose_of(prompt), "images": len(images or [])}
     with tempfile.TemporaryDirectory(prefix="flexi_ai_") as tmp:
         cwd = Path(tmp)
         paths = _save_images(images or [], cwd)
         last_err = None
         for _attempt in range(2):
             try:
-                text = _claude(prompt, paths, cwd, model) if provider == "claude" else _codex(prompt, paths, cwd, model)
-                return _extract_json(text)
+                text = _claude(prompt, paths, cwd, model, effort) if provider == "claude" else _codex(prompt, paths, cwd, model, effort)
+                out = _extract_json(text)
+                report_call({**info, "used": LAST_MODEL["name"], "secs": round(__import__("time").time() - t0, 1), "ok": True})
+                return out
             except subprocess.TimeoutExpired:
                 last_err = f"{provider} took longer than {TIMEOUT}s"
             except (ValueError, json.JSONDecodeError) as e:
                 last_err = f"{provider} reply was not valid JSON ({e})"
+            except LocalAIError as e:
+                last_err = str(e)
+                break
+        report_call({**info, "used": LAST_MODEL["name"], "secs": round(__import__("time").time() - t0, 1), "ok": False})
         raise LocalAIError(last_err or f"{provider} failed")

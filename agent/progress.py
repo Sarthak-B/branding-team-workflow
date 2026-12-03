@@ -55,8 +55,23 @@ class Relay:
             if ev is None:
                 self.q.task_done()
                 return
-            self._post(ev)
+            if isinstance(ev, tuple) and ev[0] == "file":
+                self._put_file(ev[1], ev[2])
+            else:
+                self._post(ev)
             self.q.task_done()
+
+    def _put_file(self, path: str, meta: dict):
+        from pathlib import Path as _P
+        for _ in range(3):
+            try:
+                r = requests.put(f"{RELAY}/{self.channel}", data=_P(path).read_bytes(), timeout=30,
+                                 headers={"Filename": _P(path).name, "Message": json.dumps(meta), "Firebase": "no"})
+                if r.status_code < 500 and r.status_code != 429:
+                    return
+            except requests.RequestException:
+                pass
+            time.sleep(2)
 
     def _send(self, ev: dict):
         if self.on:
@@ -83,6 +98,13 @@ class Relay:
     def step(self, i: int):
         self.flush_lines()
         self._send({"t": "step", "i": i})
+
+    def image(self, path, meta: dict):
+        """Publish a preview image as a relay attachment (kept ~3 hours by ntfy.sh at an unguessable URL)."""
+        if not self.on:
+            return
+        self.flush_lines()
+        self.q.put(("file", str(path), meta))
 
     def done(self, **data):
         self.flush_lines()
