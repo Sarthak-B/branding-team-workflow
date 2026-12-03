@@ -468,6 +468,102 @@ main::-webkit-scrollbar-track{background:transparent}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   #boot{display:none}
 }
+
+/* ===== live run view ===== */
+.panel,#main,.wrap,.page{min-width:0}
+#tLive,#runsLive,.lv,.lv-grid>*{min-width:0;max-width:100%}
+.live-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(57,255,106,.45);background:rgba(57,255,106,.08);color:var(--neon);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;white-space:nowrap;cursor:pointer;flex:none}
+.live-chip i{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:lvPulse 1.2s infinite}
+.live-chip[data-status=error]{color:var(--red);border-color:rgba(255,59,92,.5);background:rgba(255,59,92,.08)}.live-chip[data-status=error] i{background:var(--red);animation:none}
+.live-chip[data-status=cancelled]{color:var(--acid);border-color:rgba(244,255,58,.4);background:rgba(244,255,58,.06)}.live-chip[data-status=cancelled] i{background:var(--acid);animation:none}
+.live-chip[data-status=done] i{animation:none}
+@keyframes lvPulse{0%{box-shadow:0 0 0 0 rgba(57,255,106,.6)}70%{box-shadow:0 0 0 9px rgba(57,255,106,0)}100%{box-shadow:0 0 0 0 rgba(57,255,106,0)}}
+.lv{position:relative;--sc:var(--neon)}
+.lv[data-status=error]{--sc:var(--red)} .lv[data-status=cancelled]{--sc:var(--acid)} .lv[data-status=queued],.lv[data-status=starting]{--sc:var(--cy)}
+.lv-burst{position:absolute;left:50%;top:120px;width:0;height:0;pointer-events:none;z-index:3}
+.lv-burst i{position:absolute;left:-160px;top:-160px;width:320px;height:320px;border-radius:50%;border:2px solid var(--neon);opacity:0}
+.lv.burst .lv-burst i{animation:lvRipple 1.6s cubic-bezier(.2,.7,.2,1) both}
+.lv.burst .lv-burst i:nth-child(2){animation-delay:.18s}.lv.burst .lv-burst i:nth-child(3){animation-delay:.36s}
+@keyframes lvRipple{0%{transform:scale(.05);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.lv.burst .lv-kpis,.lv.burst .lv-prog,.lv.burst .lv-grid{animation:rise .7s .15s both}
+.lv-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lv-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--sc);color:var(--sc);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;flex:none}
+.lv-pill i{width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.lv[data-status=running] .lv-pill i,.lv[data-status=queued] .lv-pill i,.lv[data-status=starting] .lv-pill i{animation:lvPulse 1.2s infinite}
+.lv-title{min-width:0;flex:1}
+.lv-title b{display:block;font-family:var(--display);font-size:15px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-title small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-cancel{flex:none;border-color:rgba(255,59,92,.5)!important;color:var(--red)!important}
+.lv-cancel[data-armed="1"]{background:var(--red)!important;color:#000!important}
+.lv:not([data-status=running]):not([data-status=queued]):not([data-status=starting]) .lv-cancel{display:none}
+.lv-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.lv-kpi{position:relative;border:1px solid var(--line-2);background:linear-gradient(160deg,rgba(255,255,255,.03),rgba(2,2,8,.7));padding:10px 12px;overflow:hidden;min-width:0}
+.lv-kpi::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--sc),transparent);opacity:.7}
+.lv-kpi span{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lv-kpi b{display:block;font-family:var(--display);font-size:clamp(22px,2.4vw,30px);line-height:1.1;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(57,255,106,.25)}
+.lv-kpi small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-kpi.bump b{animation:lvBump .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes lvBump{0%{transform:translateY(8px);opacity:.2;color:var(--sc)}100%{transform:none;opacity:1}}
+.lv-prog{position:relative;height:8px;background:rgba(255,255,255,.05);border:1px solid var(--line-2);margin-bottom:14px}
+.lv-prog-f{position:absolute;left:0;top:0;bottom:0;background:var(--sc);box-shadow:0 0 14px var(--sc);transition:width .9s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.lv[data-status=running] .lv-prog-f::after,.lv[data-status=queued] .lv-prog-f::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:lvShim 1.4s linear infinite}
+@keyframes lvShim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.lv-prog span{position:absolute;right:0;top:-18px;font-family:var(--mono);font-size:10px;color:var(--sc)}
+.lv-b{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid;margin-bottom:14px;animation:rise .5s both}
+.lv-b svg{width:22px;height:22px;flex:none}
+.lv-b div{flex:1;min-width:0}.lv-b b{display:block;font-family:var(--display);letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+.lv-b small{display:block;font-size:12.5px;color:var(--ink,#d7dcf0);margin-top:2px;word-break:break-word}
+.lv-b.ok{border-color:rgba(57,255,106,.5);background:rgba(57,255,106,.07);color:var(--neon)}
+.lv-b.bad{border-color:rgba(255,59,92,.5);background:rgba(255,59,92,.07);color:var(--red)}
+.lv-b.warn{border-color:rgba(244,255,58,.45);background:rgba(244,255,58,.05);color:var(--acid)}
+.lv-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.lv-track{position:relative;padding-left:30px;max-height:520px;overflow:auto;scrollbar-width:thin}
+.lv-track::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:2px;background:var(--line-2)}
+.lv-fill{position:absolute;left:10px;top:10px;width:2px;background:var(--sc);box-shadow:0 0 12px var(--sc);transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.lv-st{position:relative;padding:6px 0 4px}
+.lv-st::before{content:"";position:absolute;left:-26px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--bg,#05050c);border:2px solid #3a4160;transition:.4s}
+.lv-st.done::before{background:var(--neon);border-color:var(--neon);box-shadow:0 0 10px var(--neon)}
+.lv-st.run::before{border-color:var(--sc);box-shadow:0 0 0 5px rgba(57,255,106,.16);animation:lvPulse 1.2s infinite}
+.lv-st.fail::before{background:var(--sc);border-color:var(--sc)}
+.lv-sh{display:flex;align-items:baseline;gap:8px}
+.lv-n{font-family:var(--mono);font-size:10px;color:var(--muted);flex:none}
+.lv-name{flex:1;min-width:0;font-family:var(--display);font-size:14px;letter-spacing:.03em;color:var(--muted);transition:color .3s}
+.lv-name small{font-family:var(--mono);font-size:10px;color:#5d6688;margin-left:8px;letter-spacing:0}
+.lv-st.done .lv-name,.lv-st.run .lv-name{color:#fff}.lv-st.run .lv-name{text-shadow:0 0 12px rgba(57,255,106,.5)}
+.lv-sh time{font-family:var(--mono);font-size:10.5px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.lv-st.run time{color:var(--sc)}
+.lv-evs{margin:2px 0 2px;border-left:1px dashed var(--line-2);padding-left:10px}
+.lv-evs:empty{display:none}
+.lv-ev{display:flex;gap:8px;font-size:12px;line-height:1.5;color:#aeb6d3;padding:2px 0;animation:lvEvIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lvEvIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.lv-evt{font-family:var(--mono);font-size:10px;color:#5d6688;flex:none;padding-top:1px}
+.lv-evb{min-width:0;word-break:break-word}
+.lv-ev.now .lv-evb{color:#fff}.lv-ev.now .lv-evt{color:var(--sc)}
+.lv-ev i{font-style:normal}.lv-ev i.ok{color:var(--neon)}.lv-ev i.bad{color:var(--red)}.lv-ev i.warn{color:var(--acid)}
+.lv-ev b{color:#fff;font-weight:600}
+.ai-tag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;padding:0 5px;margin-right:6px;background:var(--mag);color:#000;vertical-align:1px}
+.ai-eff{font-family:var(--mono);font-size:10px;color:var(--cy);border:1px solid rgba(0,229,255,.35);padding:0 4px}
+.ai-what{color:#e9b8ff}
+.ai-meta{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:6px}
+.hl-chip{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border:1px solid var(--line-2);font-family:var(--display);font-size:11px;color:#fff}
+.k-err .lv-evb{color:var(--red)} .k-stop .lv-evb{color:var(--acid)} .k-ok .lv-evb{color:var(--neon)} .k-set .lv-evb{color:var(--cy)}
+.lv-covers{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.lv-cov{border:1px solid var(--line-2);background:rgba(2,2,8,.6);transition:border-color .4s;min-width:0}
+.lv-cov-img{position:relative;aspect-ratio:9/16;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);display:grid;place-items:center}
+.lv-cov-img>span{font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);opacity:.45}
+.lv-cov.wait .lv-cov-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 30%,transparent),transparent);animation:lvScan 1.6s linear infinite}
+@keyframes lvScan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.lv-cov.got{border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.lv-cov-img img,.lv-cov-img .thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:lvReveal .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lvReveal{from{clip-path:inset(0 0 100% 0);filter:brightness(2.2) saturate(0)}to{clip-path:inset(0);filter:none}}
+.lv-cov-m{display:flex;align-items:center;gap:6px;padding:7px 8px;min-height:44px}
+.lv-cov-m>div{flex:1;min-width:0}.lv-cov-m b{display:block;font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.lv-cov-m small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-cov.empty{opacity:.45}
+.lv-raw{margin-top:12px}.lv-raw summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 0}
+.lv-raw .console{max-height:260px;margin-top:6px}
+@media (max-width:1180px){.lv-grid{grid-template-columns:1fr}.lv-covers{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.lv-kpis{grid-template-columns:1fr 1fr}.lv-covers{grid-template-columns:repeat(4,1fr);gap:6px}.lv-cov-m{flex-direction:column;align-items:flex-start;padding:5px;min-height:0}.lv-cov-m small{display:none}.lv-cov-m b{font-size:10px}.lv-cov-img>span{font-size:9px;letter-spacing:.08em}.lv-cov-m .icon-btn{display:none}.lv-top{flex-wrap:wrap}.lv-title{order:3;flex-basis:100%}.lv-cancel{margin-left:auto}.lv-name small{display:block;margin:1px 0 0}.lv-track{max-height:none}.live-chip span{max-width:120px;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -523,6 +619,7 @@ main::-webkit-scrollbar-track{background:transparent}
       <span class="path" id="hudPath">Studio / Home</span>
       <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud</button><button data-v="local">Local</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
+      <button class="live-chip" id="liveChip" type="button" hidden title="Open the running job"><i></i><span></span></button>
       <span class="clock" id="clock">--:--:-- IST</span>
     </div>
 
@@ -631,11 +728,9 @@ main::-webkit-scrollbar-track{background:transparent}
 
         <div class="panel m rise">
           <div class="panel-h"><h3>Progress</h3><span class="tag" id="tStatus">IDLE</span></div>
-          <div class="pipeline" style="--n:8" id="tPipe"></div>
-          <div class="console" id="tLog"><span class="hi">$</span> waiting for a brief…</div>
-          <div id="tOut">
+          <div id="tLive">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
-              <h4>Your 4 reel covers will show here</h4>Paste the Drive link and hit generate.</div>
+              <h4>Your 4 reel covers will show here</h4>Paste the Drive link and hit generate. Every stage, AI call and cover shows up live — even after a refresh.</div>
           </div>
         </div>
       </div>
@@ -782,6 +877,10 @@ main::-webkit-scrollbar-track{background:transparent}
         <div class="mini-btns">
           <button class="small-btn" id="runsRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
         </div>
+      </div>
+      <div class="panel rise" id="runsLiveWrap" hidden style="margin-bottom:18px">
+        <div class="panel-h"><h3 id="runsLiveTitle">Running now</h3><span class="tag">THUMBNAILS</span></div>
+        <div id="runsLive"></div>
       </div>
       <div class="panel rise">
         <div class="panel-h">
@@ -1325,9 +1424,6 @@ function stageTimer(pipeEl){
 /* =========================================================
    02 THUMBNAIL FORGE
    ========================================================= */
-buildPipe($('#tPipe'), ['Read folders','Rank references','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose covers','Render PNGs']);
-const tLogEl = $('#tLog');
-const tLog = html => { tLogEl.innerHTML += `<br>${html}`; tLogEl.scrollTop = tLogEl.scrollHeight; };
 const ANGLES = [
   {key:'money', label:'Money', c:'#22e07a', bg:'radial-gradient(circle at 50% 70%,#2fcc4f 0%,#0b5a2a 45%,#020a06 100%)', hl:(m)=>`${m || '₹1 LAKH'} WITH <mark>1 FUNNEL</mark>`},
   {key:'hype', label:'Hype', c:'#ffe600', bg:'linear-gradient(170deg,#0d0630 0%,#4a0d6b 60%,#ff2bd6 140%)', hl:()=>`THIS CHANGES <mark>EVERYTHING</mark>`},
@@ -1352,22 +1448,6 @@ function coverHTML(i, idea){
 function coverMeta(label, headline, notes, extra = ''){
   return `<div class="thumb-meta"><div><b style="color:${ANGLE_C[label] || 'var(--neon)'}">${esc(label)}</b><small>${esc(headline || '')}${notes ? ' · ' + notes : ''}</small></div>${extra}</div>`;
 }
-async function localThumb(source, idea){
-  $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="1"/><path d="m18 16-4-4-6 6"/></svg></div><h4>Generating on this computer…</h4>${aiName()} is reading the references. Usually 2–5 minutes.</div>`;
-  const res = await runLocalJob('thumbnail', {source, idea}, $('#tPipe'), tLog, $('#tStatus'));
-  const r = res.result, imgs = r.images.filter(i => /\.png$/i.test(i.name));
-  $('#tOut').innerHTML = `<div class="toolbar">
-      <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved: ${esc(r.saved_to)}</span>
-      <button class="small-btn" id="tReveal">Open folder</button></div>
-    <div class="thumb-grid">${imgs.map((im,i) => { const rep = r.report[i] || {}; const u = fileUrl(res.job, im.id);
-      const notes = [rep.readable_small === false ? '⚠ small text' : '', rep.in_grid_crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
-      return `<div class="thumb-card real-thumb" style="animation-delay:${i*0.08}s"><img src="${u}" alt="${esc(rep.headline || im.name)}">
-        ${coverMeta(rep.variant || ANGLES[i].label, rep.headline, notes, `<a class="icon-btn" title="Open full size" aria-label="Open full size" href="${u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></a>`)}</div>`; }).join('')}</div>`;
-  $('#tReveal').onclick = () => runner('/reveal', {method:'POST', body: JSON.stringify({job: res.job})}).catch(() => toast('Could not open the folder.', 'err'));
-  $('#tStatus').textContent = 'DONE';
-  record('thumbnail', idea || 'Reel covers', 'success', imgs.length);
-  toast(`${imgs.length} reel covers ready.`, 'ok');
-}
 /* Live progress from the cloud agent: it publishes to a one-off random channel on the ntfy.sh relay */
 function newChannel(){ const a = new Uint8Array(18); crypto.getRandomValues(a); return 'ffs' + [...a].map(b => (b % 36).toString(36)).join(''); }
 function listenRelay(chan, on){
@@ -1387,101 +1467,474 @@ function prettyLine(l){
   h = h.replace(/^(.*?)(Settings:)(.*)$/, '$1<span class="setline"><b>$2</b>$3</span>');
   return h.replace(/✓/g, '<span class="ok">✓</span>').replace(/⚠/g, '<span class="warn">⚠</span>');
 }
-async function cloudThumb(drive, idea){
-  const chan = newChannel(), steps = [...$('#tPipe').children];
-  let result = null, agentLive = false, lastMachine = '';
-  const timer = stageTimer($('#tPipe')), images = {};
-  const showImages = () => {
-    const keys = ANGLES.map(a => a.label).filter(l => images[l]);
-    if (!keys.length) return;
-    $('#tOut').innerHTML = `<div class="thumb-grid">${keys.map((l,i) => `<div class="thumb-card real-thumb" style="animation-delay:${i*0.06}s"><img src="${images[l]}" alt="${esc(l)} cover">${coverMeta(l, 'rendered', '')}</div>`).join('')}</div>`;
-  };
-  const relay = listenRelay(chan, m => {
-    agentLive = true;
-    if (m.t === 'step') timer.set(m.i);
-    else if (m.t === 'log') (m.lines || []).forEach(l => tLog(prettyLine(l)));
-    else if (m.t === 'image' && m.attachment && m.attachment.url) { images[m.v] = m.attachment.url; showImages(); }
-    else if (m.t === 'done' || m.t === 'error') result = m;
-  });
-  $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating in the cloud…</h4>Usually 2–4 minutes. Watch the agent's analysis above as it works.</div>`;
-  let run = null;
+/* =========================================================
+   LIVE RUN ENGINE — one source of truth for the current reel-cover run.
+   Saved in this browser, so refreshing, switching pages or coming back later
+   reconnects to the same run (local runner or cloud) and rebuilds every stage.
+   ========================================================= */
+const T_STEPS = [
+  ['Read folders', 'Pinterest refs, SB photos, logo'],
+  ['Rank references', 'which layouts fit the idea'],
+  ['Extract layout', 'where the person and text sit'],
+  ['Match SB pose', 'best SB photo for each angle'],
+  ['Cut out SB', 'background removed'],
+  ['Write headlines', 'one per angle'],
+  ['Compose covers', 'layout + brand kit'],
+  ['Render PNGs', '1080×1920, readability checks']
+];
+const ACTIVE_ST = ['starting','queued','running'];
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>';
+const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>';
+
+let L = store.get('fsa_live', null);
+let liveGen = 0;                 // bumps when a run starts/stops, so old loops quit
+let relayConn = null;
+const isActive = () => !!(L && ACTIVE_ST.includes(L.status));
+const saveL = () => { if (L && L.mode !== 'demo') store.set('fsa_live', L); };
+
+function evKind(t){
+  if (/^AI · /.test(t)) return 'ai';
+  if (/^Settings:/.test(t)) return 'set';
+  if (/^■/.test(t)) return 'stop';
+  if (/^✗|Unexpected error|failed/i.test(t)) return 'err';
+  if (/⚠/.test(t)) return 'warn';
+  if (/^Headlines:/.test(t)) return 'hl';
+  if (/cover rendered/.test(t)) return 'cov';
+  if (/^(Saved to|Uploaded)/.test(t)) return 'ok';
+  return 'info';
+}
+function addEv(text, t = Date.now(), s = L.step, kind){
+  text = String(text).replace(/^\[\s*[\d.]+s\]\s*/, '').trim();
+  if (!text) return;
+  L.events.push({t, s, text, k: kind || evKind(text)});
+  if (L.events.length > 400) L.events.splice(0, L.events.length - 400);
+}
+function setStep(i, t = Date.now()){
+  if (i < 0 || i === L.step) return;
+  for (let k = 0; k <= i; k++) if (!L.stepT[k]) L.stepT[k] = t;
+  L.step = i;
+}
+function finish(status, extra = {}){
+  if (!L || !ACTIVE_ST.includes(L.status) && L.status !== 'cancelling') return;
+  Object.assign(L, extra, {status, ended: L.ended || Date.now()});
+  if (status === 'done') L.step = T_STEPS.length;
+  liveGen++;
+  if (relayConn) { relayConn.close(); relayConn = null; }
+  if (!L.recorded){ L.recorded = true; record('thumbnail', L.brief.idea || 'Reel covers', status === 'done' ? 'success' : status === 'cancelled' ? 'cancelled' : 'failure', status === 'done' ? L.covers.length : 0); }
+  saveL(); syncAll();
+  if (status === 'done') toast(`${L.covers.length || 4} reel covers ready.`, 'ok');
+  else if (status === 'error') toast(esc(L.error || 'Run failed'), 'err');
+}
+function newRun(mode, brief){
+  liveGen++;
+  if (relayConn) { relayConn.close(); relayConn = null; }
+  L = {v:1, key: Math.random().toString(36).slice(2), kind:'thumbnail', mode, status:'starting', started: Date.now(), ended: null,
+       brief, settings: mode === 'cloud' ? 'Groq · qwen3.8-27b' : mode === 'local' ? aiName() : 'Demo · no AI',
+       step: -1, stepT: [], events: [], covers: [], seen: [], since: 0, job: null, run: null, chan: null, result: null, error: null, prep: []};
+  saveL(); syncAll(true);
+}
+
+/* ---------- local runner ---------- */
+async function localStart(){
+  const gen = liveGen;
+  let r, j;
   try{
-    run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, progress_channel: chan}, tLog, $('#tStatus'), {
-      onJobStep: name => { if (agentLive) return; const f = MACHINE_STEP(name); if (f && f !== lastMachine){ lastMachine = f; tLog(`<span class="cy">↳</span> ${f}`); } }
-    });
-    for (let i = 0; i < 8 && !result; i++) await sleep(500);   // let the last live events arrive
-  } finally { relay.close(); }
-  const ok = run && run.conclusion === 'success';
-  if (ok) timer.finish(); else timer.stop();
-  const vs = (result && result.variants) || [];
-  const DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>';
-  if (ok && Object.keys(images).length){
-    const folder = (result && result.folder_link) || drive;
-    $('#tOut').innerHTML = `<div class="toolbar"><span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto;align-self:center">Saved in Drive → Output → ${esc((result && result.folder) || 'newest folder')}</span>
-        <a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Open in Drive</a></div>
-      <div class="thumb-grid">${ANGLES.map(a => a.label).filter(l => images[l]).map((l,i) => { const v = vs.find(x => x.v === l) || {};
-        const notes = [v.readable === false ? '⚠ small text' : '', v.crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
-        return `<div class="thumb-card real-thumb" style="animation-delay:${i*0.06}s"><img src="${images[l]}" alt="${esc(l)} cover">${coverMeta(l, v.headline, notes, v.link ? `<a class="icon-btn" title="Open full size in Drive" aria-label="Open in Drive" href="${esc(v.link)}" target="_blank" rel="noopener">${DL}</a>` : '')}</div>`; }).join('')}</div>`;
-    record('thumbnail', idea || 'Reel covers', 'success', vs.length || 4);
-    toast('Reel covers ready — saved to Drive → Output.', 'ok');
+    r = await runner('/run/thumbnail', {method:'POST', body: JSON.stringify({source: L.brief.drive, idea: L.brief.idea, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})});
+    j = await r.json().catch(() => ({}));
+  }catch(e){ localOnline = false; renderMode(); return finish('error', {error: `Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`}); }
+  if (gen !== liveGen) return;
+  if (!r.ok) return finish('error', {error: j.error || ('Local runner error ' + r.status)});
+  L.job = j.job; L.status = 'queued'; L.prep.push({t: Date.now(), text: 'Sent to this computer'}); saveL(); syncAll();
+  localLoop();
+}
+async function localLoop(){
+  const gen = liveGen; let misses = 0;
+  while (gen === liveGen && isActive() && L.mode === 'local' && L.job){
+    let st = null;
+    try{ const r = await runner(`/jobs/${L.job}?since=${L.since}`); st = await r.json(); if (r.status === 404) st = {lost: true}; }
+    catch(e){ st = null; }
+    if (gen !== liveGen) return;
+    if (!st){ if (++misses > 15) return finish('error', {error: 'Lost contact with the local runner. Is it still open?'}); syncAll(); await sleep(1500); continue; }
+    if (st.lost) return finish('error', {error: 'The local runner was restarted, so this run was lost. Start it again.'});
+    misses = 0;
+    (st.step_times || []).forEach((t, i) => { if (t && !L.stepT[i]) L.stepT[i] = t * 1000; });
+    (st.log || []).forEach((line, k) => addEv(line, (st.log_t[k] || Date.now()/1000) * 1000, st.log_step[k]));
+    L.since = st.log_total ?? L.since;
+    if (st.step >= 0) L.step = st.step;
+    if (st.started) L.started = Math.min(L.started, st.started * 1000);
+    (st.covers || []).forEach(c => { if (!L.covers.some(x => x.id === c.id)) L.covers.push({id: c.id, v: c.variant, headline: c.headline, readable: c.readable, crop: c.crop, url: fileUrl(L.job, c.id), t: c.t * 1000}); });
+    if (st.status === 'running' || st.status === 'queued') L.status = st.status;
+    saveL(); syncAll();
+    if (st.status === 'done') return finish('done', {result: {saved_to: st.result.saved_to, folder: st.result.folder_name, local: true}, ended: (st.ended || Date.now()/1000) * 1000});
+    if (st.status === 'error') return finish('error', {error: st.error || 'Run failed', ended: (st.ended || Date.now()/1000) * 1000});
+    if (st.status === 'cancelled') return finish('cancelled', {error: 'Stopped by you'});
+    await sleep(900);
+  }
+}
+
+/* ---------- cloud ---------- */
+function relayListen(){
+  if (!L.chan || relayConn) return;
+  let es = null;
+  try{ es = new EventSource(`https://ntfy.sh/${L.chan}/sse?since=all`); }catch(e){ return; }
+  es.onmessage = e => {
+    let d; try{ d = JSON.parse(e.data); }catch(_){ return; }
+    if (!L || (d.event && d.event !== 'message') || L.seen.includes(d.id)) return;
+    let m; try{ m = JSON.parse(d.message); }catch(_){ return; }
+    L.seen.push(d.id); if (L.seen.length > 600) L.seen.splice(0, 200);
+    const t = (d.time || Date.now()/1000) * 1000;
+    L.agentLive = true;
+    if (m.t === 'step') setStep(m.i, t);
+    else if (m.t === 'log') (m.lines || []).forEach(l => addEv(l, t));
+    else if (m.t === 'image' && d.attachment && d.attachment.url){
+      const c = L.covers.find(x => x.v === m.v);
+      const item = {v: m.v, url: d.attachment.url, headline: m.headline || '', readable: m.readable, crop: m.crop, t};
+      c ? Object.assign(c, item) : L.covers.push(item);
+    }
+    else if (m.t === 'done'){
+      (m.variants || []).forEach(v => { const c = L.covers.find(x => x.v === v.v); if (c) Object.assign(c, {headline: v.headline, readable: v.readable, crop: v.crop, link: v.link}); else L.covers.push({v: v.v, headline: v.headline, readable: v.readable, crop: v.crop, link: v.link}); });
+      saveL(); return finish('done', {result: {saved_to: m.saved_to, folder: m.folder, folder_link: m.folder_link}, ended: t});
+    }
+    else if (m.t === 'error'){ addEv('✗ ' + m.msg, t); saveL(); return finish('error', {error: m.msg, ended: t}); }
+    if (L.status === 'queued' || L.status === 'starting') L.status = 'running';
+    saveL(); syncAll();
+  };
+  relayConn = {close(){ try{ es.close(); }catch(_){} }};
+}
+async function cloudStart(){
+  const gen = liveGen;
+  L.chan = newChannel(); saveL();
+  relayListen();
+  let res;
+  try{ res = await gh(`/actions/workflows/thumbnail.yml/dispatches`, {method:'POST', cache:'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {drive_link: L.brief.drive, idea: L.brief.idea, progress_channel: L.chan}})}); }
+  catch(e){ return finish('error', {error: "Couldn't reach the cloud. Check your internet and try again."}); }
+  if (gen !== liveGen) return;
+  if (res.status !== 204) return finish('error', {error: [401,403,404].includes(res.status) ? `Couldn't start the cloud run (${res.status}). Check the access key in Settings.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`});
+  L.prep.push({t: Date.now(), text: 'Brief sent to the cloud agent'}); L.status = 'queued'; saveL(); syncAll();
+  cloudWatch();
+}
+async function cloudWatch(){
+  const gen = liveGen, since = new Date(L.started - 15000).toISOString();
+  relayListen();
+  // 1. find the run GitHub made for this brief
+  for (let i = 0; !L.run && i < 40; i++){
+    const j = await ghJson(`/actions/workflows/thumbnail.yml/runs?event=workflow_dispatch&per_page=5&created=>=${since}`);
+    if (gen !== liveGen) return;
+    const run = (j.workflow_runs || []).filter(r => !L.otherRuns || !L.otherRuns.includes(r.id)).pop();
+    if (run){ L.run = {id: run.id, number: run.run_number}; L.prep.push({t: Date.now(), text: `Cloud run #${run.run_number} created`}); saveL(); syncAll(); break; }
+    await sleep(2500);
+  }
+  if (!L.run) return finish('error', {error: "The cloud run didn't appear. Check the Runs page and try again."});
+  if (L.cancelWanted) return cancelRun();
+  // 2. follow it until it ends
+  let errors = 0, lastMachine = '';
+  while (gen === liveGen && isActive()){
+    const run = await ghJson(`/actions/runs/${L.run.id}`);
+    if (gen !== liveGen) return;
+    if (run._error){ if (++errors > 30) return finish('error', {error: 'Lost contact with the cloud. Check the Runs page.'}); await napOrWake(4000); continue; }
+    errors = 0;
+    if (run.status === 'in_progress' && !L.agentLive){
+      const jj = await ghJson(`/actions/runs/${L.run.id}/jobs`);
+      const job = (jj.jobs || [])[0];
+      (job && job.steps || []).forEach(s => {
+        const f = MACHINE_STEP(s.name);
+        if (f && s.started_at && f !== lastMachine && !L.prep.some(p => p.text === f)){ lastMachine = f; L.prep.push({t: new Date(s.started_at).getTime(), text: f}); }
+      });
+      if (L.status !== 'running') L.status = 'running';
+    }
+    if (run.status === 'completed'){
+      for (let i = 0; i < 10 && isActive(); i++) await sleep(500);   // last relay events
+      if (!isActive()) return;
+      if (run.conclusion === 'success') return finish('done', {result: L.result || {saved_to: 'Drive → Output'}});
+      if (run.conclusion === 'cancelled') return finish('cancelled', {error: 'Stopped'});
+      return finish('error', {error: L.error || `The cloud run stopped (${run.conclusion}). Try again in a minute.`});
+    }
+    saveL(); syncAll();
+    await napOrWake(4000);
+  }
+}
+
+/* ---------- cancel ---------- */
+async function cancelRun(){
+  if (!isActive() && L.status !== 'cancelling') return;
+  const wasLocal = L.mode === 'local', job = L.job, run = L.run;
+  addEv('■ Stopped by you', Date.now(), L.step, 'stop');
+  if (L.mode === 'demo') return finish('cancelled', {error: 'Stopped by you'});
+  if (!wasLocal && !run){ L.cancelWanted = true; }
+  finish('cancelled', {error: 'Stopped by you'});        // the dashboard stops right away
+  try{
+    if (wasLocal && job) await runner(`/jobs/${job}/cancel`, {method:'POST', body:'{}'});
+    else if (run){
+      const r = await gh(`/actions/runs/${run.id}/cancel`, {method:'POST'});
+      if (r.status !== 202 && r.status !== 409) await gh(`/actions/runs/${run.id}/force-cancel`, {method:'POST'});
+    } else if (L.cancelWanted){
+      // the cloud hasn't listed the run yet: keep looking for a minute and cancel it as soon as it appears
+      const since = new Date(L.started - 15000).toISOString();
+      for (let i = 0; i < 30; i++){
+        const j = await ghJson(`/actions/workflows/thumbnail.yml/runs?event=workflow_dispatch&per_page=5&created=>=${since}`);
+        const rr = (j.workflow_runs || []).find(x => x.status !== 'completed');
+        if (rr){ await gh(`/actions/runs/${rr.id}/cancel`, {method:'POST'}); break; }
+        await sleep(2000);
+      }
+    }
+  }catch(e){ toast('Stopped here, but the stop request may not have reached the ' + (wasLocal ? 'runner' : 'cloud') + '.', 'err'); }
+}
+
+/* ---------- demo ---------- */
+async function demoRun(){
+  const gen = liveGen;
+  const lines = [
+    ['Settings: 4 reel covers (1080×1920) · angles money, hype, curiosity, authority · AI demo'],
+    ['Found 6 Pinterest references, 12 SB photos and the logo'],
+    ['AI · Demo simulated · ranking references · 3 images · 1.2s ✓', 'Best references for this idea: #2, #5, #1, #4'],
+    ['AI · Demo simulated · reading a reference layout · 1 image · 0.9s ✓', 'Reference #2: person at the bottom, pointing up; 2-line headline at the top'],
+    ['AI · Demo simulated · matching SB photos · 3 images · 1.0s ✓', 'Matched SB photos: Money → photo 3, Hype → photo 7, Curiosity → photo 1, Authority → photo 9'],
+    ['SB cut out from 4 photos'],
+    ['AI · Demo simulated · writing headlines · 0.8s ✓', 'Headlines: Money: ₹1 LAKH WITH 1 FUNNEL | Hype: THIS CHANGES EVERYTHING | Curiosity: NOBODY TELLS YOU THIS | Authority: WHAT I TEACH MY STUDENTS'],
+    ['Composed 4 covers with brand colours and logo'],
+  ];
+  L.status = 'running'; L.prep.push({t: Date.now(), text: 'Demo run — no AI, placeholder covers'});
+  for (let i = 0; i < T_STEPS.length; i++){
+    if (gen !== liveGen) return;
+    setStep(i); (lines[i] || []).forEach(l => addEv(l)); syncAll();
+    if (i === 7){
+      for (let k = 0; k < 4; k++){ await sleep(reduced ? 50 : 650); if (gen !== liveGen) return; L.covers.push({v: ANGLES[k].label, demo: k, headline: 'demo preview', readable: true, crop: true, t: Date.now()}); addEv(`${ANGLES[k].label} cover rendered: "demo preview" — ✓ readable on phones`); syncAll(); }
+    } else await sleep(reduced ? 60 : 700 + Math.random() * 500);
+  }
+  if (gen === liveGen) finish('done', {result: {saved_to: 'demo — nothing saved', demo: true}});
+}
+
+/* ---------- start / resume ---------- */
+async function startCovers(mode, drive, idea){
+  newRun(mode, {drive, idea});
+  if (mode === 'local') localStart();
+  else if (mode === 'cloud') cloudStart();
+  else demoRun();
+}
+async function resumeLive(){
+  if (L && L.brief){ if (!$('#tDrive').value && L.brief.drive) $('#tDrive').value = L.brief.drive; if (!$('#tIdea').value && L.brief.idea) $('#tIdea').value = L.brief.idea; }
+  if (L && L.mode === 'demo' && ACTIVE_ST.includes(L.status)) { L = null; store.set('fsa_live', null); }
+  if (isActive()){
+    if (L.mode === 'local'){ if (L.job) localLoop(); else finish('error', {error: 'The page closed before the run started. Start it again.'}); }
+    else if (L.mode === 'cloud') cloudWatch();
+    syncAll(true); return;
+  }
+  // nothing saved here (other browser/device): pick up a run that's already going
+  if (cfg.mode === 'local' && cfg.runnerToken){
+    try{
+      const j = await (await runner('/jobs/active')).json();
+      if (j.job && j.job.kind === 'thumbnail'){
+        const m = j.job.meta || {};
+        L = {v:1, key: j.job.id, kind:'thumbnail', mode:'local', status: j.job.status, started: j.job.started * 1000, ended: null,
+             brief: {drive: (m.brief || {}).source || '', idea: (m.brief || {}).idea || ''},
+             settings: (m.provider === 'codex' ? 'Codex' : 'Claude ' + (MODEL_SHORT[m.model] || m.model || '')) + ' · ' + (m.effort || 'default') + ' effort',
+             step: -1, stepT: [], events: [], covers: [], seen: [], since: 0, job: j.job.id, run: null, chan: null, result: null, error: null, prep: [{t: j.job.started * 1000, text: 'Picked up a run already going on this computer'}]};
+        saveL(); localLoop(); syncAll(true); return;
+      }
+    }catch(e){}
+  } else if (cfg.mode === 'cloud' && cfg.token){
+    const j = await ghJson('/actions/workflows/thumbnail.yml/runs?per_page=3&status=in_progress');
+    const run = (j.workflow_runs || [])[0];
+    if (run){
+      L = {v:1, key: String(run.id), kind:'thumbnail', mode:'cloud', status:'running', started: new Date(run.run_started_at || run.created_at).getTime(), ended: null,
+           brief: {drive: '', idea: run.display_title || ''}, settings: 'Groq · qwen3.8-27b', step: -1, stepT: [], events: [], covers: [], seen: [],
+           since: 0, job: null, run: {id: run.id, number: run.run_number}, chan: null, result: null, error: null,
+           prep: [{t: Date.now(), text: `Picked up cloud run #${run.run_number} started from another device — stage details are only on that device`}]};
+      saveL(); cloudWatch(); syncAll(true); return;
+    }
+  }
+  syncAll(true);
+}
+
+/* ---------- view ---------- */
+function liveStats(){
+  const ai = L.events.filter(e => e.k === 'ai');
+  const aiSecs = ai.reduce((a, e) => a + (parseFloat((e.text.match(/· ([\d.]+)s [✓✗]/) || [])[1]) || 0), 0);
+  const end = L.ended || Date.now();
+  return {elapsed: Math.max(0, (end - L.started) / 1000), ai: ai.length, aiFail: ai.filter(e => /✗/.test(e.text)).length, aiSecs,
+          stage: Math.min(Math.max(L.step + 1, 0), T_STEPS.length), covers: L.covers.length};
+}
+const durLbl = s => s < 1 ? '<1s' : s < 60 ? Math.round(s) + 's' : `${Math.floor(s/60)}m ${String(Math.round(s % 60)).padStart(2,'0')}s`;
+const clockLbl = t => new Date(t).toLocaleTimeString('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+const ST_LABEL = {starting:'Starting', queued:'Waiting', running:'Running', done:'Done', error:'Failed', cancelled:'Stopped'};
+function evHTML(e){
+  let body = esc(e.text);
+  if (e.k === 'ai'){
+    const parts = e.text.split(' · ').slice(1), who = parts.shift() || '', last = parts.pop() || '';
+    const eff = parts.find(x => /effort$/.test(x)), imgs = parts.find(x => /^\d+ images?$/.test(x));
+    const what = parts.filter(x => x !== eff && x !== imgs).join(' · ');
+    const ok = /✓/.test(last), secs = (last.match(/[\d.]+s/) || [''])[0];
+    body = `<span class="ai-tag">AI</span><b>${esc(who)}</b>${eff ? ` <span class="ai-eff">${esc(eff)}</span>` : ''} <span class="ai-what">${esc(what)}</span><span class="ai-meta">${imgs ? esc(imgs) + ' · ' : ''}${esc(secs)} ${ok ? '<i class="ok">✓</i>' : '<i class="bad">✗ failed</i>'}</span>`;
+  } else if (e.k === 'hl'){
+    body = '<b>Headlines</b> ' + esc(e.text.replace(/^Headlines:\s*/, '')).split(' | ').map(h => `<span class="hl-chip">${h}</span>`).join('');
+  } else if (e.k === 'set') body = '<b>Settings</b> ' + esc(e.text.replace(/^Settings:\s*/, ''));
+  body = body.replace(/✓(?![^<]*<\/i>)/g, '<i class="ok">✓</i>').replace(/⚠/g, '<i class="warn">⚠</i>');
+  return `<div class="lv-ev k-${e.k}"><span class="lv-evt">${clockLbl(e.t)}</span><span class="lv-evb">${body}</span></div>`;
+}
+function liveSkeleton(){
+  return `<div class="lv" data-key="${esc(L.key)}">
+    <div class="lv-burst"><i></i><i></i><i></i></div>
+    <div class="lv-top">
+      <span class="lv-pill"><i></i><span data-r="pill"></span></span>
+      <div class="lv-title"><b data-r="title"></b><small data-r="sub"></small></div>
+      <button class="small-btn lv-cancel" type="button" data-live-cancel>Cancel run</button>
+    </div>
+    <div class="lv-kpis">
+      <div class="lv-kpi"><span>Elapsed</span><b data-r="k-el">0:00</b><small data-r="k-el-s"></small></div>
+      <div class="lv-kpi"><span>Stage</span><b data-r="k-st">0/8</b><small data-r="k-st-s"></small></div>
+      <div class="lv-kpi"><span>AI calls</span><b data-r="k-ai">0</b><small data-r="k-ai-s"></small></div>
+      <div class="lv-kpi"><span>Covers</span><b data-r="k-cv">0/4</b><small data-r="k-cv-s"></small></div>
+    </div>
+    <div class="lv-prog"><div class="lv-prog-f" data-r="prog"></div><span data-r="prog-t"></span></div>
+    <div class="lv-banner" data-r="banner"></div>
+    <div class="lv-grid">
+      <div class="lv-track" data-r="track"><div class="lv-fill" data-r="fill"></div>
+        <div class="lv-st prep" data-i="-1"><div class="lv-sh"><span class="lv-n">00</span><span class="lv-name">Start<small>${L.mode === 'cloud' ? 'cloud machine' : L.mode === 'local' ? 'this computer' : 'demo'}</small></span><time></time></div><div class="lv-evs"></div></div>
+        ${T_STEPS.map(([n, d], i) => `<div class="lv-st" data-i="${i}"><div class="lv-sh"><span class="lv-n">0${i+1}</span><span class="lv-name">${n}<small>${d}</small></span><time></time></div><div class="lv-evs"></div></div>`).join('')}
+      </div>
+      <div class="lv-covers">${ANGLES.map(a => `<div class="lv-cov" data-v="${a.label}" style="--c:${a.c}"><div class="lv-cov-img"><span>${a.label}</span></div><div class="lv-cov-m"><b>${a.label}</b><small>waiting…</small></div></div>`).join('')}</div>
+    </div>
+    <details class="lv-raw"><summary>Raw log</summary><div class="console" data-r="raw"></div></details>
+  </div>`;
+}
+function syncLive(root, fresh){
+  if (!root) return;
+  if (!L){
+    if (root.dataset.empty !== '1'){ root.dataset.empty = '1'; root.innerHTML = root.dataset.emptyHtml || ''; }
     return;
   }
-  const list = vs.length ? `<div style="text-align:left;max-width:520px;margin:16px auto 0;font-size:13px;line-height:1.9">${vs.map(v =>
-      `<div><b style="color:${ANGLE_C[v.v] || 'var(--neon)'};font-family:var(--mono)">${esc(v.v)}</b> &nbsp;${esc(v.headline)} <span style="color:${v.readable ? 'var(--neon)' : 'var(--acid)'}">· ${v.readable ? '✓ readable on phones' : '⚠ small on phones'}</span>${v.crop === false ? ' <span style="color:var(--acid)">· ⚠ may be cut in grid</span>' : ''}</div>`).join('')}</div>` : '';
-  const reason = result && result.t === 'error' ? result.msg : run ? `The cloud run stopped (${run.conclusion || 'unknown'}). Try again in a minute.` : "The run didn't start. Check Settings → Cloud run.";
-  $('#tOut').innerHTML = ok
-    ? `<div class="empty"><div class="orb">${ICON_OK}</div><h4>${vs.length || 4} reel covers ready</h4>Saved in your Drive project → <b>Output</b> → <b>${esc((result && result.folder) || 'newest folder')}</b>, with a preview sheet.${list}<br>
-        <a class="btn" href="${esc(drive)}" target="_blank" rel="noopener"><span class="lbl">Open Drive project</span></a></div>`
-    : `<div class="empty"><div class="orb" style="filter:hue-rotate(200deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div><h4>Run didn't finish</h4>${esc(reason)}</div>`;
-  record('thumbnail', idea || 'Reel covers', ok ? 'success' : (run ? run.conclusion : 'unknown'), ok ? (vs.length || 4) : 0);
-  if (ok) toast('Reel covers saved to Drive → Output.', 'ok');
+  let lv = root.querySelector('.lv');
+  if (!lv || lv.dataset.key !== L.key){
+    root.dataset.empty = '0'; root.innerHTML = liveSkeleton(); lv = root.querySelector('.lv');
+    if (fresh !== true && ACTIVE_ST.includes(L.status)) lv.classList.add('burst');
+  }
+  const R = k => lv.querySelector(`[data-r="${k}"]`), S = liveStats(), active = isActive();
+  lv.dataset.status = L.status;
+  R('pill').textContent = ST_LABEL[L.status] || L.status;
+  R('title').textContent = 'Reel covers · ' + (L.brief.idea ? L.brief.idea.split('\n')[0].slice(0, 60) : '4 angles');
+  R('sub').textContent = `${L.mode === 'cloud' ? 'Cloud' : L.mode === 'local' ? 'This computer' : 'Demo'} · ${L.settings} · started ${clockLbl(L.started)}${L.run ? ' · run #' + L.run.number : ''}`;
+  const setK = (k, v, s) => { const el = R(k); if (el.textContent !== String(v)){ el.textContent = v; el.parentNode.classList.remove('bump'); void el.offsetWidth; if (k !== 'k-el') el.parentNode.classList.add('bump'); } if (s !== undefined) R(k + '-s').textContent = s; };
+  setK('k-el', fmt(S.elapsed), active ? 'live' : (L.ended ? 'finished ' + clockLbl(L.ended) : ''));
+  setK('k-st', `${S.stage}/8`, L.status === 'done' ? 'all done' : L.step >= 0 && L.step < 8 ? T_STEPS[L.step][0] : (L.prep.length ? L.prep[L.prep.length - 1].text : 'getting ready'));
+  setK('k-ai', S.ai, S.ai ? `${durLbl(S.aiSecs)} thinking${S.aiFail ? ` · ${S.aiFail} retried` : ''}` : (L.mode === 'cloud' ? 'Groq vision' : 'none yet'));
+  setK('k-cv', `${S.covers}/4`, S.covers ? L.covers.map(c => c.v).join(' · ') : 'rendered at stage 8');
+  const pct = L.status === 'done' ? 100 : Math.min(97, Math.max(L.step >= 0 ? (L.step / 8) * 100 + (L.step === 7 ? S.covers * 3 : 4) : (L.prep.length * 2), 2));
+  R('prog').style.width = pct + '%'; R('prog-t').textContent = Math.round(pct) + '%';
+  // banner
+  const b = R('banner');
+  let bh = '';
+  if (L.status === 'done'){
+    const r = L.result || {};
+    bh = `<div class="lv-b ok">${ICON_OK}<div><b>${L.covers.length || 4} reel covers ready</b><small>${r.demo ? 'Demo previews — switch to Cloud or Local for real covers' : r.local ? 'Saved: ' + esc(r.saved_to || '') : 'Saved in Drive → Output → ' + esc(r.folder || 'newest folder')}</small></div>
+      ${r.local ? '<button class="small-btn" type="button" data-live-reveal>Open folder</button>' : r.folder_link ? `<a class="small-btn" href="${esc(r.folder_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}</div>`;
+  } else if (L.status === 'error'){
+    bh = `<div class="lv-b bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Run didn't finish</b><small>${esc(L.error || '')}</small></div>${/Settings/.test(L.error || '') ? '<button class="small-btn" type="button" data-open-settings>Open Settings</button>' : ''}</div>`;
+  } else if (L.status === 'cancelled'){
+    bh = `<div class="lv-b warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg><div><b>Stopped</b><small>${L.step >= 0 && L.step < 8 ? 'At stage ' + (L.step + 1) + ' · ' + T_STEPS[L.step][0] : 'Before the agent started'} · after ${fmt(S.elapsed)}. Nothing more will run.</small></div></div>`;
+  }
+  if (b.dataset.h !== bh){ b.dataset.h = bh; b.innerHTML = bh; }
+  // steps
+  const now = L.ended || Date.now();
+  lv.querySelectorAll('.lv-st').forEach(row => {
+    const i = +row.dataset.i;
+    let cls = '';
+    if (i === -1) cls = L.step >= 0 || L.status === 'done' ? 'done' : active ? 'run' : (L.status === 'error' || L.status === 'cancelled') ? 'fail' : '';
+    else if (L.status === 'done' || i < L.step) cls = 'done';
+    else if (i === L.step) cls = active ? 'run' : L.status === 'cancelled' || L.status === 'error' ? 'fail' : 'done';
+    row.className = 'lv-st' + (i === -1 ? ' prep ' : ' ') + cls;
+    const t0 = i === -1 ? L.started : L.stepT[i];
+    const t1 = i === -1 ? (L.stepT[0] || (cls === 'run' ? null : L.ended)) : (L.stepT[i + 1] || (cls === 'run' ? null : (cls ? L.ended : null)));
+    row.querySelector('time').textContent = t0 && cls ? `${clockLbl(t0)} · ${durLbl(((t1 || now) - t0) / 1000)}${cls === 'run' ? '…' : ''}` : '';
+    const evs = i === -1 ? L.prep.map(p => ({t: p.t, text: p.text, k: 'info'})).concat(L.events.filter(e => e.s < 0)) : L.events.filter(e => e.s === i);
+    const box = row.querySelector('.lv-evs');
+    if (box.childElementCount !== evs.length){
+      if (box.childElementCount > evs.length) box.innerHTML = '';
+      box.insertAdjacentHTML('beforeend', evs.slice(box.childElementCount).map(evHTML).join(''));
+    }
+    box.querySelectorAll('.lv-ev.now').forEach(x => x.classList.remove('now'));
+    if (cls === 'run' && box.lastElementChild) box.lastElementChild.classList.add('now');
+  });
+  requestAnimationFrame(() => {
+    const rows = [...lv.querySelectorAll('.lv-st')], last = rows.filter(x => /done|run|fail/.test(x.className)).pop();
+    R('fill').style.height = last ? (last.offsetTop + 16) + 'px' : '0';
+    if (active && last && root.closest('.page.active') && lv.dataset.follow !== '0'){
+      const tr = R('track'); if (tr.scrollHeight > tr.clientHeight) tr.scrollTop = Math.max(0, last.offsetTop + last.offsetHeight - tr.clientHeight + 10);
+    }
+  });
+  // covers
+  lv.querySelectorAll('.lv-cov').forEach(slot => {
+    const c = L.covers.find(x => x.v === slot.dataset.v), img = slot.querySelector('.lv-cov-img'), m = slot.querySelector('.lv-cov-m');
+    slot.classList.toggle('wait', !c && active && L.step >= 6);
+    if (!c){ if (!active && !slot.classList.contains('empty')) { slot.classList.add('empty'); m.querySelector('small').textContent = L.status === 'done' ? '—' : 'not made'; } return; }
+    const sig = (c.url || c.demo) + '|' + (c.link || '') + '|' + c.headline;
+    if (slot.dataset.sig === sig) return;
+    slot.dataset.sig = sig; slot.classList.remove('empty', 'wait'); slot.classList.add('got');
+    if (img.dataset.src !== String(c.url || c.demo)){
+      img.dataset.src = String(c.url || c.demo);
+      img.innerHTML = c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url)}" alt="${esc(c.v)} cover" loading="lazy">`;
+    }
+    const notes = [c.readable === false ? '⚠ small text' : '', c.crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
+    const link = c.link ? `<a class="icon-btn" title="Open in Drive" aria-label="Open in Drive" href="${esc(c.link)}" target="_blank" rel="noopener">${ICON_EXT}</a>`
+               : c.url && L.mode === 'local' ? `<a class="icon-btn" title="Open full size" aria-label="Open full size" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON_DL}</a>` : '';
+    m.innerHTML = `<div><b>${esc(c.v)}</b><small>${esc(c.headline || '')}${notes ? ' · ' + notes : (c.readable ? ' · ✓ readable' : '')}</small></div>${link}`;
+  });
+  // raw log
+  const raw = R('raw');
+  if (raw.childElementCount !== L.events.length + L.prep.length){
+    raw.innerHTML = L.prep.map(p => `<div><span class="cy">↳</span> ${esc(p.text)}</div>`).join('') + L.events.map(e => `<div>${prettyLine(e.text)}</div>`).join('');
+  }
 }
-const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
+function syncChip(){
+  const chip = $('#liveChip');
+  if (!chip) return;
+  const on = isActive();
+  chip.hidden = !on && !(L && L.ended && Date.now() - L.ended < 120000);
+  if (chip.hidden) return;
+  const S = liveStats();
+  chip.dataset.status = L.status;
+  chip.querySelector('span').textContent = on ? `${ST_LABEL[L.status]} · ${S.stage}/8 · ${fmt(S.elapsed)}` : `${ST_LABEL[L.status]} · ${S.covers}/4 covers`;
+}
+function syncAll(fresh){
+  syncLive($('#tLive'), fresh);
+  syncLive($('#runsLive'), fresh);
+  $('#runsLiveWrap').hidden = !L;
+  $('#runsLiveTitle').textContent = isActive() ? 'Running now' : 'Last run';
+  $('#tStatus').textContent = L ? (ST_LABEL[L.status] || '').toUpperCase() : 'IDLE';
+  const btn = $('#tGo'); btn.disabled = isActive(); btn.classList.toggle('busy', isActive());
+  btn.querySelector('.lbl').textContent = isActive() ? 'Generating…' : 'Generate 4 reel covers';
+  syncChip();
+}
+setInterval(() => { if (isActive() && document.visibilityState === 'visible') syncAll(); else syncChip(); }, 1000);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-live-cancel]')){
+    const b = e.target.closest('[data-live-cancel]');
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to stop'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Cancel run'; }, 3000); return; }
+    cancelRun(); toast('Run stopped.', 'ok');
+  }
+  if (e.target.closest('[data-live-reveal]') && L && L.job) runner('/reveal', {method:'POST', body: JSON.stringify({job: L.job})}).catch(() => toast('Could not open the folder.', 'err'));
+  if (e.target.closest('#liveChip')) go('thumb');
+});
+document.addEventListener('scroll', e => { const tr = e.target.closest && e.target.closest('.lv-track'); if (tr){ const lv = tr.closest('.lv'); lv.dataset.follow = tr.scrollTop + tr.clientHeight >= tr.scrollHeight - 30 ? '1' : '0'; } }, true);
+window.addEventListener('storage', e => { if (e.key === 'fsa_live'){ const n = store.get('fsa_live', null); if (n && (!L || n.key !== L.key || n.status !== L.status)){ L = n; syncAll(); } } });
+
 $('#tGo').addEventListener('click', async () => {
+  if (isActive()) { toast('A run is already going — cancel it first.', 'err'); return; }
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
-  if (cfg.mode === 'local' ? drive.length < 2 : !/drive\.google\.com/.test(drive)) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (/docs\.google\.com|drive\.google\.com\/file\//.test(drive)) {
     const kind = /\/document\//.test(drive) ? 'a Google Doc' : /\/spreadsheets\//.test(drive) ? 'a Google Sheet' : /\/presentation\//.test(drive) ? 'Google Slides' : 'a single file';
-    toast(`That link opens ${kind}. Paste the project FOLDER link instead — the folder that holds "Pinterest Research" and "SB Reference" (it looks like drive.google.com/drive/folders/…).`, 'err'); $('#tDrive').focus(); return;
+    toast(`That link opens ${kind}. Paste the project FOLDER link instead — the folder that holds "Pinterest Research" and "SB Reference" (drive.google.com/drive/folders/…).`, 'err'); $('#tDrive').focus(); return;
   }
-  const btn = $('#tGo'); busy(btn, true); resetPipe($('#tPipe'));
-  tLogEl.innerHTML = `<span class="hi">$</span> make 4 reel covers · money · hype · curiosity · authority${cfg.mode === 'local' ? ' · ' + esc(aiName()) : ''}`;
-  $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
-  try{
-    if (cfg.mode === 'local'){
-      if (/drive\.google\.com/.test(drive)){
-        const h = await runnerHealth();
-        if (h && h.paired && !h.drive){ localDrive = false; renderMode(); const e = new Error("Drive isn't connected on this computer yet. Open Settings → Local run → Google Drive access, paste your Drive key and press Connect Drive."); e.showSettings = true; throw e; }
-      }
-      await localThumb(drive, idea);
-    } else if (cfg.mode === 'cloud'){
-      await cloudThumb(drive, idea);
-    } else {
-      const logs = [
-        '↳ found 6 Pinterest references and 12 SB photos, plus the logo',
-        '↳ best references for this idea: #2, #5, #1, #4',
-        '↳ reference #2: person at the bottom, pointing up; 2-line headline at the top',
-        '↳ matched SB photos: Money → photo 3, Hype → photo 7, Curiosity → photo 1, Authority → photo 9',
-        '↳ SB cut out from 4 photos',
-        '↳ headlines written for money, hype, curiosity and authority',
-        '↳ composed 4 covers with brand colours and logo',
-        '↳ rendered 1080×1920 covers <span class="ok">✓</span> readable in the profile grid'
-      ];
-      await animatePipe($('#tPipe'), [650,850,750,650,750,650,650,950], i => tLog(logs[i]));
-      $('#tOut').innerHTML = `<div class="thumb-grid">${ANGLES.map((a,i)=>`
-        <div class="thumb-card" style="animation-delay:${i*0.08}s">${coverHTML(i, idea)}${coverMeta(a.label, 'demo preview', '')}</div>`).join('')}</div>`;
-      tLog('<span class="ok">✓ done · demo previews use placeholders; Cloud and Local runs use real SB photos</span>');
-      $('#tStatus').textContent = 'DONE';
-      record('thumbnail', idea || 'Reel covers', 'success', 4);
-    }
-  }catch(err){
-    if (!err.logged) tLog(`<span class="warn">✗ ${esc(err.message)}</span>`);
-    $('#tStatus').textContent = 'FAILED'; toast(esc(err.message), 'err');
-    $('#tOut').innerHTML = `<div class="empty"><div class="orb" style="filter:hue-rotate(200deg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div><h4>Run didn't finish</h4>${esc(err.message)}${err.showSettings ? '<br><button class="btn" type="button" data-open-settings style="margin-top:14px"><span class="lbl">Open Settings</span></button>' : ''}</div>`;
-    record('thumbnail', idea || 'Reel covers', 'failure', 0);
+  if (cfg.mode === 'local' ? drive.length < 2 : cfg.mode === 'cloud' ? !/drive\.google\.com/.test(drive) : false) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
+  if (cfg.mode === 'local' && /drive\.google\.com/.test(drive)){
+    const h = await runnerHealth();
+    if (h && h.paired && !h.drive){ localDrive = false; renderMode(); toast("Drive isn't connected on this computer yet — Settings → Local run → Google Drive access.", 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
   }
-  busy(btn, false);
+  startCovers(cfg.mode, drive, idea);
 });
+$('#tLive').dataset.emptyHtml = $('#tLive').innerHTML;
+$('#runsLive').dataset.emptyHtml = '';
+resumeLive();
 
 /* =========================================================
    03 B-ROLL LAB

@@ -180,6 +180,8 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
             if not read["in_grid_crop"]:
                 notes.append("⚠ headline may be cut in the profile grid")
             say(f"{label} cover rendered: \"{h['text']}\" — " + ", ".join(notes))
+            if opts.get("on_cover"):
+                opts["on_cover"](png, report[-1])
     finally:
         rnd.close()
     sheet = out_dir / "Preview - all covers.jpg"
@@ -227,14 +229,15 @@ def main():
         a.drive_link, a.idea, a.headline = ev.get("drive_link", ""), ev.get("idea", ""), ev.get("headline", "")
         if not re.match(r"^https://drive\.google\.com/", a.drive_link.strip()):
             raise ValueError("drive_link must be a Google Drive folder link")
-    res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
-                    "out": a.out}, log=RELAY.log, step=RELAY.step)
-    # small previews so the dashboard can show the covers right away (the full PNGs are in Drive)
-    for png, r in zip(res["pngs"], res["report"]):
+    def send_preview(png, r):
+        # small preview as soon as each cover is rendered (the full PNGs go to Drive)
         prev = Path(tempfile.gettempdir()) / f"preview_{r['angle']}.jpg"
         with Image.open(png) as im:
             im.convert("RGB").resize((540, 960), Image.LANCZOS).save(prev, "JPEG", quality=82)
-        RELAY.image(prev, {"t": "image", "v": r["variant"], "angle": r["angle"]})
+        RELAY.image(prev, {"t": "image", "v": r["variant"], "angle": r["angle"], "headline": r["headline"],
+                           "readable": r["readable_small"], "crop": r["in_grid_crop"]})
+    res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
+                    "out": a.out, "on_cover": send_preview if RELAY.on else None}, log=RELAY.log, step=RELAY.step)
     RELAY.done(saved_to=res["saved_to"], folder=res["folder_name"], folder_link=res.get("folder_link", ""),
                variants=[{"v": r["variant"], "headline": r["headline"], "readable": r["readable_small"],
                           "crop": r["in_grid_crop"], "px": r["small_size_px"],

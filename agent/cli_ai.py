@@ -7,7 +7,10 @@ import json
 import os
 import shutil
 import subprocess
+import signal
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 from PIL import Image
@@ -19,6 +22,45 @@ TIMEOUT = int(os.environ.get("LOCAL_AI_TIMEOUT", "240"))
 
 class LocalAIError(GroqError):
     pass
+
+
+class Cancelled(BaseException):
+    """Raised when the user stops a run. BaseException so `except Exception` fallbacks can't swallow it."""
+
+
+CANCEL = threading.Event()   # set by the local runner when the user presses Cancel
+
+
+def check_cancel():
+    if CANCEL.is_set():
+        raise Cancelled("Stopped by you")
+
+
+class _Result:
+    def __init__(self, rc, out, err):
+        self.returncode, self.stdout, self.stderr = rc, out, err
+
+
+def _run(cmd, cwd, stdin=None):
+    """Run a CLI with a timeout, but stop it at once when CANCEL is set."""
+    check_cancel()
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         stdin=stdin, start_new_session=True)
+    t0 = time.time()
+    while True:
+        try:
+            out, err = p.communicate(timeout=0.25)
+            return _Result(p.returncode, out, err)
+        except subprocess.TimeoutExpired:
+            if CANCEL.is_set() or time.time() - t0 > TIMEOUT:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except Exception:
+                    p.kill()
+                p.communicate()
+                if CANCEL.is_set():
+                    raise Cancelled("Stopped by you")
+                raise subprocess.TimeoutExpired(cmd, TIMEOUT)
 
 
 def installed() -> dict:
@@ -52,9 +94,9 @@ def _claude(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort
     if model:
         base += ["--model", model]
     cmd = base + (["--effort", effort] if effort else [])
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+    r = _run(cmd, cwd)
     if effort and r.returncode != 0 and "effort" in (r.stderr + r.stdout).lower():
-        r = subprocess.run(base, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)  # model doesn't take that effort level
+        r = _run(base, cwd)  # model doesn't take that effort level
     try:
         out = json.loads(r.stdout)
     except Exception:
@@ -79,7 +121,7 @@ def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort:
         cmd += ["-c", f"model_reasoning_effort={effort}"]
     cmd.append(prompt + JSON_RULE)
     LAST_MODEL["name"] = model or "codex default"
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL)
+    r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
     if last.exists() and last.read_text().strip():
         return last.read_text()
     raise LocalAIError(f"codex exec failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")

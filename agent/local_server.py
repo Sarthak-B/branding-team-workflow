@@ -94,11 +94,22 @@ def save_drive_secret(raw: str) -> str:
 
 
 # ------------------------------------------------------------------ jobs
-def new_job(kind: str, steps: list[str]) -> dict:
+def new_job(kind: str, steps: list[str], meta: dict | None = None) -> dict:
     jid = uuid.uuid4().hex[:12]
-    JOBS[jid] = {"id": jid, "kind": kind, "status": "queued", "step": -1, "steps": steps, "log": [],
-                 "result": None, "error": None, "started": time.time(), "files": {}}
+    JOBS[jid] = {"id": jid, "kind": kind, "status": "queued", "step": -1, "steps": steps, "log": [], "log_t": [],
+                 "log_step": [], "step_times": [], "result": None, "error": None, "started": time.time(),
+                 "ended": None, "files": {}, "meta": meta or {}}
     return JOBS[jid]
+
+
+def set_step(job, i):
+    """Record when each stage starts, so a refreshed dashboard can rebuild the timeline."""
+    cli_ai.check_cancel()
+    if i != job["step"]:
+        job["step"] = i
+        while len(job["step_times"]) <= i:
+            job["step_times"].append(None)
+        job["step_times"][i] = time.time()
 
 
 CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": "Haiku (fastest)"}
@@ -107,6 +118,10 @@ CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": 
 def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
     def work():
         with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
+            if job["status"] == "cancelled":
+                return
+            cli_ai.CANCEL.clear()
+            ACTIVE["id"] = job["id"]
             job["status"] = "running"
             os.environ["AI_PROVIDER"] = provider
             for key, val in (("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL", model),
@@ -119,18 +134,30 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
             try:
                 job["result"] = fn(job)
                 job["status"] = "done"
+            except cli_ai.Cancelled:
+                job["status"] = "cancelled"
+                job["error"] = "Stopped by you"
+                _append(job, "■ Stopped by you")
             except Exception as e:
                 job["error"] = str(e) or type(e).__name__
-                job["log"].append("✗ " + job["error"])
+                _append(job, "✗ " + job["error"])
                 traceback.print_exc()
                 job["status"] = "error"
             job["ended"] = time.time()
+            cli_ai.CANCEL.clear()
     threading.Thread(target=work, daemon=True).start()
+
+
+def _append(job, m):
+    job["log"].append(str(m))
+    job["log_t"].append(time.time())
+    job["log_step"].append(job["step"])
 
 
 def logger(job):
     def log(m):
-        job["log"].append(str(m))
+        cli_ai.check_cancel()   # every progress line is a stop point
+        _append(job, m)
         print(f"[{job['kind']} {job['id']}] {m}", flush=True)
     return log
 
@@ -138,9 +165,17 @@ def logger(job):
 # ---- thumbnails
 def thumb_fn(body):
     def fn(job):
+        job["covers"] = []
+
+        def on_cover(png, rep):
+            fid = uuid.uuid4().hex[:10]
+            job["files"][fid] = str(png)
+            job["covers"].append({"id": fid, "variant": rep["variant"], "headline": rep["headline"],
+                                  "readable": rep["readable_small"], "crop": rep["in_grid_crop"], "t": time.time()})
+
         res = thumbnail.generate(
-            {"source": body.get("source", ""), "idea": body.get("idea", "")},
-            log=logger(job), step=lambda i: job.__setitem__("step", i))
+            {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover},
+            log=logger(job), step=lambda i: set_step(job, i))
         files = {}
         for p in res["pngs"] + [res["preview"]]:
             fid = uuid.uuid4().hex[:10]
@@ -157,14 +192,14 @@ def thumb_fn(body):
 def script_fn(body):
     def fn(job):
         log = logger(job)
-        job["step"] = 0
+        set_step(job, 0)
         topic = body.get("topic", "").strip()
         if len(topic) < 4:
             raise ValueError("Add a topic first.")
         fmt, length, lang = body.get("format", "youtube"), body.get("length", "8min"), body.get("language", "Hinglish")
         tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
         log(f"Settings: {length} {fmt} script · {lang} · {tone} · AI {groq_ai.describe()}")
-        job["step"] = 1
+        set_step(job, 1)
         prompt = (
             "You write video scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
             "all-in-one funnel and website builder. Audience: Indian coaches, creators and small-business owners who "
@@ -179,7 +214,7 @@ def script_fn(body):
             '{"title":"Body","body":"..."},{"title":"CTA","body":"..."}]}'
         )
         res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
-        job["step"] = 3
+        set_step(job, 3)
         secs = [{"title": str(s.get("title", ""))[:60], "body": str(s.get("body", ""))} for s in res.get("sections", []) if s.get("body")]
         if not secs:
             raise ValueError("The AI reply had no script sections.")
@@ -192,7 +227,7 @@ def script_fn(body):
 def broll_fn(body):
     def fn(job):
         log = logger(job)
-        job["step"] = 0
+        set_step(job, 0)
         script = body.get("script", "").strip()
         lines = [l.strip() for l in re.split(r"(?<=[.!?।])\s+", re.sub(r"\n+", " ", script)) if len(l.strip()) > 2][:80]
         if len(lines) < 2:
@@ -203,10 +238,10 @@ def broll_fn(body):
             dur = max(2.0, len(l.split()) / pace)
             timed.append({"i": len(timed), "start": round(t, 1), "end": round(t + dur, 1), "line": l})
             t += dur
-        job["step"] = 1
+        set_step(job, 1)
         style, aspect, source = body.get("style", ""), body.get("aspect", "16:9"), body.get("source", "ai")
         log(f"Settings: {len(timed)} lines · {t:.0f}s total · {aspect} · AI {groq_ai.describe()}")
-        job["step"] = 2
+        set_step(job, 2)
         prompt = (
             "You are a video editor planning B-roll for a FlexiFunnels YouTube video (Indian funnel-building SaaS; "
             "presenter SB). For EVERY numbered voiceover line, choose a shot that shows what is being said.\n"
@@ -219,7 +254,7 @@ def broll_fn(body):
             'Return JSON: {"shots":[{"i":0,"type":"Close-up","ai_prompt":"...","stock":"..."}]}'
         )
         res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
-        job["step"] = 4
+        set_step(job, 4)
         by_i = {int(s.get("i", -1)): s for s in res.get("shots", []) if isinstance(s, dict)}
         shots = []
         for row in timed:
@@ -281,14 +316,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/jobs/active":
+            live = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
+            j = live[-1] if live else None
+            return self._send(200, {"job": j and {"id": j["id"], "kind": j["kind"], "status": j["status"], "meta": j["meta"], "started": j["started"]}})
         m = re.fullmatch(r"/jobs/([a-f0-9]{12})", u.path)
         if m:
             job = JOBS.get(m.group(1))
             if not job:
                 return self._send(404, {"error": "No such job"})
             since = int(q.get("since", ["0"])[0] or 0)
-            out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error")}
+            out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
+            out["covers"] = job.get("covers", [])
             out["log"], out["log_total"] = job["log"][since:], len(job["log"])
+            out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
             return self._send(200, out)
         if u.path == "/file":
             job = JOBS.get(q.get("job", [""])[0])
@@ -318,6 +359,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)})
             print(f"  Google Drive connected{(' as ' + who) if who else ''}.", flush=True)
             return self._send(200, {"ok": True, "drive": True, "account": who})
+        m = re.fullmatch(r"/jobs/([a-f0-9]{12})/cancel", u.path)
+        if m:
+            job = JOBS.get(m.group(1))
+            if not job:
+                return self._send(404, {"error": "No such job"})
+            if job["status"] in ("queued", "running"):
+                was = job["status"]
+                job["status"] = "cancelled"   # dashboard sees it at once
+                job["error"] = "Stopped by you"
+                if was == "running" and ACTIVE.get("id") == job["id"]:
+                    cli_ai.CANCEL.set()          # kills the running claude/codex process and unwinds the run
+                else:
+                    _append(job, "■ Stopped by you")
+                    job["ended"] = time.time()
+                print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
+            return self._send(200, {"ok": True, "status": job["status"]})
         provider = (body.get("provider") or "claude").lower()
         if provider not in ("claude", "codex"):
             return self._send(400, {"error": "provider must be claude or codex"})
@@ -337,7 +394,8 @@ class Handler(BaseHTTPRequestHandler):
                  "/run/broll": ("broll", BROLL_STEPS, broll_fn)}
         if u.path in kinds:
             kind, steps, make = kinds[u.path]
-            job = new_job(kind, steps)
+            job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
+                                        "provider": provider, "model": model, "effort": effort})
             run_job(job, provider, make(body), model, effort)
             return self._send(202, {"job": job["id"]})
         if u.path == "/reveal":
@@ -352,6 +410,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 TOKEN = ""
+ACTIVE = {"id": None}
 
 
 def main():
