@@ -145,6 +145,10 @@ main{overflow-y:auto;overflow-x:hidden;position:relative}
 /* =============== PAGES & TRANSITIONS =============== */
 .page{display:none}
 .page.active{display:block;animation:pageIn .75s var(--ease) both}
+.page.active.fwd{animation-name:pageInR}
+.page.active.back{animation-name:pageInL}
+@keyframes pageInR{0%{opacity:0;transform:translateX(46px);clip-path:inset(0 0 0 100%)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes pageInL{0%{opacity:0;transform:translateX(-46px);clip-path:inset(0 100% 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
 @keyframes pageIn{0%{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(10px)}60%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
 .page.active .rise{animation:rise .85s var(--ease) both}
 .page.active .rise:nth-child(2){animation-delay:.08s}
@@ -862,11 +866,11 @@ clock(); setInterval(clock, 1000);
 const today = new Date().toISOString().slice(0,10);
 let stats = store.get('fsa_stats', {day: today, runs:0, assets:0});
 if (stats.day !== today) stats = {day: today, runs:0, assets:0};
-let history = store.get('fsa_history', []);
+let runHistory = store.get('fsa_history', []);
 const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, script:{name:'Script Studio',c:'var(--mag)'}};
 function record(module, title, status, assets){
-  history.unshift({module, title, status, assets, at: new Date().toISOString(), demo: !cfg.live});
-  history = history.slice(0, 40); store.set('fsa_history', history);
+  runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: !cfg.live});
+  runHistory = runHistory.slice(0, 40); store.set('fsa_history', runHistory);
   if (status === 'success'){ stats.runs++; stats.assets += assets; store.set('fsa_stats', stats); countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets); }
   renderFeed(); renderBars();
 }
@@ -876,15 +880,15 @@ const chipFor = (st, demo) => demo ? '<span class="chip demo">demo</span>'
 const modIcon = m => ({thumbnail:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/>', broll:'<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>', script:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>'}[m] || '');
 function renderFeed(){
   const f = $('#feed');
-  if (!history.length){ f.innerHTML = '<div class="empty" style="padding:30px"><h4>No runs yet</h4>Launch a module to see activity here.</div>'; return; }
-  f.innerHTML = history.slice(0,6).map((h,i) => `<div class="feed-row" style="animation-delay:${i*.05}s">
+  if (!runHistory.length){ f.innerHTML = '<div class="empty" style="padding:30px"><h4>No runs yet</h4>Launch a module to see activity here.</div>'; return; }
+  f.innerHTML = runHistory.slice(0,6).map((h,i) => `<div class="feed-row" style="animation-delay:${i*.05}s">
     <div class="mini-ico" style="color:${MOD[h.module].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${modIcon(h.module)}</svg></div>
     <div><div class="t">${esc(h.title).slice(0,70)}</div><small>${MOD[h.module].name} · ${ago(h.at)}${h.assets ? ' · ' + h.assets + ' asset' + (h.assets>1?'s':'') : ''}</small></div>
     ${chipFor(h.status, h.demo)}</div>`).join('');
 }
 function renderBars(){
   const days = [...Array(7)].map((_,i) => { const d = new Date(Date.now() - (6-i)*864e5); return d.toISOString().slice(0,10); });
-  const counts = days.map(d => history.filter(h => h.at.slice(0,10) === d).length);
+  const counts = days.map(d => runHistory.filter(h => h.at.slice(0,10) === d).length);
   const max = Math.max(1, ...counts);
   $('#bars').innerHTML = counts.map((c,i) => `<i title="${days[i]}: ${c}" style="height:${Math.max(6, c/max*100)}%;animation-delay:${i*.06}s"></i>`).join('');
 }
@@ -894,26 +898,80 @@ renderFeed(); renderBars();
    Navigation
    ========================================================= */
 const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', runs:'Studio / Runs'};
-function go(page){
+const ORDER = ['home','thumb','broll','script','runs'];
+const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', runs:'runs'};
+const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
+let current = 'home';
+/* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
+function hist(method, state, slug){
+  try{ history[method](state, '', '#' + slug); return true; }
+  catch(e){ try{ history[method](state, ''); return true; }catch(e2){ return false; } }  /* embedded in an about:srcdoc frame the URL can't change, but entries still work */
+}
+
+function go(page, opts = {}){
   if (!paths[page]) return;
+  const {push = true} = opts;
+  const dir = opts.dir || (ORDER.indexOf(page) >= ORDER.indexOf(current) ? 'fwd' : 'back');
+  if (page === current && opts.initial !== true && push) { $('#main').scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}); return; }
+  current = page;
+  if (push) hist('pushState', {page}, SLUG[page]);
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-  $$('.page').forEach(p => p.classList.remove('active'));
-  const el = $('#page-' + page); void el.offsetWidth; el.classList.add('active');
+  $$('.page').forEach(p => p.classList.remove('active','fwd','back'));
+  const el = $('#page-' + page); void el.offsetWidth; el.classList.add('active', dir);
   $('#hudPath').textContent = paths[page];
+  document.title = (page === 'home' ? 'Studio' : paths[page].split(' / ')[1]) + ' — FlexiFunnels';
   glitch(el.querySelector('.glitch'));
   $$('#page-' + page + ' .seg').forEach(placeSeg);
   if (page === 'runs') loadRuns();
   if (page === 'home') { renderFeed(); renderBars(); }
-  $('#main').scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+  $('#main').scrollTo({top:0, behavior:'auto'});
   window.scrollTo({top:0});
 }
+const step = d => { const i = ORDER.indexOf(current) + d; if (i >= 0 && i < ORDER.length) go(ORDER[i], {dir: d > 0 ? 'fwd' : 'back'}); };
+
+/* Back / forward: browser buttons, mouse side buttons, trackpad swipes, Android back gesture */
+window.addEventListener('popstate', e => {
+  const st = e.state || {page: FROM_SLUG[(location.hash || '').slice(1)] || 'home'};
+  if ($('#drawer').classList.contains('open') && !st.drawer) { closeDrawer(true); if (st.page === current) return; }
+  if (st.drawer) { if (st.page !== current) go(st.page, {push:false}); openDrawer(true); return; }
+  go(st.page || 'home', {push:false});
+});
 $$('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 document.addEventListener('keydown', e => {
-  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'Escape') { closeDrawer(); return; }
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
   const map = {'1':'home','2':'thumb','3':'broll','4':'script','5':'runs'}; if (map[e.key]) go(map[e.key]);
-  if (e.key === 'Escape') closeDrawer();
+  if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'ArrowLeft') step(-1);
 });
+
+/* Touch swipe between pages (phones and tablets) with a drag preview */
+(function swipe(){
+  const main = $('#main'); let sx = 0, sy = 0, t0 = 0, active = false, horiz = null, wrap = null;
+  const blocked = el => el.closest('input,textarea,select,button,a,[data-noswipe],.shot-list,.runs,.console,.thumb-grid,.seg,.chips,.drawer');
+  main.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || blocked(e.target) || $('#drawer').classList.contains('open')) { active = false; return; }
+    const t = e.touches[0];
+    if (t.clientX < 24 || t.clientX > innerWidth - 24) { active = false; return; } /* leave screen edges to the browser's own back gesture */
+    sx = t.clientX; sy = t.clientY; t0 = Date.now(); active = true; horiz = null; wrap = $('#page-' + current);
+  }, {passive:true});
+  main.addEventListener('touchmove', e => {
+    if (!active) return;
+    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (horiz === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) horiz = Math.abs(dx) > Math.abs(dy) * 1.4;
+    if (!horiz || reduced) return;
+    const edge = (dx > 0 && current === ORDER[0]) || (dx < 0 && current === ORDER.at(-1));
+    const pull = edge ? dx * .12 : dx * .35;
+    wrap.style.transition = 'none'; wrap.style.transform = `translateX(${pull}px)`; wrap.style.opacity = 1 - Math.min(.35, Math.abs(pull) / 600);
+  }, {passive:true});
+  main.addEventListener('touchend', e => {
+    if (!active) return; active = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, fast = Date.now() - t0 < 700;
+    if (wrap) { wrap.style.transition = 'transform .35s var(--ease), opacity .35s'; wrap.style.transform = ''; wrap.style.opacity = ''; }
+    if (horiz && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && fast) step(dx < 0 ? 1 : -1);
+  }, {passive:true});
+})();
 
 /* tilt on launch cards */
 if (!reduced) $$('[data-tilt]').forEach(card => {
@@ -959,12 +1017,18 @@ function renderMode(){
   $('#runsTag').textContent = cfg.live ? 'GITHUB' : 'LOCAL';
 }
 renderMode();
-function openDrawer(){
+function openDrawer(fromHistory){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
   $('#liveToggle').classList.toggle('on', cfg.live); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
+  if (fromHistory !== true) hist('pushState', {page: current, drawer: true}, SLUG[current] + '/settings');
 }
-function closeDrawer(){ $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open'); }
-$('#openSettings').onclick = openDrawer; $('#closeSettings').onclick = closeDrawer; $('#overlay').onclick = closeDrawer;
+/* Closing goes back through history when the drawer added an entry, so the back gesture and the X agree. */
+function closeDrawer(fromHistory){
+  if (!$('#drawer').classList.contains('open')) return;
+  if (fromHistory !== true && history.state && history.state.drawer) { history.back(); return; }
+  $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open');
+}
+$('#openSettings').onclick = () => openDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
 $('#liveToggle').onclick = e => e.currentTarget.classList.toggle('on');
 $('#saveSettings').onclick = () => {
   const live = $('#liveToggle').classList.contains('on');
@@ -1264,7 +1328,7 @@ let runsCache = [];
 const wfKey = path => /thumbnail/.test(path) ? 'thumbnail' : /broll/.test(path) ? 'broll' : /script/.test(path) ? 'script' : null;
 async function loadRuns(){
   if (!cfg.live){
-    runsCache = history.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
+    runsCache = runHistory.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
     $('#runsSub').textContent = 'Runs from this browser. Turn on Live mode in Settings to see the whole team\'s runs.';
     renderRuns(); return;
   }
@@ -1295,6 +1359,14 @@ function renderRuns(){
     : '<tr><td colspan="5" class="mono">No runs yet.</td></tr>';
 }
 $('#runsRefresh').onclick = loadRuns;
+
+/* Initial route: open the page in the link (#thumbnails, #runs …) and seed history */
+(function initRoute(){
+  const slug = (location.hash || '').slice(1).split('/')[0];
+  const page = FROM_SLUG[slug] || 'home';
+  hist('replaceState', {page}, SLUG[page]);
+  if (page !== 'home') go(page, {push:false, initial:true});
+})();
 </script>
 </body>
 </html>
