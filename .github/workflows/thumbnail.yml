@@ -46,20 +46,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate inputs
+      - name: Check setup
         env:
-          DRIVE_LINK: ${{ inputs.drive_link }}
-          VARIANTS: ${{ inputs.variants }}
           HAS_GROQ: ${{ secrets.GROQ_API_KEY != '' }}
           HAS_DRIVE: ${{ secrets.GDRIVE_OAUTH_JSON != '' || secrets.GDRIVE_SA_JSON != '' }}
         run: |
-          # The Drive link is never printed: run logs on a public repo are visible to signed-in users.
-          if ! echo "$DRIVE_LINK" | grep -qE '^https://drive\.google\.com/'; then
-            echo "::error::drive_link must be a Google Drive folder link"; exit 1
-          fi
-          if ! echo "$VARIANTS" | grep -qE '^[1-4]$'; then
-            echo "::error::variants must be 1-4"; exit 1
-          fi
+          # The brief (Drive link, idea, headline) is read from the run's event data inside Python,
+          # never passed as env vars, so it doesn't appear in the public log header.
           if [ "$HAS_DRIVE" != "true" ]; then
             echo "::error::Add a GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON repository secret (see README → Drive access)"; exit 1
           fi
@@ -97,9 +90,4 @@ jobs:
           GROQ_TEXT_MODEL: ${{ vars.GROQ_TEXT_MODEL }}
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
-          INPUT_DRIVE_LINK: ${{ inputs.drive_link }}
-          INPUT_IDEA: ${{ inputs.idea }}
-          INPUT_HEADLINE: ${{ inputs.headline }}
-          INPUT_VARIANTS: ${{ inputs.variants }}
-          INPUT_STYLE: ${{ inputs.style }}
-        run: python -m agent.thumbnail
+        run: python -m agent.thumbnail --from-event

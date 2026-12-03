@@ -192,7 +192,16 @@ def main():
     ap.add_argument("--variants", type=int, default=int(os.environ.get("INPUT_VARIANTS") or 4))
     ap.add_argument("--style", default=os.environ.get("INPUT_STYLE", "match-reference"))
     ap.add_argument("--out", default="")
+    ap.add_argument("--from-event", action="store_true", help="read the brief from the GitHub workflow_dispatch event")
     a = ap.parse_args()
+    if a.from_event:
+        ev = json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("inputs", {}) if os.environ.get("GITHUB_EVENT_PATH") else {}
+        a.drive_link, a.idea, a.headline = ev.get("drive_link", ""), ev.get("idea", ""), ev.get("headline", "")
+        a.variants, a.style = int(ev.get("variants") or 4), ev.get("style") or "match-reference"
+        if not re.match(r"^https://drive\.google\.com/", a.drive_link.strip()):
+            raise ValueError("drive_link must be a Google Drive folder link")
+        if not 1 <= a.variants <= 4:
+            raise ValueError("variants must be 1-4")
     res = generate({"source": a.local or a.drive_link, "idea": a.idea, "headline": a.headline,
                     "variants": a.variants, "style": a.style, "out": a.out}, log=lambda m: print(m, flush=True))
     write_summary([
