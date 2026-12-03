@@ -81,6 +81,9 @@ def folder_id_from_link(link: str) -> str:
             return m.group(1)
     if re.fullmatch(r"[A-Za-z0-9_-]{10,}", link):
         return link
+    if "docs.google.com" in link or "/file/d/" in link:
+        raise DriveError("That link opens a single file (a Doc, Sheet or file), not a folder. Paste the project folder link — "
+                         "the folder that holds 'Pinterest Research' and 'SB Reference' (drive.google.com/drive/folders/…).")
     raise DriveError("Could not find a folder ID in the Drive link. Paste a link like https://drive.google.com/drive/folders/<id>")
 
 

@@ -1440,6 +1440,10 @@ const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 $('#tGo').addEventListener('click', async () => {
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
   if (cfg.mode === 'local' ? drive.length < 2 : !/drive\.google\.com/.test(drive)) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
+  if (/docs\.google\.com|drive\.google\.com\/file\//.test(drive)) {
+    const kind = /\/document\//.test(drive) ? 'a Google Doc' : /\/spreadsheets\//.test(drive) ? 'a Google Sheet' : /\/presentation\//.test(drive) ? 'Google Slides' : 'a single file';
+    toast(`That link opens ${kind}. Paste the project FOLDER link instead — the folder that holds "Pinterest Research" and "SB Reference" (it looks like drive.google.com/drive/folders/…).`, 'err'); $('#tDrive').focus(); return;
+  }
   const btn = $('#tGo'); busy(btn, true); resetPipe($('#tPipe'));
   tLogEl.innerHTML = `<span class="hi">$</span> make 4 reel covers · money · hype · curiosity · authority${cfg.mode === 'local' ? ' · ' + esc(aiName()) : ''}`;
   $('#tStatus').textContent = 'RUNNING'; $('#tOut').innerHTML = '';
