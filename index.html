@@ -1164,7 +1164,8 @@ function fillModels(sel, provider, value){
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
 const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
-let localOnline = null, localDrive = null;
+let localOnline = null, localDrive = null, runnerOld = false;
+const RUNNER_MIN = '1.1';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){
   const live = cfg.mode !== 'demo';
@@ -1191,6 +1192,7 @@ function renderRunSettings(){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude Code'],['codex','Codex']], cfg.provider)}</div>`;
       h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
       h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
+      if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> — close the runner window and double-click start-mac.command again (after any run in progress finishes).</div>`;
       h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'}${localOnline ? ` · Drive: ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''} · higher effort = better thinking, slower run</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">AI: <b>Groq · qwen3.8-27b</b> (cloud, fixed) · effort: automatic · works with your computer off</div>`;
@@ -1223,7 +1225,7 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
 }
 async function pingLocal(){
   if (!cfg.runnerToken) { localOnline = null; renderMode(); return; }
-  const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; renderMode();
+  const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; runnerOld = !!(h && h.paired && (h.version || '0') < RUNNER_MIN); renderMode();
 }
 renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && document.visibilityState === 'visible') pingLocal(); }, 20000);
 
@@ -1558,19 +1560,43 @@ async function localLoop(){
     if (!st){ if (++misses > 15) return finish('error', {error: 'Lost contact with the local runner. Is it still open?'}); syncAll(); await sleep(1500); continue; }
     if (st.lost) return finish('error', {error: 'The local runner was restarted, so this run was lost. Start it again.'});
     misses = 0;
+    try{ applyLocal(st); }catch(err){ console.warn('live update', err); }
+    if (st.status === 'done') return finish('done', {result: {saved_to: (st.result || {}).saved_to, folder: (st.result || {}).folder_name, local: true}, ended: (st.ended || Date.now()/1000) * 1000});
+    if (st.status === 'error') return finish('error', {error: st.error || 'Run failed', ended: (st.ended || Date.now()/1000) * 1000});
+    if (st.status === 'cancelled') return finish('cancelled', {error: 'Stopped by you'});
+    await sleep(900);
+  }
+}
+function guessStep(t){
+  return /Settings:/.test(t) ? -1 : /^\S*\s*(Found|Reading|Downloaded|Using)|Pinterest references/.test(t.replace(/^\[[^\]]*\]\s*/, '')) && !/AI ·/.test(t) ? 0
+    : /ranking references|Best references/.test(t) ? 1 : /reading a reference layout|Reference #|layout/i.test(t) && !/SB/.test(t) ? 2
+    : /describing SB|matching SB|Matched SB/.test(t) ? 3 : /cut ?out/i.test(t) ? 4 : /writing headlines|Headlines:/.test(t) ? 5
+    : /cover rendered|Uploaded|Saved to/.test(t) ? 7 : -2;
+}
+/* Works with every runner version: older runners don't send timestamps, so arrival time is used instead */
+function applyLocal(st){
+    const lt = st.log_t || [], ls = st.log_step || [];
     (st.step_times || []).forEach((t, i) => { if (t && !L.stepT[i]) L.stepT[i] = t * 1000; });
-    (st.log || []).forEach((line, k) => addEv(line, (st.log_t[k] || Date.now()/1000) * 1000, st.log_step[k]));
+    if (!lt.length && L.oldStep === undefined) L.oldStep = -1;
+    (st.log || []).forEach((line, k) => {
+      if (lt.length) return addEv(line, lt[k] * 1000, ls[k]);
+      // older runner: time from the "[ 12.3s]" prefix, stage from what the line says
+      const sec = parseFloat((line.match(/^\[\s*([\d.]+)s\]/) || [])[1]);
+      const t = isNaN(sec) ? Date.now() : L.started + sec * 1000;
+      const g = guessStep(line);
+      if (g > L.oldStep){ L.oldStep = g; if (!L.stepT[g]) L.stepT[g] = t; for (let i = 0; i < g; i++) if (!L.stepT[i]) L.stepT[i] = t; }
+      addEv(line, t, L.oldStep ?? -1);
+    });
     L.since = st.log_total ?? L.since;
     if (st.step >= 0) L.step = st.step;
     if (st.started) L.started = Math.min(L.started, st.started * 1000);
     (st.covers || []).forEach(c => { if (!L.covers.some(x => x.id === c.id)) L.covers.push({id: c.id, v: c.variant, headline: c.headline, readable: c.readable, crop: c.crop, url: fileUrl(L.job, c.id), t: c.t * 1000}); });
     if (st.status === 'running' || st.status === 'queued') L.status = st.status;
+    if (st.status === 'done' && !L.covers.length && st.result && st.result.images){
+      st.result.images.filter(i => /\.png$/i.test(i.name)).forEach((im, k) => { const rep = (st.result.report || [])[k] || {};
+        L.covers.push({id: im.id, v: rep.variant || ANGLES[k].label, headline: rep.headline || '', readable: rep.readable_small, crop: rep.in_grid_crop, url: fileUrl(L.job, im.id), t: Date.now()}); });
+    }
     saveL(); syncAll();
-    if (st.status === 'done') return finish('done', {result: {saved_to: st.result.saved_to, folder: st.result.folder_name, local: true}, ended: (st.ended || Date.now()/1000) * 1000});
-    if (st.status === 'error') return finish('error', {error: st.error || 'Run failed', ended: (st.ended || Date.now()/1000) * 1000});
-    if (st.status === 'cancelled') return finish('cancelled', {error: 'Stopped by you'});
-    await sleep(900);
-  }
 }
 
 /* ---------- cloud ---------- */

@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, groq_ai, thumbnail
 
-VERSION = "1.0"
+VERSION = "1.1"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
