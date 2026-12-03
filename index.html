@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexi Studio Agent — Content Automation Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070c;
+  --panel:#0f0f18;
+  --panel-2:#151522;
+  --line:rgba(255,255,255,.07);
+  --line-2:rgba(255,255,255,.12);
+  --text:#f2f1f7;
+  --muted:#8d8ba3;
+  --dim:#5c5a72;
+  --a1:#7c5cff;   /* brand violet  — swap for FlexiFunnels primary */
+  --a2:#ff6a3d;   /* brand orange  — swap for FlexiFunnels accent  */
+  --a3:#22d3a6;   /* success */
+  --grad:linear-gradient(120deg,var(--a1),#c04cff 50%,var(--a2));
+  --r:16px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);
+  overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+::selection{background:rgba(124,92,255,.4)}
+
+/* ---------- animated backdrop ---------- */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.33;animation:float 22s var(--ease) infinite alternate}
+.blob.b1{width:620px;height:620px;background:var(--a1);top:-220px;left:18%}
+.blob.b2{width:520px;height:520px;background:var(--a2);bottom:-260px;right:-80px;animation-delay:-7s;opacity:.22}
+.blob.b3{width:380px;height:380px;background:#2bb8ff;top:40%;left:-160px;animation-delay:-13s;opacity:.14}
+@keyframes float{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(80px,60px) scale(1.12)}
+  100%{transform:translate(-60px,30px) scale(.94)}
+}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);opacity:.55}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:264px 1fr;height:100vh}
+aside{border-right:1px solid var(--line);background:rgba(10,10,17,.72);backdrop-filter:blur(18px);
+  display:flex;flex-direction:column;padding:22px 16px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;
+  box-shadow:0 8px 30px -6px rgba(124,92,255,.7);position:relative;overflow:hidden}
+.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);
+  transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.brand h1{font-family:"Bricolage Grotesque";font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+
+.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 10px 10px;font-weight:600}
+nav{display:flex;flex-direction:column;gap:4px;position:relative}
+.nav-btn{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 12px;border:0;background:none;
+  border-radius:12px;cursor:pointer;color:var(--muted);font-weight:500;text-align:left;transition:color .3s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:#fff}
+.nav-btn svg{width:19px;height:19px;flex:none}
+.nav-btn .kbd{margin-left:auto;font-family:"JetBrains Mono";font-size:10.5px;color:var(--dim);border:1px solid var(--line-2);
+  border-radius:6px;padding:1px 6px}
+.nav-pill{position:absolute;left:0;right:0;height:46px;border-radius:12px;z-index:0;
+  background:linear-gradient(120deg,rgba(124,92,255,.22),rgba(255,106,61,.10));border:1px solid rgba(124,92,255,.35);
+  transition:transform .55s var(--ease);box-shadow:0 0 30px -8px rgba(124,92,255,.6)}
+
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.mode-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.mode-row{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5b83d;box-shadow:0 0 0 0 rgba(245,184,61,.6);animation:pulse 2s infinite}
+.dot.live{background:var(--a3);box-shadow:0 0 0 0 rgba(34,211,166,.6)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.mode-card p{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.ghost-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;
+  border:1px solid var(--line-2);background:transparent;cursor:pointer;font-weight:500;transition:.25s}
+.ghost-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
+.ghost-btn svg{width:16px;height:16px}
+
+main{overflow-y:auto;overflow-x:hidden;padding:26px 36px 40px}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+.crumbs{font-size:12px;color:var(--dim);font-family:"JetBrains Mono";margin-bottom:8px}
+.page-title{font-family:"Bricolage Grotesque";font-size:38px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.page-title span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-sub{color:var(--muted);margin-top:8px;font-size:14px}
+.stats{display:flex;gap:10px}
+.stat{border:1px solid var(--line);background:rgba(15,15,24,.7);border-radius:14px;padding:10px 16px;min-width:118px}
+.stat b{font-family:"Bricolage Grotesque";font-size:22px;font-weight:700;display:block}
+.stat small{color:var(--muted);font-size:11.5px}
+
+/* ---------- pages ---------- */
+.page{display:none}
+.page.active{display:grid;grid-template-columns:420px 1fr;gap:22px;animation:pageIn .7s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.page.active .card{animation:cardIn .8s var(--ease) both}
+.page.active .card:nth-child(2){animation-delay:.08s}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+
+.card{border:1px solid var(--line);background:rgba(13,13,21,.78);backdrop-filter:blur(16px);border-radius:20px;padding:22px;position:relative}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-h h3{font-family:"Bricolage Grotesque";font-size:18px;font-weight:700;letter-spacing:-.02em}
+.tag{font-size:11px;font-family:"JetBrains Mono";color:var(--muted);border:1px solid var(--line-2);padding:3px 8px;border-radius:999px}
+
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:#cfcde0;margin-bottom:8px}
+.field label em{font-style:normal;color:var(--dim);font-weight:400}
+.input,textarea,select{width:100%;background:#0a0a12;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;outline:none;
+  transition:border-color .25s,box-shadow .25s}
+textarea{resize:vertical;min-height:96px;line-height:1.55}
+.input:focus,textarea:focus,select:focus{border-color:rgba(124,92,255,.7);box-shadow:0 0 0 4px rgba(124,92,255,.14)}
+.input-icon{position:relative}
+.input-icon svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--dim)}
+.input-icon .input{padding-left:38px}
+select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238d8ba3' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.seg{display:flex;background:#0a0a12;border:1px solid var(--line-2);border-radius:12px;padding:4px;position:relative}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500;position:relative;z-index:1;transition:color .3s}
+.seg button.on{color:#fff}
+.seg .seg-pill{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--panel-2);border:1px solid rgba(124,92,255,.45);transition:all .45s var(--ease)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line-2);background:#0a0a12;border-radius:999px;padding:7px 13px;cursor:pointer;color:var(--muted);font-size:12.5px;transition:all .25s}
+.chip:hover{color:var(--text)}
+.chip.on{color:#fff;border-color:rgba(255,106,61,.6);background:rgba(255,106,61,.1)}
+
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 16px}
+.folder{border:1px dashed var(--line-2);border-radius:12px;padding:11px 12px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.folder svg{width:22px;height:22px;flex:none}
+.folder b{color:var(--text);font-weight:600;display:block;font-size:12.5px}
+
+.cta{width:100%;margin-top:6px;border:0;border-radius:14px;padding:15px;font-weight:600;font-size:15px;cursor:pointer;color:#fff;
+  background:var(--grad);background-size:200% 100%;position:relative;overflow:hidden;
+  box-shadow:0 14px 40px -12px rgba(124,92,255,.8);transition:transform .25s var(--ease),box-shadow .25s,background-position .6s}
+.cta:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 18px 50px -12px rgba(255,106,61,.7)}
+.cta:active{transform:translateY(0) scale(.99)}
+.cta:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.cta .sheen{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35),transparent 65%);transform:translateX(-100%)}
+.cta:hover .sheen{animation:sheen 1s var(--ease)}
+@keyframes sheen{to{transform:translateX(100%)}}
+.cta-inner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+.cta svg{width:18px;height:18px}
+
+/* ---------- pipeline ---------- */
+.pipeline{display:grid;grid-template-columns:repeat(var(--n,8),1fr);gap:8px;margin-bottom:20px}
+.step{border:1px solid var(--line);border-radius:12px;padding:11px 10px;background:#0b0b13;position:relative;overflow:hidden;transition:border-color .4s}
+.step .n{font-family:"JetBrains Mono";font-size:10.5px;color:var(--dim)}
+.step .t{font-size:11.5px;font-weight:600;margin-top:4px;color:var(--muted);line-height:1.3;transition:color .4s}
+.step .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--grad)}
+.step.run{border-color:rgba(124,92,255,.6)}
+.step.run .t{color:#fff}
+.step.run .bar{animation:fill var(--d,900ms) linear forwards}
+.step.run::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(124,92,255,.18),transparent 80%);animation:scan 1.1s linear infinite}
+.step.done{border-color:rgba(34,211,166,.35)}
+.step.done .t{color:#d9fff3}
+.step.done .bar{width:100%;background:var(--a3)}
+.step.done .n::after{content:" ✓";color:var(--a3)}
+@keyframes fill{to{width:100%}}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+.console{font-family:"JetBrains Mono";font-size:12px;background:#06060b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  height:116px;overflow-y:auto;color:#a9a7bf;line-height:1.7;margin-bottom:20px}
+.console .ok{color:var(--a3)} .console .hi{color:#b9a8ff} .console .warn{color:#f5b83d}
+
+/* ---------- empty state ---------- */
+.empty{border:1px dashed var(--line-2);border-radius:16px;padding:46px 20px;text-align:center;color:var(--muted)}
+.empty .orb{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;background:var(--grad);filter:blur(.5px);
+  box-shadow:0 0 60px rgba(124,92,255,.6);animation:breathe 3.6s ease-in-out infinite;display:grid;place-items:center}
+.empty .orb svg{width:30px;height:30px;color:#fff}
+@keyframes breathe{50%{transform:scale(1.08);box-shadow:0 0 90px rgba(255,106,61,.55)}}
+.empty h4{font-family:"Bricolage Grotesque";color:var(--text);font-size:18px;margin-bottom:6px}
+
+/* ---------- thumbnails ---------- */
+.thumb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.thumb-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0b13;animation:pop .7s var(--ease) both;transition:transform .35s var(--ease),border-color .35s}
+.thumb-card:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.5)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+.thumb{aspect-ratio:16/9;position:relative;overflow:hidden}
+.thumb .bgfx{position:absolute;inset:0}
+.thumb .person{position:absolute;bottom:0;width:44%;height:92%}
+.thumb .hl{position:absolute;font-family:"Bricolage Grotesque";font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.02em;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.thumb .hl mark{background:none;color:var(--hlc,#ffd23d)}
+.thumb .badge{position:absolute;top:8%;font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.thumb .demo-flag{position:absolute;bottom:8px;right:8px;font-family:"JetBrains Mono";font-size:9.5px;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;color:#ddd}
+.thumb-meta{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.thumb-meta b{font-size:13px}
+.thumb-meta small{color:var(--muted);font-size:11.5px;display:block}
+.mini-btns{display:flex;gap:6px}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-2);background:transparent;cursor:pointer;transition:.2s}
+.icon-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
+.icon-btn svg{width:15px;height:15px}
+
+/* ---------- broll ---------- */
+.shot-list{display:flex;flex-direction:column;gap:10px}
+.shot{display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;background:#0b0b13;
+  animation:slide .6s var(--ease) both;transition:border-color .3s}
+.shot:hover{border-color:rgba(124,92,255,.45)}
+@keyframes slide{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.shot .time{font-family:"JetBrains Mono";font-size:12px;color:#b9a8ff}
+.shot .type{display:inline-block;margin-top:6px;font-size:10.5px;padding:3px 7px;border-radius:6px;background:rgba(255,106,61,.12);color:#ffb39b;border:1px solid rgba(255,106,61,.3)}
+.shot .line{color:var(--muted);font-size:12.5px;font-style:italic;margin-bottom:6px}
+.shot .prompt{font-size:13px;line-height:1.55}
+.toolbar{display:flex;gap:8px;margin-bottom:14px;justify-content:flex-end}
+.small-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:transparent;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12.5px;transition:.2s}
+.small-btn:hover{background:var(--panel-2);border-color:rgba(124,92,255,.5)}
+.small-btn svg{width:14px;height:14px}
+
+/* ---------- script ---------- */
+.script-out{background:#0a0a12;border:1px solid var(--line);border-radius:14px;padding:20px 22px;line-height:1.75;font-size:14px;min-height:300px;white-space:pre-wrap}
+.script-out .sec{display:block;font-family:"Bricolage Grotesque";font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:14px}
+.script-out .sec:first-child{margin-top:0}
+.caret{display:inline-block;width:8px;height:17px;background:var(--a1);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.script-meta{display:flex;gap:10px;margin-top:14px}
+.script-meta .stat{min-width:0;flex:1}
+
+/* ---------- modal & toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,4,8,.66);backdrop-filter:blur(8px);z-index:50;display:none;place-items:center}
+.overlay.open{display:grid;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}}
+.modal{width:560px;border:1px solid var(--line-2);background:var(--panel);border-radius:22px;padding:26px;animation:modalIn .5s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.modal h3{font-family:"Bricolage Grotesque";font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
+.modal p.sub{color:var(--muted);margin-bottom:20px;font-size:13px;line-height:1.55}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.modal-actions .cta{width:auto;padding:12px 22px;margin:0;font-size:14px}
+.switch{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.switch b{font-size:13px} .switch small{display:block;color:var(--muted);font-size:12px}
+.toggle{width:44px;height:24px;border-radius:999px;background:#2a2a3a;position:relative;cursor:pointer;border:0;transition:background .3s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .35s var(--ease)}
+.toggle.on{background:var(--a1)} .toggle.on::after{transform:translateX(20px)}
+
+.toasts{position:fixed;bottom:24px;right:24px;z-index:60;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--panel-2);border:1px solid var(--line-2);border-left:3px solid var(--a1);border-radius:12px;padding:12px 16px;min-width:260px;max-width:380px;
+  font-size:13px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);animation:toastIn .5s var(--ease)}
+.toast.ok{border-left-color:var(--a3)} .toast.err{border-left-color:#ff5d6c}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}}
+.run-link{color:#b9a8ff}
+main::-webkit-scrollbar,.console::-webkit-scrollbar{width:8px}
+main::-webkit-scrollbar-thumb,.console::-webkit-scrollbar-thumb{background:#24243a;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-bg"></div>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside>
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div><h1>Flexi Studio Agent</h1><small>FlexiFunnels content automation</small></div>
+    </div>
+
+    <div class="nav-label">Generators</div>
+    <nav id="nav">
+      <div class="nav-pill" id="navPill"></div>
+      <button class="nav-btn active" data-page="thumb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg>
+        Thumbnail Generator <span class="kbd">1</span>
+      </button>
+      <button class="nav-btn" data-page="broll">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg>
+        B-roll Generator <span class="kbd">2</span>
+      </button>
+      <button class="nav-btn" data-page="script">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        Script Generator <span class="kbd">3</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="mode-card">
+        <div class="mode-row"><span class="dot" id="modeDot"></span><span id="modeLabel">Demo mode</span></div>
+        <p id="modeText">Runs are simulated in the browser. Connect GitHub to trigger the real workflows.</p>
+      </div>
+      <button class="ghost-btn" id="openSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Connections & settings
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="crumbs" id="crumbs">agent / thumbnail-generator</div>
+        <div class="page-title" id="pageTitle">Thumbnail <span>Generator</span></div>
+        <div class="page-sub" id="pageSub">Pinterest research + SB reference → on-brand YouTube thumbnails.</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statRuns">0</b><small>Runs today</small></div>
+        <div class="stat"><b id="statAssets">0</b><small>Assets created</small></div>
+        <div class="stat"><b>₹0</b><small>API cost</small></div>
+      </div>
+    </div>
+
+    <!-- ========== THUMBNAIL ========== -->
+    <section class="page active" id="page-thumb">
+      <div class="card">
+        <div class="card-h"><h3>Brief</h3><span class="tag">thumbnail.yml</span></div>
+
+        <div class="field">
+          <label>Google Drive project link</label>
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+        </div>
+        <div class="folders">
+          <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a63" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>Pinterest Research</b>layout references</div></div>
+          <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#a48bff" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>SB Reference</b>photos + brand kit</div></div>
+        </div>
+
+        <div class="field">
+          <label>Video idea / context</label>
+          <textarea id="tIdea" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel — beginner-friendly breakdown"></textarea>
+        </div>
+        <div class="field">
+          <label>Headline <em>optional — AI writes 3 if empty</em></label>
+          <input class="input" id="tHeadline" placeholder="e.g. ₹1 LAKH WITH 1 FUNNEL">
+        </div>
+        <div class="field">
+          <label>Variants</label>
+          <div class="seg" data-seg="variants"><div class="seg-pill"></div>
+            <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Emphasis</label>
+          <div class="chips" data-chips="tStyle">
+            <button class="chip on" data-v="match-reference">Match reference</button>
+            <button class="chip" data-v="high-contrast">High contrast</button>
+            <button class="chip" data-v="money-proof">Money proof</button>
+            <button class="chip" data-v="curiosity">Curiosity gap</button>
+          </div>
+        </div>
+        <button class="cta" id="tGo"><span class="sheen"></span><span class="cta-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 10l-5 3.9L16.5 20 12 16.6 7.5 20 9 13.9 4 10l6.1-1.2z"/></svg>
+          Generate thumbnails</span></button>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Agent run</h3><span class="tag" id="tStatus">idle</span></div>
+        <div class="pipeline" style="--n:8" id="tPipe"></div>
+        <div class="console" id="tLog"><span class="hi">$</span> waiting for a brief…</div>
+        <div id="tOut">
+          <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m21 16-5-5-8 8"/></svg></div>
+            <h4>Your thumbnails land here</h4>Paste the Drive link, add the idea and hit generate.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== B-ROLL ========== -->
+    <section class="page" id="page-broll">
+      <div class="card">
+        <div class="card-h"><h3>Script in</h3><span class="tag">broll.yml</span></div>
+        <div class="field">
+          <label>Voiceover / script <em id="bCount">0 words</em></label>
+          <textarea id="bScript" style="min-height:200px" placeholder="Paste the script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Visual style</label>
+            <select id="bStyle">
+              <option value="clean modern studio, soft daylight">Clean modern studio</option>
+              <option value="cinematic, moody teal-orange grade">Cinematic moody</option>
+              <option value="bright, energetic, high saturation">Bright & energetic</option>
+              <option value="minimal 3D motion graphic, brand violet and orange">3D motion graphic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Aspect</label>
+            <select id="bAspect">
+              <option value="16:9">16:9 YouTube</option>
+              <option value="9:16">9:16 Reels / Shorts</option>
+              <option value="1:1">1:1 Feed</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Source</label>
+          <div class="seg" data-seg="bSource"><div class="seg-pill"></div>
+            <button data-v="ai" class="on">AI prompts</button><button data-v="stock">Stock search</button><button data-v="both">Both</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
+          <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5" style="width:100%;accent-color:#7c5cff">
+        </div>
+        <button class="cta" id="bGo"><span class="sheen"></span><span class="cta-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg>
+          Build B-roll shot list</span></button>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Shot list</h3><span class="tag" id="bStatus">idle</span></div>
+        <div class="pipeline" style="--n:5" id="bPipe"></div>
+        <div id="bOut">
+          <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
+            <h4>Timed shots with prompts</h4>Each script line gets a timestamp, shot type and a generation or stock prompt.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCRIPT ========== -->
+    <section class="page" id="page-script">
+      <div class="card">
+        <div class="card-h"><h3>Topic</h3><span class="tag">script.yml</span></div>
+        <div class="field">
+          <label>Topic / idea</label>
+          <textarea id="sTopic" placeholder="e.g. 3 funnels every beginner coach should build before running ads"></textarea>
+        </div>
+        <div class="field">
+          <label>Format</label>
+          <div class="seg" data-seg="sFormat"><div class="seg-pill"></div>
+            <button data-v="youtube" class="on">YouTube</button><button data-v="shorts">Shorts / Reel</button><button data-v="webinar">Webinar promo</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Length</label>
+            <select id="sLen">
+              <option value="45s">45 seconds</option>
+              <option value="3min">3 minutes</option>
+              <option value="8min" selected>8 minutes</option>
+              <option value="15min">15 minutes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Language</label>
+            <select id="sLang">
+              <option>Hinglish</option><option>English</option><option>Hindi</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tone</label>
+          <div class="chips" data-chips="sTone">
+            <button class="chip on" data-v="SB teaching">SB teaching</button>
+            <button class="chip" data-v="high energy">High energy</button>
+            <button class="chip" data-v="storytelling">Storytelling</button>
+            <button class="chip" data-v="case study">Case study</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Call to action</label>
+          <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
+        </div>
+        <button class="cta" id="sGo"><span class="sheen"></span><span class="cta-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Write script</span></button>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Script</h3>
+          <div class="mini-btns">
+            <button class="small-btn" id="sCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
+            <button class="small-btn" id="sToBroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send to B-roll</button>
+          </div>
+        </div>
+        <div class="pipeline" style="--n:4" id="sPipe"></div>
+        <div class="script-out" id="sOut"><span style="color:var(--dim)">Your script will type itself out here — hook, intro, body and CTA, in FlexiFunnels tone.</span></div>
+        <div class="script-meta">
+          <div class="stat"><b id="sWords">0</b><small>Words</small></div>
+          <div class="stat"><b id="sTime">0:00</b><small>Est. runtime</small></div>
+          <div class="stat"><b id="sSecs">0</b><small>Sections</small></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="overlay" id="settings">
+  <div class="modal">
+    <h3>Connections</h3>
+    <p class="sub">Live mode triggers your GitHub Actions workflows with <code>workflow_dispatch</code>. The workflows do the Drive, Groq, rembg and Playwright work; outputs are saved to the Drive project's <b>Output</b> folder. Use a fine-grained token scoped to this one repo with <b>Actions: read & write</b>.</p>
+    <div class="switch">
+      <div><b>Live mode</b><small>Off = simulated runs for previewing the dashboard</small></div>
+      <button class="toggle" id="liveToggle" aria-label="Live mode"></button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>GitHub owner</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
+      <div class="field"><label>Repository</label><input class="input" id="cRepo" placeholder="flexi-studio-agent"></div>
+    </div>
+    <div class="field"><label>Fine-grained token <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="github_pat_…"></div>
+    <div class="row2">
+      <div class="field"><label>Branch</label><input class="input" id="cRef" placeholder="main"></div>
+      <div class="field"><label>Workflow files</label><input class="input" id="cWf" placeholder="thumbnail.yml, broll.yml, script.yml" disabled></div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" style="padding:12px 18px" id="closeSettings">Cancel</button>
+      <button class="cta" id="saveSettings"><span class="cta-inner">Save</span></button>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+function toast(msg, type=''){
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.innerHTML = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .4s, transform .4s'; t.style.opacity=0; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),400); }, 4200);
+}
+
+/* stats */
+const today = new Date().toISOString().slice(0,10);
+let stats = store.get('fsa_stats', {day: today, runs:0, assets:0});
+if (stats.day !== today) stats = {day: today, runs:0, assets:0};
+function bumpStats(assets){
+  stats.runs++; stats.assets += assets; store.set('fsa_stats', stats);
+  countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets);
+}
+function countUp(el, to){
+  const from = +el.textContent || 0; const t0 = performance.now();
+  const tick = now => { const p = Math.min(1,(now-t0)/700); el.textContent = Math.round(from + (to-from)*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+$('#statRuns').textContent = stats.runs; $('#statAssets').textContent = stats.assets;
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const pages = {
+  thumb: {crumb:'agent / thumbnail-generator', title:'Thumbnail <span>Generator</span>', sub:'Pinterest research + SB reference → on-brand YouTube thumbnails.'},
+  broll: {crumb:'agent / broll-generator', title:'B-roll <span>Generator</span>', sub:'Turn any script into a timed shot list with ready-to-run visual prompts.'},
+  script:{crumb:'agent / script-generator', title:'Script <span>Generator</span>', sub:'Hook-first scripts in FlexiFunnels tone for YouTube, Shorts and webinar promos.'}
+};
+function movePill(btn){
+  const nav = $('#nav');
+  $('#navPill').style.transform = `translateY(${btn.offsetTop - nav.firstElementChild.offsetTop}px)`;
+}
+function go(page){
+  const btn = $(`.nav-btn[data-page="${page}"]`);
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+  movePill(btn);
+  $$('.page').forEach(p => p.classList.remove('active'));
+  void document.body.offsetWidth;
+  $('#page-' + page).classList.add('active');
+  const m = pages[page];
+  $('#crumbs').textContent = m.crumb; $('#pageTitle').innerHTML = m.title; $('#pageSub').textContent = m.sub;
+  $('#pageTitle').animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}], {duration:500, easing:'cubic-bezier(.22,1,.36,1)'});
+  $$('.page.active .seg').forEach(placeSeg);
+  $('main').scrollTo({top:0, behavior:'smooth'});
+}
+$$('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.key === '1') go('thumb'); if (e.key === '2') go('broll'); if (e.key === '3') go('script');
+});
+window.addEventListener('load', () => { movePill($('.nav-btn.active')); $$('.seg').forEach(placeSeg); });
+window.addEventListener('resize', () => $$('.page.active .seg').forEach(placeSeg));
+
+/* segmented controls & chips */
+function placeSeg(seg){
+  const on = seg.querySelector('button.on'); const pill = seg.querySelector('.seg-pill');
+  if (!on || !pill || !on.offsetWidth) return;
+  pill.style.left = on.offsetLeft + 'px'; pill.style.width = on.offsetWidth + 'px';
+}
+$$('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); placeSeg(seg);
+}));
+$$('.chips').forEach(c => c.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  c.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+}));
+const segVal = name => $(`.seg[data-seg="${name}"] button.on`).dataset.v;
+const chipVal = name => $(`.chips[data-chips="${name}"] .chip.on`).dataset.v;
+
+/* =========================================================
+   Settings / live mode
+   ========================================================= */
+let cfg = store.get('fsa_cfg', {live:false, owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main'});
+function renderMode(){
+  $('#modeDot').classList.toggle('live', cfg.live);
+  $('#modeLabel').textContent = cfg.live ? 'Live · GitHub Actions' : 'Demo mode';
+  $('#modeText').textContent = cfg.live ? `Dispatching to ${cfg.owner}/${cfg.repo} @ ${cfg.ref}. Outputs save to Drive.` : 'Runs are simulated in the browser. Connect GitHub to trigger the real workflows.';
+}
+renderMode();
+$('#openSettings').onclick = () => {
+  $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
+  $('#liveToggle').classList.toggle('on', cfg.live); $('#settings').classList.add('open');
+};
+$('#closeSettings').onclick = () => $('#settings').classList.remove('open');
+$('#settings').addEventListener('click', e => { if (e.target.id === 'settings') $('#settings').classList.remove('open'); });
+$('#liveToggle').onclick = e => e.currentTarget.classList.toggle('on');
+$('#saveSettings').onclick = () => {
+  const live = $('#liveToggle').classList.contains('on');
+  const next = {live, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(), ref:$('#cRef').value.trim() || 'main'};
+  if (live && (!next.owner || !next.repo || !next.token)) { toast('Live mode needs owner, repo and token.', 'err'); return; }
+  cfg = next; store.set('fsa_cfg', cfg); renderMode(); $('#settings').classList.remove('open');
+  toast(live ? 'Live mode on — runs will dispatch to GitHub Actions.' : 'Saved. Demo mode is on.', 'ok');
+};
+
+/* GitHub workflow_dispatch + polling */
+const gh = (path, opts={}) => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+  ...opts, headers:{'Accept':'application/vnd.github+json','Authorization':`Bearer ${cfg.token}`,'X-GitHub-Api-Version':'2022-11-28', ...(opts.headers||{})}
+});
+async function dispatchAndWatch(workflow, inputs, log, statusEl){
+  const started = new Date(Date.now() - 5000).toISOString();
+  const res = await gh(`/actions/workflows/${workflow}/dispatches`, {method:'POST', body:JSON.stringify({ref:cfg.ref, inputs})});
+  if (res.status !== 204) { const t = await res.text(); throw new Error(`Dispatch failed (${res.status}): ${t.slice(0,160)}`); }
+  log(`<span class="ok">✓</span> dispatched <span class="hi">${workflow}</span> on ${esc(cfg.ref)}`);
+  let run = null;
+  for (let i = 0; i < 12 && !run; i++){
+    await sleep(3000);
+    const r = await gh(`/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=5&created=>=${started}`);
+    if (r.ok){ const j = await r.json(); run = (j.workflow_runs||[])[0] || null; }
+  }
+  if (!run) { log('<span class="warn">!</span> run queued but not visible yet — check the Actions tab'); return null; }
+  log(`run #${run.run_number} → <a class="run-link" href="${run.html_url}" target="_blank" rel="noopener">open on GitHub</a>`);
+  let status = run.status;
+  while (status !== 'completed'){
+    statusEl.textContent = status;
+    await sleep(6000);
+    const r = await gh(`/actions/runs/${run.id}`);
+    if (!r.ok) break;
+    run = await r.json(); status = run.status;
+  }
+  statusEl.textContent = run.conclusion || status;
+  log(run.conclusion === 'success' ? '<span class="ok">✓ run finished — results saved to the Drive Output folder</span>' : `<span class="warn">! run ended: ${run.conclusion}</span>`);
+  return run;
+}
+
+/* =========================================================
+   Pipeline animation
+   ========================================================= */
+function buildPipe(el, steps){
+  el.innerHTML = steps.map((s,i) => `<div class="step"><div class="n">0${i+1}</div><div class="t">${s}</div><div class="bar"></div></div>`).join('');
+}
+async function animatePipe(el, durations, onStep){
+  const steps = [...el.children];
+  for (let i = 0; i < steps.length; i++){
+    const d = durations[i] || 800;
+    steps[i].style.setProperty('--d', d + 'ms'); steps[i].classList.add('run');
+    onStep && onStep(i);
+    await sleep(d);
+    steps[i].classList.remove('run'); steps[i].classList.add('done');
+  }
+}
+function resetPipe(el){ [...el.children].forEach(s => s.classList.remove('run','done')); }
+
+/* =========================================================
+   1) THUMBNAIL GENERATOR
+   ========================================================= */
+const tSteps = ['Read Drive folders','Rank Pinterest refs','Extract layout','Match SB pose','Cut out SB','Write headlines','Compose HTML','Render PNGs'];
+buildPipe($('#tPipe'), tSteps);
+const tLogEl = $('#tLog');
+const tLog = html => { tLogEl.innerHTML += `<br>${html}`; tLogEl.scrollTop = tLogEl.scrollHeight; };
+
+function headlinesFrom(idea, given){
+  if (given) return [given, given, given, given];
+  const money = (idea.match(/₹\s?[\d,.]+\s?(lakh|k|cr|crore)?/i) || [''])[0].toUpperCase();
+  const pref = (idea.match(/\b(funnels?|webinars?|ads|leads|business|clients?|sales|course|coaching|landing page|ai)\b/gi) || []);
+  const rest = idea.replace(/[^\w₹\s]/g,'').split(/\s+/).filter(w => w.length > 3 && !/^(with|that|this|from|your|have|just|about|beginner|friendly|breakdown|how|built|build|made|make|month|every|should|before|using|without|lakh)$/i.test(w));
+  const words = [...new Set([...pref, ...rest].map(w => w.toLowerCase()))];
+  const k = (words[0] || 'FUNNEL').toUpperCase(), k2 = (words[1] || 'SYSTEM').toUpperCase();
+  return [
+    money ? `${money} WITH <mark>1 ${k}</mark>` : `MY <mark>${k}</mark> ${k2}`,
+    `STOP DOING <mark>THIS</mark>`,
+    money ? `<mark>${money}</mark> IN 30 DAYS?` : `${k} = <mark>MONEY</mark>`,
+    `NOBODY TELLS YOU <mark>THIS</mark>`
+  ];
+}
+const palettes = [
+  {bg:'radial-gradient(circle at 75% 40%,#ff6a3d 0%,#7a1f8f 45%,#14051f 100%)', hl:'#ffd23d', badge:'#ff6a3d'},
+  {bg:'linear-gradient(135deg,#0d1b4b 0%,#3b1d8f 55%,#7c5cff 100%)', hl:'#3dffb5', badge:'#7c5cff'},
+  {bg:'radial-gradient(circle at 30% 60%,#ffe24a 0%,#ff8a1d 40%,#c72b2b 100%)', hl:'#ffffff', badge:'#111'},
+  {bg:'linear-gradient(160deg,#050505 0%,#1d1d1d 60%,#7c5cff 140%)', hl:'#ff6a3d', badge:'#22d3a6'}
+];
+const layouts = ['Face left · text right','Face right · text left','Face left · stacked text','Face right · bold strip'];
+function personSVG(color){
+  return `<svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%"><defs><linearGradient id="pg${color.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".85"/></linearGradient></defs>
+  <circle cx="100" cy="78" r="46" fill="url(#pg${color.slice(1)})"/><path d="M20 260c0-70 36-112 80-112s80 42 80 112z" fill="url(#pg${color.slice(1)})"/></svg>`;
+}
+function thumbHTML(i, hl){
+  const p = palettes[i % 4], faceLeft = i % 2 === 0;
+  const side = faceLeft ? 'left:2%' : 'right:2%';
+  const textPos = faceLeft ? 'right:5%;text-align:right' : 'left:5%;text-align:left';
+  const size = i === 2 ? '9.5cqw' : '8.4cqw';
+  return `<div class="thumb" style="container-type:inline-size">
+    <div class="bgfx" style="background:${p.bg}"></div>
+    <div class="person" style="${side}">${personSVG(p.badge)}</div>
+    <div class="badge" style="${faceLeft?'right:5%':'left:5%'};background:${p.badge};color:#fff">FLEXIFUNNELS</div>
+    <div class="hl" style="${textPos};top:28%;width:52%;font-size:${size};--hlc:${p.hl}">${hl}</div>
+    <div class="demo-flag">demo preview</div>
+  </div>`;
+}
+
+$('#tGo').addEventListener('click', async () => {
+  const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
+  if (!/drive\.google\.com/.test(drive)) { toast('Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
+  if (idea.length < 8) { toast('Add a bit more context about the video.', 'err'); $('#tIdea').focus(); return; }
+  const variants = +segVal('variants'), style = chipVal('tStyle'), headline = $('#tHeadline').value.trim();
+  const btn = $('#tGo'); btn.disabled = true; resetPipe($('#tPipe'));
+  tLogEl.innerHTML = `<span class="hi">$</span> run thumbnail · variants=${variants} · emphasis=${style}`;
+  $('#tStatus').textContent = 'running';
+  $('#tOut').innerHTML = '';
+
+  try{
+    if (cfg.live){
+      await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style}, tLog, $('#tStatus'));
+      $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><h4>Run complete</h4>Open the <b>Output</b> folder in your Drive project to grab the PNGs.</div>`;
+      bumpStats(variants);
+    } else {
+      const logs = [
+        '↳ found <span class="hi">Pinterest Research</span> (12 images) + <span class="hi">SB Reference</span> (18 images)',
+        '↳ groq-vision ranked refs · top pick: <span class="hi">pin_07.jpg</span> (score 0.91)',
+        '↳ layout json: face=left 42% · headline=right 2 lines · bg=radial glow',
+        '↳ matched pose: <span class="hi">sb_pointing_03.png</span>',
+        '↳ rembg cutout done · edge feather 2px',
+        '↳ headlines drafted in FlexiFunnels tone',
+        `↳ composed ${variants} HTML variants with brand colors + logo`,
+        '↳ playwright: 1280×720 PNG + 168×94 mobile check ✓'
+      ];
+      await animatePipe($('#tPipe'), [700,900,800,700,800,700,700,1000], i => tLog(logs[i]));
+      const hls = headlinesFrom(idea, headline);
+      $('#tOut').innerHTML = `<div class="thumb-grid">${Array.from({length:variants},(_,i)=>`
+        <div class="thumb-card" style="animation-delay:${i*0.1}s">${thumbHTML(i, hls[i])}
+          <div class="thumb-meta"><div><b>Variant ${String.fromCharCode(65+i)}</b><small>${layouts[i]}</small></div>
+            <div class="mini-btns">
+              <button class="icon-btn" title="Pick this one" onclick="toast('Variant ${String.fromCharCode(65+i)} marked as the pick.','ok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></button>
+              <button class="icon-btn" title="Download" onclick="toast('Demo preview — in live mode the PNG is in Drive / Output.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
+            </div></div></div>`).join('')}</div>`;
+      tLog('<span class="ok">✓ done · demo previews use placeholders, live runs use the real SB cutout</span>');
+      $('#tStatus').textContent = 'done';
+      bumpStats(variants);
+    }
+  }catch(err){
+    tLog(`<span class="warn">✗ ${esc(err.message)}</span>`); $('#tStatus').textContent = 'failed'; toast(esc(err.message), 'err');
+  }
+  btn.disabled = false;
+});
+
+/* =========================================================
+   2) B-ROLL GENERATOR
+   ========================================================= */
+const bSteps = ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords'];
+buildPipe($('#bPipe'), bSteps);
+const stop = new Set('the a an and or but to of in on at for with is are was were be been it this that these those you your we our i my me so just very really can will would should could have has had do does did not no yes from as by about into than then them they he she his her its if when what which who how why all any more most some such only also there here up out get got make made'.split(' '));
+$('#bScript').addEventListener('input', e => { const n = e.target.value.trim().split(/\s+/).filter(Boolean).length; $('#bCount').textContent = n + ' words'; });
+$('#bPace').addEventListener('input', e => $('#bPaceVal').textContent = e.target.value + ' words/sec');
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const shotTypes = ['Close-up','Screen recording','Wide establishing','Over-the-shoulder','Motion graphic','Overhead flat-lay','Reaction cut'];
+
+function buildShots(script, style, aspect, source, pace){
+  const lines = script.replace(/\n+/g,' ').split(/(?<=[.!?।])\s+/).map(s => s.trim()).filter(s => s.length > 2);
+  let t = 0;
+  return lines.map((line, i) => {
+    const words = line.split(/\s+/).length, dur = Math.max(2, words / pace);
+    const keys = line.toLowerCase().replace(/[^\w\s₹]/g,'').split(/\s+/).filter(w => w.length > 3 && !stop.has(w)).slice(0,4);
+    const type = /screen|dashboard|funnel|page|website|click|builder|app/i.test(line) ? 'Screen recording'
+               : /₹|\d|lakh|revenue|sales|money|growth/i.test(line) ? 'Motion graphic'
+               : shotTypes[i % shotTypes.length];
+    const subject = keys.length ? keys.join(', ') : 'creator working on laptop';
+    const ai = `${type} shot of ${subject}, ${style}, shallow depth of field, ${aspect}`;
+    const stock = `${keys.slice(0,3).join(' ') || 'entrepreneur laptop'} ${type === 'Screen recording' ? 'computer screen' : 'b-roll'}`;
+    const shot = {start:t, end:t+dur, line, type, ai, stock, source};
+    t += dur; return shot;
+  });
+}
+function shotHTML(s, i){
+  const prompt = s.source === 'stock' ? `<b>Stock search:</b> ${esc(s.stock)}` : s.source === 'both' ? `${esc(s.ai)}<br><span style="color:var(--muted)">Stock: ${esc(s.stock)}</span>` : esc(s.ai);
+  const copy = s.source === 'stock' ? s.stock : s.ai;
+  return `<div class="shot" style="animation-delay:${i*0.06}s">
+    <div><div class="time">${fmt(s.start)}–${fmt(s.end)}</div><span class="type">${s.type}</span></div>
+    <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${prompt}</div></div>
+    <button class="icon-btn" title="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+  </div>`;
+}
+let lastShots = [];
+$('#bGo').addEventListener('click', async () => {
+  const script = $('#bScript').value.trim();
+  if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
+  const style = $('#bStyle').value, aspect = $('#bAspect').value, source = segVal('bSource'), pace = +$('#bPace').value;
+  const btn = $('#bGo'); btn.disabled = true; resetPipe($('#bPipe')); $('#bStatus').textContent = 'running';
+  $('#bOut').innerHTML = '';
+  try{
+    if (cfg.live){
+      const log = html => { $('#bOut').innerHTML = `<div class="console" style="height:auto;max-height:160px">${($('#bOut .console')?.innerHTML||'')}<br>${html}</div>`; };
+      await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace:String(pace)}, log, $('#bStatus'));
+      bumpStats(1);
+    } else {
+      await animatePipe($('#bPipe'), [500,600,600,800,500]);
+      lastShots = buildShots(script, style, aspect, source, pace);
+      $('#bOut').innerHTML = `<div class="toolbar">
+          <button class="small-btn" id="bCopyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
+          <button class="small-btn" id="bCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>Download CSV</button>
+        </div><div class="shot-list">${lastShots.map(shotHTML).join('')}</div>`;
+      $('#bStatus').textContent = `${lastShots.length} shots · ${fmt(lastShots.at(-1).end)}`;
+      bumpStats(lastShots.length);
+      $('#bCopyAll').onclick = () => copyText(lastShots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source==='stock'?s.stock:s.ai}`).join('\n'));
+      $('#bCsv').onclick = () => {
+        const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(lastShots.map(s => [fmt(s.start),fmt(s.end),s.type,s.line,s.ai,s.stock]));
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'broll-shotlist.csv'; a.click();
+      };
+    }
+  }catch(err){ $('#bStatus').textContent = 'failed'; toast(esc(err.message), 'err'); }
+  btn.disabled = false;
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
+function copyText(t){
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied to clipboard.', 'ok')).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Copied to clipboard.', 'ok'); }catch(e){ toast('Copy failed — select the text manually.', 'err'); }
+    ta.remove();
+  });
+}
+
+/* =========================================================
+   3) SCRIPT GENERATOR
+   ========================================================= */
+const sSteps = ['Angle & hook','Outline','Write draft','Tone pass'];
+buildPipe($('#sPipe'), sSteps);
+function draftScript(topic, format, len, lang, tone, cta){
+  const hin = lang === 'Hinglish';
+  const T = topic.replace(/\.$/,'');
+  const hook = format === 'shorts'
+    ? (hin ? `Agar aap "${T}" ko ignore kar rahe ho, toh aap paisa table pe chhod rahe ho.` : `If you're ignoring "${T}", you're leaving money on the table.`)
+    : (hin ? `Main aapko ek simple sawaal poochta hoon — "${T}" ke bina aap kitne leads kho rahe ho? Aaj iska exact system dikhata hoon.` : `Quick question — how many leads are you losing without "${T}"? Today I'll show you the exact system.`);
+  const body = format === 'shorts' ? [
+      hin ? 'Step 1: Ek clear offer banao — ek problem, ek solution.' : 'Step 1: Build one clear offer — one problem, one solution.',
+      hin ? 'Step 2: Usko ek simple funnel mein daalo — landing page, thank-you page, follow-up.' : 'Step 2: Put it in a simple funnel — landing page, thank-you page, follow-up.',
+      hin ? 'Step 3: Har roz ek piece of content jo seedha funnel pe bheje.' : 'Step 3: One piece of content every day that points straight to the funnel.'
+    ] : [
+      hin ? `Point 1 — Problem samjho. Zyaadatar log ${T} ko complicated bana dete hain. Asal mein yeh teen cheezon pe chalta hai: offer, traffic aur follow-up.` : `Point 1 — Understand the problem. Most people overcomplicate ${T}. It really runs on three things: offer, traffic and follow-up.`,
+      hin ? 'Point 2 — Framework. Main screen pe dikhata hoon ki FlexiFunnels mein yeh poora setup kaise 30 minute mein ban jaata hai.' : "Point 2 — The framework. I'll show you on screen how this whole setup comes together in FlexiFunnels in about 30 minutes.",
+      hin ? 'Point 3 — Real example. Ek student ne yahi system use karke pehli sale 15 din mein li — bina ads ke.' : 'Point 3 — A real example. One of our students used this exact system to land a first sale in 15 days — without ads.',
+      hin ? 'Point 4 — Galtiyaan jo avoid karni hain: bahut saare offers, koi follow-up nahi, aur launch se pehle perfection ka wait.' : 'Point 4 — Mistakes to avoid: too many offers, no follow-up, and waiting for perfection before launching.'
+    ];
+  const close = cta || (hin ? 'Description mein link hai — free webinar join karo.' : 'The link is in the description — join the free webinar.');
+  const secs = [
+    ['Hook · 0–5s', hook],
+    ...(format === 'shorts' ? [] : [['Intro', hin ? `Namaste doston, main SB. Is video mein ${len} mein aapko ${T} ka poora breakdown milega — step by step.` : `Hey everyone, SB here. In the next ${len}, you'll get the full breakdown of ${T}, step by step.`]]),
+    ['Body', body.join('\n\n')],
+    ['CTA', close]
+  ];
+  return {secs, note:`[${tone} · ${format} · ${lang}]`};
+}
+let lastScript = '';
+$('#sGo').addEventListener('click', async () => {
+  const topic = $('#sTopic').value.trim();
+  if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
+  const format = segVal('sFormat'), len = $('#sLen').value, lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
+  const btn = $('#sGo'); btn.disabled = true; resetPipe($('#sPipe'));
+  const out = $('#sOut');
+  try{
+    if (cfg.live){
+      out.innerHTML = '<span style="color:var(--muted)">Dispatching to GitHub Actions…</span>';
+      const log = html => { out.innerHTML += '<br>' + html; };
+      await dispatchAndWatch('script.yml', {topic, format, length:len, language:lang, tone, cta}, log, {set textContent(v){}});
+      bumpStats(1);
+    } else {
+      await animatePipe($('#sPipe'), [600,600,700,500]);
+      const {secs} = draftScript(topic, format, len, lang, tone, cta);
+      out.innerHTML = '';
+      lastScript = secs.map(([h,b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
+      for (const [h, b] of secs){
+        const head = document.createElement('span'); head.className = 'sec'; head.textContent = h; out.appendChild(head);
+        const p = document.createElement('span'); out.appendChild(p);
+        const caret = document.createElement('span'); caret.className = 'caret'; out.appendChild(caret);
+        for (let i = 0; i < b.length; i += 3){ p.textContent = b.slice(0, i + 3); await sleep(8); }
+        caret.remove(); out.appendChild(document.createTextNode('\n'));
+      }
+      const words = lastScript.split(/\s+/).length;
+      countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.5); countUp($('#sSecs'), secs.length);
+      toast('Demo draft ready. Live mode writes it with Groq.', 'ok');
+      bumpStats(1);
+    }
+  }catch(err){ toast(esc(err.message), 'err'); }
+  btn.disabled = false;
+});
+$('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
+$('#sToBroll').onclick = () => {
+  if (!lastScript) { toast('Generate a script first.', 'err'); return; }
+  $('#bScript').value = lastScript.split('\n').filter(l => l && l !== l.toUpperCase()).join(' ');
+  $('#bScript').dispatchEvent(new Event('input')); go('broll'); toast('Script sent to the B-roll generator.', 'ok');
+};
+</script>
+</body>
+</html>

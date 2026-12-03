@@ -1,0 +1,75 @@
+name: Thumbnail Generator
+
+# Triggered from the dashboard (index.html) in Live mode.
+# Scaffold: accepts the dashboard inputs and validates them.
+# Next steps: read the Drive folders, Groq vision, rembg cutout, HTML compose, Playwright render, upload to Drive/Output.
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_link:
+        description: "Google Drive project folder link (contains 'Pinterest Research' and 'SB Reference')"
+        required: true
+        type: string
+      idea:
+        description: "Video idea / context"
+        required: true
+        type: string
+      headline:
+        description: "Optional headline (AI writes 3 if empty)"
+        required: false
+        type: string
+        default: ""
+      variants:
+        description: "Number of variants (1-4)"
+        required: false
+        type: string
+        default: "4"
+      style:
+        description: "Emphasis style"
+        required: false
+        type: string
+        default: "match-reference"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thumbnail-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate inputs
+        env:
+          DRIVE_LINK: ${{ inputs.drive_link }}
+          VARIANTS: ${{ inputs.variants }}
+        run: |
+          # The Drive link is never printed, because logs on a public repo are visible to signed-in users.
+          if ! echo "$DRIVE_LINK" | grep -qE '^https://drive\.google\.com/'; then
+            echo "::error::drive_link must be a Google Drive folder link"; exit 1
+          fi
+          if ! echo "$VARIANTS" | grep -qE '^[1-4]$'; then
+            echo "::error::variants must be 1-4"; exit 1
+          fi
+          echo "Inputs OK"
+
+      - name: Run summary
+        env:
+          IDEA: ${{ inputs.idea }}
+          VARIANTS: ${{ inputs.variants }}
+          STYLE: ${{ inputs.style }}
+        run: |
+          {
+            echo "### Thumbnail run"
+            echo "- Variants: $VARIANTS"
+            echo "- Emphasis: $STYLE"
+            echo "- Idea length: ${#IDEA} chars"
+            echo ""
+            echo "_Pipeline steps are not wired yet — this run only confirms the dashboard → Actions connection._"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,60 @@
+name: B-roll Generator
+
+# Triggered from the dashboard (index.html) in Live mode.
+# Scaffold: accepts the dashboard inputs. Next step: Groq writes the shot list and saves it to Drive.
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Voiceover / script text"
+        required: true
+        type: string
+      style:
+        description: "Visual style"
+        required: false
+        type: string
+        default: "clean modern studio, soft daylight"
+      aspect:
+        description: "16:9, 9:16 or 1:1"
+        required: false
+        type: string
+        default: "16:9"
+      source:
+        description: "ai, stock or both"
+        required: false
+        type: string
+        default: "ai"
+      pace:
+        description: "Speaking pace in words/sec"
+        required: false
+        type: string
+        default: "2.5"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run summary
+        env:
+          SCRIPT: ${{ inputs.script }}
+          STYLE: ${{ inputs.style }}
+          ASPECT: ${{ inputs.aspect }}
+          SOURCE: ${{ inputs.source }}
+          PACE: ${{ inputs.pace }}
+        run: |
+          WORDS=$(printf '%s' "$SCRIPT" | wc -w)
+          {
+            echo "### B-roll run"
+            echo "- Script words: $WORDS"
+            echo "- Style: $STYLE"
+            echo "- Aspect: $ASPECT · Source: $SOURCE · Pace: $PACE w/s"
+            echo ""
+            echo "_Groq shot-list step is not wired yet — this run only confirms the dashboard → Actions connection._"
+          } >> "$GITHUB_STEP_SUMMARY"
