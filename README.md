@@ -19,6 +19,17 @@ To trigger the real workflows, click **Connections & settings**, turn on **Live 
 - Branch: `main`
 - A fine-grained personal access token scoped to **only this repo** with **Actions: Read and write**. It is stored only in your browser. Never commit it or share it.
 
+## Hosting on FlexiFunnels (auto-updates from GitHub)
+
+Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.
+On every page load it fetches the latest `index.html` from `main` and runs it in an isolated frame, so:
+
+- Push to GitHub → the FlexiFunnels page shows the new version on the next refresh. No re-pasting.
+- Workflow (backend) changes in `.github/workflows/` take effect on the next run. The page doesn't need updating.
+- Quick temporary UI test: paste the full `index.html` into the element instead of the loader, then switch back to the loader once the change is pushed to GitHub.
+
+The loader uses the GitHub API (newest commit, about 60 page loads per hour per network) and falls back to raw.githubusercontent.com (can lag about 5 minutes behind).
+
 ## Drive project structure (thumbnail generator)
 
 ```
