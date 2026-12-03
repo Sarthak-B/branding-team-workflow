@@ -1,8 +1,9 @@
 name: Thumbnail Generator
+run-name: "Thumbnail · ${{ inputs.variants }} variant(s) · ${{ inputs.style }}"
 
 # Triggered from the dashboard (index.html) in Live mode.
-# Scaffold: accepts the dashboard inputs and validates them.
-# Next steps: read the Drive folders, Groq vision, rembg cutout, HTML compose, Playwright render, upload to Drive/Output.
+# Drive project → Groq vision (rank refs, read layout, match SB pose, headlines)
+# → rembg cutout → HTML compose → Playwright render → upload to Drive/Output.
 
 on:
   workflow_dispatch:
@@ -16,7 +17,7 @@ on:
         required: true
         type: string
       headline:
-        description: "Optional headline (AI writes 3 if empty)"
+        description: "Optional headline (AI writes them if empty)"
         required: false
         type: string
         default: ""
@@ -26,7 +27,7 @@ on:
         type: string
         default: "4"
       style:
-        description: "Emphasis style"
+        description: "match-reference, high-contrast, money-proof or curiosity"
         required: false
         type: string
         default: "match-reference"
@@ -35,13 +36,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: thumbnail-${{ github.ref }}
+  group: thumbnail
   cancel-in-progress: false
 
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -49,27 +50,56 @@ jobs:
         env:
           DRIVE_LINK: ${{ inputs.drive_link }}
           VARIANTS: ${{ inputs.variants }}
+          HAS_GROQ: ${{ secrets.GROQ_API_KEY != '' }}
+          HAS_DRIVE: ${{ secrets.GDRIVE_OAUTH_JSON != '' || secrets.GDRIVE_SA_JSON != '' }}
         run: |
-          # The Drive link is never printed, because logs on a public repo are visible to signed-in users.
+          # The Drive link is never printed: run logs on a public repo are visible to signed-in users.
           if ! echo "$DRIVE_LINK" | grep -qE '^https://drive\.google\.com/'; then
             echo "::error::drive_link must be a Google Drive folder link"; exit 1
           fi
           if ! echo "$VARIANTS" | grep -qE '^[1-4]$'; then
             echo "::error::variants must be 1-4"; exit 1
           fi
-          echo "Inputs OK"
+          if [ "$HAS_DRIVE" != "true" ]; then
+            echo "::error::Add a GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON repository secret (see README → Drive access)"; exit 1
+          fi
+          if [ "$HAS_GROQ" != "true" ]; then
+            echo "::warning::GROQ_API_KEY is not set: layouts are measured only and headlines use simple fallbacks"
+          fi
 
-      - name: Run summary
-        env:
-          IDEA: ${{ inputs.idea }}
-          VARIANTS: ${{ inputs.variants }}
-          STYLE: ${{ inputs.style }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache segmentation model
+        uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-human-seg-v1
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install
         run: |
-          {
-            echo "### Thumbnail run"
-            echo "- Variants: $VARIANTS"
-            echo "- Emphasis: $STYLE"
-            echo "- Idea length: ${#IDEA} chars"
-            echo ""
-            echo "_Pipeline steps are not wired yet — this run only confirms the dashboard → Actions connection._"
-          } >> "$GITHUB_STEP_SUMMARY"
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Generate thumbnails
+        env:
+          REMBG_HOME: /home/runner/.rembg
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_VISION_MODEL: ${{ vars.GROQ_VISION_MODEL }}
+          GROQ_TEXT_MODEL: ${{ vars.GROQ_TEXT_MODEL }}
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          INPUT_DRIVE_LINK: ${{ inputs.drive_link }}
+          INPUT_IDEA: ${{ inputs.idea }}
+          INPUT_HEADLINE: ${{ inputs.headline }}
+          INPUT_VARIANTS: ${{ inputs.variants }}
+          INPUT_STYLE: ${{ inputs.style }}
+        run: python -m agent.thumbnail

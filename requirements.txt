@@ -1,0 +1,7 @@
+rembg[cpu]==2.0.88
+pillow>=10.0
+numpy>=1.26
+google-api-python-client>=2.130
+google-auth>=2.30
+requests>=2.31
+playwright>=1.47

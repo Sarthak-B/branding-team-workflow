@@ -51,16 +51,52 @@ Share the parent Drive folder with the service account email (Viewer for the inp
 
 ## Secrets (Settings → Secrets and variables → Actions)
 
-| Name | Used for |
-|---|---|
-| `GROQ_API_KEY` | Vision and text generation |
-| `GDRIVE_SA_JSON` | Google Drive service-account key (full JSON) |
+| Name | Required | Used for |
+|---|---|---|
+| `GROQ_API_KEY` | yes (works without it, but much worse) | Reading reference layouts, matching SB poses and writing headlines |
+| `GDRIVE_OAUTH_JSON` **or** `GDRIVE_SA_JSON` | yes, one of them | Reading the Drive project and uploading results |
+
+Optional **variables** (same page, *Variables* tab): `GROQ_VISION_MODEL` / `GROQ_TEXT_MODEL` (default `qwen/qwen3.8-27b`).
+
+## Drive access
+
+Google does not let service accounts upload into a normal *My Drive* folder. Pick one option:
+
+**Option A: OAuth refresh token (works with any My Drive folder)**
+1. Google Cloud Console → create a project → enable **Google Drive API**.
+2. *OAuth consent screen*: user type **Internal** if you're on Google Workspace, otherwise External and **Publish app** (in *Testing* mode the token expires after 7 days).
+3. *Credentials* → Create OAuth client ID → **Web application** → authorised redirect URI `https://developers.google.com/oauthplayground`.
+4. Open https://developers.google.com/oauthplayground → ⚙ → *Use your own OAuth credentials* → paste the client ID/secret.
+5. Step 1: scope `https://www.googleapis.com/auth/drive` → Authorize → sign in with the Google account that owns the Drive project → Step 2: *Exchange authorization code for tokens*.
+6. Save this as the `GDRIVE_OAUTH_JSON` secret:
+   ```json
+   {"client_id": "…", "client_secret": "…", "refresh_token": "…"}
+   ```
+
+**Option B: service account (only if the project lives in a Shared Drive)**
+1. Google Cloud Console → enable Google Drive API → *Service accounts* → create one → *Keys* → add JSON key.
+2. Add the service-account email to the Shared Drive as **Content manager**.
+3. Save the whole key file as the `GDRIVE_SA_JSON` secret.
+
+## How the thumbnail agent works
+
+1. Reads the Drive project: `Pinterest Research` (up to 9 references) and `SB Reference` (up to 12 SB photos; files with `logo` in the name = logo; `.ttf/.otf/.woff2` = brand font; `colors.json` with a `highlight` hex = brand highlight colour).
+2. Groq vision ranks the references for the video idea and picks the best ones (one per variant).
+3. For each chosen reference: rembg measures exactly where the person stands, Groq reads the headline box, font style, colours, outline and any arrows/circles/badges.
+4. Groq describes the SB photos and picks the one whose pose/expression matches each reference person.
+5. rembg cuts SB out; Groq writes the headlines (or uses yours).
+6. The layout is rebuilt as HTML (SB placed where the reference person was, headline fitted into the reference text box, brand logo in the free corner) and Playwright renders a 1280×720 PNG, plus a readability check at YouTube's 168px list size.
+7. Results go to `Output/<date time> - <idea>/` in the Drive project: `Variant A.png …`, `Preview - all variants.jpg`, `summary.json`.
+
+The reference image itself is never copied into the result. Only its layout and colour mood are used.
+
+Local test without Drive: `python -m agent.thumbnail --local ./my-project --idea "…" --variants 2 --out ./out`
 
 ## Status
 
 - [x] Dashboard (demo + live dispatch)
 - [x] Workflow scaffolds that accept the dashboard inputs
-- [ ] Thumbnail pipeline (Drive → Groq vision → rembg → HTML compose → Playwright → Drive)
+- [x] Thumbnail pipeline (Drive → Groq vision → rembg → HTML compose → Playwright → Drive)
 - [ ] B-roll pipeline (Groq)
 - [ ] Script pipeline (Groq)
 

@@ -727,9 +727,19 @@ $('#tGo').addEventListener('click', async () => {
 
   try{
     if (cfg.live){
-      await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style}, tLog, $('#tStatus'));
-      $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><h4>Run complete</h4>Open the <b>Output</b> folder in your Drive project to grab the PNGs.</div>`;
-      bumpStats(variants);
+      tLog('↳ agent working on GitHub Actions: Drive → Groq vision → cutout → layout → render (≈2-4 min)');
+      $('#tOut').innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m21 16-5-5-8 8"/></svg></div><h4>Generating on GitHub…</h4>The first run takes longer while models download. You can leave this tab open.</div>`;
+      const run = await dispatchAndWatch('thumbnail.yml', {drive_link:drive, idea, headline, variants:String(variants), style}, tLog, $('#tStatus'));
+      const ok = run && run.conclusion === 'success';
+      const runLink = run ? `<a class="run-link" href="${run.html_url}" target="_blank" rel="noopener">open the run log</a>` : 'check the Actions tab';
+      $('#tOut').innerHTML = ok
+        ? `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h4>${variants} thumbnail${variants > 1 ? 's' : ''} ready</h4>Saved in your Drive project → <b>Output</b> → newest folder, with a preview sheet.<br><br>
+            <a class="cta" style="display:inline-flex;width:auto;padding:12px 22px;text-decoration:none" href="${esc(drive)}" target="_blank" rel="noopener"><span class="cta-inner">Open Drive project</span></a>
+            <div style="margin-top:12px;font-size:12px">Headlines and readability check: ${runLink}</div></div>`
+        : `<div class="empty"><div class="orb" style="background:linear-gradient(120deg,#ff5d6c,#ff6a3d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/></svg></div>
+            <h4>Run didn't finish</h4>The reason is at the top of the run's summary — ${runLink}.</div>`;
+      if (ok) { bumpStats(variants); toast('Thumbnails saved to Drive → Output.', 'ok'); }
     } else {
       const logs = [
         '↳ found <span class="hi">Pinterest Research</span> (12 images) + <span class="hi">SB Reference</span> (18 images)',
