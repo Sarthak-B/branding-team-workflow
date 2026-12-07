@@ -1048,6 +1048,105 @@ body.light .bedit{background:#fff}
 .lv-compact .lv-b{margin-bottom:12px}
 
 .cc-grid.one{grid-template-columns:1fr}
+
+/* ===== Run log (Claude-style) ===== */
+#jList{display:grid;gap:10px}
+.jr{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);overflow:hidden}
+.jr-h{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:none;border:0;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.jr-h:hover{background:rgba(255,255,255,.03)}
+.jr-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.jr[data-status=running] .jr-dot,.jr[data-status=queued] .jr-dot,.jr[data-status=starting] .jr-dot{background:var(--neon);box-shadow:0 0 10px var(--neon);animation:lvPulse 1.2s infinite}
+.jr[data-status=error] .jr-dot,.jr[data-status=failure] .jr-dot{background:var(--red);box-shadow:none}
+.jr[data-status=cancelled] .jr-dot{background:var(--acid);box-shadow:none}
+.jr-tt{flex:1;min-width:0}
+.jr-tt b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-tt small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-st{flex:none;font-size:11.5px;font-weight:600;color:var(--muted)}
+.jr-h .lv-cancel{flex:none;padding:5px 12px}
+.jl-chev{flex:none;color:var(--muted);font-size:18px;line-height:1;transition:transform .2s;width:14px;text-align:center}
+.jr.open > .jr-h .jl-chev{transform:rotate(90deg)}
+.jr-b{border-top:1px solid var(--line-2)}
+.jl{border-top:1px solid var(--line)}
+.jl:first-child{border-top:0}
+.jl-row{display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:50px}
+.jl.has-d > .jl-row{cursor:pointer}
+.jl.has-d > .jl-row:hover{background:rgba(255,255,255,.025)}
+.jl-t{flex:1;min-width:0;font-size:14px;color:var(--muted);line-height:1.45}
+.jl-t.muted{color:var(--dim)}
+.jl-v{color:var(--text)}
+.jl-who{color:var(--muted);font-size:12.5px}
+.jl.k-cov .jl-t,.jl.k-ok .jl-t{color:var(--text)}
+.jl.k-err .jl-t{color:var(--red)}
+.jl-t i{font-style:normal}.jl-t i.ok{color:var(--ok)}.jl-t i.warn{color:var(--acid)}.jl-t i.bad{color:var(--red)}
+.jl.open > .jl-row .jl-chev{transform:rotate(90deg)}
+.jl-d{display:none;padding:0 18px 12px 18px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;font-family:var(--code);line-height:1.6}
+.jl.open .jl-d{display:block}
+.jl-step{padding:14px 18px 4px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--neon);border-top:1px solid var(--line)}
+.jl-step:first-child{border-top:0}
+.jl-img{flex:none;width:38px;height:68px;border-radius:8px;overflow:hidden;position:relative;border:1px solid var(--line-2);background:#000;cursor:zoom-in}
+.jl-img img,.jl-img video,.jl-img .thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jl-img.vid{width:68px;height:38px;cursor:pointer}
+.jl.sum .jl-t{color:var(--text);font-weight:600}
+.jl.sum{background:rgba(63,224,143,.05)}
+.jl.sum.bad{background:rgba(255,77,94,.06)}.jl.sum.bad .jl-t{color:var(--red)}
+.jl.sum.warn{background:rgba(255,193,69,.05)}.jl.sum.warn .jl-t{color:var(--acid)}
+.team-runs > summary{cursor:pointer;font-weight:600;color:var(--muted);list-style:none}
+.team-runs > summary::before{content:"› ";display:inline-block;transition:transform .2s}
+.team-runs[open] > summary::before{transform:rotate(90deg)}
+/* ===== results only on tool pages ===== */
+#bPipe,#sPipe{display:none!important}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:13.5px;color:var(--muted)}
+.g-top.bad{color:var(--red)}
+.g-acts{display:flex;gap:10px;align-items:center}
+.g-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.g-card{display:block;padding:0;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--glass);color:var(--text);text-align:left;font:inherit;min-width:0}
+.g-card.got{cursor:zoom-in;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;animation:pop .6s var(--ease) both}
+.g-card.got:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 18px 40px -18px var(--c)}
+.g-img{position:relative;display:block;aspect-ratio:9/16;background:#000;overflow:hidden}
+.g-img img,.g-img .thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g-img > span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.g-card.wait .g-img{background:linear-gradient(110deg,var(--field) 30%,rgba(255,46,116,.16) 50%,var(--field) 70%) 0 0/200% 100%;animation:shimmer 1.4s linear infinite}
+.g-card.none{opacity:.45}
+.g-m{display:block;padding:9px 10px 11px}
+.g-m b{display:block;font-size:12.5px;color:var(--c)}
+.g-m small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.vid-card{border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--glass)}
+.vid-card video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
+.vid-card .g-m b{color:var(--text)}
+.script-doc{display:grid;gap:12px}
+.sd-sec{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);padding:14px 16px 16px}
+.sd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sd-h b{font-family:var(--hero);font-weight:400;font-size:10.5px;letter-spacing:.24em;color:var(--neon);text-transform:uppercase}
+.sd-sec p{font-size:15px;line-height:1.7;color:var(--text);margin:0 0 8px;white-space:pre-wrap}
+.sd-sec p:last-child{margin-bottom:0}
+@media (max-width:900px){.g-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.jl-row{padding:11px 12px}.jr-h{padding:12px}.jl-t{font-size:13px}.jr-st{display:none}}
+
+.script-out.script-doc{background:none;border:0;padding:0;white-space:normal;min-height:0;box-shadow:none}
+
+.setup{border:1px solid var(--line-2);border-radius:var(--r);background:rgba(255,46,116,.05);padding:14px 16px;margin:4px 0 18px}
+.setup-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setup-h b{display:block;font-size:14.5px}
+.setup-h small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.setup-steps{margin:14px 0 8px;padding-left:20px;font-size:13.5px;color:var(--muted);line-height:1.7}
+.setup-steps b{color:var(--text)}
+kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;color:var(--text)}
+.setup-cmd{display:flex;gap:8px;align-items:stretch}
+.setup-cmd code{flex:1;min-width:0;font-family:var(--code);font-size:11.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line-2);color:var(--text);word-break:break-all;user-select:all}
+.setup-log{margin-top:12px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+.setup-log:empty{display:none}
+.setup-log .jl-row{padding:10px 14px;min-height:0}
+.setup-log .jl-t{font-size:13px}
+.setup-log .jl.k-ok .jl-t{color:var(--text)}
+.setup-log .jl.k-warn .jl-t{color:var(--acid)}
+.setup-log .jl.k-err .jl-t{color:var(--red)}
+.setup-log .jl.k-run .jl-t{color:var(--text)}
+.setup-log .jl.k-run .jl-t::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--neon);animation:lvPulse 1.2s infinite;vertical-align:middle}
+@media (max-width:520px){.setup-h{flex-direction:column;align-items:flex-start}.setup-cmd{flex-direction:column}}
+
+.jl-img .thumb{inset:0 auto auto 0!important;width:400%!important;height:400%!important;transform:scale(.25);transform-origin:0 0}
+.jl.sum .jl-row{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1232,7 +1331,7 @@ body.light .bedit{background:#fff}
         </div>
 
         <div class="panel m rise">
-          <div class="panel-h"><h3>Progress</h3><span class="tag" id="tStatus">IDLE</span></div>
+          <div class="panel-h"><h3>Your covers</h3><span class="tag" id="tStatus">IDLE</span></div>
           <div id="tLive">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
               <h4>Your 4 reel covers will show here</h4>Every stage and AI call shows up live — even after a refresh.</div>
@@ -1285,7 +1384,7 @@ body.light .bedit{background:#fff}
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
         </div>
         <div class="panel m rise">
-          <div class="panel-h"><h3>Shot list</h3><span class="tag" id="bStatus">IDLE</span></div>
+          <div class="panel-h"><h3>Your B-roll</h3><span class="tag" id="bStatus">IDLE</span></div>
           <div class="pipeline" style="--n:6" id="bPipe"></div>
           <div id="bOut">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
@@ -1347,7 +1446,7 @@ body.light .bedit{background:#fff}
             </div>
           </div>
           <div class="pipeline" style="--n:4" id="sPipe"></div>
-          <div class="script-out" id="sOut"><span style="color:var(--dim)">Your script will type itself out here — hook, intro, body and CTA, in FlexiFunnels tone.</span></div>
+          <div class="script-out" id="sOut"><span style="color:var(--dim)">Your reel script shows here — hook, value, recap and CTA, ready to copy.</span></div>
           <div class="script-meta">
             <div class="stat"><b id="sWords">0</b><small>Words</small></div>
             <div class="stat"><b id="sTime">0:00</b><small>Runtime</small></div>
@@ -1362,19 +1461,28 @@ body.light .bedit{background:#fff}
       <div class="page-head">
         <div>
           <div class="kicker">HISTORY</div>
-          <div class="title glitch" data-text="Runs">Runs</div>
-          <div class="sub" id="runsSub">All runs, newest first.</div>
+          <div class="title glitch" data-text="Run log">Run log</div>
+          <div class="sub" id="runsSub">Every run, step by step — tap a run or a step to open it.</div>
         </div>
         <div class="mini-btns">
           <button class="small-btn" id="runsRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
         </div>
       </div>
-      <div class="panel rise" id="runsLiveWrap" hidden style="margin-bottom:18px">
-        <div class="panel-h"><h3 id="runsLiveTitle">Running now</h3><span class="tag">THUMBNAILS</span></div>
-        <div id="runsLive"></div>
-      </div>
       <div class="panel rise">
         <div class="panel-h">
+          <div class="chips" data-chips="jFilter">
+            <button class="ch on" data-v="all">All</button>
+            <button class="ch" data-v="thumbnail">Thumbnails</button>
+            <button class="ch" data-v="broll">B-roll</button>
+            <button class="ch" data-v="script">Script</button>
+          </div>
+          <button class="small-btn" id="jClear" type="button">Clear log</button>
+        </div>
+        <div id="jList"></div>
+      </div>
+      <details class="panel rise team-runs" id="teamRuns">
+        <summary>Cloud runs (whole team)</summary>
+        <div class="panel-h" style="margin-top:12px">
           <div class="chips" data-chips="runFilter">
             <button class="ch on" data-v="all">All</button>
             <button class="ch" data-v="thumbnail">Thumbnail</button>
@@ -1384,7 +1492,7 @@ body.light .bedit{background:#fff}
           <span class="tag" id="runsTag">LOCAL</span>
         </div>
         <div style="overflow-x:auto"><table class="runs"><thead><tr><th>Module</th><th>Status</th><th class="hide-s">Started</th><th class="hide-s">Duration</th></tr></thead><tbody id="runsBody"></tbody></table></div>
-      </div>
+      </details>
     </section>
     </div>
   </main>
@@ -1411,7 +1519,16 @@ body.light .bedit{background:#fff}
 
   <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
     <h4>Local run · this computer</h4>
-    <p>Runs on your Mac with <b>Claude Code</b> (<code>claude -p</code>), <b>Codex</b> (<code>codex exec</code>) or <b>Antigravity</b> (<code>agy -p</code>), using the plans you're signed in with. Start the runner by double-clicking <code>local-runner/start-mac.command</code> in the repo, then paste the pairing token it shows. Results appear right here and save next to your project folder.</p>
+    <p>Runs on your Mac with <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b>, using the plans you're signed in with. Results appear right here and save on your computer.</p>
+    <div class="setup" id="setupBox">
+      <div class="setup-h"><div><b>Set up this computer</b><small id="setupSub">Downloads the project, installs everything and pairs it with this dashboard — one paste.</small></div>
+        <button class="small-btn" id="setupGo" type="button">Start setup</button></div>
+      <div id="setupBody" hidden>
+        <ol class="setup-steps"><li>Open <b>Terminal</b> (press <kbd>⌘</kbd> <kbd>Space</kbd>, type <i>Terminal</i>, press Return).</li><li>Paste this and press Return:</li></ol>
+        <div class="setup-cmd"><code id="setupCmd"></code><button class="small-btn" id="setupCopy" type="button">Copy</button></div>
+        <div class="setup-log" id="setupLog"></div>
+      </div>
+    </div>
     <div class="field"><label>AI</label>
       <div class="seg" data-seg="provider"><div class="seg-pill"></div><button data-v="claude">Claude Code</button><button data-v="codex">Codex</button><button data-v="antigravity">Antigravity</button></div></div>
     <div class="field"><label>Model</label><select id="cModel"></select></div>
@@ -1723,7 +1840,7 @@ document.addEventListener('click', e => {
   const rs = b.closest('.seg').dataset.rs, v = b.dataset.v;
   if (rs === 'mode'){
     if (v === 'cloud' && !cfg.token) { toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
-    if (v === 'local' && !cfg.runnerToken) { toast('Pair the local runner first.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+    if (v === 'local' && !cfg.runnerToken) { toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
     cfg.mode = v; if (v === 'local') pingLocal();
   } else if (rs === 'provider'){ cfg.provider = v; cfg.model = (MODELS[v] || MODELS.claude)[0][0]; }
   else if (rs === 'effort'){ cfg.effort = v; }
@@ -1817,7 +1934,7 @@ $('#runMode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const m = b.dataset.v;
   if (m === 'cloud' && !cfg.token) { setSeg('runMode', cfg.mode); toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
-  if (m === 'local' && !cfg.runnerToken) { setSeg('runMode', cfg.mode); toast('Pair the local runner first.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+  if (m === 'local' && !cfg.runnerToken) { setSeg('runMode', cfg.mode); toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
   cfg.mode = m; store.set('fsa_cfg', cfg); renderMode(); if (m === 'local') pingLocal();
   if (current === 'runs') loadRuns();
   toast(`Runs now happen on: ${modeName(m)}.`, 'ok');
@@ -1825,12 +1942,12 @@ $('#runMode').addEventListener('click', e => {
 
 /* Local runner: start a job and stream its progress into a pipeline + log */
 const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
-async function runLocalJob(kind, body, pipeEl, log, statusEl){
+async function runLocalJob(kind, body, pipeEl, log, statusEl, jr){
   runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
-  try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl); }
+  try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr); }
   finally{ runningTool[kind] = 0; if (window.__credReady) setTimeout(pollCredits, 800); }
 }
-async function runLocalJobInner(kind, body, pipeEl, log, statusEl){
+async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}); }
   catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`); }
@@ -1845,7 +1962,8 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl){
     let st;
     try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
     catch(e){ if (++misses > 8) { timer.stop(); throw new Error('Lost contact with the local runner.'); } continue; }
-    (st.log || []).forEach(l => log(prettyLine(l)));
+    (st.log || []).forEach((l, k) => { log(prettyLine(l)); if (jr) jEvent(jr, l, (st.log_step || [])[k] ?? st.step ?? -1, ((st.log_t || [])[k] || Date.now() / 1000) * 1000); });
+    if (jr && st.steps) jr.steps = st.steps;
     since = st.log_total ?? since;
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (statusEl) statusEl.textContent = st.status.toUpperCase();
@@ -2048,6 +2166,7 @@ function finish(status, extra = {}){
   if (!L || !ACTIVE_ST.includes(L.status) && L.status !== 'cancelling') return;
   Object.assign(L, extra, {status, ended: L.ended || Date.now()});
   if (status === 'done') L.step = T_STEPS.length;
+  if (window.__jReady) saveThumbRun();
   liveGen++;
   if (relayConn) { relayConn.close(); relayConn = null; }
   if (!L.recorded){ L.recorded = true; record('thumbnail', L.brief.idea || 'Reel covers', status === 'done' ? 'success' : status === 'cancelled' ? 'cancelled' : 'failure', status === 'done' ? L.covers.length : 0); }
@@ -2252,7 +2371,7 @@ async function demoRun(){
   L.status = 'running'; L.prep.push({t: Date.now(), text: 'Demo run — no AI, placeholder covers'});
   for (let i = 0; i < T_STEPS.length; i++){
     if (gen !== liveGen) return;
-    setStep(i); (lines[i] || []).forEach(l => addEv(l)); syncAll();
+    setStep(i); (lines[i] || []).forEach(l => addEv(l, Date.now(), i - 1)); syncAll();
     if (i === 7){
       for (let k = 0; k < 4; k++){ await sleep(reduced ? 50 : 650); if (gen !== liveGen) return; L.covers.push({v: ANGLES[k].label, demo: k, headline: 'demo preview', readable: true, crop: true, t: Date.now()}); addEv(`${ANGLES[k].label} cover rendered: "demo preview" — ✓ readable on phones`); syncAll(); }
     } else await sleep(reduced ? 60 : 700 + Math.random() * 500);
@@ -2473,10 +2592,8 @@ function syncChip(){
   chip.querySelector('span').textContent = on ? `${ST_LABEL[L.status]} · ${S.stage}/8 · ${fmt(S.elapsed)}` : `${ST_LABEL[L.status]} · ${S.covers}/4 covers`;
 }
 function syncAll(fresh){
-  syncLive($('#tLive'), fresh);
-  syncLive($('#runsLive'), fresh);
-  $('#runsLiveWrap').hidden = !L;
-  $('#runsLiveTitle').textContent = isActive() ? 'Running now' : 'Last run';
+  renderGallery();
+  renderJournal();
   $('#tStatus').textContent = L ? (ST_LABEL[L.status] || '').toUpperCase() : 'IDLE';
   const btn = $('#tGo'); btn.disabled = isActive(); btn.classList.toggle('busy', isActive());
   btn.querySelector('.lbl').textContent = isActive() ? 'Generating…' : 'Generate 4 reel covers';
@@ -2533,7 +2650,6 @@ $('#tGo').addEventListener('click', async () => {
   startCovers(cfg.mode, drive, idea);
 });
 $('#tLive').dataset.emptyHtml = $('#tLive').innerHTML;
-$('#runsLive').dataset.emptyHtml = '';
 resumeLive();
 /* =========================================================
    IMAGE BOARD (Thumbnails) — add images, say what each one is, connect them.
@@ -2874,6 +2990,223 @@ renderFlowStatus();
 window.__credReady = true; renderCredits();
 
 /* =========================================================
+   RUN LOG (Runs page only) — every run of every tool, Claude-style:
+   one row per step / action, ">" opens details, small thumbnails on rows that made something.
+   Tool pages never show logs; they only show what was made.
+   ========================================================= */
+const JKEY = 'fsa_journal';
+let journal = store.get(JKEY, []);
+const jOpen = new Set();
+function jSave(){
+  journal = journal.slice(0, 30);
+  try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }
+  catch(e){ journal = journal.slice(0, 8); try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }catch(_){} }
+}
+const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio'};
+function jStart(tool, title){
+  if (!window.__jReady) return null;
+  const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode,
+             ai: cfg.mode === 'local' ? aiName() : cfg.mode === 'cloud' ? 'Groq · cloud' : 'Demo · no AI', status: 'running', started: Date.now(),
+             ended: null, steps: [], events: [], assets: [], error: ''};
+  [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); });
+  journal.unshift(r); jOpen.add(r.id); jSave(); renderJournal(); return r;
+}
+function jEvent(r, text, s = -1, t = Date.now()){
+  if (!r) return;
+  text = String(text).replace(/<[^>]+>/g, '').replace(/^\[\s*[\d.]+s\]\s*/, '').replace(/^\$\s*/, '').trim();
+  if (!text) return;
+  r.events.push({t, text, s, k: evKind(text)});
+  if (r.events.length > 220) r.events.splice(0, r.events.length - 220);
+  jSave(); renderJournal();
+}
+function jEnd(r, status, assets, error){
+  if (!r) return;
+  Object.assign(r, {status, ended: Date.now(), error: error || ''});
+  if (assets) r.assets = assets;
+  jSave(); renderJournal();
+}
+/* the live / last thumbnail run comes from the run engine (L); it's saved into the journal when it ends */
+function thumbRecord(){
+  if (!L) return null;
+  return {id: L.key, tool: 'thumbnail', title: 'Reel covers · ' + (L.brief.idea ? L.brief.idea.split('\n')[0] : '4 angles'), mode: L.mode, ai: L.settings,
+          status: L.status, started: L.started, ended: L.ended, steps: T_STEPS.map(x => x[0]), error: L.error || '',
+          events: L.prep.map(p => ({t: p.t, text: p.text, s: -1, k: 'info'})).concat(L.events),
+          assets: L.covers.map(c => ({kind: 'image', label: c.v, url: c.url || '', demo: c.demo, headline: c.headline || '', link: c.link || ''})),
+          result: L.result || null};
+}
+function saveThumbRun(){
+  const r = thumbRecord(); if (!r || ACTIVE_ST.includes(r.status)) return;
+  const i = journal.findIndex(x => x.id === r.id);
+  if (i >= 0) journal[i] = r; else journal.unshift(r);
+  jSave();
+}
+function assetThumb(r, a){
+  if (!a) return '';
+  if (a.kind === 'video') return `<span class="jl-img vid" data-j="${r.id}" data-a="${esc(a.label)}"><video src="${esc(a.url)}" muted preload="metadata"></video></span>`;
+  if (a.kind === 'text') return '';
+  return `<span class="jl-img" data-j="${r.id}" data-a="${esc(a.label)}">${a.demo !== undefined && a.demo !== null ? coverHTML(a.demo, '') : `<img src="${esc(a.url)}" alt="${esc(a.label)}" loading="lazy">`}</span>`;
+}
+function rowHTML(r, e, i){
+  let text = esc(e.text), detail = '';
+  if (e.k === 'ai'){
+    const parts = e.text.split(' · ').slice(1), who = parts.shift() || '', last = parts.pop() || '';
+    const eff = parts.find(x => /effort$/.test(x)), imgs = parts.find(x => /^\d+ images?$/.test(x));
+    const what = parts.filter(x => x !== eff && x !== imgs).join(' · ');
+    const ok = /✓/.test(last);
+    text = `<span class="jl-v">${esc(what ? what.charAt(0).toUpperCase() + what.slice(1) : 'AI call')}</span> <span class="jl-who">${esc(who)}</span>${ok ? '' : ' <i class="bad">failed</i>'}`;
+    detail = [who, eff, imgs, (last.match(/[\d.]+s/) || [''])[0] && 'took ' + (last.match(/[\d.]+s/) || [''])[0], ok ? 'ok' : 'failed'].filter(Boolean).join(' · ');
+  } else if (e.k === 'hl'){
+    text = '<span class="jl-v">Wrote headlines</span>';
+    detail = e.text.replace(/^Headlines:\s*/, '').split(' | ').join('\n');
+  } else if (e.k === 'set'){
+    text = '<span class="jl-v">Settings</span>'; detail = e.text.replace(/^Settings:\s*/, '');
+  } else if (e.text.length > 110){
+    detail = e.text; text = esc(e.text.slice(0, 104)) + '…';
+  }
+  text = text.replace(/⚠/g, '<i class="warn">⚠</i>').replace(/✓/g, '<i class="ok">✓</i>');
+  const cv = (e.text.match(/^(\w+) cover rendered/) || [])[1] || (e.text.match(/^Flow: video saved as (.+)$/) || [])[1];
+  const a = cv ? r.assets.find(x => x.label === cv || x.name === cv) : null;
+  const key = r.id + ':' + i;
+  return `<div class="jl k-${e.k}${detail ? ' has-d' : ''}${jOpen.has(key) ? ' open' : ''}" data-key="${key}">
+      <div class="jl-row"><span class="jl-t">${text}</span>${detail ? '<span class="jl-chev">›</span>' : ''}${assetThumb(r, a)}</div>
+      ${detail ? `<div class="jl-d">${esc(detail)}</div>` : ''}</div>`;
+}
+const JST = {running: 'Running', queued: 'Waiting', starting: 'Starting', done: 'Done', success: 'Done', error: 'Failed', failure: 'Failed', cancelled: 'Stopped'};
+function cardHTML(r){
+  const open = jOpen.has(r.id), live = ['running', 'queued', 'starting'].includes(r.status);
+  const dur = ((r.ended || Date.now()) - r.started) / 1000;
+  let body = '';
+  if (open){
+    const groups = [];
+    r.events.forEach((e, i) => { const s = e.s ?? -1; const g = groups.length && groups[groups.length - 1].s === s ? groups[groups.length - 1] : (groups.push({s, items: []}), groups[groups.length - 1]); g.items.push([e, i]); });
+    body = groups.map(g => (g.s >= 0 && r.steps[g.s] ? `<div class="jl-step">${esc(r.steps[g.s])}</div>` : '') + g.items.map(([e, i]) => rowHTML(r, e, i)).join('')).join('');
+    if (!r.events.length) body = `<div class="jl"><div class="jl-row"><span class="jl-t muted">${live ? 'Starting…' : 'No steps recorded.'}</span></div></div>`;
+    const made = r.assets.filter(a => a.kind !== 'text');
+    if (r.status === 'done' || r.status === 'success') body += `<div class="jl sum"><div class="jl-row"><span class="jl-t"><i class="ok">✓</i> ${made.length ? `Made ${made.length} ${r.tool === 'broll' ? 'clip' : 'cover'}${made.length > 1 ? 's' : ''}` : r.tool === 'script' ? 'Script written' : 'Finished'} · ${fmt(dur)}</span>${made.slice(0, 6).map(a => assetThumb(r, a)).join('')}</div></div>`;
+    if (r.status === 'error' || r.status === 'failure') body += `<div class="jl sum bad"><div class="jl-row"><span class="jl-t">✗ ${esc(r.error || 'Run failed')}</span></div></div>`;
+    if (r.status === 'cancelled') body += `<div class="jl sum warn"><div class="jl-row"><span class="jl-t">■ Stopped by you after ${fmt(dur)}</span></div></div>`;
+  }
+  return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
+    <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
+      <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
+      <span class="jr-st">${JST[r.status] || r.status}</span>${live && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}<span class="jl-chev">›</span></button>
+    ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
+}
+function renderJournal(){
+  const box = $('#jList'); if (!box || !window.__jReady) return;
+  const tr = thumbRecord(), filt = (document.querySelector('.chips[data-chips="jFilter"] .ch.on') || {}).dataset?.v || 'all';
+  let list = journal.slice();
+  if (tr){ const i = list.findIndex(x => x.id === tr.id); if (i >= 0) list[i] = tr; else list.unshift(tr); if (ACTIVE_ST.includes(tr.status) && !jOpen.has(tr.id)){ [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); }); jOpen.add(tr.id); } }
+  list.sort((a, b) => b.started - a.started);
+  if (filt !== 'all') list = list.filter(x => x.tool === filt);
+  if (!list.length){ if (box.dataset.empty !== '1'){ box.dataset.empty = '1'; box.innerHTML = '<div class="empty"><h4>No runs yet</h4>Every run you start shows up here, step by step.</div>'; } return; }
+  box.dataset.empty = '0';
+  const ids = list.map(x => x.id).join(',');
+  if (box.dataset.ids !== ids){ box.dataset.ids = ids; box.innerHTML = list.map(r => `<div class="jr-slot" data-id="${r.id}"></div>`).join(''); }
+  list.forEach(r => {
+    const slot = box.querySelector(`.jr-slot[data-id="${r.id}"]`); if (!slot) return;
+    const sig = [r.status, r.events.length, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(',')].join('#');
+    if (slot.dataset.sig !== sig){ slot.dataset.sig = sig; slot.innerHTML = cardHTML(r); }
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-live-cancel]')) return;
+  const img = e.target.closest('.jl-img');
+  if (img){
+    const r = (thumbRecord() && thumbRecord().id === img.dataset.j) ? thumbRecord() : journal.find(x => x.id === img.dataset.j);
+    const a = r && r.assets.find(x => x.label === img.dataset.a);
+    if (a && a.kind === 'video') window.open(a.url, '_blank', 'noopener');
+    else if (a){ const ang = ANGLES.find(x => x.label === a.label); openLightbox({v: a.label, url: a.url, demo: a.demo ?? undefined, headline: a.headline, link: a.link}, ang ? ang.c : ''); }
+    return;
+  }
+  const t = e.target.closest('[data-jtoggle]');
+  if (t){ const id = t.dataset.jtoggle; jOpen.has(id) ? jOpen.delete(id) : jOpen.add(id); renderJournal(); return; }
+  const row = e.target.closest('.jl.has-d');
+  if (row){ const k = row.dataset.key; jOpen.has(k) ? jOpen.delete(k) : jOpen.add(k); row.classList.toggle('open'); }
+});
+document.addEventListener('click', e => { const c = e.target.closest('.chips[data-chips="jFilter"] .ch'); if (c) setTimeout(renderJournal); });
+$('#jClear').onclick = () => {
+  const b = $('#jClear');
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear log'; }, 3000); return; }
+  journal = journal.filter(x => ['running', 'queued', 'starting'].includes(x.status)); jSave(); b.dataset.armed = ''; b.textContent = 'Clear log';
+  if (L && !isActive()){ L = null; store.set('fsa_live', null); }
+  renderJournal(); syncAll();
+};
+
+/* =========================================================
+   THUMBNAILS RESULTS — only the covers that were made (no logs here)
+   ========================================================= */
+function renderGallery(){
+  const root = $('#tLive'); if (!root) return;
+  if (!L){ if (root.dataset.empty !== '1'){ root.dataset.empty = '1'; root.innerHTML = root.dataset.emptyHtml || ''; } return; }
+  root.dataset.empty = '0';
+  const active = isActive(), r = L.result || {};
+  const sig = [L.key, L.status, L.covers.map(c => (c.url || c.demo) + c.headline + (c.link || '')).join('|')].join('#');
+  if (root.dataset.sig === sig) return;
+  root.dataset.sig = sig;
+  const slots = ANGLES.map(a => {
+    const c = L.covers.find(x => x.v === a.label);
+    if (c) return `<button class="g-card got" type="button" data-gv="${a.label}" style="--c:${a.c}"><span class="g-img">${c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url)}" alt="${a.label} cover">`}</span>
+      <span class="g-m"><b>${a.label}</b><small>${esc(c.headline && c.headline !== 'demo preview' ? c.headline : 'demo preview')}</small></span></button>`;
+    return `<div class="g-card ${active ? 'wait' : 'none'}" style="--c:${a.c}"><span class="g-img"><span>${active ? 'Making…' : 'Not made'}</span></span><span class="g-m"><b>${a.label}</b><small>${active ? '&nbsp;' : '—'}</small></span></div>`;
+  }).join('');
+  let top = '';
+  if (active) top = `<div class="g-top"><span>Making your 4 covers…</span><span class="g-acts"><button class="linkish" type="button" data-go="runs">Progress in Runs →</button><button class="small-btn lv-cancel" type="button" data-live-cancel>Cancel</button></span></div>`;
+  else if (L.status === 'done') top = `<div class="g-top"><span>${r.demo ? 'Demo previews' : r.local ? 'Saved on this computer' : 'Saved in Drive → Output'}</span><span class="g-acts">${r.local ? '<button class="small-btn" type="button" data-live-reveal>Open folder</button>' : r.folder_link ? `<a class="small-btn" href="${esc(r.folder_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}</span></div>`;
+  else top = `<div class="g-top bad"><span>${L.status === 'cancelled' ? 'Stopped — no more covers will be made.' : "Couldn't finish: " + esc(L.error || 'run failed')}</span><span class="g-acts"><button class="linkish" type="button" data-go="runs">See what happened →</button>${/Settings/.test(L.error || '') ? '<button class="small-btn" type="button" data-open-settings>Open Settings</button>' : ''}</span></div>`;
+  root.innerHTML = top + `<div class="g-grid">${slots}</div>`;
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('.g-card.got'); if (!g || !L) return;
+  const c = L.covers.find(x => x.v === g.dataset.gv), a = ANGLES.find(x => x.label === g.dataset.gv);
+  if (c) openLightbox(c, a ? a.c : '');
+});
+
+window.__jReady = true; renderJournal(); renderGallery();
+/* ===== Set up this computer: one paste in Terminal; the dashboard shows every step live and pairs itself ===== */
+const SETUP_URL = 'https://raw.githubusercontent.com/Sarthak-B/branding-team-workflow/main/local-runner/install.sh';
+let setupES = null, setupPoll = null;
+function rnd(n, chars){ const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, x => chars[x % chars.length]).join(''); }
+function setupLine(text){
+  const t = String(text).replace(/^▸\s*/, '');
+  const k = /^✓/.test(t) ? 'ok' : /^⚠/.test(t) ? 'warn' : /^✗/.test(t) ? 'err' : 'run';
+  const log = $('#setupLog');
+  log.querySelectorAll('.jl.k-run').forEach(el => { el.classList.remove('k-run'); el.classList.add('k-ok'); });
+  log.insertAdjacentHTML('beforeend', `<div class="jl k-${k}"><div class="jl-row"><span class="jl-t">${esc(t)}</span></div></div>`);
+  log.scrollTop = log.scrollHeight;
+}
+function stopSetup(){ if (setupES){ setupES.close(); setupES = null; } if (setupPoll){ clearInterval(setupPoll); setupPoll = null; } }
+$('#setupGo').addEventListener('click', () => {
+  stopSetup();
+  const tok = rnd(32, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
+  const chan = 'ffs' + rnd(20, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  const cmd = `curl -fsSL ${SETUP_URL} | bash -s -- ${tok} ${chan}`;
+  $('#setupCmd').textContent = cmd; $('#setupBody').hidden = false; $('#setupLog').innerHTML = '';
+  $('#setupGo').textContent = 'New command';
+  setupLine('Waiting for the command to start in Terminal…');
+  const since = Math.floor(Date.now() / 1000) - 5;
+  try{
+    setupES = new EventSource(`https://ntfy.sh/${chan}/sse?since=${since}`);
+    setupES.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message) setupLine(m.message); }catch(_){} };
+  }catch(_){ setupLine('⚠ Live setup log unavailable — watch the Terminal window'); }
+  setupPoll = setInterval(async () => {
+    const h = await runnerHealth('http://127.0.0.1:8787', tok);
+    if (h && h.paired){
+      stopSetup();
+      cfg = Object.assign(cfg, {runnerUrl: 'http://127.0.0.1:8787', runnerToken: tok, mode: 'local'}); store.set('fsa_cfg', cfg);
+      $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = tok;
+      setupLine('✓ Connected — Local run is on. Keep the Terminal window open while you work.');
+      $('#setupSub').textContent = 'This computer is set up and paired.';
+      toast('This computer is set up — Local run is on.', 'ok');
+      setSeg('runMode', 'local'); setSeg('setMode', 'local'); markBlocks('local'); pingLocal();
+    }
+  }, 3000);
+  setTimeout(() => { if (setupPoll){ stopSetup(); setupLine('⚠ Stopped waiting after 30 minutes — press New command to try again'); } }, 30 * 60 * 1000);
+});
+$('#setupCopy').addEventListener('click', () => copyText($('#setupCmd').textContent));
+
+
+/* =========================================================
    03 B-ROLL LAB
    ========================================================= */
 buildPipe($('#bPipe'), ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords','Flow clips']);
@@ -2906,43 +3239,67 @@ function shotHTML(s, i){
   </div>`;
 }
 let lastShots = [];
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>';
+const working = (title, note) => `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><h4>${title}</h4>${note} <button class="linkish" type="button" data-go="runs">Progress in Runs →</button></div>`;
+const failed = msg => `<div class="empty"><h4>Couldn't finish</h4>${esc(msg)} <button class="linkish" type="button" data-go="runs">See what happened →</button></div>`;
+function renderBrollOut(shots){
+  const clips = shots.filter(s => s.clipUrl);
+  if (clips.length){
+    $('#bOut').innerHTML = `<div class="g-top"><span>${clips.length} B-roll clip${clips.length > 1 ? 's' : ''} · 9:16</span><span class="g-acts"><button class="small-btn" type="button" data-live-reveal-job="${esc(clips[0].job || '')}">Open folder</button></span></div>
+      <div class="vid-grid">${clips.map(s => `<div class="vid-card"><video src="${esc(s.clipUrl)}" controls playsinline preload="metadata"></video>
+        <span class="g-m"><b>${fmt(s.start)} · ${esc(s.type)}</b><small>“${esc(s.line)}”</small></span>
+        <div style="padding:0 10px 10px"><a class="small-btn" href="${esc(s.clipUrl)}" download="${esc((s.clip && s.clip.name) || 'clip.mp4')}">${ICON_DOWN}Download</a></div></div>`).join('')}</div>`;
+    return;
+  }
+  $('#bOut').innerHTML = `<div class="g-top"><span>${shots.length} shots · ${fmt(shots.at(-1).end)} — ${cfg.mode === 'local' ? 'turn on Google Flow clips to get the videos here' : 'videos need Local run with Google Flow clips'}</span>
+      <span class="g-acts"><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
+    <div class="shot-list">${shots.map(shotHTML).join('')}</div>`;
+  $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source === 'stock' ? s.stock : s.ai}`).join('\n'));
+  $('#bCsv').onclick = () => {
+    const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(shots.map(s => [fmt(s.start), fmt(s.end), s.type, s.line, s.ai, s.stock]));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'broll-shotlist.csv'; a.click();
+  };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-live-reveal-job]'); if (b && b.dataset.liveRevealJob) runner('/reveal', {method:'POST', body: JSON.stringify({job: b.dataset.liveRevealJob})}).catch(() => toast('Could not open the folder.', 'err')); });
+async function demoSteps(jr, steps, lines){
+  jr.steps = steps;
+  for (let i = 0; i < steps.length; i++){ await sleep(reduced ? 40 : 420); (lines[i] || []).forEach(l => jEvent(jr, l, i)); }
+}
 $('#bGo').addEventListener('click', async () => {
   const script = $('#bScript').value.trim();
   if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
   const style = $('#bStyle').value, aspect = '9:16', source = segVal('bSource'), pace = +$('#bPace').value;
-  const btn = $('#bGo'); busy(btn, true); resetPipe($('#bPipe')); $('#bStatus').textContent = 'RUNNING'; $('#bOut').innerHTML = '';
-  const title = script.split(/[.!?]/)[0].slice(0,60);
+  const clipsN = cfg.mode === 'local' ? +(segVal('bClips') || 0) : 0;
+  const btn = $('#bGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
+  const title = script.split(/[.!?]/)[0].slice(0, 60);
+  const jr = jStart('broll', 'B-roll · ' + title);
+  $('#bOut').innerHTML = working('Making your B-roll…', clipsN ? `Google Flow is making ${clipsN} clips — a few minutes each.` : 'Writing the shot list.');
   try{
     if (cfg.mode === 'cloud'){
-      $('#bOut').innerHTML = '<div class="empty"><h4>Building in the cloud…</h4>Every step is in the Runs log.</div>';
-      const log = () => {};
-      const run = await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace:String(pace)}, log, $('#bStatus'));
+      jEvent(jr, 'Sent to the cloud agent');
+      const run = await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace: String(pace)}, html => jEvent(jr, html), $('#bStatus'));
+      const ok = run && run.conclusion === 'success';
+      jEnd(jr, ok ? 'done' : 'error', [], ok ? '' : 'Cloud run ' + (run ? run.conclusion : 'did not start'));
+      $('#bOut').innerHTML = ok ? '<div class="empty"><h4>Done in the cloud</h4>The B-roll files are in Drive → Output.</div>' : failed('The cloud run stopped.');
       record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
       if (cfg.mode === 'local'){
-        $('#bOut').innerHTML = `<div class="empty"><h4>Building the shot list…</h4>On this computer with ${esc(aiName())}${+(segVal('bClips') || 0) ? ' — Flow clips take a few minutes each' : ''}.</div>`;
-        const clipsN = +(segVal('bClips') || 0);
-        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN}, $('#bPipe'),
-          html => { const c = $('#bLog'); if (c){ c.innerHTML += '<br>' + html; c.scrollTop = c.scrollHeight; } }, $('#bStatus'));
-        lastShots = res.result.shots.map(sh => sh.clip ? {...sh, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
+        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN}, $('#bPipe'), () => {}, $('#bStatus'), jr);
+        lastShots = res.result.shots.map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
       } else {
-        await animatePipe($('#bPipe'), [450,550,550,750,450]);
+        jEvent(jr, 'Demo run — no AI, sample prompts');
+        await demoSteps(jr, ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'], [['Split the script into lines'], ['Timed each line at ' + pace + ' words/sec'], ['Picked a shot type for every line'], ['Wrote an AI prompt and a stock search per shot']]);
         lastShots = buildShots(script, style, aspect, source, pace);
       }
-      $('#bOut').innerHTML = `<div class="toolbar">
-          <button class="small-btn" id="bCopyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
-          <button class="small-btn" id="bCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>Download CSV</button>
-        </div><div class="shot-list">${lastShots.map(shotHTML).join('')}</div>`;
-      $('#bStatus').textContent = `${lastShots.length} SHOTS · ${fmt(lastShots.at(-1).end)}`;
-      record('broll', title, 'success', lastShots.length);
-      $('#bCopyAll').onclick = () => copyText(lastShots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source==='stock'?s.stock:s.ai}`).join('\n'));
-      $('#bCsv').onclick = () => {
-        const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(lastShots.map(s => [fmt(s.start),fmt(s.end),s.type,s.line,s.ai,s.stock]));
-        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'broll-shotlist.csv'; a.click();
-      };
+      renderBrollOut(lastShots);
+      const vids = lastShots.filter(x => x.clipUrl).map(x => ({kind: 'video', label: x.clip.name, name: x.clip.name, url: x.clipUrl}));
+      jEnd(jr, 'done', vids);
+      $('#bStatus').textContent = vids.length ? `${vids.length} CLIPS` : `${lastShots.length} SHOTS`;
+      record('broll', title, 'success', vids.length || lastShots.length);
     }
-  }catch(err){ $('#bStatus').textContent = 'FAILED'; toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
+  }catch(err){ $('#bStatus').textContent = 'FAILED'; $('#bOut').innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
   busy(btn, false);
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
@@ -2983,43 +3340,46 @@ function draftScript(topic, format, len, lang, tone, cta){
   ];
 }
 let lastScript = '';
+function renderScript(secs){
+  const out = $('#sOut');
+  out.classList.add('script-doc');
+  out.innerHTML = secs.map(([h, b], i) => `<div class="sd-sec" style="animation:rise .5s ${i * .06}s var(--ease) both"><div class="sd-h"><b>${esc(h)}</b><button class="icon-btn" type="button" title="Copy this part" aria-label="Copy ${esc(h)}" data-copy="${esc(b)}">${ICON_COPY}</button></div>${esc(b).split(/\n{2,}/).map(p => `<p>${p}</p>`).join('')}</div>`).join('');
+}
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
   if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
   const format = 'instagram', len = segVal('sLen'), lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
-  const btn = $('#sGo'); busy(btn, true); resetPipe($('#sPipe'));
-  const out = $('#sOut');
+  const btn = $('#sGo'); busy(btn, true);
+  const out = $('#sOut'); out.classList.remove('script-doc');
+  const jr = jStart('script', 'Script · ' + topic);
+  out.innerHTML = working('Writing your script…', `Instagram Reel · ${len.replace('min', ' min ').replace('30s', '30 s').trim()}.`);
   try{
     if (cfg.mode === 'cloud'){
-      out.innerHTML = '<span style="color:var(--muted)">Sending to the cloud…</span>';
-      const log = html => { out.innerHTML += '<br>' + html; };
-      const run = await dispatchAndWatch('script.yml', {topic, format, length:len, language:lang, tone, cta}, log, {set textContent(v){}});
+      jEvent(jr, 'Sent to the cloud agent');
+      const run = await dispatchAndWatch('script.yml', {topic, format, length: len, language: lang, tone, cta}, html => jEvent(jr, html), {set textContent(v){}});
+      const ok = run && run.conclusion === 'success';
+      jEnd(jr, ok ? 'done' : 'error', [], ok ? '' : 'Cloud run ' + (run ? run.conclusion : 'did not start'));
+      out.innerHTML = ok ? '<div class="empty"><h4>Done in the cloud</h4>The script is in Drive → Output.</div>' : failed('The cloud run stopped.');
       record('script', topic, run ? run.conclusion : 'unknown', 1);
     } else {
       let secs;
       if (cfg.mode === 'local'){
-        out.innerHTML = `<span style="color:var(--muted)">Writing on this computer with ${aiName()}…</span>`;
-        const res = await runLocalJob('script', {topic, format, length:len, language:lang, tone, cta}, $('#sPipe'), () => {}, null);
+        const res = await runLocalJob('script', {topic, format, length: len, language: lang, tone, cta}, $('#sPipe'), () => {}, null, jr);
         secs = res.result.sections.map(x => [x.title, x.body]);
       } else {
-        await animatePipe($('#sPipe'), [550,550,650,450]);
+        jEvent(jr, 'Demo run — no AI, sample script');
+        await demoSteps(jr, ['Hook', 'Outline', 'Write script', 'Polish'], [['Picked a 3-second hook'], ['Outlined the value points'], ['Wrote every spoken line'], ['Polished for SB\'s voice']]);
         secs = draftScript(topic, format, len, lang, tone, cta);
       }
-      out.innerHTML = '';
-      lastScript = secs.map(([h,b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
-      for (const [h, b] of secs){
-        const head = document.createElement('span'); head.className = 'sec'; head.textContent = '// ' + h; out.appendChild(head);
-        const p = document.createElement('span'); out.appendChild(p);
-        const caret = document.createElement('span'); caret.className = 'caret'; out.appendChild(caret);
-        if (reduced) p.textContent = b; else for (let i = 0; i < b.length; i += 3){ p.textContent = b.slice(0, i + 3); await sleep(7); }
-        caret.remove(); out.appendChild(document.createTextNode('\n'));
-      }
-      const words = lastScript.split(/\s+/).length;
+      lastScript = secs.map(([h, b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
+      renderScript(secs);
+      const words = secs.map(x => x[1]).join(' ').split(/\s+/).length;
       countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.4); countUp($('#sSecs'), secs.length);
+      jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: lastScript.slice(0, 300)}]);
       toast(cfg.mode === 'local' ? 'Script ready.' : 'Demo draft ready. Switch to Local run to write it with AI.', 'ok');
       record('script', topic, 'success', 1);
     }
-  }catch(err){ toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
+  }catch(err){ out.innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
   busy(btn, false);
 });
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
@@ -3037,10 +3397,10 @@ const wfKey = path => /thumbnail/.test(path) ? 'thumbnail' : /broll/.test(path) 
 async function loadRuns(){
   if (cfg.mode !== 'cloud'){
     runsCache = runHistory.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
-    $('#runsSub').textContent = cfg.mode === 'local' ? 'Demo and local runs from this browser. Switch to Cloud to see the whole team\'s runs.' : 'Runs from this browser. Switch to Cloud to see the whole team\'s runs.';
+
     renderRuns(); return;
   }
-  $('#runsSub').textContent = 'All cloud runs from the whole team, newest first.';
+
   $('#runsBody').innerHTML = '<tr><td colspan="4" class="mono">Loading runs…</td></tr>';
   try{
     const j = await ghJson('/actions/runs?per_page=40');
