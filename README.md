@@ -30,10 +30,13 @@ Switch in the dashboard's top bar (or Settings):
 | **Local run** | Your Mac | Claude Code (`claude -p`, model: Opus / Sonnet / Haiku, picked in the dashboard) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
 
 ### Local run setup (once)
-1. Install and sign in to at least one CLI: `npm i -g @anthropic-ai/claude-code` then run `claude` once to sign in, and/or `npm i -g @openai/codex` then run `codex` once.
-2. Clone this repo, then double-click `local-runner/start-mac.command` (the first start installs Python packages and Chromium, a few minutes). Needs Python 3.10+ (`brew install python@3.12`).
-3. Copy the **pairing token** from the runner window → dashboard → Settings → Local run → paste → *Test connection* → Save.
-4. Use Chrome. If Chrome asks to let the page access devices on your local network, allow it.
+Easiest: dashboard → **Settings → Local run → Set up this computer**. Pick macOS or Windows, copy the one command and paste it:
+- **macOS** — into Terminal (`curl … install.sh | bash …`).
+- **Windows** — into Command Prompt or PowerShell (`powershell … install.ps1 …`). `bash` doesn't exist on Windows, so the Mac command won't work there.
+
+The installer downloads the project to `~/FlexiFunnels Studio`, installs Python packages and Chromium, saves the pairing token and starts the runner; the dashboard shows each step and pairs itself. Afterwards start the runner with `local-runner/start-mac.command` (Mac) or `local-runner/start-windows.bat` (Windows).
+
+You also need at least one AI CLI signed in: `npm i -g @anthropic-ai/claude-code` then run `claude` once, and/or `npm i -g @openai/codex` then `codex`. Use Chrome; if it asks to let the page reach devices on your local network, allow it.
 
 Local runs read a **project folder on your Mac** (with `Pinterest Research` and `SB Reference` inside; Google Drive for desktop folders work too) and save results to `<project>/Output/<date time> - <idea>/`. The thumbnails also show up in the dashboard. Drive links work in local runs too if you save the Drive OAuth JSON as `~/.flexi-studio/gdrive.json`.
 
@@ -147,6 +150,15 @@ Flow: sign in to Google there once, then **Check credits**. After that:
   `~/Movies/FlexiFunnels B-roll/<date>` and playable in the shot list.
 Every Flow failure saves a screenshot + page HTML to `~/.flexi-studio/flow-debug` so the automation can be tuned.
 Automating Flow uses your own account at normal volume; Google's terms for Labs tools apply.
+
+### Video Compressor (cloud only)
+The **Compressor** page compresses big videos (1–20 GB) like HandBrake, but **all encoding runs on GitHub's cloud machines** (`.github/workflows/compress.yml` → `agent/compress.py`, FFmpeg) — never on your computer.
+- Input: Google Drive links to videos or folders (one per line), or *This computer* — the browser streams the files through the local runner straight into a Drive folder (no encoding locally), then the cloud takes over.
+- Goal: **target size** (MB, GB or % of original; two-pass H.264/H.265, single-pass VBR for AV1; ~1.5% + 1 MB kept for MP4 overhead) or **constant quality** (CRF). Resolution and frame rate are only ever lowered, never raised.
+- Presets: Maximum quality, Balanced, Maximum compression, Webinar recording, Social media, Zoom compatible, Custom target size.
+- A batch runs one cloud job per video in parallel (up to 6 at once). Each job frees disk space first (~70 GB), downloads from Drive, encodes, uploads `<name> (compressed).mp4` to the output folder (default: a `Compressed` folder next to the source) and deletes its temp files.
+- Live progress (pass, fps, speed, time left, sizes) goes over the private ntfy channel; the public Actions log shows numbers only, never file names or links. Progress survives page refreshes; Cancel stops the cloud run.
+- Limits: a GitHub job stops at 6 hours, so very long videos with H.265/AV1 at Slow may not finish — the dashboard warns, and the job warns live if it's falling behind. No GPU on the free machines (CPU encoding gives the best quality per MB anyway). Needs the same `GDRIVE_OAUTH_JSON` secret as the other tools.
 
 ### Credit meters
 Each tool shows what the current AI is burning: this run (live), today, and what's left —

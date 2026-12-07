@@ -41,22 +41,60 @@ class _Result:
         self.returncode, self.stdout, self.stderr = rc, out, err
 
 
+WINDOWS = os.name == "nt"
+
+
+def _win_cmd(cmd):
+    """Windows: npm installs CLIs as .cmd shims, which cmd.exe runs with an 8k line limit and mangles quotes and
+    new lines. Resolve the real file and send the (long) prompt on stdin instead of the command line."""
+    cmd = list(cmd)
+    cmd[0] = shutil.which(cmd[0]) or cmd[0]
+    name, text_in = Path(cmd[0]).stem.lower(), None
+    if name == "claude" and "-p" in cmd:
+        i = cmd.index("-p")
+        if i + 1 < len(cmd) and not cmd[i + 1].startswith("--"):
+            text_in = cmd.pop(i + 1)
+    elif name == "codex" and len(cmd) > 2 and cmd[1] == "exec" and not cmd[-1].startswith("-"):
+        text_in, cmd[-1] = cmd[-1], "-"
+    elif name == "agy" and "-p" in cmd:
+        i = cmd.index("-p")
+        if i + 1 < len(cmd) and len(cmd[i + 1]) > 6000:
+            raise LocalAIError("This prompt is too long for Antigravity on Windows. Pick Claude Code or Codex for this run.")
+    return cmd, text_in
+
+
+def _kill(p):
+    try:
+        if WINDOWS:
+            subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            os.killpg(p.pid, signal.SIGKILL)
+    except Exception:
+        try:
+            p.kill()
+        except Exception:
+            pass
+
+
 def _run(cmd, cwd, stdin=None):
     """Run a CLI with a timeout, but stop it at once when CANCEL is set."""
     check_cancel()
+    text_in = None
+    if WINDOWS:
+        cmd, text_in = _win_cmd(cmd)
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         stdin=stdin, start_new_session=True)
-    t0 = time.time()
+                         encoding="utf-8", errors="replace",
+                         stdin=subprocess.PIPE if text_in is not None else stdin,
+                         **({} if WINDOWS else {"start_new_session": True}))
+    t0, first = time.time(), True
     while True:
         try:
-            out, err = p.communicate(timeout=0.25)
+            out, err = p.communicate(input=text_in if first else None, timeout=0.25)
             return _Result(p.returncode, out, err)
         except subprocess.TimeoutExpired:
+            first = False
             if CANCEL.is_set() or time.time() - t0 > TIMEOUT:
-                try:
-                    os.killpg(p.pid, signal.SIGKILL)
-                except Exception:
-                    p.kill()
+                _kill(p)
                 p.communicate()
                 if CANCEL.is_set():
                     raise Cancelled("Stopped by you")

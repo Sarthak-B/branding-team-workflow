@@ -1,0 +1,503 @@
+"""Cloud video compressor — HandBrake-style compression with FFmpeg, run on GitHub's cloud machines.
+
+Nothing is encoded on the user's computer. The dashboard starts the `compress.yml` workflow with:
+  source    Google Drive link(s) to video files or to a folder of videos (one per line)
+  output    optional Drive folder link for the results (default: a "Compressed" folder next to the source)
+  settings  JSON: {mode: size|quality, target, unit: MB|GB|%, resolution, fps, codec, quality, audio_kbps, speed}
+  progress_channel  private ntfy.sh topic for live progress
+
+Per file: Drive download → ffprobe → bitrate plan → FFmpeg (two-pass for target size) → resumable upload to Drive
+→ temp files deleted. A batch is split into one parallel cloud job per video (`--list` + `--index`).
+
+File names and links only go to the private progress channel, never to the public GitHub log.
+
+Local test (no Drive):  python -m agent.compress --file in.mp4 --out-dir /tmp/out --settings '{"mode":"size","target":20,"unit":"MB"}'
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from .progress import Relay
+
+VIDEO_EXT = {".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm", ".wmv", ".flv", ".mts", ".m2ts", ".ts", ".3gp", ".mpg", ".mpeg"}
+FOLDER_MIME = "application/vnd.google-apps.folder"
+CHUNK = 64 * 1024 * 1024
+JOB_T0 = time.time()
+LIMIT_S = 5.75 * 3600  # GitHub stops a cloud job at 6 hours
+
+# ---------------------------------------------------------------- settings
+
+DEFAULTS = {"mode": "quality", "target": 0, "unit": "MB", "resolution": "original", "fps": "original",
+            "codec": "h264", "quality": 60, "audio_kbps": 128, "speed": "medium"}
+SPEED = {  # encoder presets: faster = bigger/lower quality per bit, slower = better but takes longer
+    "h264": {"fastest": "veryfast", "fast": "faster", "medium": "medium", "slow": "slow"},
+    "h265": {"fastest": "superfast", "fast": "veryfast", "medium": "fast", "slow": "medium"},
+    "av1": {"fastest": "12", "fast": "10", "medium": "8", "slow": "6"},
+}
+ENC = {"h264": "libx264", "h265": "libx265", "av1": "libsvtav1"}
+HEIGHTS = {"2160": 2160, "1440": 1440, "1080": 1080, "720": 720, "480": 480}
+
+
+class CompressError(RuntimeError):
+    pass
+
+
+def norm_settings(raw) -> dict:
+    s = dict(DEFAULTS)
+    if isinstance(raw, str) and raw.strip():
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            raise CompressError("The compression settings aren't valid JSON.")
+    if isinstance(raw, dict):
+        s.update({k: v for k, v in raw.items() if v not in (None, "")})
+    s["codec"] = s["codec"] if s["codec"] in ENC else "h264"
+    s["speed"] = s["speed"] if s["speed"] in SPEED["h264"] else "medium"
+    s["mode"] = "size" if s["mode"] == "size" else "quality"
+    s["unit"] = s["unit"] if s["unit"] in ("MB", "GB", "%") else "MB"
+    s["quality"] = max(0, min(100, int(float(s["quality"]))))
+    s["audio_kbps"] = max(32, min(320, int(float(s["audio_kbps"]))))
+    s["target"] = max(0.0, float(s["target"] or 0))
+    s["resolution"] = str(s["resolution"]).replace("p", "")
+    s["fps"] = str(s["fps"])
+    return s
+
+
+def crf_for(codec: str, quality: int) -> int:
+    """quality 0–100 (higher = better). x264 18–30, x265 +4 (same look at a lower rate), SVT-AV1 24–42."""
+    if codec == "av1":
+        return round(42 - quality * 0.18)
+    base = 30 - quality * 0.12
+    return round(base + (4 if codec == "h265" else 0))
+
+
+# ---------------------------------------------------------------- probe & plan
+
+def probe(path: Path) -> dict:
+    r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise CompressError("This file isn't a video FFmpeg can read.")
+    j = json.loads(r.stdout or "{}")
+    v = next((x for x in j.get("streams", []) if x.get("codec_type") == "video" and not (x.get("disposition") or {}).get("attached_pic")), None)
+    a = next((x for x in j.get("streams", []) if x.get("codec_type") == "audio"), None)
+    if not v:
+        raise CompressError("No video track found in this file.")
+    fmt = j.get("format", {})
+    dur = float(fmt.get("duration") or v.get("duration") or 0)
+    if dur <= 0:
+        raise CompressError("Couldn't read the video's length.")
+    num, _, den = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "25/1").partition("/")
+    fps = float(num) / float(den or 1) if float(den or 1) else 25.0
+    rot = 0
+    for sd in v.get("side_data_list") or []:
+        if "rotation" in sd:
+            rot = abs(int(float(sd["rotation"])))
+    w, h = int(v.get("width") or 0), int(v.get("height") or 0)
+    if rot in (90, 270):
+        w, h = h, w
+    size = int(fmt.get("size") or path.stat().st_size)
+    return {"duration": dur, "width": w, "height": h, "fps": round(fps, 3), "size": size,
+            "vcodec": v.get("codec_name"), "acodec": a.get("codec_name") if a else None,
+            "abr": int(a.get("bit_rate") or 0) // 1000 if a else 0,
+            "bitrate": int(fmt.get("bit_rate") or 0) // 1000, "has_audio": bool(a)}
+
+
+def plan(info: dict, s: dict) -> dict:
+    """Work out resolution, frame rate and bitrate/CRF for one file."""
+    out_h = info["height"]
+    if s["resolution"] in HEIGHTS:
+        out_h = min(info["height"], HEIGHTS[s["resolution"]])  # never upscale
+    out_w = round(info["width"] * out_h / info["height"] / 2) * 2 if info["height"] else info["width"]
+    out_h -= out_h % 2
+    out_fps = info["fps"]
+    if s["fps"] not in ("original", "0") and float(s["fps"]) < info["fps"] - 0.01:
+        out_fps = float(s["fps"])  # never invent frames
+    audio = min(s["audio_kbps"], info["abr"] or s["audio_kbps"]) if info["has_audio"] else 0
+    audio = max(audio, 48) if info["has_audio"] else 0
+    p = {"width": out_w, "height": out_h, "fps": out_fps, "audio_kbps": audio, "codec": s["codec"],
+         "preset": SPEED[s["codec"]][s["speed"]], "mode": s["mode"], "notes": []}
+    dur = info["duration"]
+    if s["mode"] == "size":
+        if s["unit"] == "%":
+            target = info["size"] * s["target"] / 100
+        else:
+            target = s["target"] * (1024 ** 3 if s["unit"] == "GB" else 1024 ** 2)
+        if target <= 0:
+            raise CompressError("Set a target size above zero.")
+        p["target_bytes"] = int(target)
+        if target >= info["size"] * 0.97:
+            p["skip"] = True
+            p["notes"].append("Already under the target size — kept as it is.")
+            return p
+        # container overhead allowance: ~1.5% + 1 MB of MP4 headers/index
+        usable_bits = max(target * 0.985 - 1024 * 1024, target * 0.9) * 8
+        total_kbps = usable_bits / dur / 1000
+        vkbps = total_kbps - audio
+        if vkbps < 120:
+            if audio > 64:
+                audio = 64
+                p["audio_kbps"] = 64
+                vkbps = total_kbps - audio
+                p["notes"].append("Audio lowered to 64 kbps to fit the size.")
+        if vkbps < 60:
+            raise CompressError(f"{fmt_size(target)} is too small for a {fmt_dur(dur)} video. Pick a bigger target "
+                                f"(at least {fmt_size(dur * (60 + audio) * 125 / 0.985 + 1048576)}).")
+        p["video_kbps"] = int(vkbps)
+        bpp = vkbps * 1000 / max(1, out_w * out_h * out_fps)
+        floor = {"h264": 0.035, "h265": 0.022, "av1": 0.018}[s["codec"]]
+        if bpp < floor and s["resolution"] == "original" and out_h > 720:
+            p["notes"].append(f"Low bitrate for {out_h}p — fine for screen recordings and webinars; for camera-heavy video, 720p would look sharper at this size.")
+        p["est_bytes"] = int(target)
+    else:
+        crf = crf_for(s["codec"], s["quality"])
+        p["crf"] = crf
+        # rough estimate: each +6 CRF halves the bitrate (labelled as an estimate in the dashboard)
+        ref = {"h264": 18, "h265": 22, "av1": 24}[s["codec"]]
+        bpp = 0.09 * 2 ** ((ref - crf) / 6)
+        est_v = min(out_w * out_h * out_fps * bpp / 1000, max(info["bitrate"] - info["abr"], 200))
+        p["est_bytes"] = int((est_v + audio) * 1000 / 8 * dur * 1.01)
+    return p
+
+
+def ffmpeg_cmds(src: Path, dst: Path, info: dict, p: dict, passlog: Path) -> list[list[str]]:
+    vf = []
+    if p["height"] != info["height"] or p["width"] != info["width"]:
+        vf.append(f"scale={p['width']}:{p['height']}:flags=lanczos")
+    if abs(p["fps"] - info["fps"]) > 0.01:
+        vf.append(f"fps={p['fps']:g}")
+    vf.append("format=yuv420p")
+    base = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?",
+            "-vf", ",".join(vf), "-map_metadata", "0", "-progress", "pipe:1", "-nostats", "-loglevel", "error"]
+    codec, enc = p["codec"], ENC[p["codec"]]
+    gop = max(24, int(round(p["fps"] * 10)))
+    audio = ["-c:a", "aac", "-b:a", f"{p['audio_kbps']}k", "-ac", "2"] if p["audio_kbps"] else ["-an"]
+    tail = ["-movflags", "+faststart"]
+    if codec == "h265":
+        tail += ["-tag:v", "hvc1"]  # plays on Apple devices
+    v = ["-c:v", enc, "-preset", p["preset"], "-g", str(gop)]
+    if codec == "h264":
+        v += ["-profile:v", "high"]
+    if p["mode"] == "quality":
+        q = ["-crf", str(p["crf"])]
+        if codec == "h265":
+            v += ["-x265-params", "log-level=error"]
+        return [base + v + q + audio + tail + [str(dst)]]
+    kb = p["video_kbps"]
+    rate = ["-b:v", f"{kb}k", "-maxrate", f"{int(kb * 2)}k", "-bufsize", f"{int(kb * 4)}k"]
+    if codec == "h264":
+        return [base + v + rate + ["-pass", "1", "-passlogfile", str(passlog), "-an", "-f", "null", "-"],
+                base + v + rate + ["-pass", "2", "-passlogfile", str(passlog)] + audio + tail + [str(dst)]]
+    if codec == "h265":
+        x = f"log-level=error:stats={passlog}.x265"
+        return [base + v + rate + ["-x265-params", x + ":pass=1", "-an", "-f", "null", "-"],
+                base + v + rate + ["-x265-params", x + ":pass=2"] + audio + tail + [str(dst)]]
+    # SVT-AV1: single-pass VBR at the target bitrate
+    return [base + ["-c:v", enc, "-preset", p["preset"], "-g", str(gop), "-svtav1-params", "rc=1", "-b:v", f"{kb}k"] + audio + tail + [str(dst)]]
+
+
+def run_ffmpeg(cmds, duration: float, on_progress, should_stop=lambda: False):
+    """Run each pass and report (pass_index, fraction, fps, speed)."""
+    n = len(cmds)
+    weights = [0.35, 0.65] if n == 2 else [1.0]
+    for i, cmd in enumerate(cmds):
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        cur = {}
+        last = 0.0
+        for line in proc.stdout:
+            k, _, v = line.strip().partition("=")
+            cur[k] = v
+            if k == "progress":
+                raw = cur.get("out_time_us") or cur.get("out_time_ms") or "0"
+                t = int(raw) / 1e6 if raw.lstrip("-").isdigit() else 0.0
+                frac = max(0.0, min(1.0, t / duration)) if duration else 0
+                done = sum(weights[:i]) + weights[i] * frac
+                now = time.time()
+                if now - last > 2 or v == "end":
+                    last = now
+                    sp = (cur.get("speed") or "").rstrip("x").strip()
+                    fp = cur.get("fps") or "0"
+                    on_progress(i, n, done, float(fp) if re.match(r"^[\d.]+$", fp) else 0.0, float(sp) if re.match(r"^[\d.]+$", sp) else 0.0)
+            if should_stop():
+                proc.kill()
+                raise CompressError("Stopped")
+        err = proc.stderr.read()
+        proc.wait()
+        if proc.returncode != 0:
+            raise CompressError("FFmpeg failed: " + (err.strip().splitlines() or ["unknown error"])[-1][:300])
+
+
+# ---------------------------------------------------------------- helpers
+
+def fmt_size(b: float) -> str:
+    b = float(b)
+    for unit in ("B", "KB", "MB", "GB"):
+        if b < 1024 or unit == "GB":
+            return f"{b:.0f} {unit}" if unit in ("B", "KB") else f"{b:.1f} {unit}" if unit == "MB" else f"{b:.2f} GB"
+        b /= 1024
+    return f"{b:.2f} GB"
+
+
+def fmt_dur(s: float) -> str:
+    s = int(s)
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def work_dir() -> Path:
+    cands = [Path(os.environ["FLEXI_WORK"])] if os.environ.get("FLEXI_WORK") else []
+    cands += [Path("/mnt/flexi"), Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "flexi"]
+    best, free = None, -1
+    for c in cands:
+        try:
+            c.mkdir(parents=True, exist_ok=True)
+            f = shutil.disk_usage(c).free
+            if f > free:
+                best, free = c, f
+        except Exception:
+            continue
+    return best or Path("/tmp")
+
+
+# ---------------------------------------------------------------- Drive
+
+def _drive():
+    from .drive import Drive
+    return Drive()
+
+
+def drive_id(link: str) -> str:
+    link = link.strip()
+    for pat in (r"/file/d/([A-Za-z0-9_-]{10,})", r"/folders/([A-Za-z0-9_-]{10,})", r"[?&]id=([A-Za-z0-9_-]{10,})", r"^([A-Za-z0-9_-]{20,})$"):
+        m = re.search(pat, link)
+        if m:
+            return m.group(1)
+    raise CompressError("Couldn't read a Google Drive file or folder link. Paste links like https://drive.google.com/file/d/… or …/drive/folders/…")
+
+
+def list_sources(drive, source: str) -> list[dict]:
+    """Every video the links point at, in a stable order (parallel jobs pick theirs by index)."""
+    from googleapiclient.errors import HttpError
+    links = [x for x in re.split(r"[\s,]+", source or "") if x.strip()]
+    if not links:
+        raise CompressError("Add at least one Google Drive link.")
+    out, seen = [], set()
+    for link in links:
+        fid = drive_id(link)
+        try:
+            meta = drive.svc.files().get(fileId=fid, fields="id, name, mimeType, size, parents", supportsAllDrives=True).execute()
+        except HttpError as e:
+            raise CompressError("The cloud can't open one of the Drive links. Share it with the Google account that's "
+                                "connected to the cloud (the Drive key), or check the link.") from e
+        if meta["mimeType"] == FOLDER_MIME:
+            items = [i for i in drive._list(fid) if i["mimeType"] != FOLDER_MIME]
+            vids = [dict(i, parents=[fid], from_folder=True) for i in items
+                    if Path(i["name"]).suffix.lower() in VIDEO_EXT or i["mimeType"].startswith("video/")]
+            for v in sorted(vids, key=lambda x: x["name"].lower()):
+                if v["id"] not in seen:
+                    seen.add(v["id"]); out.append(v)
+        elif meta["mimeType"].startswith("video/") or Path(meta["name"]).suffix.lower() in VIDEO_EXT:
+            if meta["id"] not in seen:
+                seen.add(meta["id"]); out.append(meta)
+        else:
+            raise CompressError(f"One link isn't a video or a folder of videos ({meta['mimeType']}).")
+    if not out:
+        raise CompressError("No video files found in that folder.")
+    if len(out) > 100:
+        raise CompressError("That's more than 100 videos — split it into smaller folders.")
+    return out
+
+
+def download(drive, f: dict, dest: Path, on_frac):
+    from googleapiclient.http import MediaIoBaseDownload
+    import io
+    req = drive.svc.files().get_media(fileId=f["id"], supportsAllDrives=True)
+    with io.FileIO(dest, "wb") as fh:
+        dl = MediaIoBaseDownload(fh, req, chunksize=CHUNK)
+        done = False
+        while not done:
+            st, done = dl.next_chunk(num_retries=5)
+            if st:
+                on_frac(st.progress())
+
+
+def output_folder(drive, f: dict, out_link: str) -> str:
+    if out_link.strip():
+        return drive_id(out_link)
+    parent = (f.get("parents") or [None])[0]
+    try:
+        if parent:
+            return drive.ensure_folder(parent, "Compressed")
+    except Exception:
+        pass
+    return drive.ensure_folder("root", "FlexiFunnels Compressed")
+
+
+def upload(drive, folder: str, path: Path, name: str, on_frac) -> dict:
+    from googleapiclient.http import MediaFileUpload
+    media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=CHUNK, resumable=True)
+    req = drive.svc.files().create(body={"name": name, "parents": [folder]}, media_body=media,
+                                   fields="id, webViewLink, size", supportsAllDrives=True)
+    resp = None
+    while resp is None:
+        st, resp = req.next_chunk(num_retries=5)
+        if st:
+            on_frac(st.progress())
+    return resp
+
+
+# ---------------------------------------------------------------- one file
+
+def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = "", drive=None, local_out: Path | None = None) -> dict:
+    t0 = time.time()
+    name = f["name"]
+    work = work_dir() / f"job{i}"
+    work.mkdir(parents=True, exist_ok=True)
+    src = Path(f["local"]) if f.get("local") else work / ("src" + (Path(name).suffix.lower() or ".mp4"))
+    dst = work / "out.mp4"
+
+    def prog(phase, pct, **kw):
+        relay.event({"t": "cmp", "k": "prog", "i": i, "phase": phase, "pct": round(pct, 1), **kw})
+
+    try:
+        size = int(f.get("size") or 0)
+        if not f.get("local"):
+            free = shutil.disk_usage(work).free
+            if size and free < size * 2.1 + 2 * 1024 ** 3:
+                raise CompressError(f"This video ({fmt_size(size)}) is too big for the cloud machine's free disk ({fmt_size(free)}). Max is about {fmt_size(free / 2.1)}.")
+            relay.log(f"[{i + 1}] downloading from Drive", public=True)
+            relay.log(f"Downloading {name} ({fmt_size(size)})", public=False)
+            prog("download", 0)
+            download(drive, f, src, lambda fr: prog("download", fr * 10))
+        info = probe(src)
+        p = plan(info, settings)
+        relay.event({"t": "cmp", "k": "probe", "i": i, "info": info, "plan": {k: v for k, v in p.items() if k != "notes"}, "notes": p["notes"]})
+        relay.log(f"[{i + 1}] {fmt_dur(info['duration'])} · {info['width']}×{info['height']} · {info['fps']:g} fps · {fmt_size(info['size'])}")
+        for n in p["notes"]:
+            relay.log(f"[{i + 1}] {n}")
+        if p.get("skip"):
+            relay.event({"t": "cmp", "k": "file_done", "i": i, "skipped": True, "orig": info["size"], "out": info["size"], "note": p["notes"][0]})
+            return {"i": i, "skipped": True}
+        how = (f"two-pass to {fmt_size(p['target_bytes'])} ({p['video_kbps']} kbps video)" if p["mode"] == "size" and p["codec"] != "av1"
+               else f"to {fmt_size(p['target_bytes'])} ({p['video_kbps']} kbps video)" if p["mode"] == "size"
+               else f"constant quality (CRF {p['crf']})")
+        relay.log(f"[{i + 1}] {p['codec'].upper()} {p['width']}×{p['height']} · {p['fps']:g} fps · {how} · preset {p['preset']}")
+        cmds = ffmpeg_cmds(src, dst, info, p, work / "passlog")
+        enc_t0 = time.time()
+
+        warned = {"slow": False}
+
+        def on_p(pi, n, done, fps, speed):
+            el = time.time() - enc_t0
+            eta = el / done * (1 - done) if done > 0.01 else None
+            if eta and done > 0.03 and not warned["slow"] and (time.time() - JOB_T0) + eta > LIMIT_S:
+                warned["slow"] = True
+                relay.log(f"[{i + 1}] ⚠ At this speed it won't finish inside the cloud's 6-hour limit — cancel and pick a faster speed, H.264 or a lower resolution.")
+            phase = "encode" if n == 1 else f"pass{pi + 1}"
+            prog(phase, 10 + done * 80, fps=round(fps, 1), speed=round(speed, 2), eta=round(eta) if eta else None)
+
+        prog("pass1" if len(cmds) == 2 else "encode", 10)
+        run_ffmpeg(cmds, info["duration"], on_p)
+        out_size = dst.stat().st_size
+        saved = 100 - out_size * 100 / info["size"] if info["size"] else 0
+        relay.log(f"[{i + 1}] encoded: {fmt_size(info['size'])} → {fmt_size(out_size)} ({saved:.0f}% smaller) in {fmt_dur(time.time() - enc_t0)}")
+        out_name = f"{Path(name).stem} (compressed).mp4"
+        link = dl = None
+        if local_out:
+            local_out.mkdir(parents=True, exist_ok=True)
+            final = local_out / out_name
+            shutil.move(str(dst), final)
+            link = str(final)
+        else:
+            prog("upload", 90)
+            folder = output_folder(drive, f, out_link)
+            res = upload(drive, folder, dst, out_name, lambda fr: prog("upload", 90 + fr * 10))
+            link = res.get("webViewLink")
+            dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
+            relay.log(f"[{i + 1}] uploaded to Drive")
+        result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
+                  "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if not local_out else None,
+                  "name": out_name, "target": p.get("target_bytes")}
+        relay.event({"t": "cmp", "k": "file_done", **result})
+        return result
+    except Exception as e:
+        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
+        relay.event({"t": "cmp", "k": "file_err", "i": i, "msg": msg[:300]})
+        relay.log(f"[{i + 1}] ✗ {msg[:200]}")
+        raise
+    finally:
+        # temp files are removed after every file, success or not
+        if not f.get("local"):
+            shutil.rmtree(work, ignore_errors=True)
+        else:
+            dst.unlink(missing_ok=True)
+            for x in work.glob("passlog*"):
+                x.unlink(missing_ok=True)
+
+
+# ---------------------------------------------------------------- entry points
+
+def _event_inputs() -> dict:
+    path = os.environ.get("GITHUB_EVENT_PATH")
+    return (json.load(open(path)).get("inputs") or {}) if path else {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--from-event", action="store_true", help="read inputs from the GitHub workflow_dispatch event")
+    ap.add_argument("--list", action="store_true", help="list the videos and write the job matrix to $GITHUB_OUTPUT")
+    ap.add_argument("--index", type=int, default=-1, help="compress only video number N (parallel job)")
+    ap.add_argument("--finish", action="store_true", help="tell the dashboard the whole batch has ended")
+    ap.add_argument("--file", help="local test: compress this file")
+    ap.add_argument("--out-dir", default="/tmp/compressed")
+    ap.add_argument("--settings", default="")
+    a = ap.parse_args()
+
+    inp = _event_inputs() if a.from_event else {}
+    relay = Relay(inp.get("progress_channel"))
+    settings = norm_settings(inp.get("settings") or a.settings)
+    code = 0
+    try:
+        if a.file:
+            f = {"name": Path(a.file).name, "local": a.file, "size": Path(a.file).stat().st_size}
+            print(json.dumps(compress_one(0, f, settings, relay, local_out=Path(a.out_dir)), indent=1))
+            return
+        drive = _drive()
+        files = list_sources(drive, inp.get("source", ""))
+        if a.list:
+            relay.event({"t": "cmp", "k": "files", "files": [{"i": i, "name": f["name"], "size": int(f.get("size") or 0)} for i, f in enumerate(files)]})
+            relay.log(f"Found {len(files)} video{'s' if len(files) != 1 else ''} — compressing {'in parallel' if len(files) > 1 else 'now'}")
+            out = os.environ.get("GITHUB_OUTPUT")
+            if out:
+                with open(out, "a") as fh:
+                    fh.write(f"matrix={json.dumps(list(range(len(files))))}\ncount={len(files)}\n")
+            return
+        if a.finish:
+            relay.done(count=len(files))
+            return
+        idx = [a.index] if a.index >= 0 else list(range(len(files)))
+        for i in idx:
+            if i >= len(files):
+                continue
+            compress_one(i, files[i], settings, relay, inp.get("output", ""), drive)
+    except Exception as e:
+        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
+        print(f"::error::{msg[:300] if isinstance(e, CompressError) else 'Compression failed — see the dashboard for details'}")
+        if a.list or a.finish:
+            relay.error(msg)
+        code = 1
+    finally:
+        relay.close()
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()

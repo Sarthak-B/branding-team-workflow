@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail
 
-VERSION = "1.4"
+VERSION = "1.5"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -91,6 +91,77 @@ def save_drive_secret(raw: str) -> str:
     f.write_text(raw)
     os.chmod(f, 0o600)
     return who
+
+
+def drive_upload_stream(rfile, length: int, name: str, folder_link: str) -> dict:
+    """Stream a video from the browser straight into Google Drive (resumable upload, 32 MB pieces).
+    Nothing is saved or encoded on this computer — the cloud compressor picks the file up from Drive."""
+    import requests
+    from google.auth.transport.requests import Request
+    from agent import drive as gd
+    from agent.compress import drive_id
+    folder = drive_id(folder_link) if folder_link else ""
+    if not folder:
+        raise gd.DriveError("Pick the Drive folder to upload into.")
+    creds, _ = gd._credentials()
+    creds.refresh(Request())
+    mime = mimetypes.guess_type(name)[0] or "video/mp4"
+    auth = lambda: {"Authorization": f"Bearer {creds.token}"}
+    init = requests.post("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,webViewLink",
+                         headers={**auth(), "Content-Type": "application/json; charset=UTF-8",
+                                  "X-Upload-Content-Length": str(length), "X-Upload-Content-Type": mime},
+                         data=json.dumps({"name": name, "parents": [folder]}), timeout=30)
+    if init.status_code != 200:
+        if init.status_code in (403, 404):
+            raise gd.DriveError("Drive won't let this computer's Google account add files to that folder. Check the folder link and sharing.")
+        raise gd.DriveError(f"Drive didn't accept the upload ({init.status_code}).")
+    url = init.headers["Location"]
+    CH = 32 * 1024 * 1024
+    sent = 0
+
+    def confirmed_from(r) -> int:
+        rng = r.headers.get("Range")
+        return int(rng.rsplit("-", 1)[1]) + 1 if rng else 0
+
+    while sent < length:
+        n = min(CH, length - sent)
+        buf = bytearray()
+        while len(buf) < n:
+            piece = rfile.read(min(n - len(buf), 4 * 1024 * 1024))
+            if not piece:
+                raise gd.DriveError("The browser stopped sending the file.")
+            buf += piece
+        start = sent
+        for attempt in range(8):
+            try:
+                r = requests.put(url, data=bytes(buf[sent - start:]), timeout=600,
+                                 headers={**auth(), "Content-Range": f"bytes {sent}-{start + n - 1}/{length}"})
+            except requests.RequestException:
+                r = None
+            if r is not None and r.status_code in (200, 201):
+                return r.json()
+            if r is not None and r.status_code == 308:
+                sent = max(sent, confirmed_from(r))
+                if sent >= start + n:
+                    break
+                continue
+            if r is not None and r.status_code == 401:
+                creds.refresh(Request())
+            elif r is not None and r.status_code < 500 and r.status_code != 429:
+                raise gd.DriveError(f"Drive stopped the upload ({r.status_code}).")
+            time.sleep(min(30, 2 ** attempt))
+            try:  # ask Drive how much it has
+                st = requests.put(url, headers={**auth(), "Content-Range": f"bytes */{length}"}, timeout=60)
+                if st.status_code in (200, 201):
+                    return st.json()
+                if st.status_code == 308:
+                    sent = max(start, confirmed_from(st))
+            except requests.RequestException:
+                pass
+        else:
+            raise gd.DriveError("Drive kept failing during the upload — check the internet connection and try again.")
+        sent = start + n
+    raise gd.DriveError("Upload ended without a reply from Drive.")
 
 
 # ------------------------------------------------------------------ jobs
@@ -443,7 +514,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def _authed(self, q=None):
         given = self.headers.get("X-Runner-Token") or (q or {}).get("token", [""])[0]
-        return secrets.compare_digest(given or "", TOKEN)
+        global TOKEN
+        if not secrets.compare_digest(given or "", TOKEN):
+            # setup from the dashboard may have written a new token while this runner was already running
+            try:
+                fresh = (HOME / "runner-token").read_text().strip()
+            except Exception:
+                return False
+            if fresh and fresh != TOKEN and secrets.compare_digest(given or "", fresh):
+                TOKEN = fresh
+                return True
+            return False
+        return True
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -495,6 +577,18 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self._authed():
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/drive/upload":
+            q = parse_qs(u.query)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0:
+                    raise ValueError("Empty upload")
+                res = drive_upload_stream(self.rfile, length, q.get("name", ["video.mp4"])[0], q.get("folder", [""])[0])
+                print(f"  Uploaded a video to Drive ({length / 1024 ** 3:.2f} GB) for the cloud compressor.", flush=True)
+                return self._send(200, res)
+            except Exception as e:
+                self.close_connection = True
+                return self._send(400, {"error": str(e)[:300]})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except Exception:

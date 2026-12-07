@@ -1,0 +1,118 @@
+name: Compress videos
+run-name: "Compress · ${{ inputs.job_key }}"
+
+# Started from the dashboard's Compress page. Everything is encoded here, in the cloud — never on the user's computer.
+# Google Drive in → FFmpeg (two-pass for a target size, or constant quality) → Google Drive out.
+# A batch runs as one parallel job per video. File names and links are sent only to the dashboard's private
+# progress channel; this public log shows numbers only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Google Drive link(s) to videos or a folder of videos (one per line)"
+        required: true
+        type: string
+      output:
+        description: "Drive folder for the results (optional — default: a 'Compressed' folder next to the source)"
+        required: false
+        type: string
+        default: ""
+      settings:
+        description: "Compression settings JSON (from the dashboard)"
+        required: false
+        type: string
+        default: "{}"
+      progress_channel:
+        description: "Random channel the dashboard listens on for live progress"
+        required: false
+        type: string
+        default: ""
+      job_key:
+        description: "Short id the dashboard uses to find this run"
+        required: false
+        type: string
+        default: "batch"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compress-${{ inputs.job_key }}
+  cancel-in-progress: false
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+      count: ${{ steps.list.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check setup
+        env:
+          HAS_DRIVE: ${{ secrets.GDRIVE_OAUTH_JSON != '' || secrets.GDRIVE_SA_JSON != '' }}
+        run: |
+          if [ "$HAS_DRIVE" != "true" ]; then
+            echo "::error::Add a GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON repository secret (see README → Drive access)"; exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q google-api-python-client google-auth requests
+      - name: Find the videos
+        id: list
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+        run: python -m agent.compress --from-event --list
+
+  compress:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        index: ${{ fromJSON(needs.list.outputs.matrix) }}
+    name: "Video ${{ matrix.index }}"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room for big videos
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost &
+          sudo mkdir -p /mnt/flexi && sudo chown "$USER" /mnt/flexi
+          wait
+          df -h / /mnt | tail -n 2
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -hide_banner -version | head -n 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q google-api-python-client google-auth requests
+      - name: Compress
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          FLEXI_WORK: /mnt/flexi
+        run: python -m agent.compress --from-event --index ${{ matrix.index }}
+
+  finish:
+    needs: [list, compress]
+    if: always() && needs.list.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tell the dashboard the batch is done
+        env:
+          CH: ${{ inputs.progress_channel }}
+          RESULT: ${{ needs.compress.result }}
+        run: |
+          if echo "$CH" | grep -Eq '^[A-Za-z0-9_-]{16,64}$'; then
+            curl -s -m 10 -H "Firebase: no" -d "{\"t\":\"done\",\"result\":\"$RESULT\"}" "https://ntfy.sh/$CH" > /dev/null || true
+          fi

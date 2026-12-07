@@ -85,8 +85,11 @@ class Relay:
             self._send({"t": "log", "lines": lines})
 
     # ---- API used by the pipeline
-    def log(self, msg: str):
-        print(msg, flush=True)
+    def log(self, msg: str, public: bool = True):
+        """public=False keeps the line out of the GitHub log (which is public for this repo) and sends it
+        only to the dashboard's private channel — used for file names and links."""
+        if public:
+            print(msg, flush=True)
         if not self.on:
             return
         with self.lock:
