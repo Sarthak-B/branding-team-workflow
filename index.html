@@ -1206,6 +1206,31 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .setup-manual[open]{padding-bottom:12px}
 @media (max-width:520px){.setup{padding:16px 14px 14px}.setup-track li span{font-size:11px}.setup-pill{display:none}}
 @media (max-width:520px){.setup-track li span{font-size:0}.setup-track li span::after{content:attr(data-short);font-size:12px}}
+
+/* ===== Settings panel: floating card, fixed header & footer, inner scroll ===== */
+.drawer{top:14px;right:14px;bottom:14px;width:min(540px,calc(100vw - 28px));padding:0;overflow:hidden;display:flex;flex-direction:column;
+  border:1px solid rgba(255,46,116,.45);border-radius:26px;transform:translateX(calc(100% + 30px))}
+.drawer.open{transform:none}
+.drawer-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.drawer-head h3{margin:4px 0 0}
+.drawer-x{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--field);color:var(--text);cursor:pointer;transition:border-color .2s,transform .2s}
+.drawer-x:hover{border-color:var(--neon);transform:rotate(90deg)}
+.drawer-x svg{width:16px;height:16px}
+.drawer-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 24px 8px;overscroll-behavior:contain}
+.drawer-body p.sub2{margin:0 0 14px}
+.drawer-body .set-block{display:none;margin:16px 0 8px;padding:18px 18px 8px}
+.drawer-body .set-block.on{display:block;animation:rise .35s var(--ease) both}
+.drawer-body .set-block .badge-on{top:18px;right:18px}
+.drawer-body .set-block h4{padding-right:64px}
+.drawer-body .row2{min-width:0}
+.drawer-body .row2 > *{min-width:0}
+.drawer-actions{flex:none;margin:0;padding:14px 24px;border-top:1px solid var(--line);background:transparent}
+.setup-tt small b{display:inline;font-size:inherit;font-weight:700}
+@media (max-width:900px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:100vw;height:92vh;border-radius:24px 24px 0 0;border-width:1px 0 0;transform:translateY(105%)}
+  .drawer.open{transform:none}
+}
+@media (max-width:520px){.drawer-head{padding:18px 16px 12px}.drawer-body{padding:12px 14px 8px}.drawer-actions{padding:12px 16px}.drawer-body .set-block{padding:16px 14px 6px}.drawer-actions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -1560,12 +1585,19 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 
 <!-- ================= SETTINGS DRAWER ================= -->
 <div class="overlay" id="overlay"></div>
-<div class="drawer" id="drawer" role="dialog" aria-label="Connections">
-  <div class="kicker">SETTINGS</div>
-  <h3>Where runs happen</h3>
-  <p class="sub2">Pick one. You can also switch from the top bar at any time.</p>
+<div class="drawer" id="drawer" role="dialog" aria-label="Settings">
+ <div class="drawer-head">
+  <div><div class="kicker">SETTINGS</div><h3>Where runs happen</h3></div>
+  <button class="drawer-x" id="drawerX" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ </div>
+ <div class="drawer-body" id="drawerBody">
+  <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
   <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud run</button><button data-v="local">Local run</button></div>
 
+  <div class="set-block" id="blkDemo"><span class="badge-on">IN USE</span>
+    <h4>Demo · preview only</h4>
+    <p>Shows how each tool works with sample results — no AI, no setup and nothing is saved. Pick <b>Local run</b> to make real covers, B-roll and scripts on your Mac, or <b>Cloud run</b> to run on GitHub.</p>
+  </div>
   <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
     <h4>Cloud run · Groq AI</h4>
     <p>Runs on a cloud machine with the free Groq AI, so it works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder. Paste the access key you were given.</p>
@@ -1626,6 +1658,7 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
     </div>
     <div class="test-out" id="driveOut"></div>
   </div>
+ </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
     <button class="btn" id="saveSettings"><span class="lbl">Save</span></button>
@@ -1946,7 +1979,7 @@ function fillDrawer(){
   $('#removeDrive').style.display = localDrive ? '' : 'none';
   setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
-function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); }
+function markBlocks(m){ $('#blkDemo').classList.toggle('on', m === 'demo'); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
@@ -1960,7 +1993,7 @@ function closeDrawer(fromHistory){
   if (fromHistory !== true && history.state && history.state.drawer) { history.back(); return; }
   $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open');
 }
-$('#openSettings').onclick = () => openDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
+$('#openSettings').onclick = () => openDrawer(); $('#drawerX').onclick = () => closeDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
 document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); });
 $('#testRunner').onclick = async () => {
   const out = $('#testOut'); out.textContent = 'Checking…';
