@@ -10,7 +10,7 @@ Flexi Studio Agent — the FlexiFunnels branding team's content automation dashb
 
 ## Dashboard
 
-Open `index.html` in a desktop browser. It starts in **Demo mode** (runs are simulated in the browser).
+Open the dashboard and pick **Cloud run** (needs the access key — admin settings or a team code) or **Local run** (Settings → Local run → Set up this computer). There is no demo mode; every run is real.
 
 To trigger the real workflows, click **Connections & settings**, turn on **Live mode** and enter:
 
