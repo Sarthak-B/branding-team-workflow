@@ -54,12 +54,12 @@ def provider() -> str:
 
 
 def available() -> bool:
-    return provider() in ("claude", "codex") or bool(os.environ.get("GROQ_API_KEY"))
+    return provider() in ("claude", "codex", "antigravity") or bool(os.environ.get("GROQ_API_KEY"))
 
 
 def format_call(i: dict) -> str:
     """One readable line per AI call for the live log."""
-    who = {"claude": "Claude", "codex": "Codex", "groq": "Groq"}.get(i.get("provider"), i.get("provider", "AI"))
+    who = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "groq": "Groq"}.get(i.get("provider"), i.get("provider", "AI"))
     model = i.get("used") or i.get("model") or ""
     eff = i.get("effort")
     bits = [f"AI · {who} {model}".strip()]
@@ -74,10 +74,11 @@ def format_call(i: dict) -> str:
 
 def describe() -> str:
     p = provider()
-    if p in ("claude", "codex"):
-        model = os.environ.get("CLAUDE_MODEL" if p == "claude" else "CODEX_MODEL") or "default model"
-        effort = os.environ.get("CLAUDE_EFFORT" if p == "claude" else "CODEX_EFFORT") or "default"
-        return f"{'Claude Code' if p == 'claude' else 'Codex'} · model {model} · effort {effort} (this computer)"
+    if p in ("claude", "codex", "antigravity"):
+        from .cli_ai import NAMES, model_env, effort_env
+        model = os.environ.get(model_env(p)) or "default model"
+        effort = os.environ.get(effort_env(p)) or "default"
+        return f"{NAMES[p]} · model {model} · effort {effort} (this computer)"
     return f"groq ({vision_model()})" if available() else "OFF — using measured fallbacks only"
 
 
@@ -104,7 +105,7 @@ def _extract_json(text: str):
 
 def chat_json(prompt: str, images: list | None = None, model: str | None = None,
               system: str | None = None, temperature: float = 0.3, retries: int = 4) -> dict:
-    if provider() in ("claude", "codex"):
+    if provider() in ("claude", "codex", "antigravity"):
         from . import cli_ai
         return cli_ai.chat_json((system + "\n\n" + prompt) if system else prompt, images, provider=provider())
     t0 = time.time()
@@ -117,6 +118,26 @@ def chat_json(prompt: str, images: list | None = None, model: str | None = None,
         report_call({"provider": "groq", "model": model or vision_model(), "effort": "", "secs": round(time.time() - t0, 1),
                      "purpose": purpose_of(prompt), "images": len(images or []), "ok": False})
         raise
+
+
+def _track_groq(r, model):
+    """Record tokens and the free-tier limits Groq reports on every reply (for the credit meter)."""
+    from . import usage
+    try:
+        u = r.json().get("usage") or {}
+        usage.record("groq", u.get("prompt_tokens", 0), u.get("completion_tokens", 0), model=model)
+        h = r.headers
+        q = {}
+        for k, name in (("x-ratelimit-remaining-requests", "requests_left"), ("x-ratelimit-limit-requests", "requests_limit"),
+                        ("x-ratelimit-remaining-tokens", "tokens_left"), ("x-ratelimit-limit-tokens", "tokens_limit"),
+                        ("x-ratelimit-reset-requests", "requests_reset")):
+            if h.get(k) is not None:
+                v = h.get(k)
+                q[name] = int(v) if v.isdigit() else v
+        if q:
+            usage.set_quota("groq", **q)
+    except Exception:
+        pass
 
 
 def _groq_chat(prompt, images, model, system, temperature, retries) -> dict:
@@ -158,6 +179,7 @@ def _groq_chat(prompt, images, model, system, temperature, retries) -> dict:
                 last = "json_validate_failed"
                 continue
             raise GroqError(f"Groq HTTP {r.status_code}: {r.text[:300]}")
+        _track_groq(r, body["model"])
         try:
             return _extract_json(r.json()["choices"][0]["message"]["content"])
         except Exception as e:

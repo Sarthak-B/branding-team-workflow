@@ -95,6 +95,12 @@ class Relay:
         if due:
             self.flush_lines()
 
+    def event(self, ev: dict):
+        """Any small JSON event (usage / quota updates for the credit meter)."""
+        if self.on:
+            self.flush_lines()
+            self._send(ev)
+
     def step(self, i: int):
         self.flush_lines()
         self._send({"t": "step", "i": i})

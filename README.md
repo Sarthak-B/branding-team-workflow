@@ -131,3 +131,25 @@ copying the reference's layout, then reviews the render next to the reference an
 checks (text off the canvas, SB missing or small, headline outside the profile-grid crop, broken images)
 feed every review. Effort sets the review rounds: Low 0 · Medium 1 · High 2. The 4 covers run in parallel.
 Cloud runs (Groq) still use the built-in template.
+
+### Antigravity (third local AI)
+Install the Antigravity CLI on the Mac (`curl -fsSL https://antigravity.google/cli/install.sh | bash`), run `agy` once
+and sign in. Restart the runner; Antigravity then appears next to Claude Code and Codex in Run settings, with its
+models (from `agy models`) and Low/Medium/High effort. Headless calls use `agy -p … --output-format json`.
+
+### Google Flow (cover images + B-roll clips)
+Flow has no API, so the runner drives it in your own Google Chrome with a separate profile
+(`~/.flexi-studio/flow-chrome`). Dashboard → Settings → Local run → Google Flow → **Connect Flow** opens Chrome on
+Flow: sign in to Google there once, then **Check credits**. After that:
+- Thumbnails → Run settings → Images: **Google Flow** — the AI writes an exact prompt per reference and Flow
+  (Nano Banana) renders each cover with the reference, SB's photo and the logo attached.
+- B-roll Lab → **Google Flow clips**: 3/6/12 Veo clips spread across the shot list, saved to
+  `~/Movies/FlexiFunnels B-roll/<date>` and playable in the shot list.
+Every Flow failure saves a screenshot + page HTML to `~/.flexi-studio/flow-debug` so the automation can be tuned.
+Automating Flow uses your own account at normal volume; Google's terms for Labs tools apply.
+
+### Credit meters
+Each tool shows what the current AI is burning: this run (live), today, and what's left —
+Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude Code / Antigravity token use
+(plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value), and your Flow credit
+balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.

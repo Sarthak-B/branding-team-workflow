@@ -63,8 +63,77 @@ def _run(cmd, cwd, stdin=None):
                 raise subprocess.TimeoutExpired(cmd, TIMEOUT)
 
 
+LOCAL_PROVIDERS = ("claude", "codex", "antigravity")
+_ENV = {"claude": ("CLAUDE_MODEL", "CLAUDE_EFFORT"), "codex": ("CODEX_MODEL", "CODEX_EFFORT"),
+        "antigravity": ("AGY_MODEL", "AGY_EFFORT")}
+NAMES = {"claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity"}
+
+
+def model_env(p: str) -> str:
+    return _ENV.get(p, _ENV["claude"])[0]
+
+
+def effort_env(p: str) -> str:
+    return _ENV.get(p, _ENV["claude"])[1]
+
+
 def installed() -> dict:
-    return {"claude": bool(shutil.which("claude")), "codex": bool(shutil.which("codex"))}
+    return {"claude": bool(shutil.which("claude")), "codex": bool(shutil.which("codex")),
+            "antigravity": bool(shutil.which("agy"))}
+
+
+def _record_claude(out: dict, model):
+    from . import usage
+    u = out.get("usage") or {}
+    tin = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0)
+    usage.record("claude", tin, u.get("output_tokens") or 0, out.get("total_cost_usd") or 0, model=LAST_MODEL.get("name") or model or "")
+
+
+def _find(obj, key):
+    """Last value of `key` anywhere inside nested JSON (event formats change between CLI versions)."""
+    found = None
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == key:
+                found = v
+            r = _find(v, key)
+            if r is not None:
+                found = r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = _find(v, key)
+            if r is not None:
+                found = r
+    return found
+
+
+def _record_codex(stdout: str, model):
+    """codex exec --json prints events; token_count events carry usage and the plan's rate-limit percentages."""
+    from . import usage
+    tin = tout = 0
+    limits = None
+    for line in (stdout or "").splitlines():
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        tu = _find(ev, "last_token_usage") or _find(ev, "usage")
+        if isinstance(tu, dict) and ("input_tokens" in tu or "output_tokens" in tu):
+            tin += int(tu.get("input_tokens") or 0)
+            tout += int(tu.get("output_tokens") or 0) + int(tu.get("reasoning_output_tokens") or 0)
+        rl = _find(ev, "rate_limits")
+        if isinstance(rl, dict):
+            limits = rl
+    usage.record("codex", tin, tout, model=model or "")
+    if limits:
+        q = {}
+        for name in ("primary", "secondary"):
+            w = limits.get(name) or {}
+            if isinstance(w, dict) and w.get("used_percent") is not None:
+                q[name] = {"used_percent": float(w["used_percent"]), "window_minutes": w.get("window_minutes"),
+                           "resets_in_seconds": w.get("resets_in_seconds") or w.get("resets_at")}
+        if q:
+            usage.set_quota("codex", **q)
 
 
 def _save_images(images: list, folder: Path) -> list[Path]:
@@ -103,6 +172,7 @@ def _claude(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort
         raise LocalAIError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
     used = list((out.get("modelUsage") or {}).keys())
     LAST_MODEL["name"] = ", ".join(used) if used else (model or "")
+    _record_claude(out, model)
     if out.get("is_error") or out.get("subtype") not in (None, "success"):
         raise LocalAIError(f"claude -p: {str(out.get('result') or out.get('subtype'))[:300]}")
     return out.get("result", "")
@@ -112,7 +182,7 @@ def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort:
     last = cwd / "last_message.txt"
     if paths:
         prompt = f"The attached images are in order (index starts at 0).\n\n{prompt}"
-    cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "-o", str(last)]
+    cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--json", "-o", str(last)]
     for p in paths:
         cmd += ["-i", str(p)]
     if model:
@@ -122,9 +192,45 @@ def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort:
     cmd.append(prompt + JSON_RULE)
     LAST_MODEL["name"] = model or "codex default"
     r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
+    _record_codex(r.stdout, model)
     if last.exists() and last.read_text().strip():
         return last.read_text()
     raise LocalAIError(f"codex exec failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+
+
+def _agy(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort: str | None = None, want_json=True) -> str:
+    """Antigravity CLI in headless mode (agy -p … --output-format json). It reads image files from the folder itself."""
+    from . import usage
+    if paths:
+        listing = "\n".join(f"- image {i}: {p.name}" for i, p in enumerate(paths))
+        prompt = (f"Open and look at these image files in the current folder, in this order (index starts at 0):\n"
+                  f"{listing}\n\n{prompt}")
+    base = ["agy", "-p", prompt + (JSON_RULE if want_json else ""), "--output-format", "json", "--print-timeout", f"{TIMEOUT}s"]
+    if model:
+        base += ["--model", model]
+    cmd = base + (["--effort", effort] if effort else [])
+    r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
+    if effort and r.returncode != 0 and "effort" in (r.stderr + r.stdout).lower():
+        r = _run(base, cwd, stdin=subprocess.DEVNULL)
+    out = None
+    for line in reversed((r.stdout or "").strip().splitlines()):
+        try:
+            out = json.loads(line)
+            break
+        except Exception:
+            continue
+    if not isinstance(out, dict):
+        err = (r.stderr or r.stdout or "").strip()[-300:]
+        if "auth" in err.lower():
+            err = "Antigravity isn't signed in on this computer. Open Terminal, run agy once and sign in. " + err
+        raise LocalAIError(f"agy -p failed (exit {r.returncode}): {err}")
+    u = out.get("usage") or {}
+    LAST_MODEL["name"] = model or "antigravity default"
+    usage.record("antigravity", (u.get("input_tokens") or 0) + (u.get("cache_read_tokens") or 0),
+                 (u.get("output_tokens") or 0) + (u.get("thinking_tokens") or 0), model=LAST_MODEL["name"])
+    if str(out.get("status", "SUCCESS")).upper() != "SUCCESS":
+        raise LocalAIError(f"agy -p: {out.get('status')} {str(out.get('error') or out.get('response') or '')[:300]}")
+    return out.get("response") or ""
 
 
 def chat_json(prompt: str, images: list | None = None, provider: str | None = None, **_) -> dict:
@@ -132,8 +238,8 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
     if not installed().get(provider):
         raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
     from .groq_ai import purpose_of, report_call
-    model = os.environ.get("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL") or None
-    effort = os.environ.get("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT") or None
+    model = os.environ.get(model_env(provider)) or None
+    effort = os.environ.get(effort_env(provider)) or None
     t0 = __import__("time").time()
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose_of(prompt), "images": len(images or [])}
@@ -143,7 +249,7 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
         last_err = None
         for _attempt in range(2):
             try:
-                text = _claude(prompt, paths, cwd, model, effort) if provider == "claude" else _codex(prompt, paths, cwd, model, effort)
+                text = {"claude": _claude, "codex": _codex, "antigravity": _agy}[provider](prompt, paths, cwd, model, effort)
                 out = _extract_json(text)
                 report_call({**info, "used": LAST_MODEL["name"], "secs": round(__import__("time").time() - t0, 1), "ok": True})
                 return out
@@ -167,8 +273,8 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
     if not installed().get(provider):
         raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
     from .groq_ai import report_call
-    model = os.environ.get("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL") or None
-    effort = os.environ.get("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT") or None
+    model = os.environ.get(model_env(provider)) or None
+    effort = os.environ.get(effort_env(provider)) or None
     t0 = time.time()
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose, "images": len(images or [])}
@@ -189,13 +295,16 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
                 raise LocalAIError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
             used = list((out.get("modelUsage") or {}).keys())
             LAST_MODEL["name"] = ", ".join(used) if used else (model or "")
+            _record_claude(out, model)
             # running out of turns still leaves the files it wrote, so only hard errors fail
             if out.get("is_error") and out.get("subtype") not in ("error_max_turns",):
                 raise LocalAIError(f"claude -p: {str(out.get('result') or out.get('subtype'))[:300]}")
             text = out.get("result", "") or ""
+        elif provider == "antigravity":
+            text = _agy(prompt, [], cwd, model, effort, want_json=False)
         else:
             last = cwd / "last_message.txt"
-            cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "workspace-write", "--ephemeral",
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "workspace-write", "--ephemeral", "--json",
                    "-C", str(cwd), "-o", str(last)]
             for p in images or []:
                 cmd += ["-i", str(p)]
@@ -206,6 +315,7 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
             cmd.append(prompt)
             LAST_MODEL["name"] = model or "codex default"
             r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
+            _record_codex(r.stdout, model)
             text = last.read_text() if last.exists() else ""
             if r.returncode != 0 and not text:
                 raise LocalAIError(f"codex exec failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")

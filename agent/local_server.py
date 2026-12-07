@@ -25,9 +25,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, groq_ai, thumbnail
+from . import cli_ai, flow, usage, groq_ai, thumbnail
 
-VERSION = "1.2"
+VERSION = "1.3"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -112,7 +112,51 @@ def set_step(job, i):
         job["step_times"][i] = time.time()
 
 
-CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": "Haiku (fastest)"}
+CLAUDE_MODELS = {"opus": "Opus (best)", "sonnet": "Sonnet (balanced)", "haiku": "Haiku (fastest)", "fable": "Fable"}
+AGY_MODELS: dict = {}
+
+
+def agy_models() -> dict:
+    """Model slugs from `agy models` (cached). Empty slug = Antigravity's default."""
+    if AGY_MODELS or not cli_ai.installed().get("antigravity"):
+        return AGY_MODELS or {"": "Default"}
+    AGY_MODELS[""] = "Default"
+    try:
+        r = subprocess.run(["agy", "models"], capture_output=True, text=True, timeout=25, stdin=subprocess.DEVNULL)
+        for line in r.stdout.splitlines():
+            m = re.match(r"\s*[*>-]?\s*([a-z0-9][a-z0-9.\-]{2,})\s*(.*)$", line.strip(), re.I)
+            if m and not m.group(1).lower().startswith(("model", "slug", "name", "usage")):
+                AGY_MODELS[m.group(1)] = (m.group(2).strip(" -·|") or m.group(1))[:40]
+    except Exception:
+        pass
+    return AGY_MODELS
+
+
+QUOTA_PROBE = {"t": {}}
+
+
+def probe_quota(provider: str):
+    """Ask the CLI's own usage panel for plan limits (best effort, at most every 10 min, in the background)."""
+    if time.time() - QUOTA_PROBE["t"].get(provider, 0) < 600 or RUN_LOCK.locked():
+        return
+    QUOTA_PROBE["t"][provider] = time.time()
+    cmd = {"claude": ["claude", "-p", "/usage"], "antigravity": ["agy", "-p", "/usage", "--print-timeout", "40s"]}.get(provider)
+    if not cmd or not cli_ai.installed().get(provider):
+        return
+    def work():
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
+            text = r.stdout + "\n" + r.stderr
+            windows = []
+            for m in re.finditer(r"([A-Za-z][^\n%]{0,40}?)[:\s]+(\d{1,3}(?:\.\d)?)\s*%\s*(used|left|remaining)?", text):
+                pct = float(m.group(2))
+                left = 100 - pct if (m.group(3) or "used").lower() == "used" else pct
+                windows.append({"label": m.group(1).strip()[:30], "left_percent": round(left, 1)})
+            if windows:
+                usage.set_quota(provider, windows=windows[:4], source="usage panel")
+        except Exception:
+            pass
+    threading.Thread(target=work, daemon=True).start()
 
 
 def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
@@ -124,8 +168,8 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
             ACTIVE["id"] = job["id"]
             job["status"] = "running"
             os.environ["AI_PROVIDER"] = provider
-            for key, val in (("CLAUDE_MODEL" if provider == "claude" else "CODEX_MODEL", model),
-                             ("CLAUDE_EFFORT" if provider == "claude" else "CODEX_EFFORT", effort)):
+            usage.CONTEXT.update(tool=job["kind"], job=job["id"])
+            for key, val in ((cli_ai.model_env(provider), model), (cli_ai.effort_env(provider), effort)):
                 if val:
                     os.environ[key] = val
                 else:
@@ -144,6 +188,8 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
                 traceback.print_exc()
                 job["status"] = "error"
             job["ended"] = time.time()
+            job["usage"] = usage.summary(job["id"])
+            usage.CONTEXT.update(tool="", job="")
             cli_ai.CANCEL.clear()
     threading.Thread(target=work, daemon=True).start()
 
@@ -174,7 +220,8 @@ def thumb_fn(body):
                                   "readable": rep["readable_small"], "crop": rep["in_grid_crop"], "t": time.time()})
 
         res = thumbnail.generate(
-            {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover},
+            {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover,
+             "engine": body.get("engine") or "designer"},
             log=logger(job), step=lambda i: set_step(job, i))
         files = {}
         for p in res["pngs"] + [res["preview"]]:
@@ -262,13 +309,39 @@ def broll_fn(body):
             shots.append({**row, "type": s.get("type") or "Close-up", "ai": s.get("ai_prompt") or row["line"],
                           "stock": s.get("stock") or "", "source": source})
         log(f"✓ {len(shots)} shots ({sum(1 for r in timed if r['i'] in by_i)} written by AI)")
-        return {"shots": shots}
+        clips = []
+        n = max(0, min(int(body.get("flow_clips") or 0), 12, len(shots)))
+        if body.get("engine") == "flow" and n:
+            set_step(job, 5)
+            out = Path(body.get("out") or (Path.home() / "Movies" / "FlexiFunnels B-roll")) / time.strftime("%Y-%m-%d %H%M")
+            job["out_dir"] = str(out)
+            # spread the clips over the video: every k-th shot
+            pick = [round(i * (len(shots) - 1) / max(n - 1, 1)) for i in range(n)] if n > 1 else [0]
+            log(f"Google Flow: making {n} clip{'s' if n > 1 else ''} ({aspect}) — shots " + ", ".join(str(i + 1) for i in pick))
+            for k, i in enumerate(pick):
+                sh = shots[i]
+                prompt = (f"{sh['ai']} Style: {style or 'clean, modern, cinematic, natural light'}. "
+                          f"{'Vertical 9:16' if aspect == '9:16' else 'Widescreen 16:9'} framing. No text, no logos, no watermarks.")
+                try:
+                    f = flow.generate("video", prompt, out, aspect=aspect, name=f"{i + 1:02d} {sh['type']}", log=log)
+                    fid = uuid.uuid4().hex[:10]
+                    job["files"][fid] = str(f)
+                    sh["clip"] = {"id": fid, "name": f.name}
+                    clips.append(sh["clip"])
+                except cli_ai.Cancelled:
+                    raise
+                except Exception as e:
+                    log(f"⚠ Flow clip for shot {i + 1} failed: {e}")
+                    if k == 0 and "sign" in str(e).lower():
+                        raise
+            log(f"✓ {len(clips)} of {n} Flow clips saved to {out}")
+        return {"shots": shots, "clips": clips, "saved_to": job.get("out_dir", "")}
     return fn
 
 
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Angle & hook", "Outline", "Write draft", "Tone pass"]
-BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords"]
+BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
 
 
 # ------------------------------------------------------------------ http
@@ -312,10 +385,16 @@ class Handler(BaseHTTPRequestHandler):
             info = {"ok": True, "app": "flexi-studio-runner", "version": VERSION, "paired": self._authed(q)}
             if info["paired"]:
                 info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
-                            models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}})
+                            models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
+                            flow={"chrome": bool(flow.chrome_path()), **flow.STATE})
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/credits":
+            for p, ok in cli_ai.installed().items():
+                if ok:
+                    probe_quota(p)
+            return self._send(200, {"summary": usage.summary(q.get("job", [""])[0]), "flow": flow.STATE, "now": time.time()})
         if u.path == "/jobs/active":
             live = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
             j = live[-1] if live else None
@@ -328,6 +407,7 @@ class Handler(BaseHTTPRequestHandler):
             since = int(q.get("since", ["0"])[0] or 0)
             out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
             out["covers"] = job.get("covers", [])
+            out["usage"] = job.get("usage") or (usage.summary(job["id"]) if job["status"] in ("queued", "running") else {})
             out["log"], out["log_total"] = job["log"][since:], len(job["log"])
             out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
             return self._send(200, out)
@@ -375,13 +455,26 @@ class Handler(BaseHTTPRequestHandler):
                     job["ended"] = time.time()
                 print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/flow/connect":
+            try:
+                flow.launch(visible=True)
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+            return self._send(200, {"ok": True, "message": "A Chrome window opened on Google Flow — sign in there, then press Check credits."})
+        if u.path == "/flow/refresh":
+            if RUN_LOCK.locked():
+                return self._send(200, {"flow": flow.STATE, "busy": True})
+            try:
+                return self._send(200, {"flow": flow.read_credits()})
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
         provider = (body.get("provider") or "claude").lower()
-        if provider not in ("claude", "codex"):
-            return self._send(400, {"error": "provider must be claude or codex"})
+        if provider not in cli_ai.LOCAL_PROVIDERS:
+            return self._send(400, {"error": "provider must be claude, codex or antigravity"})
         model = str(body.get("model") or "").strip()
         if provider == "claude" and model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
             return self._send(400, {"error": f"Unknown Claude model: {model}"})
-        if provider == "codex" and model and not re.fullmatch(r"[A-Za-z0-9.\-]+", model):
+        if provider in ("codex", "antigravity") and model and not re.fullmatch(r"[A-Za-z0-9.\-_/]+", model):
             return self._send(400, {"error": f"Unknown Codex model: {model}"})
         effort = str(body.get("effort") or "").strip().lower()
         if effort and effort not in ("low", "medium", "high", "xhigh", "max"):
@@ -417,12 +510,15 @@ def main():
     global TOKEN
     TOKEN = token()
     load_drive_secret()
+    usage.use_file(HOME / "usage.json")
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58
     print(f"\n{line}\n  Flexi Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
     print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
     print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
+    print(f"  Antigravity CLI : {'found' if tools['antigravity'] else 'not found  (curl -fsSL https://antigravity.google/cli/install.sh | bash, then run agy once to sign in)'}")
+    print(f"  Google Flow     : {'Chrome found — connect it from the dashboard (Settings → Google Flow)' if flow.chrome_path() else 'needs Google Chrome installed'}")
     print(f"  Google Drive    : {'connected' if drive_connected() else 'not connected  (dashboard → Settings → Local run → Google Drive access)'}")
     print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
     print(f"  Keep this window open while you use Local run. Ctrl+C to stop.\n{line}\n", flush=True)
