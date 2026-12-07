@@ -1147,6 +1147,24 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
 
 .jl-img .thumb{inset:0 auto auto 0!important;width:400%!important;height:400%!important;transform:scale(.25);transform-origin:0 0}
 .jl.sum .jl-row{flex-wrap:wrap}
+
+.ph-r{display:flex;align-items:center;gap:8px}
+.out-clear{padding:5px 12px}
+.j-clear{display:flex;gap:8px;align-items:center}
+.j-clear select{width:auto;padding:7px 30px 7px 12px;font-size:12.5px;min-height:0}
+.jr-del{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:var(--dim);font-size:12px;opacity:0;transition:opacity .2s,background .2s,color .2s}
+.jr-h:hover .jr-del,.jr-del:focus{opacity:1}
+.jr-del:hover{background:rgba(255,77,94,.14);color:var(--red)}
+@media (hover:none){.jr-del{opacity:.7}}
+@media (max-width:520px){.j-clear select{max-width:150px}}
+
+.j-bar{flex-wrap:wrap;gap:10px}
+.j-bar .chips{flex-wrap:wrap}
+#jList{grid-template-columns:minmax(0,1fr)}
+.jr,.jr-h{min-width:0;max-width:100%}
+.jl-row{min-width:0}.jl-t{overflow-wrap:anywhere}
+.jr-tt b,.jr-tt small{max-width:100%}
+@media (max-width:640px){.j-bar .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.j-clear{width:100%}.j-clear select{flex:1;max-width:none}.j-panel{padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
@@ -1331,7 +1349,7 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
         </div>
 
         <div class="panel m rise">
-          <div class="panel-h"><h3>Your covers</h3><span class="tag" id="tStatus">IDLE</span></div>
+          <div class="panel-h"><h3>Your covers</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="thumb" title="Clear these results">Clear</button><span class="tag" id="tStatus">IDLE</span></span></div>
           <div id="tLive">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
               <h4>Your 4 reel covers will show here</h4>Every stage and AI call shows up live — even after a refresh.</div>
@@ -1384,11 +1402,11 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
         </div>
         <div class="panel m rise">
-          <div class="panel-h"><h3>Your B-roll</h3><span class="tag" id="bStatus">IDLE</span></div>
+          <div class="panel-h"><h3>Your B-roll</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="broll" title="Clear these results">Clear</button><span class="tag" id="bStatus">IDLE</span></span></div>
           <div class="pipeline" style="--n:6" id="bPipe"></div>
           <div id="bOut">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
-              <h4>Your shot list will show here</h4>Each script line gets a timestamp, shot type and a generation or stock prompt.</div>
+              <h4>Your B-roll shows here</h4>Finished 9:16 clips (Local run + Google Flow), or the shot list to copy.</div>
           </div>
         </div>
       </div>
@@ -1442,6 +1460,7 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
           <div class="panel-h"><h3>Script</h3>
             <div class="mini-btns">
               <button class="small-btn" id="sCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>
+              <button class="small-btn out-clear" type="button" data-clear-out="script" title="Clear these results">Clear</button>
               <button class="small-btn" id="sToBroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send to B-roll</button>
             </div>
           </div>
@@ -1468,15 +1487,15 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
           <button class="small-btn" id="runsRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
         </div>
       </div>
-      <div class="panel rise">
-        <div class="panel-h">
+      <div class="panel rise j-panel">
+        <div class="panel-h j-bar">
           <div class="chips" data-chips="jFilter">
             <button class="ch on" data-v="all">All</button>
             <button class="ch" data-v="thumbnail">Thumbnails</button>
             <button class="ch" data-v="broll">B-roll</button>
             <button class="ch" data-v="script">Script</button>
           </div>
-          <button class="small-btn" id="jClear" type="button">Clear log</button>
+          <span class="j-clear"><select class="input" id="jClearWhat" aria-label="What to clear"><option value="shown">This list</option><option value="old">Older than 7 days</option><option value="all">Everything (all sections)</option></select><button class="small-btn" id="jClear" type="button">Clear</button></span>
         </div>
         <div id="jList"></div>
       </div>
@@ -2449,138 +2468,6 @@ function evHTML(e){
   const cv = e.k === 'cov' && (e.text.match(/^(\w+) cover rendered/) || [])[1];
   return `<div class="lv-ev k-${e.k}"><span class="lv-evt">${clockLbl(e.t)}</span><span class="lv-evb">${body}</span>${cv ? `<span class="ev-thumb" data-v="${esc(cv)}"></span>` : ''}</div>`;
 }
-function liveSkeleton(){
-  return `<div class="lv" data-key="${esc(L.key)}">
-    <div class="lv-burst"><i></i><i></i><i></i></div>
-    <div class="lv-top">
-      <span class="lv-pill"><i></i><span data-r="pill"></span></span>
-      <div class="lv-title"><b data-r="title"></b><small data-r="sub"></small></div>
-      <button class="small-btn lv-cancel" type="button" data-live-cancel>Cancel run</button>
-    </div>
-    <div class="lv-kpis">
-      <div class="lv-kpi"><span>Elapsed</span><b data-r="k-el">0:00</b><small data-r="k-el-s"></small></div>
-      <div class="lv-kpi"><span>Stage</span><b data-r="k-st">0/8</b><small data-r="k-st-s"></small></div>
-      <div class="lv-kpi"><span>AI calls</span><b data-r="k-ai">0</b><small data-r="k-ai-s"></small></div>
-      <div class="lv-kpi"><span>Covers</span><b data-r="k-cv">0/4</b><small data-r="k-cv-s"></small></div>
-    </div>
-    <div class="lv-prog"><div class="lv-prog-f" data-r="prog"></div><span data-r="prog-t"></span></div>
-    <div class="lv-now"><span data-r="now"></span><button class="linkish" type="button" data-go="runs">Full run log →</button></div>
-    <div class="lv-banner" data-r="banner"></div>
-    <div class="lv-outs">${ANGLES.map(a => `<div class="lv-out" data-v="${a.label}" style="--c:${a.c}"><div class="lo-txt"><b>${a.label}</b><small>waiting…</small></div><div class="lo-img"></div></div>`).join('')}</div>
-    <div class="lv-grid">
-      <div class="lv-track" data-r="track"><div class="lv-fill" data-r="fill"></div>
-        <div class="lv-st prep" data-i="-1"><div class="lv-sh"><span class="lv-n">00</span><span class="lv-name">Start<small>${L.mode === 'cloud' ? 'cloud machine' : L.mode === 'local' ? 'this computer' : 'demo'}</small></span><time></time></div><div class="lv-evs"></div></div>
-        ${T_STEPS.map(([n, d], i) => `<div class="lv-st" data-i="${i}"><div class="lv-sh"><span class="lv-n">0${i+1}</span><span class="lv-name">${n}<small>${d}</small></span><time></time></div><div class="lv-evs"></div></div>`).join('')}
-      </div>
-      <div class="lv-covers">${ANGLES.map(a => `<div class="lv-cov" data-v="${a.label}" style="--c:${a.c}"><div class="lv-cov-img"><span>${a.label}</span></div><div class="lv-cov-m"><b>${a.label}</b><small>waiting…</small></div></div>`).join('')}</div>
-    </div>
-    <details class="lv-raw"><summary>Raw log</summary><div class="console" data-r="raw"></div></details>
-  </div>`;
-}
-function syncLive(root, fresh){
-  if (!root) return;
-  if (!L){
-    if (root.dataset.empty !== '1'){ root.dataset.empty = '1'; root.innerHTML = root.dataset.emptyHtml || ''; }
-    return;
-  }
-  let lv = root.querySelector('.lv');
-  if (!lv || lv.dataset.key !== L.key){
-    root.dataset.empty = '0'; root.innerHTML = liveSkeleton(); lv = root.querySelector('.lv');
-    if (fresh !== true && ACTIVE_ST.includes(L.status)) lv.classList.add('burst');
-  }
-  const R = k => lv.querySelector(`[data-r="${k}"]`), S = liveStats(), active = isActive();
-  lv.dataset.status = L.status;
-  lv.classList.toggle('lv-compact', root.id !== 'runsLive');   // tool pages: progress + results; Runs page: the full log
-  // one-line "what's happening now" for the compact view
-  const lastEv = L.events.length ? L.events[L.events.length - 1].text.replace(/^AI · /, 'AI: ') : (L.prep.length ? L.prep[L.prep.length - 1].text : 'Getting ready…');
-  R('now').textContent = active ? `${L.step >= 0 && L.step < 8 ? `Step ${L.step + 1}/8 · ${T_STEPS[L.step][0]}` : 'Starting'} · ${fmt(S.elapsed)} — ${lastEv.slice(0, 110)}`
-                                : `${ST_LABEL[L.status]} · ${fmt(S.elapsed)} · ${S.ai} AI call${S.ai === 1 ? '' : 's'}`;
-  // results as rows with a small thumbnail on the right (compact) / thumbnails on the log rows (full)
-  const thumbOf = c => c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url || '')}" alt="${esc(c.v)} cover" loading="lazy">`;
-  lv.querySelectorAll('.lv-out').forEach(row => {
-    const c = L.covers.find(x => x.v === row.dataset.v), sig = c ? String(c.url || c.demo) + '|' + (c.headline || '') : (active ? 'wait' : 'none');
-    if (row.dataset.sig === sig) return; row.dataset.sig = sig;
-    row.classList.toggle('got', !!c); row.classList.toggle('wait', !c && active);
-    row.querySelector('small').textContent = c ? (c.headline && c.headline !== 'demo preview' ? `“${c.headline}”` : 'demo preview') + (c.readable === false ? ' · ⚠ small text' : '') : active ? (L.step >= 6 ? 'designing…' : 'waiting…') : 'not made';
-    row.querySelector('.lo-img').innerHTML = c ? thumbOf(c) : '';
-  });
-  lv.querySelectorAll('.ev-thumb:not(.got)').forEach(t => { const c = L.covers.find(x => x.v === t.dataset.v); if (c){ t.classList.add('got'); t.innerHTML = thumbOf(c); } });
-  R('pill').textContent = ST_LABEL[L.status] || L.status;
-  R('title').textContent = 'Reel covers · ' + (L.brief.idea ? L.brief.idea.split('\n')[0].slice(0, 60) : '4 angles');
-  R('sub').textContent = `${L.mode === 'cloud' ? 'Cloud' : L.mode === 'local' ? 'This computer' : 'Demo'} · ${L.settings} · started ${clockLbl(L.started)}${L.run ? ' · run #' + L.run.number : ''}`;
-  const setK = (k, v, s) => { const el = R(k); if (el.textContent !== String(v)){ el.textContent = v; el.parentNode.classList.remove('bump'); void el.offsetWidth; if (k !== 'k-el') el.parentNode.classList.add('bump'); } if (s !== undefined) R(k + '-s').textContent = s; };
-  setK('k-el', fmt(S.elapsed), active ? 'live' : (L.ended ? 'finished ' + clockLbl(L.ended) : ''));
-  setK('k-st', `${S.stage}/8`, L.status === 'done' ? 'all done' : L.step >= 0 && L.step < 8 ? T_STEPS[L.step][0] : (L.prep.length ? L.prep[L.prep.length - 1].text : 'getting ready'));
-  setK('k-ai', S.ai, S.ai ? `${durLbl(S.aiSecs)} thinking${S.aiFail ? ` · ${S.aiFail} retried` : ''}` : (L.mode === 'cloud' ? 'Groq vision' : 'none yet'));
-  setK('k-cv', `${S.covers}/4`, S.covers ? L.covers.map(c => c.v).join(' · ') : 'rendered at stage 8');
-  const pct = L.status === 'done' ? 100 : Math.min(97, Math.max(L.step >= 0 ? (L.step / 8) * 100 + (L.step === 7 ? S.covers * 3 : 4) : (L.prep.length * 2), 2));
-  R('prog').style.width = pct + '%'; R('prog-t').textContent = Math.round(pct) + '%';
-  // banner
-  const b = R('banner');
-  let bh = '';
-  if (L.status === 'done'){
-    const r = L.result || {};
-    const ac = Object.fromEntries(ANGLES.map(a => [a.label, a.c]));
-    const made = L.covers.filter(c => c.headline && c.headline !== 'demo preview').map(c => `<div style="--c:${ac[c.v] || 'var(--neon)'}"><i>${esc(c.v)}</i><span>“${esc(c.headline)}”${c.readable === false ? ' · ⚠ small text' : ''}${c.crop === false ? ' · ⚠ may be cut in grid' : ''}</span></div>`).join('');
-    bh = `<div class="lv-b ok">${ICON_OK}<div><b>Made ${L.covers.length || 4} reel covers · ${fmt(S.elapsed)} · ${S.ai} AI call${S.ai === 1 ? '' : 's'}</b><small>${r.demo ? 'Demo previews — switch to Cloud or Local for real covers' : r.local ? 'Saved: ' + esc(r.saved_to || '') : 'Saved in Drive → Output → ' + esc(r.folder || 'newest folder')}</small>${made ? `<div class="lv-sum">${made}</div>` : ''}</div>
-      ${r.local ? '<button class="small-btn" type="button" data-live-reveal>Open folder</button>' : r.folder_link ? `<a class="small-btn" href="${esc(r.folder_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}</div>`;
-  } else if (L.status === 'error'){
-    bh = `<div class="lv-b bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Run didn't finish</b><small>${esc(L.error || '')}</small></div>${/Settings/.test(L.error || '') ? '<button class="small-btn" type="button" data-open-settings>Open Settings</button>' : ''}</div>`;
-  } else if (L.status === 'cancelled'){
-    bh = `<div class="lv-b warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg><div><b>Stopped</b><small>${L.step >= 0 && L.step < 8 ? 'At stage ' + (L.step + 1) + ' · ' + T_STEPS[L.step][0] : 'Before the agent started'} · after ${fmt(S.elapsed)}. Nothing more will run.</small></div></div>`;
-  }
-  if (b.dataset.h !== bh){ b.dataset.h = bh; b.innerHTML = bh; }
-  // steps
-  const now = L.ended || Date.now();
-  lv.querySelectorAll('.lv-st').forEach(row => {
-    const i = +row.dataset.i;
-    let cls = '';
-    if (i === -1) cls = L.step >= 0 || L.status === 'done' ? 'done' : active ? 'run' : (L.status === 'error' || L.status === 'cancelled') ? 'fail' : '';
-    else if (L.status === 'done' || i < L.step) cls = 'done';
-    else if (i === L.step) cls = active ? 'run' : L.status === 'cancelled' || L.status === 'error' ? 'fail' : 'done';
-    row.className = 'lv-st' + (i === -1 ? ' prep ' : ' ') + cls;
-    const t0 = i === -1 ? L.started : L.stepT[i];
-    const t1 = i === -1 ? (L.stepT[0] || (cls === 'run' ? null : L.ended)) : (L.stepT[i + 1] || (cls === 'run' ? null : (cls ? L.ended : null)));
-    row.querySelector('time').textContent = t0 && cls ? `${clockLbl(t0)} · ${durLbl(((t1 || now) - t0) / 1000)}${cls === 'run' ? '…' : ''}` : '';
-    const evs = i === -1 ? L.prep.map(p => ({t: p.t, text: p.text, k: 'info'})).concat(L.events.filter(e => e.s < 0)) : L.events.filter(e => e.s === i);
-    const box = row.querySelector('.lv-evs');
-    if (box.childElementCount !== evs.length){
-      if (box.childElementCount > evs.length) box.innerHTML = '';
-      box.insertAdjacentHTML('beforeend', evs.slice(box.childElementCount).map(evHTML).join(''));
-    }
-    box.querySelectorAll('.lv-ev.now').forEach(x => x.classList.remove('now'));
-    if (cls === 'run' && box.lastElementChild) box.lastElementChild.classList.add('now');
-  });
-  requestAnimationFrame(() => {
-    const rows = [...lv.querySelectorAll('.lv-st')], last = rows.filter(x => /done|run|fail/.test(x.className)).pop();
-    R('fill').style.height = last ? (last.offsetTop + 16) + 'px' : '0';
-    if (active && last && root.closest('.page.active') && lv.dataset.follow !== '0'){
-      const tr = R('track'); if (tr.scrollHeight > tr.clientHeight) tr.scrollTop = Math.max(0, last.offsetTop + last.offsetHeight - tr.clientHeight + 10);
-    }
-  });
-  // covers
-  lv.querySelectorAll('.lv-cov').forEach(slot => {
-    const c = L.covers.find(x => x.v === slot.dataset.v), img = slot.querySelector('.lv-cov-img'), m = slot.querySelector('.lv-cov-m');
-    slot.classList.toggle('wait', !c && active && L.step >= 6);
-    if (!c){ if (!active && !slot.classList.contains('empty')) { slot.classList.add('empty'); m.querySelector('small').textContent = L.status === 'done' ? '—' : 'not made'; } return; }
-    const sig = (c.url || c.demo) + '|' + (c.link || '') + '|' + c.headline;
-    if (slot.dataset.sig === sig) return;
-    slot.dataset.sig = sig; slot.classList.remove('empty', 'wait'); slot.classList.add('got');
-    if (img.dataset.src !== String(c.url || c.demo)){
-      img.dataset.src = String(c.url || c.demo);
-      img.innerHTML = c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url)}" alt="${esc(c.v)} cover" loading="lazy">`;
-    }
-    const notes = [c.readable === false ? '⚠ small text' : '', c.crop === false ? '⚠ may be cut in grid' : ''].filter(Boolean).join(' · ');
-    const link = c.link ? `<a class="icon-btn" title="Open in Drive" aria-label="Open in Drive" href="${esc(c.link)}" target="_blank" rel="noopener">${ICON_EXT}</a>`
-               : c.url && L.mode === 'local' ? `<a class="icon-btn" title="Open full size" aria-label="Open full size" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON_DL}</a>` : '';
-    m.innerHTML = `<div><b>${esc(c.v)}</b><small>${esc(c.headline || '')}${notes ? ' · ' + notes : (c.readable ? ' · ✓ readable' : '')}</small></div>${link}`;
-  });
-  // raw log
-  const raw = R('raw');
-  if (raw.childElementCount !== L.events.length + L.prep.length){
-    raw.innerHTML = L.prep.map(p => `<div><span class="cy">↳</span> ${esc(p.text)}</div>`).join('') + L.events.map(e => `<div>${prettyLine(e.text)}</div>`).join('');
-  }
-}
 function syncChip(){
   const chip = $('#liveChip');
   if (!chip) return;
@@ -3089,7 +2976,7 @@ function cardHTML(r){
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
       <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
-      <span class="jr-st">${JST[r.status] || r.status}</span>${live && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}<span class="jl-chev">›</span></button>
+      <span class="jr-st">${JST[r.status] || r.status}</span>${live && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}${live ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
 function renderJournal(){
@@ -3125,13 +3012,49 @@ document.addEventListener('click', e => {
   if (row){ const k = row.dataset.key; jOpen.has(k) ? jOpen.delete(k) : jOpen.add(k); row.classList.toggle('open'); }
 });
 document.addEventListener('click', e => { const c = e.target.closest('.chips[data-chips="jFilter"] .ch'); if (c) setTimeout(renderJournal); });
-$('#jClear').onclick = () => {
-  const b = $('#jClear');
-  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear log'; }, 3000); return; }
-  journal = journal.filter(x => ['running', 'queued', 'starting'].includes(x.status)); jSave(); b.dataset.armed = ''; b.textContent = 'Clear log';
-  if (L && !isActive()){ L = null; store.set('fsa_live', null); }
+const jFilt = () => (document.querySelector('.chips[data-chips="jFilter"] .ch.on') || {}).dataset?.v || 'all';
+function dropThumbLive(){ if (L && !isActive()){ L = null; store.set('fsa_live', null); } }
+function clearRuns(what){
+  const keep = x => ACTIVE_ST.includes(x.status), f = jFilt(), weekAgo = Date.now() - 7 * 864e5;
+  const hit = x => what === 'all' ? true : what === 'old' ? x.started < weekAgo && (f === 'all' || x.tool === f) : (f === 'all' || x.tool === f);
+  const before = journal.length;
+  journal = journal.filter(x => keep(x) || !hit(x)); jSave();
+  const tr = thumbRecord(); if (tr && hit(tr)) dropThumbLive();
+  if (what === 'all' || (what === 'shown' && f === 'all')){ runHistory = []; store.set('fsa_history', runHistory); renderFeed(); renderBars(); }
+  if (what === 'all'){ ['broll', 'script'].forEach(clearOut); }
   renderJournal(); syncAll();
+  return before - journal.length;
+}
+$('#jClear').onclick = () => {
+  const b = $('#jClear'), what = $('#jClearWhat').value;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear'; }, 3000); return; }
+  b.dataset.armed = ''; b.textContent = 'Clear';
+  clearRuns(what);
+  toast(what === 'all' ? 'Cleared every log and result.' : what === 'old' ? 'Cleared runs older than 7 days.' : 'Cleared.', 'ok');
 };
+function syncClearLabel(){ const f = jFilt(), o = $('#jClearWhat') && $('#jClearWhat').options[0]; if (o) o.textContent = f === 'all' ? 'All runs in the list' : `${TOOLN[f]} runs only`; }
+document.addEventListener('click', e => { if (e.target.closest('.chips[data-chips="jFilter"] .ch')) setTimeout(syncClearLabel); });
+syncClearLabel();
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-jdel]'); if (!d) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = d.dataset.jdel, tr = thumbRecord();
+  journal = journal.filter(x => x.id !== id); jSave();
+  if (tr && tr.id === id) dropThumbLive();
+  renderJournal(); syncAll();
+}, true);
+/* results on each tool page: kept after refresh, clearable */
+const OUT_EMPTY = {};
+function clearOut(tool){
+  if (tool === 'thumb'){ if (isActive()) { toast('A cover run is still going — cancel it first.', 'err'); return; } dropThumbLive(); syncAll(); return; }
+  if (tool === 'broll'){ store.set('fsa_out_broll', null); lastShots = []; $('#bOut').innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE'; }
+  if (tool === 'script'){ store.set('fsa_out_script', null); lastScript = ''; const o = $('#sOut'); o.classList.remove('script-doc'); o.innerHTML = OUT_EMPTY.script; ['#sWords', '#sSecs'].forEach(k => { if ($(k)) $(k).textContent = '0'; }); if ($('#sTime')) $('#sTime').textContent = '0:00'; }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-clear-out]'); if (!c) return;
+  if (c.dataset.armed !== '1'){ c.dataset.armed = '1'; c.textContent = 'Tap again'; setTimeout(() => { c.dataset.armed = ''; c.textContent = 'Clear'; }, 3000); return; }
+  c.dataset.armed = ''; c.textContent = 'Clear'; clearOut(c.dataset.clearOut);
+});
 
 /* =========================================================
    THUMBNAILS RESULTS — only the covers that were made (no logs here)
@@ -3163,6 +3086,7 @@ document.addEventListener('click', e => {
 });
 
 window.__jReady = true; renderJournal(); renderGallery();
+
 /* ===== Set up this computer: one paste in Terminal; the dashboard shows every step live and pairs itself ===== */
 const SETUP_URL = 'https://raw.githubusercontent.com/Sarthak-B/branding-team-workflow/main/local-runner/install.sh';
 let setupES = null, setupPoll = null;
@@ -3293,7 +3217,7 @@ $('#bGo').addEventListener('click', async () => {
         await demoSteps(jr, ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'], [['Split the script into lines'], ['Timed each line at ' + pace + ' words/sec'], ['Picked a shot type for every line'], ['Wrote an AI prompt and a stock search per shot']]);
         lastShots = buildShots(script, style, aspect, source, pace);
       }
-      renderBrollOut(lastShots);
+      renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots);
       const vids = lastShots.filter(x => x.clipUrl).map(x => ({kind: 'video', label: x.clip.name, name: x.clip.name, url: x.clipUrl}));
       jEnd(jr, 'done', vids);
       $('#bStatus').textContent = vids.length ? `${vids.length} CLIPS` : `${lastShots.length} SHOTS`;
@@ -3372,7 +3296,7 @@ $('#sGo').addEventListener('click', async () => {
         secs = draftScript(topic, format, len, lang, tone, cta);
       }
       lastScript = secs.map(([h, b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
-      renderScript(secs);
+      renderScript(secs); store.set('fsa_out_script', secs);
       const words = secs.map(x => x[1]).join(' ').split(/\s+/).length;
       countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.4); countUp($('#sSecs'), secs.length);
       jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: lastScript.slice(0, 300)}]);
@@ -3382,6 +3306,12 @@ $('#sGo').addEventListener('click', async () => {
   }catch(err){ out.innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
   busy(btn, false);
 });
+OUT_EMPTY.broll = $('#bOut').innerHTML; OUT_EMPTY.script = $('#sOut').innerHTML;
+(() => {
+  const b = store.get('fsa_out_broll', null), sc = store.get('fsa_out_script', null);
+  if (b && b.length){ lastShots = b; try{ renderBrollOut(b); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} }
+  if (sc && sc.length){ lastScript = sc.map(([h, x]) => `${h.toUpperCase()}\n${x}`).join('\n\n'); try{ renderScript(sc); const w = sc.map(x => x[1]).join(' ').split(/\s+/).length; $('#sWords').textContent = w; $('#sTime').textContent = fmt(w / 2.4); $('#sSecs').textContent = sc.length; }catch(_){} }
+})();
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
   if (!lastScript) { toast('Generate a script first.', 'err'); return; }
