@@ -1125,25 +1125,6 @@ body.light .bedit{background:#fff}
 
 .script-out.script-doc{background:none;border:0;padding:0;white-space:normal;min-height:0;box-shadow:none}
 
-.setup{border:1px solid var(--line-2);border-radius:var(--r);background:rgba(255,46,116,.05);padding:14px 16px;margin:4px 0 18px}
-.setup-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.setup-h b{display:block;font-size:14.5px}
-.setup-h small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
-.setup-steps{margin:14px 0 8px;padding-left:20px;font-size:13.5px;color:var(--muted);line-height:1.7}
-.setup-steps b{color:var(--text)}
-kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;color:var(--text)}
-.setup-cmd{display:flex;gap:8px;align-items:stretch}
-.setup-cmd code{flex:1;min-width:0;font-family:var(--code);font-size:11.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line-2);color:var(--text);word-break:break-all;user-select:all}
-.setup-log{margin-top:12px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
-.setup-log:empty{display:none}
-.setup-log .jl-row{padding:10px 14px;min-height:0}
-.setup-log .jl-t{font-size:13px}
-.setup-log .jl.k-ok .jl-t{color:var(--text)}
-.setup-log .jl.k-warn .jl-t{color:var(--acid)}
-.setup-log .jl.k-err .jl-t{color:var(--red)}
-.setup-log .jl.k-run .jl-t{color:var(--text)}
-.setup-log .jl.k-run .jl-t::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--neon);animation:lvPulse 1.2s infinite;vertical-align:middle}
-@media (max-width:520px){.setup-h{flex-direction:column;align-items:flex-start}.setup-cmd{flex-direction:column}}
 
 .jl-img .thumb{inset:0 auto auto 0!important;width:400%!important;height:400%!important;transform:scale(.25);transform-origin:0 0}
 .jl.sum .jl-row{flex-wrap:wrap}
@@ -1165,6 +1146,66 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
 .jl-row{min-width:0}.jl-t{overflow-wrap:anywhere}
 .jr-tt b,.jr-tt small{max-width:100%}
 @media (max-width:640px){.j-bar .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.j-clear{width:100%}.j-clear select{flex:1;max-width:none}.j-panel{padding-left:12px;padding-right:12px}}
+
+/* ===== Set up this computer card ===== */
+.setup{position:relative;border:1px solid rgba(255,46,116,.35);border-radius:calc(var(--r) + 2px);padding:18px 18px 16px;margin:6px 0 22px;overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(255,46,116,.16),transparent 55%),var(--glass);box-shadow:0 20px 50px -30px rgba(255,46,116,.6)}
+.setup[data-state=ok]{border-color:rgba(63,224,143,.4);background:radial-gradient(120% 140% at 100% 0%,rgba(63,224,143,.12),transparent 55%),var(--glass);box-shadow:none}
+.setup-top{display:flex;align-items:flex-start;gap:12px}
+.setup-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--neon);background:rgba(255,46,116,.12);border:1px solid rgba(255,46,116,.3)}
+.setup[data-state=ok] .setup-ico{color:var(--ok);background:rgba(63,224,143,.1);border-color:rgba(63,224,143,.3)}
+.setup-ico svg{width:20px;height:20px}
+.setup-tt{flex:1;min-width:0}
+.setup-tt b{display:block;font-size:15px;font-weight:700;color:var(--text)}
+.setup-tt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.setup-pill{flex:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;padding:5px 10px;border-radius:999px;color:var(--muted);border:1px solid var(--line-2);background:var(--field)}
+.setup[data-state=run] .setup-pill{color:var(--neon);border-color:rgba(255,46,116,.4)}
+.setup[data-state=ok] .setup-pill{color:var(--ok);border-color:rgba(63,224,143,.4)}
+.setup[data-state=off] .setup-pill{color:var(--acid);border-color:rgba(255,193,69,.4)}
+.setup-track{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 14px;padding:0;counter-reset:none}
+.setup-track li{position:relative;display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;color:var(--dim)}
+.setup-track li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setup-track i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;border:1px solid var(--line-2);background:var(--field);color:var(--muted);transition:all .3s}
+.setup-track li.on{color:var(--text)}.setup-track li.on i{border-color:var(--neon);color:#fff;background:var(--neon);box-shadow:0 0 14px rgba(255,46,116,.6)}
+.setup-track li.done{color:var(--muted)}.setup-track li.done i{border-color:var(--ok);background:rgba(63,224,143,.15);color:var(--ok)}
+.setup-track li.done i{font-size:0}.setup-track li.done i::after{content:"✓";font-size:12px}
+.setup-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:12px 18px;border-radius:999px;border:0;cursor:pointer;
+  font:600 14px/1 var(--sans,inherit);color:#fff;background:linear-gradient(90deg,var(--neon),#ff5fa0);box-shadow:0 10px 28px -12px rgba(255,46,116,.9);transition:transform .2s,box-shadow .2s}
+.setup-btn:hover{transform:translateY(-1px);box-shadow:0 14px 32px -12px rgba(255,46,116,1)}
+.setup-btn svg{width:16px;height:16px}
+.setup[data-state=run] .setup-btn,.setup[data-state=ok] .setup-btn{background:var(--field);color:var(--text);border:1px solid var(--line-2);box-shadow:none}
+#setupBody{margin-top:16px;animation:rise .4s var(--ease) both}
+.setup-how{margin:0 0 10px;font-size:13px;line-height:1.75;color:var(--muted)}
+.setup-how b{color:var(--text)}
+kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--field)}
+.setup-cmd{position:relative;border-radius:12px;background:#05050b;border:1px solid var(--line-2);padding:12px 14px 44px}
+.setup-cmd code{display:block;font-family:var(--code);font-size:11.5px;line-height:1.6;color:#e9e9f5;word-break:break-all;user-select:all}
+.setup-cmd code::before{content:"$ ";color:var(--neon)}
+.setup-copy{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:#fff;font:600 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.setup-copy:hover{border-color:var(--neon)}
+.setup-copy svg{width:13px;height:13px}
+.setup-log-h{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.setup-log-h small{font-size:11px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim)}
+.setup-log{border:1px solid var(--line-2);border-radius:12px;overflow:auto;max-height:260px;background:rgba(0,0,0,.2)}
+.setup-log:empty{display:none}
+.setup-log .jl-row{padding:9px 14px;min-height:0}
+.setup-log .jl-t{font-size:13px}
+.setup-log .jl.k-ok .jl-t{color:var(--text)}
+.setup-log .jl.k-warn .jl-t{color:var(--acid)}
+.setup-log .jl.k-err .jl-t{color:var(--red)}
+.setup-log .jl.k-run .jl-t{color:var(--text)}
+.setup-log .jl.k-run .jl-t::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--neon);animation:lvPulse 1.2s infinite;vertical-align:middle}
+.setup-note{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--dim)}
+.setup-note code{font-family:var(--code);font-size:11px;color:var(--muted)}
+.setup-manual{margin:4px 0 14px;border:1px solid var(--line);border-radius:var(--r);padding:0 14px}
+.setup-manual > summary{cursor:pointer;list-style:none;padding:12px 0;font-size:13px;font-weight:600;color:var(--muted)}
+.setup-manual > summary::-webkit-details-marker{display:none}
+.setup-manual > summary::before{content:"›";display:inline-block;margin-right:8px;transition:transform .2s}
+.setup-manual[open] > summary::before{transform:rotate(90deg)}
+.setup-manual > summary em{font-style:normal;font-weight:400;color:var(--dim);margin-left:6px;font-size:12px}
+.setup-manual[open]{padding-bottom:12px}
+@media (max-width:520px){.setup{padding:16px 14px 14px}.setup-track li span{font-size:11px}.setup-pill{display:none}}
+@media (max-width:520px){.setup-track li span{font-size:0}.setup-track li span::after{content:attr(data-short);font-size:12px}}
 </style>
 </head>
 <body>
@@ -1539,13 +1580,24 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
   <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
     <h4>Local run · this computer</h4>
     <p>Runs on your Mac with <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b>, using the plans you're signed in with. Results appear right here and save on your computer.</p>
-    <div class="setup" id="setupBox">
-      <div class="setup-h"><div><b>Set up this computer</b><small id="setupSub">Downloads the project, installs everything and pairs it with this dashboard — one paste.</small></div>
-        <button class="small-btn" id="setupGo" type="button">Start setup</button></div>
+    <div class="setup" id="setupBox" data-state="new">
+      <div class="setup-top">
+        <div class="setup-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <div class="setup-tt"><b>Set up this computer</b><small id="setupSub">One paste in Terminal — downloads the project, installs everything and connects it here.</small></div>
+        <span class="setup-pill" id="setupPill">Not set up</span>
+      </div>
+      <ol class="setup-track" id="setupTrack">
+        <li data-s="1"><i>1</i><span data-short="Start">Start setup</span></li>
+        <li data-s="2"><i>2</i><span data-short="Paste">Paste in Terminal</span></li>
+        <li data-s="3"><i>3</i><span data-short="Done">Connected</span></li>
+      </ol>
+      <button class="setup-btn" id="setupGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg><span>Start setup</span></button>
       <div id="setupBody" hidden>
-        <ol class="setup-steps"><li>Open <b>Terminal</b> (press <kbd>⌘</kbd> <kbd>Space</kbd>, type <i>Terminal</i>, press Return).</li><li>Paste this and press Return:</li></ol>
-        <div class="setup-cmd"><code id="setupCmd"></code><button class="small-btn" id="setupCopy" type="button">Copy</button></div>
+        <p class="setup-how">Open <b>Terminal</b> — press <kbd>⌘</kbd> <kbd>Space</kbd>, type <i>Terminal</i>, press <kbd>Return</kbd> — then paste this and press <kbd>Return</kbd>:</p>
+        <div class="setup-cmd"><code id="setupCmd"></code><button class="setup-copy" id="setupCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div>
+        <div class="setup-log-h"><span>Setup progress</span><small id="setupState">waiting for Terminal</small></div>
         <div class="setup-log" id="setupLog"></div>
+        <p class="setup-note">Keep the Terminal window open while you work. Next time just double-click <code>start-mac.command</code> in the “FlexiFunnels Studio” folder in your home folder.</p>
       </div>
     </div>
     <div class="field"><label>AI</label>
@@ -1553,12 +1605,14 @@ kbd{font-family:var(--code);font-size:11.5px;border:1px solid var(--line-2);bord
     <div class="field"><label>Model</label><select id="cModel"></select></div>
     <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
       <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+    <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
     <div class="row2">
       <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
       <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="from the runner window"></div>
     </div>
     <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
     <div class="test-out" id="testOut"></div>
+    </details>
     <div class="field" style="margin-top:16px"><label>Google Drive access <em>only needed for Drive links · stays on this computer</em></label>
       <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea></div>
     <p style="font-size:12.5px;margin:-4px 0 10px">Paste the same Drive key you used for Cloud run setup. It's checked with Google, then saved only on your Mac (never uploaded). Prefer no key? Use a local folder path instead — e.g. a folder synced by Google Drive for desktop.</p>
@@ -1811,7 +1865,8 @@ const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · '
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null;
 const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
-function renderMode(){
+function renderMode(){ if (window.__setupHook) try{ renderSetup(); }catch(_){}
+
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
@@ -3100,34 +3155,56 @@ function setupLine(text){
   log.scrollTop = log.scrollHeight;
 }
 function stopSetup(){ if (setupES){ setupES.close(); setupES = null; } if (setupPoll){ clearInterval(setupPoll); setupPoll = null; } }
+let setupRunning = false;
+function renderSetup(){
+  const box = $('#setupBox'); if (!box) return;
+  const ok = !!cfg.runnerToken && localOnline === true, off = !!cfg.runnerToken && localOnline === false;
+  const st = setupRunning ? 'run' : ok ? 'ok' : off ? 'off' : 'new';
+  box.dataset.state = st;
+  $('#setupPill').textContent = {new: 'Not set up', run: 'Setting up…', ok: '● Connected', off: 'Runner off'}[st];
+  $('#setupSub').innerHTML = {
+    new: 'One paste in Terminal — downloads the project, installs everything and connects it here.',
+    run: 'Paste the command below in Terminal. This card updates by itself as each step finishes.',
+    ok: `This computer is ready${localOnline && aiName ? ' · ' + esc(aiName()) : ''}. Run setup again any time to update it.`,
+    off: 'Set up, but the runner isn’t running. Double-click <b>start-mac.command</b> in the “FlexiFunnels Studio” folder — or run setup again.'
+  }[st];
+  const stage = st === 'ok' ? 4 : st === 'run' ? (box.dataset.heard === '1' ? 3 : 2) : 1;
+  box.querySelectorAll('.setup-track li').forEach(li => { const n = +li.dataset.s; li.classList.toggle('done', n < stage); li.classList.toggle('on', n === stage); });
+  $('#setupGo').querySelector('span').textContent = st === 'run' ? 'Make a new command' : st === 'new' ? 'Start setup' : 'Run setup again';
+}
 $('#setupGo').addEventListener('click', () => {
   stopSetup();
   const tok = rnd(32, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789');
   const chan = 'ffs' + rnd(20, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const cmd = `curl -fsSL ${SETUP_URL} | bash -s -- ${tok} ${chan}`;
-  $('#setupCmd').textContent = cmd; $('#setupBody').hidden = false; $('#setupLog').innerHTML = '';
-  $('#setupGo').textContent = 'New command';
-  setupLine('Waiting for the command to start in Terminal…');
+  $('#setupCmd').textContent = `curl -fsSL ${SETUP_URL} | bash -s -- ${tok} ${chan}`;
+  $('#setupBody').hidden = false; $('#setupLog').innerHTML = ''; $('#setupState').textContent = 'waiting for Terminal';
+  setupRunning = true; $('#setupBox').dataset.heard = ''; renderSetup();
+  setTimeout(() => $('#setupBody').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'}), 60);
   const since = Math.floor(Date.now() / 1000) - 5;
   try{
     setupES = new EventSource(`https://ntfy.sh/${chan}/sse?since=${since}`);
-    setupES.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message) setupLine(m.message); }catch(_){} };
-  }catch(_){ setupLine('⚠ Live setup log unavailable — watch the Terminal window'); }
+    setupES.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message){
+      if ($('#setupBox').dataset.heard !== '1'){ $('#setupBox').dataset.heard = '1'; $('#setupState').textContent = 'installing…'; renderSetup(); }
+      setupLine(m.message); if (/^✗/.test(m.message)) $('#setupState').textContent = 'stopped — fix it and paste again';
+    } }catch(_){} };
+  }catch(_){ setupLine('⚠ Live progress unavailable — watch the Terminal window'); }
   setupPoll = setInterval(async () => {
     const h = await runnerHealth('http://127.0.0.1:8787', tok);
     if (h && h.paired){
-      stopSetup();
+      stopSetup(); setupRunning = false;
       cfg = Object.assign(cfg, {runnerUrl: 'http://127.0.0.1:8787', runnerToken: tok, mode: 'local'}); store.set('fsa_cfg', cfg);
       $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = tok;
-      setupLine('✓ Connected — Local run is on. Keep the Terminal window open while you work.');
-      $('#setupSub').textContent = 'This computer is set up and paired.';
-      toast('This computer is set up — Local run is on.', 'ok');
-      setSeg('runMode', 'local'); setSeg('setMode', 'local'); markBlocks('local'); pingLocal();
+      $('#setupLog').querySelectorAll('.jl.k-run').forEach(el => { el.classList.remove('k-run'); el.classList.add('k-ok'); });
+      setupLine('✓ Connected — Local run is on');
+      $('#setupState').textContent = 'done';
+      localOnline = true; toast('This computer is set up — Local run is on.', 'ok');
+      setSeg('runMode', 'local'); setSeg('setMode', 'local'); markBlocks('local'); pingLocal(); renderSetup();
     }
   }, 3000);
-  setTimeout(() => { if (setupPoll){ stopSetup(); setupLine('⚠ Stopped waiting after 30 minutes — press New command to try again'); } }, 30 * 60 * 1000);
+  setTimeout(() => { if (setupPoll){ stopSetup(); setupRunning = false; renderSetup(); setupLine('⚠ Stopped waiting after 30 minutes — run setup again'); } }, 30 * 60 * 1000);
 });
-$('#setupCopy').addEventListener('click', () => copyText($('#setupCmd').textContent));
+renderSetup(); window.__setupHook = true;
+$('#setupCopy').addEventListener('click', () => { copyText($('#setupCmd').textContent); const sp = $('#setupCopy span'); sp.textContent = 'Copied ✓'; setTimeout(() => sp.textContent = 'Copy', 2000); });
 
 
 /* =========================================================
