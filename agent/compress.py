@@ -7,7 +7,12 @@ Nothing is encoded on the user's computer. The dashboard starts the `compress.ym
   progress_channel  private ntfy.sh topic for live progress
 
 Per file: Drive download → ffprobe → bitrate plan → FFmpeg (two-pass for target size) → resumable upload to Drive
-→ temp files deleted. A batch is split into one parallel cloud job per video (`--list` + `--index`).
+→ temp files deleted.
+
+Speed: long videos are cut into parts (~25 min each, up to 12) that encode at the same time on separate cloud
+machines, then `--merge` joins them (stream copy, no re-encode) with the audio track, which part 0 encodes once
+for the whole video. Parts travel through a temporary Drive folder (private), deleted after the join.
+Jobs: `--list` plans units "video.part.parts" → `--unit` per machine → `--merge`.
 
 File names and links only go to the private progress channel, never to the public GitHub log.
 
@@ -169,18 +174,21 @@ def plan(info: dict, s: dict) -> dict:
     return p
 
 
-def ffmpeg_cmds(src: Path, dst: Path, info: dict, p: dict, passlog: Path) -> list[list[str]]:
+def ffmpeg_cmds(src: Path, dst: Path, info: dict, p: dict, passlog: Path, seg: dict | None = None) -> list[list[str]]:
+    """seg = {"start": seconds, "frames": n} encodes only that part, video only, constant frame rate (for joining)."""
     vf = []
     if p["height"] != info["height"] or p["width"] != info["width"]:
         vf.append(f"scale={p['width']}:{p['height']}:flags=lanczos")
-    if abs(p["fps"] - info["fps"]) > 0.01:
+    if seg or abs(p["fps"] - info["fps"]) > 0.01:
         vf.append(f"fps={p['fps']:g}")
     vf.append("format=yuv420p")
-    base = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?",
-            "-vf", ",".join(vf), "-map_metadata", "0", "-progress", "pipe:1", "-nostats", "-loglevel", "error"]
+    pre = ["-ss", f"{seg['start']:.3f}"] if seg else []
+    base = ["ffmpeg", "-hide_banner", "-nostdin", "-y", *pre, "-i", str(src), "-map", "0:v:0", *([] if seg else ["-map", "0:a:0?"]),
+            "-vf", ",".join(vf), "-map_metadata", "0", "-progress", "pipe:1", "-nostats", "-loglevel", "error",
+            *(["-frames:v", str(seg["frames"])] if seg else [])]
     codec, enc = p["codec"], ENC[p["codec"]]
     gop = max(24, int(round(p["fps"] * 10)))
-    audio = ["-c:a", "aac", "-b:a", f"{p['audio_kbps']}k", "-ac", "2"] if p["audio_kbps"] else ["-an"]
+    audio = ["-c:a", "aac", "-b:a", f"{p['audio_kbps']}k", "-ac", "2"] if p["audio_kbps"] and not seg else ["-an"]
     tail = ["-movflags", "+faststart"]
     if codec == "h265":
         tail += ["-tag:v", "hvc1"]  # plays on Apple devices
@@ -293,7 +301,7 @@ def list_sources(drive, source: str) -> list[dict]:
     for link in links:
         fid = drive_id(link)
         try:
-            meta = drive.svc.files().get(fileId=fid, fields="id, name, mimeType, size, parents", supportsAllDrives=True).execute()
+            meta = drive.svc.files().get(fileId=fid, fields="id, name, mimeType, size, parents, videoMediaMetadata", supportsAllDrives=True).execute()
         except HttpError as e:
             raise CompressError("The cloud can't open one of the Drive links. Share it with the Google account that's "
                                 "connected to the cloud (the Drive key), or check the link.") from e
@@ -301,6 +309,11 @@ def list_sources(drive, source: str) -> list[dict]:
             items = [i for i in drive._list(fid) if i["mimeType"] != FOLDER_MIME]
             vids = [dict(i, parents=[fid], from_folder=True) for i in items
                     if Path(i["name"]).suffix.lower() in VIDEO_EXT or i["mimeType"].startswith("video/")]
+            for v in vids:
+                try:
+                    v["videoMediaMetadata"] = drive.svc.files().get(fileId=v["id"], fields="videoMediaMetadata", supportsAllDrives=True).execute().get("videoMediaMetadata")
+                except Exception:
+                    pass
             for v in sorted(vids, key=lambda x: x["name"].lower()):
                 if v["id"] not in seen:
                     seen.add(v["id"]); out.append(v)
@@ -314,6 +327,30 @@ def list_sources(drive, source: str) -> list[dict]:
     if len(out) > 100:
         raise CompressError("That's more than 100 videos — split it into smaller folders.")
     return out
+
+
+PART_SECS = 25 * 60   # aim for ~25-minute parts
+MAX_PARTS = 12
+
+
+def parts_for(f: dict) -> int:
+    """How many machines one video gets. Short videos stay on one machine (joining has a small fixed cost)."""
+    dur = float((f.get("videoMediaMetadata") or {}).get("durationMillis") or 0) / 1000
+    if dur:
+        return 1 if dur < 30 * 60 else max(2, min(MAX_PARTS, math.ceil(dur / PART_SECS)))
+    size = int(f.get("size") or 0)  # Drive hasn't read the length yet: guess from size (~1.2 GB per part)
+    return 1 if size < 1.5 * 1024 ** 3 else max(2, min(MAX_PARTS, math.ceil(size / (1.2 * 1024 ** 3))))
+
+
+def parts_folder(drive, f: dict, out_link: str, key: str) -> str:
+    return drive.ensure_folder(output_folder(drive, f, out_link), f".flexi-parts-{key}-{f['id'][:8]}")
+
+
+def find_in(drive, folder: str, name: str):
+    for x in drive._list(folder):
+        if x["name"] == name:
+            return x
+    return None
 
 
 def download(drive, f: dict, dest: Path, on_frac):
@@ -443,6 +480,205 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
                 x.unlink(missing_ok=True)
 
 
+# ---------------------------------------------------------------- long videos: parts on many machines
+
+class DriveParts:
+    """Temporary, private Drive folder that carries encoded parts from the part machines to the join machine."""
+    def __init__(self, drive, folder):
+        self.drive, self.folder = drive, folder
+
+    def put(self, path: Path, name: str, on_frac=lambda fr: None):
+        old = find_in(self.drive, self.folder, name)
+        if old:  # a re-run replaces its own part
+            self.drive.svc.files().delete(fileId=old["id"], supportsAllDrives=True).execute()
+        upload(self.drive, self.folder, path, name, on_frac)
+
+    def names(self) -> dict:
+        return {x["name"]: x for x in self.drive._list(self.folder)}
+
+    def get(self, name: str, dest: Path, on_frac=lambda fr: None):
+        x = self.names().get(name)
+        if not x:
+            raise CompressError(f"A part is missing ({name}) — one of the cloud machines didn't finish.")
+        download(self.drive, x, dest, on_frac)
+
+    def cleanup(self):
+        try:
+            self.drive.svc.files().delete(fileId=self.folder, supportsAllDrives=True).execute()
+        except Exception:
+            pass
+
+
+class LocalParts:
+    """Same as DriveParts but a local folder — for testing without Drive."""
+    def __init__(self, folder: Path):
+        self.dir = folder
+        folder.mkdir(parents=True, exist_ok=True)
+
+    def put(self, path: Path, name: str, on_frac=lambda fr: None):
+        shutil.copy(path, self.dir / name)
+
+    def names(self) -> dict:
+        return {x.name: {"name": x.name} for x in self.dir.iterdir()}
+
+    def get(self, name: str, dest: Path, on_frac=lambda fr: None):
+        if not (self.dir / name).exists():
+            raise CompressError(f"A part is missing ({name}).")
+        shutil.copy(self.dir / name, dest)
+
+    def cleanup(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def part_bounds(info: dict, p: dict, part: int, n: int) -> dict:
+    total = max(1, int(round(info["duration"] * p["fps"])))
+    a, b = total * part // n, total * (part + 1) // n
+    return {"start": a / p["fps"], "frames": b - a, "total": total}
+
+
+def compress_part(i: int, part: int, n: int, f: dict, settings: dict, relay: Relay, parts, drive=None) -> dict:
+    """Encode part `part` of `n` of one video (video only); part 0 also encodes the whole audio track once."""
+    t0 = time.time()
+    work = work_dir() / f"job{i}p{part}"
+    work.mkdir(parents=True, exist_ok=True)
+    src = Path(f["local"]) if f.get("local") else work / ("src" + (Path(f["name"]).suffix.lower() or ".mp4"))
+    dst = work / f"part-{part:03d}.mp4"
+
+    def prog(phase, pct, **kw):
+        relay.event({"t": "cmp", "k": "prog", "i": i, "p": part, "n": n, "phase": phase, "pct": round(pct, 1), **kw})
+
+    try:
+        if not f.get("local"):
+            size = int(f.get("size") or 0)
+            free = shutil.disk_usage(work).free
+            if size and free < size * 1.3 + 2 * 1024 ** 3:
+                raise CompressError(f"This video ({fmt_size(size)}) is too big for the cloud machine's free disk ({fmt_size(free)}).")
+            prog("download", 0)
+            download(drive, f, src, lambda fr: prog("download", fr * 10))
+        info = probe(src)
+        p = plan(info, settings)
+        if part == 0:
+            relay.event({"t": "cmp", "k": "probe", "i": i, "info": info, "plan": {k: v for k, v in p.items() if k != "notes"}, "notes": p["notes"], "parts": n})
+            relay.log(f"[{i + 1}] {fmt_dur(info['duration'])} · {info['width']}×{info['height']} · {info['fps']:g} fps · {fmt_size(info['size'])} — split into {n} parts on {n} machines")
+            for note in p["notes"]:
+                relay.log(f"[{i + 1}] {note}")
+        if p.get("skip"):
+            if part == 0:
+                relay.event({"t": "cmp", "k": "file_done", "i": i, "skipped": True, "orig": info["size"], "out": info["size"], "note": p["notes"][0]})
+            return {"i": i, "p": part, "skipped": True}
+        seg = part_bounds(info, p, part, n)
+        cmds = ffmpeg_cmds(src, dst, info, p, work / "passlog", seg)
+        seg_dur = seg["frames"] / p["fps"]
+        enc_t0 = time.time()
+
+        def on_p(pi, k, done, fps, speed):
+            el = time.time() - enc_t0
+            eta = el / done * (1 - done) if done > 0.01 else None
+            prog("encode" if k == 1 else f"pass{pi + 1}", 10 + done * 75, fps=round(fps, 1), speed=round(speed, 2), eta=round(eta) if eta else None)
+
+        prog("pass1" if len(cmds) == 2 else "encode", 10)
+        run_ffmpeg(cmds, seg_dur, on_p)
+        prog("upload", 86)
+        parts.put(dst, dst.name, lambda fr: prog("upload", 86 + fr * 6))
+        if part == 0:
+            meta = {"info": info, "plan": {k: v for k, v in p.items() if k != "notes"}, "n": n, "name": f["name"]}
+            if p["audio_kbps"]:
+                prog("audio", 93)
+                aud = work / "audio.m4a"
+                r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(src), "-map", "0:a:0", "-vn",
+                                    "-c:a", "aac", "-b:a", f"{p['audio_kbps']}k", "-ac", "2", str(aud)], capture_output=True, text=True)
+                if r.returncode != 0:
+                    raise CompressError("Couldn't encode the audio: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+                parts.put(aud, "audio.m4a")
+                meta["audio"] = True
+            mp = work / "meta.json"
+            mp.write_text(json.dumps(meta))
+            parts.put(mp, "meta.json")
+        prog("waiting", 100)
+        relay.event({"t": "cmp", "k": "part_done", "i": i, "p": part, "n": n, "bytes": dst.stat().st_size, "secs": round(time.time() - t0)})
+        relay.log(f"[{i + 1}] part {part + 1} of {n} done in {fmt_dur(time.time() - t0)}")
+        return {"i": i, "p": part}
+    except Exception as e:
+        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
+        relay.event({"t": "cmp", "k": "file_err", "i": i, "msg": f"Part {part + 1} of {n}: {msg}"[:300]})
+        relay.log(f"[{i + 1}] ✗ part {part + 1}: {msg[:200]}")
+        raise
+    finally:
+        shutil.rmtree(work, ignore_errors=True)  # never holds the user's own file (local tests read it in place)
+
+
+def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link: str = "", local_out: Path | None = None) -> dict:
+    """Join the encoded parts with the audio — stream copy, so it takes a minute or two, not an encode."""
+    t0 = time.time()
+    work = work_dir() / f"join{i}"
+    work.mkdir(parents=True, exist_ok=True)
+
+    def prog(phase, pct):
+        relay.event({"t": "cmp", "k": "prog", "i": i, "phase": phase, "pct": round(pct, 1), "joined": True})
+
+    try:
+        have = parts.names()
+        if "meta.json" not in have:
+            raise CompressError("Part 1 didn't finish, so the video can't be put together.")
+        parts.get("meta.json", work / "meta.json")
+        meta = json.loads((work / "meta.json").read_text())
+        info, p = meta["info"], meta["plan"]
+        missing = [k + 1 for k in range(n) if f"part-{k:03d}.mp4" not in have]
+        if missing:
+            raise CompressError(f"Part{'s' if len(missing) > 1 else ''} {', '.join(map(str, missing))} of {n} didn't finish.")
+        prog("merge", 92)
+        files = []
+        for k in range(n):
+            dest = work / f"part-{k:03d}.mp4"
+            parts.get(dest.name, dest)
+            files.append(dest)
+        lst = work / "list.txt"
+        lst.write_text("".join(f"file '{x.as_posix()}'\n" for x in files))
+        out = work / "out.mp4"
+        cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst)]
+        if meta.get("audio"):
+            parts.get("audio.m4a", work / "audio.m4a")
+            cmd += ["-i", str(work / "audio.m4a"), "-map", "0:v:0", "-map", "1:a:0"]
+        else:
+            cmd += ["-map", "0:v:0"]
+        cmd += ["-c", "copy", "-map_metadata", "-1", "-movflags", "+faststart"]
+        if p["codec"] == "h265":
+            cmd += ["-tag:v", "hvc1"]
+        r = subprocess.run(cmd + [str(out)], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise CompressError("Joining the parts failed: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+        out_size = out.stat().st_size
+        saved = 100 - out_size * 100 / info["size"] if info["size"] else 0
+        relay.log(f"[{i + 1}] joined {n} parts: {fmt_size(info['size'])} → {fmt_size(out_size)} ({saved:.0f}% smaller)")
+        out_name = f"{Path(meta.get('name') or f['name']).stem} (compressed).mp4"
+        link = dl = folder = None
+        if local_out:
+            local_out.mkdir(parents=True, exist_ok=True)
+            final = local_out / out_name
+            shutil.move(str(out), final)
+            link = str(final)
+        else:
+            prog("upload", 94)
+            folder = output_folder(drive, f, out_link)
+            res = upload(drive, folder, out, out_name, lambda fr: prog("upload", 94 + fr * 6))
+            link = res.get("webViewLink")
+            dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
+            relay.log(f"[{i + 1}] uploaded to Drive")
+        parts.cleanup()
+        result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
+                  "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if folder else None,
+                  "name": out_name, "target": p.get("target_bytes"), "parts": n}
+        relay.event({"t": "cmp", "k": "file_done", **result})
+        return result
+    except Exception as e:
+        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
+        relay.event({"t": "cmp", "k": "file_err", "i": i, "msg": msg[:300]})
+        relay.log(f"[{i + 1}] ✗ {msg[:200]}")
+        raise
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- entry points
 
 def _event_inputs() -> dict:
@@ -453,10 +689,12 @@ def _event_inputs() -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from-event", action="store_true", help="read inputs from the GitHub workflow_dispatch event")
-    ap.add_argument("--list", action="store_true", help="list the videos and write the job matrix to $GITHUB_OUTPUT")
-    ap.add_argument("--index", type=int, default=-1, help="compress only video number N (parallel job)")
-    ap.add_argument("--finish", action="store_true", help="tell the dashboard the whole batch has ended")
+    ap.add_argument("--list", action="store_true", help="plan the work units and write the job matrix to $GITHUB_OUTPUT")
+    ap.add_argument("--unit", default="", help='one work unit "video.part.parts" (parallel job)')
+    ap.add_argument("--merge", action="store_true", help="join the parts of every split video")
+    ap.add_argument("--index", type=int, default=-1, help="compress only video number N on one machine")
     ap.add_argument("--file", help="local test: compress this file")
+    ap.add_argument("--parts", type=int, default=1, help="local test: split into this many parts")
     ap.add_argument("--out-dir", default="/tmp/compressed")
     ap.add_argument("--settings", default="")
     a = ap.parse_args()
@@ -464,34 +702,69 @@ def main():
     inp = _event_inputs() if a.from_event else {}
     relay = Relay(inp.get("progress_channel"))
     settings = norm_settings(inp.get("settings") or a.settings)
+    key = re.sub(r"[^A-Za-z0-9]", "", inp.get("job_key") or "batch")[:24] or "batch"
+    out_link = inp.get("output", "")
     code = 0
     try:
         if a.file:
-            f = {"name": Path(a.file).name, "local": a.file, "size": Path(a.file).stat().st_size}
-            print(json.dumps(compress_one(0, f, settings, relay, local_out=Path(a.out_dir)), indent=1))
+            f = {"id": "local", "name": Path(a.file).name, "local": a.file, "size": Path(a.file).stat().st_size}
+            if a.parts <= 1:
+                print(json.dumps(compress_one(0, f, settings, relay, local_out=Path(a.out_dir)), indent=1))
+            else:
+                store = LocalParts(work_dir() / "localparts")
+                for k in range(a.parts):
+                    compress_part(0, k, a.parts, f, settings, relay, store)
+                print(json.dumps(merge_one(0, f, a.parts, relay, store, local_out=Path(a.out_dir)), indent=1))
             return
         drive = _drive()
         files = list_sources(drive, inp.get("source", ""))
+        plan_n = [parts_for(f) for f in files]
         if a.list:
-            relay.event({"t": "cmp", "k": "files", "files": [{"i": i, "name": f["name"], "size": int(f.get("size") or 0)} for i, f in enumerate(files)]})
-            relay.log(f"Found {len(files)} video{'s' if len(files) != 1 else ''} — compressing {'in parallel' if len(files) > 1 else 'now'}")
+            for f, n in zip(files, plan_n):
+                if n > 1:
+                    parts_folder(drive, f, out_link, key)  # made once here so the part machines never race to create it
+            relay.event({"t": "cmp", "k": "files", "files": [{"i": i, "name": f["name"], "size": int(f.get("size") or 0), "parts": n}
+                                                             for i, (f, n) in enumerate(zip(files, plan_n))]})
+            machines = sum(plan_n)
+            relay.log(f"Found {len(files)} video{'s' if len(files) != 1 else ''} — compressing on {machines} cloud machine{'s' if machines != 1 else ''} at once")
             out = os.environ.get("GITHUB_OUTPUT")
             if out:
+                units = [f"{i}.{k}.{n}" for i, n in enumerate(plan_n) for k in range(n)]
                 with open(out, "a") as fh:
-                    fh.write(f"matrix={json.dumps(list(range(len(files))))}\ncount={len(files)}\n")
+                    fh.write(f"matrix={json.dumps(units)}\ncount={len(files)}\nmerge={'true' if max(plan_n) > 1 else 'false'}\n")
             return
-        if a.finish:
+        if a.unit:
+            i, k, n = (int(x) for x in a.unit.split("."))
+            if i >= len(files):
+                return
+            if n <= 1:
+                compress_one(i, files[i], settings, relay, out_link, drive)
+            else:
+                compress_part(i, k, n, files[i], settings, relay, DriveParts(drive, parts_folder(drive, files[i], out_link, key)), drive)
+            return
+        if a.merge:
+            failed = 0
+            for i, (f, n) in enumerate(zip(files, plan_n)):
+                if n <= 1:
+                    continue
+                try:
+                    merge_one(i, f, n, relay, DriveParts(drive, parts_folder(drive, f, out_link, key)), drive, out_link)
+                except Exception:
+                    failed += 1
             relay.done(count=len(files))
+            if failed:
+                print(f"::error::{failed} video(s) couldn't be put together — see the dashboard for details")
+                relay.close()
+                raise SystemExit(1)
             return
         idx = [a.index] if a.index >= 0 else list(range(len(files)))
         for i in idx:
-            if i >= len(files):
-                continue
-            compress_one(i, files[i], settings, relay, inp.get("output", ""), drive)
+            if i < len(files):
+                compress_one(i, files[i], settings, relay, out_link, drive)
     except Exception as e:
         msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
         print(f"::error::{msg[:300] if isinstance(e, CompressError) else 'Compression failed — see the dashboard for details'}")
-        if a.list or a.finish:
+        if a.list or a.merge:
             relay.error(msg)
         code = 1
     finally:
