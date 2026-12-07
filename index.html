@@ -1527,6 +1527,25 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 
 .field > label{flex-wrap:wrap;white-space:nowrap;row-gap:2px}
 .field > label em{white-space:normal;margin-left:auto;text-align:right}
+.g-missing{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;font-size:12px;line-height:1.45;color:var(--muted);background:var(--fill)}
+
+/* board zoom */
+.board-wrap{position:relative}
+.board-canvas{width:1800px!important;height:1100px!important;transform-origin:0 0;position:absolute!important;left:0;top:0}
+.board-sizer{position:relative;width:1800px;height:1100px}
+.board{cursor:grab}
+.board.panning{cursor:grabbing;user-select:none}
+.board .bnode{cursor:default}
+.bzoom{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;
+  background:var(--ag);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid var(--ag-rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px -10px rgba(0,0,0,.6)}
+.bzoom button{min-width:34px;height:32px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font:600 12.5px/1 var(--sf);transition:background .2s}
+.bzoom button:hover{background:var(--fill-2)}
+.bzoom button svg{width:16px;height:16px}
+.bzoom .bz-pct{min-width:54px;font-variant-numeric:tabular-nums}
+.bz-sep{width:.5px;height:20px;background:var(--line-2);margin:0 3px}
+.bnode .bn-note,.bnode .bn-role{background:var(--field)!important;color:var(--text)!important;border:.5px solid var(--line-2)!important}
+.bnode{background:var(--ag)!important;border:.5px solid var(--ag-rim)!important;border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 30px -14px rgba(0,0,0,.6)!important}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -1687,13 +1706,22 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
             <button class="small-btn" id="bClear" type="button">Clear</button>
             <button class="small-btn" id="bAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="btn-text">Add images</span></button></div>
         </div>
-        <p class="hint">Add images, pick what each one is, then drag from a pink dot to another image or to <b>4 Reel covers</b> to connect them. Tap a connection to tell the AI what it means. The AI follows your board.</p>
+        <p class="hint">Zoom with the − / + buttons, ⌘/Ctrl + scroll or a pinch; drag empty space to move around. Add images, pick what each one is, then drag from a dot to another image or to <b>4 Reel covers</b> to connect them. Tap a connection to tell the AI what it means. The AI follows your board.</p>
         <input type="file" id="bFile" accept="image/*" multiple hidden>
-        <div class="board" id="bBoard"><div class="board-canvas" id="bCanvas">
+        <div class="board-wrap">
+        <div class="board" id="bBoard"><div class="board-sizer" id="bSizer"><div class="board-canvas" id="bCanvas">
           <svg id="bEdges"></svg><div class="blabels" id="bLabels"></div>
           <div class="bempty" id="bEmpty"><b>Drop images here</b> (or paste, or press Add images). Start with a Pinterest cover to copy and an SB photo — they connect to the covers automatically.</div>
           <div class="bedit" id="bEdgeEd" hidden></div>
-        </div></div>
+        </div></div></div>
+        <div class="bzoom" role="group" aria-label="Zoom the board">
+          <button type="button" data-bz="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg></button>
+          <button type="button" data-bz="reset" class="bz-pct" id="bZoomPct" title="Back to 100%">100%</button>
+          <button type="button" data-bz="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+          <span class="bz-sep"></span>
+          <button type="button" data-bz="fit" title="Fit everything" aria-label="Fit everything on screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        </div>
       </div>
       <div class="split">
         <div class="panel rise">
@@ -3149,7 +3177,7 @@ function nodeHTML(n){
 function portXY(id, side){
   const el = $(`#bCanvas .bnode[data-id="${id}"]`); if (!el) return null;
   const p = el.querySelector('.bport.' + side), c = $('#bCanvas').getBoundingClientRect(), r = p.getBoundingClientRect();
-  return {x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2};
+  return {x: (r.left - c.left + r.width / 2) / bZ, y: (r.top - c.top + r.height / 2) / bZ};
 }
 const curve = (a, b) => { const dx = Math.max(60, Math.abs(b.x - a.x) * .5); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; };
 function drawEdges(){
@@ -3175,11 +3203,59 @@ function drawBoard(){
   $('#tBoardCount').textContent = count ? `${count} image${count > 1 ? 's' : ''} · ${board.edges.length} connection${board.edges.length === 1 ? '' : 's'}` : 'no images yet';
   requestAnimationFrame(drawEdges);
 }
+/* ---- board zoom: buttons, ⌘/Ctrl + wheel or trackpad pinch, two-finger pinch on touch ---- */
+let bZ = Math.min(2, Math.max(.3, +store.get('fsa_bzoom', 1) || 1));
+const BZ_MIN = .3, BZ_MAX = 2;
+function setBZoom(z, cx, cy){
+  const bb = $('#bBoard'), cv = $('#bCanvas'); if (!bb || !cv) return;
+  z = Math.round(Math.min(BZ_MAX, Math.max(BZ_MIN, z)) * 100) / 100;
+  const r = bb.getBoundingClientRect();
+  if (cx == null){ cx = r.left + bb.clientWidth / 2; cy = r.top + bb.clientHeight / 2; }
+  const px = (bb.scrollLeft + cx - r.left) / bZ, py = (bb.scrollTop + cy - r.top) / bZ;   // board point under the cursor
+  bZ = z; store.set('fsa_bzoom', z);
+  cv.style.transform = `scale(${z})`;
+  $('#bSizer').style.width = 1800 * z + 'px'; $('#bSizer').style.height = 1100 * z + 'px';
+  bb.scrollLeft = px * z - (cx - r.left); bb.scrollTop = py * z - (cy - r.top);
+  $('#bZoomPct').textContent = Math.round(z * 100) + '%';
+  bb.style.backgroundSize = `${22 * z}px ${22 * z}px, auto`;
+}
+function fitBoard(){
+  const bb = $('#bBoard'), nodes = $$('#bCanvas .bnode'); if (!bb || !nodes.length) return;
+  let x1 = 1e9, y1 = 1e9, x2 = 0, y2 = 0;
+  nodes.forEach(n => { const x = n.offsetLeft, y = n.offsetTop; x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x + n.offsetWidth); y2 = Math.max(y2, y + n.offsetHeight); });
+  const pad = 40, z = Math.min(1.2, (bb.clientWidth - pad) / (x2 - x1 + pad), (bb.clientHeight - pad) / (y2 - y1 + pad));
+  setBZoom(z);
+  bb.scrollLeft = (x1 + x2) / 2 * bZ - bb.clientWidth / 2; bb.scrollTop = (y1 + y2) / 2 * bZ - bb.clientHeight / 2;
+}
+setBZoom(bZ);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bz]'); if (!b) return;
+  const k = b.dataset.bz;
+  if (k === 'in') setBZoom(bZ * 1.2); else if (k === 'out') setBZoom(bZ / 1.2); else if (k === 'reset') setBZoom(1); else fitBoard();
+});
+$('#bBoard').addEventListener('wheel', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;              // plain scroll moves around; ⌘/Ctrl or a trackpad pinch zooms
+  e.preventDefault();
+  setBZoom(bZ * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022)), e.clientX, e.clientY);
+}, {passive: false});
+const bTouch = new Map(); let bPinch = null;
+$('#bBoard').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; bTouch.set(e.pointerId, e);
+  if (bTouch.size === 2){ const [a, c] = [...bTouch.values()]; bPinch = {d: Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY), z: bZ}; } });
+$('#bBoard').addEventListener('pointermove', e => { if (!bTouch.has(e.pointerId)) return; bTouch.set(e.pointerId, e);
+  if (bPinch && bTouch.size === 2){ const [a, c] = [...bTouch.values()]; e.preventDefault();
+    setBZoom(bPinch.z * Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY) / bPinch.d, (a.clientX + c.clientX) / 2, (a.clientY + c.clientY) / 2); } });
+['pointerup', 'pointercancel'].forEach(t => $('#bBoard').addEventListener(t, e => { bTouch.delete(e.pointerId); if (bTouch.size < 2) bPinch = null; }));
+document.addEventListener('keydown', e => {
+  if ($('#tBoardWrap').hidden || !(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (!$('#tBoardWrap').matches(':hover')) return;
+  if (e.key === '=' || e.key === '+'){ e.preventDefault(); setBZoom(bZ * 1.2); } else if (e.key === '-'){ e.preventDefault(); setBZoom(bZ / 1.2); } else if (e.key === '0'){ e.preventDefault(); setBZoom(1); }
+});
 /* drag nodes / draw connections — pointer events work for mouse, pen and touch */
 let bDrag = null;
 document.addEventListener('pointerdown', e => {
   const cv = $('#bCanvas'); if (!cv || !cv.contains(e.target)) return;
-  const node = e.target.closest('.bnode'); if (!node) return;
+  const node = e.target.closest('.bnode');
+  if (!node){ if (e.target.closest('.blabel, .bedit') || e.pointerType === 'touch') return; e.preventDefault(); const bb = $('#bBoard'); bDrag = {kind:'pan', sx: e.clientX, sy: e.clientY, l: bb.scrollLeft, t: bb.scrollTop}; bb.classList.add('panning'); return; }
   if (e.target.closest('.bport.out')){
     e.preventDefault();
     const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); tmp.setAttribute('class', 'bedge tmp'); $('#bEdges').appendChild(tmp);
@@ -3194,20 +3270,22 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (!bDrag) return;
+  if (bDrag.kind === 'pan'){ const bb = $('#bBoard'); bb.scrollLeft = bDrag.l - (e.clientX - bDrag.sx); bb.scrollTop = bDrag.t - (e.clientY - bDrag.sy); return; }
   if (bDrag.kind === 'move'){
     const cv = $('#bCanvas');
-    bDrag.n.x = Math.max(0, Math.min(cv.clientWidth - bDrag.el.offsetWidth, bDrag.ox + e.clientX - bDrag.sx));
-    bDrag.n.y = Math.max(0, Math.min(cv.clientHeight - bDrag.el.offsetHeight, bDrag.oy + e.clientY - bDrag.sy));
+    bDrag.n.x = Math.round(Math.max(0, Math.min(cv.clientWidth - bDrag.el.offsetWidth, bDrag.ox + (e.clientX - bDrag.sx) / bZ)));
+    bDrag.n.y = Math.round(Math.max(0, Math.min(cv.clientHeight - bDrag.el.offsetHeight, bDrag.oy + (e.clientY - bDrag.sy) / bZ)));
     bDrag.el.style.left = bDrag.n.x + 'px'; bDrag.el.style.top = bDrag.n.y + 'px'; drawEdges();
   } else {
     const c = $('#bCanvas').getBoundingClientRect(), a = portXY(bDrag.from, 'out');
-    bDrag.tmp.setAttribute('d', curve(a, {x: e.clientX - c.left, y: e.clientY - c.top}));
+    bDrag.tmp.setAttribute('d', curve(a, {x: (e.clientX - c.left) / bZ, y: (e.clientY - c.top) / bZ}));
     const over = document.elementFromPoint(e.clientX, e.clientY);
     $$('#bCanvas .bnode').forEach(x => x.classList.toggle('target', !!over && x.contains(over) && x.dataset.id !== bDrag.from));
   }
 });
 document.addEventListener('pointerup', e => {
   if (!bDrag) return;
+  if (bDrag.kind === 'pan'){ $('#bBoard').classList.remove('panning'); bDrag = null; return; }
   if (bDrag.kind === 'move'){ bDrag.el.classList.remove('dragging'); saveBoard(); }
   else {
     bDrag.tmp.remove(); $$('#bCanvas .bnode.target').forEach(x => x.classList.remove('target'));
@@ -3487,7 +3565,7 @@ function assetThumb(r, a){
   if (!a) return '';
   if (a.kind === 'video') return `<span class="jl-img vid" data-j="${r.id}" data-a="${esc(a.label)}"><video src="${esc(a.url)}" muted preload="metadata"></video></span>`;
   if (a.kind === 'text') return '';
-  return `<span class="jl-img" data-j="${r.id}" data-a="${esc(a.label)}">${a.demo !== undefined && a.demo !== null ? coverHTML(a.demo, '') : `<img src="${esc(a.url)}" alt="${esc(a.label)}" loading="lazy">`}</span>`;
+  return `<span class="jl-img" data-j="${r.id}" data-a="${esc(a.label)}">${a.demo !== undefined && a.demo !== null ? coverHTML(a.demo, '') : `<img onerror="this.style.visibility='hidden'" src="${esc(a.url)}" alt="${esc(a.label)}" loading="lazy">`}</span>`;
 }
 function rowHTML(r, e, i){
   let text = esc(e.text), detail = '';
@@ -3626,7 +3704,7 @@ function renderGallery(){
   root.dataset.sig = sig;
   const slots = ANGLES.map(a => {
     const c = L.covers.find(x => x.v === a.label);
-    if (c) return `<button class="g-card got" type="button" data-gv="${a.label}" style="--c:${a.c}"><span class="g-img">${c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url)}" alt="${a.label} cover">`}</span>
+    if (c) return `<button class="g-card got" type="button" data-gv="${a.label}" style="--c:${a.c}"><span class="g-img">${c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url)}" alt="${a.label} cover" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'g-missing',textContent:'Saved in the folder — press Open folder'}))">`}</span>
       <span class="g-m"><b>${a.label}</b><small>${esc(c.headline && c.headline !== 'demo preview' ? c.headline : 'demo preview')}</small></span></button>`;
     return `<div class="g-card ${active ? 'wait' : 'none'}" style="--c:${a.c}"><span class="g-img"><span>${active ? 'Making…' : 'Not made'}</span></span><span class="g-m"><b>${a.label}</b><small>${active ? '&nbsp;' : '—'}</small></span></div>`;
   }).join('');

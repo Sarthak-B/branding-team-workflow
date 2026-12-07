@@ -164,6 +164,37 @@ def drive_upload_stream(rfile, length: int, name: str, folder_link: str) -> dict
     raise gd.DriveError("Upload ended without a reply from Drive.")
 
 
+FILES_DB = HOME / "files.json"
+_files_lock = threading.Lock()
+
+
+def remember_file(job, fid, path):
+    """Register a result file for /file — and keep the list on disk so covers still show after a restart."""
+    job["files"][fid] = str(path)
+    with _files_lock:
+        try:
+            db = json.loads(FILES_DB.read_text()) if FILES_DB.exists() else {}
+        except Exception:
+            db = {}
+        db[f"{job['id']}:{fid}"] = str(path)
+        if len(db) > 3000:
+            db = dict(list(db.items())[-2000:])
+        try:
+            FILES_DB.write_text(json.dumps(db))
+        except Exception:
+            pass
+
+
+def known_file(job_id, fid):
+    job = JOBS.get(job_id)
+    if job and fid in job["files"]:
+        return job["files"][fid]
+    try:
+        return json.loads(FILES_DB.read_text()).get(f"{job_id}:{fid}")
+    except Exception:
+        return None
+
+
 # ------------------------------------------------------------------ jobs
 def new_job(kind: str, steps: list[str], meta: dict | None = None) -> dict:
     jid = uuid.uuid4().hex[:12]
@@ -356,7 +387,7 @@ def thumb_fn(body):
 
         def on_cover(png, rep):
             fid = uuid.uuid4().hex[:10]
-            job["files"][fid] = str(png)
+            remember_file(job, fid, png)
             job["covers"].append({"id": fid, "variant": rep["variant"], "headline": rep["headline"],
                                   "readable": rep["readable_small"], "crop": rep["in_grid_crop"], "t": time.time()})
 
@@ -368,7 +399,7 @@ def thumb_fn(body):
         for p in res["pngs"] + [res["preview"]]:
             fid = uuid.uuid4().hex[:10]
             files[fid] = str(p)
-            job["files"][fid] = str(p)
+            remember_file(job, fid, p)
         out_dir = str(Path(res["pngs"][0]).parent)
         job["out_dir"] = out_dir
         return {"saved_to": res["saved_to"], "folder_name": res["folder_name"], "report": res["report"],
@@ -469,7 +500,7 @@ def broll_fn(body):
                 try:
                     f = flow.generate("video", prompt, out, aspect=aspect, name=f"{i + 1:02d} {sh['type']}", log=log)
                     fid = uuid.uuid4().hex[:10]
-                    job["files"][fid] = str(f)
+                    remember_file(job, fid, f)
                     sh["clip"] = {"id": fid, "name": f.name}
                     clips.append(sh["clip"])
                 except cli_ai.Cancelled:
@@ -566,8 +597,7 @@ class Handler(BaseHTTPRequestHandler):
             out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
             return self._send(200, out)
         if u.path == "/file":
-            job = JOBS.get(q.get("job", [""])[0])
-            path = job and job["files"].get(q.get("id", [""])[0])
+            path = known_file(q.get("job", [""])[0], q.get("id", [""])[0])
             if not path or not Path(path).exists():
                 return self._send(404, {"error": "No such file"})
             return self._send(200, raw=Path(path).read_bytes(), ctype=mimetypes.guess_type(path)[0] or "application/octet-stream")
