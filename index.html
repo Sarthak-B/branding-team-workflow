@@ -893,6 +893,16 @@ body.light .step.done .t{color:var(--text)}
 
 select,.runset select{background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 12px!important;padding-right:34px}
 @media (max-width:640px){.credit-row{flex-direction:column;gap:1px}.credit-row b{text-align:left;white-space:normal}.credit-h{flex-wrap:wrap}}
+
+.credit-ring b{max-width:58px;text-align:center;font-size:14px}
+.credit-ring b small{font-size:8px;letter-spacing:.06em;line-height:1.15;white-space:normal}
+body.light .credit-ring.unk{background:conic-gradient(rgba(40,16,80,.14) 100%,transparent 0)}
+body.light .credit-ring.warn{background:conic-gradient(var(--acid) calc(var(--p) * 1%),rgba(40,16,80,.1) 0)}
+body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) * 1%),rgba(40,16,80,.1) 0)}
+.credit-probe{margin-left:6px;font:inherit;font-size:11px;font-weight:600;color:var(--neon-2);background:none;border:1px solid rgba(255,46,116,.4);border-radius:99px;padding:1px 8px;cursor:pointer}
+.credit-probe:disabled{opacity:.6;cursor:default}
+
+.credit-row:nth-of-type(3) b{white-space:normal;overflow:visible}
 </style>
 </head>
 <body>
@@ -1672,6 +1682,11 @@ $('#runMode').addEventListener('click', e => {
 /* Local runner: start a job and stream its progress into a pipeline + log */
 const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
 async function runLocalJob(kind, body, pipeEl, log, statusEl){
+  runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
+  try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl); }
+  finally{ runningTool[kind] = 0; if (window.__credReady) setTimeout(pollCredits, 800); }
+}
+async function runLocalJobInner(kind, body, pipeEl, log, statusEl){
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}); }
   catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`); }
@@ -2335,12 +2350,13 @@ resumeLive();
    Local run: the runner's usage ledger + whatever each provider reports about limits.
    Cloud run: usage/limit events the cloud agent sends over the relay (kept in this browser).
    ========================================================= */
-let credState = {summary: {}, flow: null, t: 0};
+var credState = {summary: {}, flow: null, t: 0, status: 'idle'};   // status: idle | ok | offline | old
 const cloudLedger = () => store.get('fsa_usage', {rows: [], quota: {}});
 function cloudUsage(ev, t){
   const led = cloudLedger();
   if (ev.t === 'usage' && ev.rec){ led.rows.push({...ev.rec, t: ev.rec.t || t / 1000, job: L ? L.key : ''}); led.rows = led.rows.filter(r => r.t > Date.now()/1000 - 8 * 86400).slice(-3000); }
   if (ev.t === 'quota') led.quota[ev.provider] = ev.quota;
+  led.t = Date.now();
   store.set('fsa_usage', led);
   renderCredits();
 }
@@ -2356,8 +2372,8 @@ function providerData(p, tool){
     return {today: sums(rows.filter(r => r.t >= d0/1000)), week: sums(rows.filter(r => r.t >= now - 7*86400)), run: runRows.length ? sums(runRows) : null, quota: led.quota[p] || {}};
   }
   const S = (credState.summary || {})[p] || {};
-  const jobOf = tool === 'thumbnail' && L && L.mode === 'local' ? L.job : activeJob[tool];
-  const run = jobOf && credJob[jobOf] && credJob[jobOf][p] ? credJob[jobOf][p] : null;
+  const jobOf = tool === 'thumbnail' ? (L && L.mode === 'local' ? L.job : null) : activeJob[tool];
+  const run = jobOf && credJob[jobOf] ? (credJob[jobOf][p] || null) : null;
   return {today: S.today || sums([]), week: S.week || sums([]), run, quota: (p === 'flow' ? {...(S.quota || {}), balance: (credState.flow || {}).credits ?? (S.quota || {}).balance} : S.quota) || {}};
 }
 function providersFor(tool){
@@ -2374,55 +2390,77 @@ function ringFor(p, d){
   if (p === 'codex' && q.primary){ const l = 100 - q.primary.used_percent; return {pct: l, big: Math.round(l) + '%', unit: '5h left', left: `${Math.round(l)}% of 5-hour limit` + (q.secondary ? ` · ${Math.round(100 - q.secondary.used_percent)}% of weekly` : '')}; }
   if ((p === 'claude' || p === 'antigravity') && q.windows && q.windows.length){ const w = q.windows[0]; return {pct: w.left_percent, big: Math.round(w.left_percent) + '%', unit: 'left', left: q.windows.map(x => `${x.label}: ${Math.round(x.left_percent)}% left`).join(' · ')}; }
   if (p === 'flow' && q.balance != null){ const allow = +cfg.flowAllow || 1000; return {pct: Math.min(100, 100 * q.balance / allow), big: kfmt(q.balance), unit: 'credits', left: `${Math.round(q.balance).toLocaleString('en-IN')} Flow credits`}; }
-  return {pct: null, big: kfmt(d.today.tokens), unit: p === 'flow' ? 'credits' : 'tokens today', left: p === 'flow' ? 'connect Flow to read the balance' : 'plan limit not reported'};
+  if (p === 'flow') return {pct: null, big: '—', unit: 'credits', left: (credState.flow && credState.flow.signed_in) ? 'balance not visible — press Check credits' : 'connect Flow in Settings'};
+  if (p === 'groq') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after your next cloud run'};
+  if (p === 'codex') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after the next Codex call'};
+  return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: q.checked ? 'plan limit not shared' : 'plan limit not checked', probe: true};
 }
 function creditHTML(tool){
   if (cfg.mode === 'demo') return `<div class="credit-h"><span>CREDITS</span><small>Demo</small></div><div class="credit-foot">Demo runs use no AI and no credits. Switch to Cloud or Local to see real usage.</div>`;
+  if (cfg.mode === 'local' && credState.status === 'old') return `<div class="credit-h"><span>CREDITS</span><small>runner update needed</small></div><div class="credit-foot">Restart the runner (close its window, double-click start-mac.command) to turn on the credit meter.</div>`;
+  if (cfg.mode === 'local' && credState.status === 'offline') return `<div class="credit-h"><span>CREDITS</span><small>runner offline</small></div><div class="credit-foot">Start the local runner to see credits.</div>`;
   const ps = providersFor(tool), p = ps[0], d = providerData(p, tool), r = ringFor(p, d);
   const cls = r.pct == null ? 'unk' : r.pct < 15 ? 'low' : r.pct < 35 ? 'warn' : '';
-  const burning = isActive() && ((tool === 'thumbnail') || activeJob[tool]);
+  const burning = tool === 'thumbnail' ? (isActive() && (L.mode === cfg.mode)) : !!runningTool[tool];
   const run = d.run;
   const runTxt = run ? (p === 'flow' ? `${kfmt(run.credits)} credits` : `${kfmt(run.tokens)} tokens · ${run.calls} call${run.calls === 1 ? '' : 's'}${run.cost ? ' · $' + run.cost.toFixed(2) : ''}`) : '—';
   let burn = '';
-  if (run && burning && L && tool === 'thumbnail'){ const mins = Math.max((Date.now() - L.started) / 60000, 0.25); burn = ` · ~${kfmt(run.tokens / mins)}/min`; }
+  const startedAt = tool === 'thumbnail' ? (L && L.started) : runningTool[tool];
+  if (run && burning && startedAt && p !== 'flow'){ const mins = Math.max((Date.now() - startedAt) / 60000, 0.5); burn = ` · ~${kfmt(run.tokens / mins)}/min`; }
   const todayTxt = p === 'flow' ? `${kfmt(d.today.credits)} credits` : `${kfmt(d.today.tokens)} tokens · ${d.today.calls} calls${d.today.cost ? ' · $' + d.today.cost.toFixed(2) : ''}`;
   const chips = ps.slice(1).map(x => {
     const name = x === 'flow-chip' ? 'flow' : x; const dd = providerData(name, tool), rr = ringFor(name, dd);
     return `<span>${PNAME[name]} <b>${rr.pct == null && name === 'flow' ? (credState.flow && credState.flow.signed_in ? 'signed in' : 'not connected') : rr.big + ' ' + rr.unit}</b></span>`;
   }).join('');
   const usedPct = r.pct == null ? 0 : 100 - r.pct;
-  return `<div class="credit-h"><span>CREDITS · ${esc(PNAME[p] || p).toUpperCase()}</span><small>${burning ? '● burning now' : (credState.t ? 'updated ' + new Date(credState.t).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) : '')}</small></div>
+  const upd = cfg.mode === 'cloud' ? cloudLedger().t : credState.t;
+  const probing = (credState.probing || []).includes(p);
+  return `<div class="credit-h"><span>CREDITS · ${esc(PNAME[p] || p).toUpperCase()}</span><small>${burning ? '● burning now' : (upd ? 'updated ' + new Date(upd).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) : '')}</small></div>
     <div class="credit-body">
       <div class="credit-ring ${cls}" style="--p:${r.pct == null ? 100 : Math.max(2, r.pct)}"><b>${esc(r.big)}<small>${esc(r.unit)}</small></b></div>
       <div class="credit-rows">
         <div class="credit-row"><span>This run</span><b class="${burning ? 'burn' : ''}">${esc(runTxt + burn)}</b></div>
         <div class="credit-row"><span>Today</span><b>${esc(todayTxt)}</b></div>
-        <div class="credit-row"><span>Left</span><b>${esc(r.left)}</b></div>
+        <div class="credit-row"><span>Left</span><b>${esc(r.left)}${r.probe && cfg.mode === 'local' ? ` <button type="button" class="credit-probe" data-probe="${p}" ${probing ? 'disabled' : ''}>${probing ? 'checking…' : 'check'}</button>` : ''}</b></div>
         <div class="credit-bar"><i style="width:${r.pct == null ? 0 : usedPct}%"></i></div>
       </div>
     </div>
     ${chips ? `<div class="credit-srcs">${chips}</div>` : ''}
-    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; your Claude plan isn\'t billed per call.' : p === 'groq' ? 'Groq free tier — limits reported by Groq on every reply.' : p === 'codex' ? 'Limits reported by Codex after each call.' : p === 'antigravity' ? 'Token usage from Antigravity; limits from its /usage panel when available.' : ''}</div>`;
+    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; your Claude plan isn\'t billed per call. "check" asks Claude Code\'s /usage panel for your plan limit.' : p === 'groq' ? 'Groq free tier — limits reported by Groq on every reply.' : p === 'codex' ? 'Limits reported by Codex after each call.' : p === 'antigravity' ? 'Token usage from Antigravity. "check" asks its /usage panel for your plan limit.' : ''}</div>`;
 }
-const activeJob = {}, credJob = {};
+var activeJob = {}, credJob = {}, runningTool = {};
 function renderCredits(){
-  $$('.credit').forEach(el => { const h = creditHTML(el.dataset.tool); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.toggle('burning', isActive() && el.dataset.tool === 'thumbnail'); });
+  $$('.credit').forEach(el => { const t = el.dataset.tool, h = creditHTML(t); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+    el.classList.toggle('burning', t === 'thumbnail' ? isActive() : !!runningTool[t]); });
   const ps = providersFor('thumbnail'), side = $('#sideCredits');
-  if (side){ if (!ps.length) side.textContent = '—'; else { const r = ringFor(ps[0], providerData(ps[0], 'thumbnail')); side.textContent = r.pct == null ? r.big + ' ' + (r.unit === 'tokens today' ? 'tok' : r.unit) : r.big + ' ' + r.unit; } }
+  if (side){
+    if (!ps.length || (cfg.mode === 'local' && credState.status !== 'ok')) side.textContent = '—';
+    else { const r = ringFor(ps[0], providerData(ps[0], 'thumbnail')); side.textContent = r.pct == null ? r.big + (r.unit === 'tokens today' ? ' tok' : ' ' + r.unit) : r.big + ' ' + r.unit; }
+  }
 }
 async function pollCredits(){
-  if (cfg.mode !== 'local' || !cfg.runnerToken || localOnline === false) return renderCredits();
-  const job = L && L.mode === 'local' && L.job ? L.job : (activeJob.broll || activeJob.script || '');
+  if (cfg.mode !== 'local' || !cfg.runnerToken) return renderCredits();
+  const jobs = [L && L.mode === 'local' && L.job, activeJob.broll, activeJob.script].filter(Boolean);
   try{
-    const r = await runner('/credits' + (job ? '?job=' + job : ''));
+    const r = await runner('/credits' + (jobs.length ? '?jobs=' + jobs.join(',') : ''));
+    if (r.status === 404){ credState = {...credState, status: 'old'}; return renderCredits(); }
     const j = await r.json();
-    credState = {summary: j.summary || {}, flow: j.flow || null, t: Date.now()};
-    if (job){ credJob[job] = Object.fromEntries(Object.entries(j.summary || {}).filter(([,v]) => v.job && (v.job.calls || v.job.credits)).map(([k,v]) => [k, v.job])); }
-    if (j.flow) runnerFlow = j.flow;
-  }catch(e){}
+    credState = {summary: j.summary || {}, flow: j.flow || null, t: Date.now(), status: 'ok', probing: j.probing || []};
+    jobs.forEach(id => { credJob[id] = {}; Object.entries(j.summary || {}).forEach(([p, v]) => { const x = (v.jobs || {})[id]; if (x && (x.calls || x.credits)) credJob[id][p] = x; }); });
+    if (j.flow){ runnerFlow = j.flow; renderFlowStatus(); }
+  }catch(e){ credState = {...credState, status: 'offline'}; }
   renderCredits();
 }
-setInterval(() => { if (document.visibilityState === 'visible') pollCredits(); }, 5000);
+setInterval(() => { if (document.visibilityState === 'visible') pollCredits(); }, 4000);
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-probe]'); if (!b) return;
+  b.disabled = true; b.textContent = 'checking…';
+  try{ const r = await runner('/credits/probe', {method:'POST', body: JSON.stringify({provider: b.dataset.probe})}); const j = await r.json();
+    if (j.busy) toast('A run is going — check the plan limit when it finishes.', 'err');
+    else if (!j.started) toast('Checked less than a minute ago — try again shortly.', 'err');
+  }catch(err){ toast('Couldn\'t reach the runner.', 'err'); }
+  setTimeout(pollCredits, 1200);
+});
 setTimeout(pollCredits, 1500);
 
 /* Google Flow buttons in Settings */

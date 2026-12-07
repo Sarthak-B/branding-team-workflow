@@ -132,18 +132,19 @@ def agy_models() -> dict:
     return AGY_MODELS
 
 
-QUOTA_PROBE = {"t": {}}
+QUOTA_PROBE = {"t": {}, "busy": {}}
 
 
 def probe_quota(provider: str):
     """Ask the CLI's own usage panel for plan limits (best effort, at most every 10 min, in the background)."""
-    if time.time() - QUOTA_PROBE["t"].get(provider, 0) < 600 or RUN_LOCK.locked():
-        return
+    if time.time() - QUOTA_PROBE["t"].get(provider, 0) < 60 or RUN_LOCK.locked():
+        return False
     QUOTA_PROBE["t"][provider] = time.time()
     cmd = {"claude": ["claude", "-p", "/usage"], "antigravity": ["agy", "-p", "/usage", "--print-timeout", "40s"]}.get(provider)
     if not cmd or not cli_ai.installed().get(provider):
-        return
+        return False
     def work():
+        QUOTA_PROBE["busy"][provider] = True
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
             text = r.stdout + "\n" + r.stderr
@@ -154,9 +155,14 @@ def probe_quota(provider: str):
                 windows.append({"label": m.group(1).strip()[:30], "left_percent": round(left, 1)})
             if windows:
                 usage.set_quota(provider, windows=windows[:4], source="usage panel")
+            else:
+                usage.set_quota(provider, windows=[], checked=time.time(), note="the usage panel didn't report a plan limit")
         except Exception:
-            pass
+            usage.set_quota(provider, windows=[], checked=time.time(), note="couldn't read the usage panel")
+        finally:
+            QUOTA_PROBE["busy"][provider] = False
     threading.Thread(target=work, daemon=True).start()
+    return True
 
 
 def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
@@ -391,10 +397,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
         if u.path == "/credits":
-            for p, ok in cli_ai.installed().items():
-                if ok:
-                    probe_quota(p)
-            return self._send(200, {"summary": usage.summary(q.get("job", [""])[0]), "flow": flow.STATE, "now": time.time()})
+            jobs = [j for j in q.get("jobs", [""])[0].split(",") if re.fullmatch(r"[a-f0-9]{12}", j)][:6]
+            return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs), "flow": flow.STATE,
+                                    "probing": [p for p, t in QUOTA_PROBE["busy"].items() if t], "now": time.time()})
         if u.path == "/jobs/active":
             live = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
             j = live[-1] if live else None
@@ -455,6 +460,9 @@ class Handler(BaseHTTPRequestHandler):
                     job["ended"] = time.time()
                 print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/credits/probe":
+            started = probe_quota(str(body.get("provider", "")))
+            return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
         if u.path == "/flow/connect":
             try:
                 flow.launch(visible=True)

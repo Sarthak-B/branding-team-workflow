@@ -79,7 +79,7 @@ def _sum(rows):
             "cost": round(sum(r["cost"] for r in rows), 4), "credits": sum(r["credits"] for r in rows)}
 
 
-def summary(job: str = "") -> dict:
+def summary(job: str = "", jobs: list | None = None) -> dict:
     now = time.time()
     lt = time.localtime(now)
     day0 = now - (lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec)
@@ -95,4 +95,6 @@ def summary(job: str = "") -> dict:
                   "quota": QUOTA.get(p, {})}
         if job:
             out[p]["job"] = _sum([r for r in pr if r["job"] == job])
+        if jobs:
+            out[p]["jobs"] = {j: _sum([r for r in pr if r["job"] == j]) for j in jobs if j}
     return out
