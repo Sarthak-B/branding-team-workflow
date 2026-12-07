@@ -42,6 +42,17 @@ Local runs read a **project folder on your Mac** (with `Pinterest Research` and 
 
 The runner listens only on `127.0.0.1`, runs one job at a time, and refuses any request without the pairing token, so other websites can't use it.
 
+## Studio laptops (run from a phone on a teammate's laptop)
+
+Phones and computers without the runner can send any job — Thumbnails, B-roll, Script or Compressor — to a shared team laptop.
+
+1. On a laptop with Claude Code / Codex / Antigravity (and FFmpeg for compression): start the runner, open Settings → Local run, turn on **Share this laptop with the team** and give it a name.
+2. On a phone: Settings → **Studio laptop** (or the top-bar switch → Studio). Pick "Any free laptop" or a specific one.
+
+Under the hood: laptops say hello on the team's private live channel every 40 s. A run request goes out as a job message; free laptops claim it and the first claim wins (everyone sees the same order, so a job never runs twice). The winner runs it exactly like a local run and streams progress and small result images back on a one-off channel. Videos never go through the relay — they stay on the laptop and in Drive. Several laptops take jobs in parallel, one job each.
+
+Compressor can now run on: **Cloud** (GitHub machines, parallel parts), **Studio laptop** (Drive links in, Drive out, a copy kept on the laptop), or **This computer** (pick files — they never leave the computer, no Drive needed; results land in Movies/Videos → FlexiFunnels Compressed with a Download button). Macs can use the Apple chip (VideoToolbox) for HandBrake-like speed. Install FFmpeg first: `brew install ffmpeg` (Mac) or `winget install Gyan.FFmpeg` (Windows).
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

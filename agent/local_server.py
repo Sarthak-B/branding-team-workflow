@@ -15,6 +15,7 @@ import os
 import platform
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,9 +26,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker
 
-VERSION = "1.5"
+VERSION = "1.6"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -572,7 +573,9 @@ class Handler(BaseHTTPRequestHandler):
             if info["paired"]:
                 info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
-                            flow={"chrome": bool(flow.chrome_path()), **flow.STATE})
+                            flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
+                            ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
+                            worker=worker.public_state())
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -589,24 +592,39 @@ class Handler(BaseHTTPRequestHandler):
             job = JOBS.get(m.group(1))
             if not job:
                 return self._send(404, {"error": "No such job"})
-            since = int(q.get("since", ["0"])[0] or 0)
-            out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
-            out["covers"] = job.get("covers", [])
-            out["usage"] = job.get("usage") or (usage.summary(job["id"]) if job["status"] in ("queued", "running") else {})
-            out["log"], out["log_total"] = job["log"][since:], len(job["log"])
-            out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
-            return self._send(200, out)
+            return self._send(200, job_view(job, int(q.get("since", ["0"])[0] or 0), int(q.get("ev", ["0"])[0] or 0)))
         if u.path == "/file":
             path = known_file(q.get("job", [""])[0], q.get("id", [""])[0])
             if not path or not Path(path).exists():
                 return self._send(404, {"error": "No such file"})
-            return self._send(200, raw=Path(path).read_bytes(), ctype=mimetypes.guess_type(path)[0] or "application/octet-stream")
+            size = Path(path).stat().st_size
+            if size < 20 * 1024 * 1024:
+                return self._send(200, raw=Path(path).read_bytes(), ctype=mimetypes.guess_type(path)[0] or "application/octet-stream")
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream")
+            self.send_header("Content-Length", str(size))
+            self.send_header("Content-Disposition", f'attachment; filename="{Path(path).name.encode("ascii", "ignore").decode() or "video.mp4"}"')
+            self.end_headers()
+            with open(path, "rb") as fh:
+                shutil.copyfileobj(fh, self.wfile, 4 * 1024 * 1024)
+            return
         return self._send(404, {"error": "Not found"})
 
     def do_POST(self):
         u = urlparse(self.path)
         if not self._authed():
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/local/upload":
+            q = parse_qs(u.query)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0:
+                    raise ValueError("Empty upload")
+                return self._send(200, local_upload(self.rfile, length, q.get("name", ["video.mp4"])[0]))
+            except Exception as e:
+                self.close_connection = True
+                return self._send(400, {"error": str(e)[:300]})
         if u.path == "/drive/upload":
             q = parse_qs(u.query)
             try:
@@ -640,17 +658,10 @@ class Handler(BaseHTTPRequestHandler):
             job = JOBS.get(m.group(1))
             if not job:
                 return self._send(404, {"error": "No such job"})
-            if job["status"] in ("queued", "running"):
-                was = job["status"]
-                job["status"] = "cancelled"   # dashboard sees it at once
-                job["error"] = "Stopped by you"
-                if was == "running" and ACTIVE.get("id") == job["id"]:
-                    cli_ai.CANCEL.set()          # kills the running claude/codex process and unwinds the run
-                else:
-                    _append(job, "■ Stopped by you")
-                    job["ended"] = time.time()
-                print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
+            cancel_job(job)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/worker":
+            return self._send(200, worker.configure(body))
         if u.path == "/credits/probe":
             started = probe_quota(str(body.get("provider", "")))
             return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
@@ -667,29 +678,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"flow": flow.read_credits()})
             except Exception as e:
                 return self._send(400, {"error": str(e)})
-        provider = (body.get("provider") or "claude").lower()
-        if provider not in cli_ai.LOCAL_PROVIDERS:
-            return self._send(400, {"error": "provider must be claude, codex or antigravity"})
-        model = str(body.get("model") or "").strip()
-        if provider == "claude" and model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
-            return self._send(400, {"error": f"Unknown Claude model: {model}"})
-        if provider in ("codex", "antigravity") and model and not re.fullmatch(r"[A-Za-z0-9.\-_/]+", model):
-            return self._send(400, {"error": f"Unknown Codex model: {model}"})
-        effort = str(body.get("effort") or "").strip().lower()
-        if effort and effort not in ("low", "medium", "high", "xhigh", "max"):
-            return self._send(400, {"error": f"Unknown effort level: {effort}"})
-        if not cli_ai.installed().get(provider):
-            return self._send(400, {"error": f"`{provider}` isn't installed on this computer (or not on PATH)"})
-        if RUN_LOCK.locked():
-            return self._send(409, {"error": "Another run is in progress on this computer. Try again when it finishes."})
-        kinds = {"/run/thumbnail": ("thumbnail", THUMB_STEPS, thumb_fn), "/run/script": ("script", SCRIPT_STEPS, script_fn),
-                 "/run/broll": ("broll", BROLL_STEPS, broll_fn)}
-        if u.path in kinds:
-            kind, steps, make = kinds[u.path]
-            job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
-                                        "provider": provider, "model": model, "effort": effort})
-            run_job(job, provider, make(body), model, effort)
-            return self._send(202, {"job": job["id"]})
+        if u.path.startswith("/run/"):
+            code, payload = start_tool(u.path, body)
+            return self._send(code, payload)
         if u.path == "/reveal":
             job = JOBS.get(body.get("job", ""))
             folder = job and job.get("out_dir")
@@ -701,6 +692,176 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "Not found"})
 
 
+def worker_health() -> dict:
+    return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "version": VERSION,
+            "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
+            "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
+            "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
+            "platform": platform.system()}
+
+
+def job_view(job: dict, since: int = 0, ev_since: int = 0) -> dict:
+    """What /jobs/<id> returns — also what a Studio laptop sends to the person who asked for the run."""
+    out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
+    out["covers"] = job.get("covers", [])
+    out["usage"] = job.get("usage") or (usage.summary(job["id"]) if job["status"] in ("queued", "running") else {})
+    out["log"], out["log_total"] = job["log"][since:], len(job["log"])
+    out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
+    ev = job.get("events", [])
+    out["events"], out["events_total"] = ev[ev_since:], len(ev)
+    return out
+
+
+def cancel_job(job: dict):
+    if job["status"] in ("queued", "running"):
+        was = job["status"]
+        job["status"] = "cancelled"   # dashboard sees it at once
+        job["error"] = "Stopped by you"
+        if was == "running" and ACTIVE.get("id") == job["id"]:
+            cli_ai.CANCEL.set()          # kills the running claude/codex/ffmpeg step and unwinds the run
+        else:
+            _append(job, "■ Stopped by you")
+            job["ended"] = time.time()
+        print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
+
+
+def start_tool(path: str, body: dict):
+    """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
+    if RUN_LOCK.locked():
+        return 409, {"error": "Another run is in progress on this computer. Try again when it finishes."}
+    if path == "/run/compress":
+        if not compress_tools():
+            return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg · Windows: winget install Gyan.FFmpeg — then restart the runner."}
+        job = new_job("compress", ["Find videos", "Compress", "Save"], {"brief": {"title": str(body.get("title") or "")[:80]}})
+        run_job(job, "none", compress_fn(body))
+        return 202, {"job": job["id"]}
+    provider = (body.get("provider") or "claude").lower()
+    if provider not in cli_ai.LOCAL_PROVIDERS:
+        return 400, {"error": "provider must be claude, codex or antigravity"}
+    model = str(body.get("model") or "").strip()
+    if provider == "claude" and model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+        return 400, {"error": f"Unknown Claude model: {model}"}
+    if provider in ("codex", "antigravity") and model and not re.fullmatch(r"[A-Za-z0-9.\-_/]+", model):
+        return 400, {"error": f"Unknown Codex model: {model}"}
+    effort = str(body.get("effort") or "").strip().lower()
+    if effort and effort not in ("low", "medium", "high", "xhigh", "max"):
+        return 400, {"error": f"Unknown effort level: {effort}"}
+    if not cli_ai.installed().get(provider):
+        return 400, {"error": f"`{provider}` isn't installed on this computer (or not on PATH)"}
+    kinds = {"/run/thumbnail": ("thumbnail", THUMB_STEPS, thumb_fn), "/run/script": ("script", SCRIPT_STEPS, script_fn),
+             "/run/broll": ("broll", BROLL_STEPS, broll_fn)}
+    if path not in kinds:
+        return 404, {"error": "Not found"}
+    kind, steps, make = kinds[path]
+    job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
+                                "provider": provider, "model": model, "effort": effort})
+    run_job(job, provider, make(body), model, effort)
+    return 202, {"job": job["id"]}
+
+
+# ---- compressor on this computer (FFmpeg here instead of on the cloud machines)
+def compress_tools() -> bool:
+    return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+class _JobRelay:
+    """Stands in for the cloud progress relay: compressor events go into the job for the dashboard to read."""
+    def __init__(self, job):
+        self.job, self.log_fn = job, logger(job)
+        job.setdefault("events", [])
+
+    def event(self, ev):
+        cli_ai.check_cancel()
+        self.job["events"].append(ev)
+
+    def log(self, msg, public=True):
+        self.log_fn(msg)
+
+    def done(self, **k):
+        self.job["events"].append({"t": "done", **k})
+
+    def error(self, msg):
+        self.job["events"].append({"t": "error", "msg": str(msg)[:400]})
+
+    def close(self, wait=0):
+        pass
+
+
+INCOMING = HOME / "incoming"
+
+
+def local_upload(rfile, length: int, name: str) -> dict:
+    """Save a video sent from this computer's browser, so it can be compressed here without Drive."""
+    INCOMING.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(INCOMING).free
+    if free < length * 2.2 + 1024 ** 3:
+        raise ValueError(f"Not enough free disk on this computer for a {length / 1024 ** 3:.1f} GB video (needs about {length * 2.2 / 1024 ** 3:.1f} GB free).")
+    uid = uuid.uuid4().hex[:12]
+    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", Path(name).name)[:180] or "video.mp4"
+    d = INCOMING / uid
+    d.mkdir()
+    left = length
+    with open(d / safe, "wb") as f:
+        while left > 0:
+            chunk = rfile.read(min(left, 4 * 1024 * 1024))
+            if not chunk:
+                raise ValueError("The upload stopped before the whole video arrived.")
+            f.write(chunk)
+            left -= len(chunk)
+    return {"id": uid, "name": safe, "size": length}
+
+
+def compress_fn(body):
+    def fn(job):
+        from agent import compress as cmp
+        cmp.LIMIT_S = 10 ** 9          # no 6-hour cloud limit on a laptop
+        relay = _JobRelay(job)
+        settings = cmp.norm_settings(body.get("settings") or {})
+        out_dir = Path.home() / ("Videos" if platform.system() == "Windows" else "Movies") / "FlexiFunnels Compressed"
+        job["out_dir"] = str(out_dir)
+        set_step(job, 0)
+        local = [str(x) for x in (body.get("local") or []) if re.fullmatch(r"[a-f0-9]{12}", str(x))]
+        if local:                      # videos sent from this computer's browser: no Drive needed
+            drive, files = None, []
+            for uid in local:
+                for p in sorted((INCOMING / uid).glob("*")):
+                    files.append({"id": uid, "name": p.name, "size": p.stat().st_size, "local": str(p)})
+            if not files:
+                raise ValueError("The uploaded videos are gone from this computer — choose them again.")
+        else:
+            if not drive_connected():
+                raise ValueError("Google Drive isn't connected on this computer (admin settings → Google Drive).")
+            drive = cmp._drive()
+            files = cmp.list_sources(drive, str(body.get("source") or ""))
+        relay.event({"t": "cmp", "k": "files", "files": [{"i": i, "name": f["name"], "size": int(f.get("size") or 0)} for i, f in enumerate(files)]})
+        relay.log(f"Found {len(files)} video{'s' if len(files) != 1 else ''} — compressing on this computer"
+                  + (" with the Apple chip" if settings.get("hw") == "apple" else ""))
+        set_step(job, 1)
+        done, bad = 0, 0
+        for i, f in enumerate(files):
+            try:
+                if f.get("local"):
+                    res = cmp.compress_one(i, f, settings, relay, local_out=out_dir)
+                    if res.get("link"):
+                        remember_file(job, f"o{i}", res["link"])
+                else:
+                    res = cmp.compress_one(i, f, settings, relay, str(body.get("output") or ""), drive, keep_dir=out_dir)
+                done += 1
+            except cli_ai.Cancelled:
+                raise
+            except Exception:
+                bad += 1
+            finally:
+                if f.get("local"):
+                    shutil.rmtree(INCOMING / f["id"], ignore_errors=True)
+        set_step(job, 2)
+        relay.done(count=len(files))
+        if not done and bad:
+            raise ValueError("No video could be compressed — see the steps above.")
+        return {"done": done, "failed": bad, "folder": str(out_dir)}
+    return fn
+
+
 TOKEN = ""
 ACTIVE = {"id": None}
 
@@ -710,6 +871,8 @@ def main():
     TOKEN = token()
     load_drive_secret()
     usage.use_file(HOME / "usage.json")
+    worker.init(start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, jobs=JOBS, health=worker_health,
+                files=lambda jid: (JOBS.get(jid) or {}).get("files", {}))
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58

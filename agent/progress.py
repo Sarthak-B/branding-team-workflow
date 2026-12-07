@@ -10,6 +10,7 @@ Events: {"t":"step","i":3} · {"t":"log","lines":[...]} · {"t":"done",...} · {
 from __future__ import annotations
 
 import json
+import os
 import queue
 import re
 import threading
@@ -17,7 +18,7 @@ import time
 
 import requests
 
-RELAY = "https://ntfy.sh"
+RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
 VALID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 

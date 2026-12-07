@@ -74,6 +74,7 @@ def norm_settings(raw) -> dict:
     s["target"] = max(0.0, float(s["target"] or 0))
     s["resolution"] = str(s["resolution"]).replace("p", "")
     s["fps"] = str(s["fps"])
+    s["hw"] = "apple" if s.get("hw") == "apple" else "cpu"
     return s
 
 
@@ -129,7 +130,7 @@ def plan(info: dict, s: dict) -> dict:
         out_fps = float(s["fps"])  # never invent frames
     audio = min(s["audio_kbps"], info["abr"] or s["audio_kbps"]) if info["has_audio"] else 0
     audio = max(audio, 48) if info["has_audio"] else 0
-    p = {"width": out_w, "height": out_h, "fps": out_fps, "audio_kbps": audio, "codec": s["codec"],
+    p = {"width": out_w, "height": out_h, "fps": out_fps, "audio_kbps": audio, "codec": s["codec"], "hw": s.get("hw", "cpu"), "quality_raw": s["quality"],
          "preset": SPEED[s["codec"]][s["speed"]], "mode": s["mode"], "notes": []}
     dur = info["duration"]
     if s["mode"] == "size":
@@ -192,6 +193,18 @@ def ffmpeg_cmds(src: Path, dst: Path, info: dict, p: dict, passlog: Path, seg: d
     tail = ["-movflags", "+faststart"]
     if codec == "h265":
         tail += ["-tag:v", "hvc1"]  # plays on Apple devices
+    hw = p.get("hw") == "apple" and codec in ("h264", "h265") and has_encoder(f"{'h264' if codec == 'h264' else 'hevc'}_videotoolbox")
+    if hw:
+        # Apple-chip encoder (what HandBrake uses on a Mac): one fast pass; a bit bigger than x264 at the same look
+        venc = ["-c:v", "h264_videotoolbox" if codec == "h264" else "hevc_videotoolbox", "-allow_sw", "1", "-g", str(gop)]
+        if codec == "h264":
+            venc += ["-profile:v", "high"]
+        if p["mode"] == "quality":
+            q = ["-q:v", str(max(30, min(85, round(35 + p["quality_raw"] * 0.5))))]
+        else:
+            kb = p["video_kbps"]
+            q = ["-b:v", f"{kb}k", "-maxrate", f"{int(kb * 1.5)}k", "-bufsize", f"{int(kb * 3)}k"]
+        return [base + venc + q + audio + tail + [str(dst)]]
     v = ["-c:v", enc, "-preset", p["preset"], "-g", str(gop)]
     if codec == "h264":
         v += ["-profile:v", "high"]
@@ -214,34 +227,41 @@ def ffmpeg_cmds(src: Path, dst: Path, info: dict, p: dict, passlog: Path, seg: d
 
 
 def run_ffmpeg(cmds, duration: float, on_progress, should_stop=lambda: False):
-    """Run each pass and report (pass_index, fraction, fps, speed)."""
+    """Run each pass and report (pass_index, fraction, fps, speed). FFmpeg is always stopped if anything goes wrong."""
+    import tempfile
     n = len(cmds)
     weights = [0.35, 0.65] if n == 2 else [1.0]
     for i, cmd in enumerate(cmds):
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        cur = {}
-        last = 0.0
-        for line in proc.stdout:
-            k, _, v = line.strip().partition("=")
-            cur[k] = v
-            if k == "progress":
-                raw = cur.get("out_time_us") or cur.get("out_time_ms") or "0"
-                t = int(raw) / 1e6 if raw.lstrip("-").isdigit() else 0.0
-                frac = max(0.0, min(1.0, t / duration)) if duration else 0
-                done = sum(weights[:i]) + weights[i] * frac
-                now = time.time()
-                if now - last > 2 or v == "end":
-                    last = now
-                    sp = (cur.get("speed") or "").rstrip("x").strip()
-                    fp = cur.get("fps") or "0"
-                    on_progress(i, n, done, float(fp) if re.match(r"^[\d.]+$", fp) else 0.0, float(sp) if re.match(r"^[\d.]+$", sp) else 0.0)
-            if should_stop():
+        errf = tempfile.TemporaryFile(mode="w+")
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=errf, text=True)
+        cur, last = {}, 0.0
+        try:
+            for line in proc.stdout:
+                k, _, v = line.strip().partition("=")
+                cur[k] = v
+                if k == "progress":
+                    raw = cur.get("out_time_us") or cur.get("out_time_ms") or "0"
+                    t = int(raw) / 1e6 if raw.lstrip("-").isdigit() else 0.0
+                    frac = max(0.0, min(1.0, t / duration)) if duration else 0
+                    done = sum(weights[:i]) + weights[i] * frac
+                    now = time.time()
+                    if now - last > 2 or v == "end":
+                        last = now
+                        sp = (cur.get("speed") or "").rstrip("x").strip()
+                        fp = cur.get("fps") or "0"
+                        on_progress(i, n, done, float(fp) if re.match(r"^[\d.]+$", fp) else 0.0, float(sp) if re.match(r"^[\d.]+$", sp) else 0.0)
+                if should_stop():
+                    raise CompressError("Stopped")
+            proc.wait()
+        finally:
+            if proc.poll() is None:
                 proc.kill()
-                raise CompressError("Stopped")
-        err = proc.stderr.read()
-        proc.wait()
+                proc.wait()
         if proc.returncode != 0:
+            errf.seek(0)
+            err = errf.read()
             raise CompressError("FFmpeg failed: " + (err.strip().splitlines() or ["unknown error"])[-1][:300])
+        errf.close()
 
 
 # ---------------------------------------------------------------- helpers
@@ -393,7 +413,8 @@ def upload(drive, folder: str, path: Path, name: str, on_frac) -> dict:
 
 # ---------------------------------------------------------------- one file
 
-def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = "", drive=None, local_out: Path | None = None) -> dict:
+def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = "", drive=None, local_out: Path | None = None,
+                 keep_dir: Path | None = None) -> dict:
     t0 = time.time()
     name = f["name"]
     work = work_dir() / f"job{i}"
@@ -426,8 +447,10 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
         how = (f"two-pass to {fmt_size(p['target_bytes'])} ({p['video_kbps']} kbps video)" if p["mode"] == "size" and p["codec"] != "av1"
                else f"to {fmt_size(p['target_bytes'])} ({p['video_kbps']} kbps video)" if p["mode"] == "size"
                else f"constant quality (CRF {p['crf']})")
-        relay.log(f"[{i + 1}] {p['codec'].upper()} {p['width']}×{p['height']} · {p['fps']:g} fps · {how} · preset {p['preset']}")
         cmds = ffmpeg_cmds(src, dst, info, p, work / "passlog")
+        if any("videotoolbox" in x for x in cmds[0]):
+            how = (f"Apple chip, one pass to {fmt_size(p['target_bytes'])}" if p["mode"] == "size" else "Apple chip, constant quality")
+        relay.log(f"[{i + 1}] {p['codec'].upper()} {p['width']}×{p['height']} · {p['fps']:g} fps · {how}" + ("" if "Apple" in how else f" · preset {p['preset']}"))
         enc_t0 = time.time()
 
         warned = {"slow": False}
@@ -454,6 +477,9 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
             shutil.move(str(dst), final)
             link = str(final)
         else:
+            if keep_dir:   # compressing on a laptop: keep a copy there too
+                keep_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy(dst, keep_dir / out_name)
             prog("upload", 90)
             folder = output_folder(drive, f, out_link)
             res = upload(drive, folder, dst, out_name, lambda fr: prog("upload", 90 + fr * 10))

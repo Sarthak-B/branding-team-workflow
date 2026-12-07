@@ -1575,6 +1575,30 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 @media (max-width:640px){.live-dock{right:12px;left:12px;bottom:12px;justify-items:stretch}.ld-pill{justify-content:flex-start}.ld-list{width:auto}}
 @media (max-width:900px){.app{grid-template-rows:auto 1fr;align-content:start}}
 .chips .ch{white-space:nowrap}
+
+/* studio laptops */
+.sl-list{display:grid;gap:6px;margin:6px 0 12px}
+.sl-row{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:14px;background:var(--fill);cursor:pointer;border:.5px solid var(--line-2)}
+.sl-row input{accent-color:var(--neon);width:18px;height:18px;flex:none}
+.sl-row b{display:block;font-size:14px;font-weight:600}
+.sl-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.share{margin:6px 0 16px;padding:14px 16px;border-radius:18px;border:.5px solid var(--line-2);background:var(--fill)}
+.share[hidden]{display:none}
+.share-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.share-h b{display:block;font-size:14.5px}
+.share-h small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.share-state{font-size:12.5px;color:var(--muted)}.share-state .ok{color:var(--ok);font-weight:600}.share-state .bad{color:var(--acid);font-weight:600}
+.switch{position:relative;flex:none;width:51px;height:31px;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--fill-2);transition:background .25s}
+.switch span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.switch input:checked + span{background:#34c759}
+.switch input:checked + span::after{transform:translateX(20px)}
+.cmp-apple{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);margin:-4px 0 14px;cursor:pointer}
+.cmp-apple[hidden]{display:none}
+.cmp-apple input{accent-color:var(--neon);width:18px;height:18px;margin-top:2px;flex:none}
+.cmp-apple b{display:block;font-size:13.5px}.cmp-apple small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.cf-local{font-size:12px;color:var(--muted);align-self:center}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -1635,7 +1659,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
   <main id="main">
     <div class="hud">
       <span class="path" id="hudPath">Studio / Home</span>
-      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="local">Local</button></div>
+      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio</button><button data-v="local">Local</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
       <button class="live-chip" id="liveChip" type="button" hidden title="Open the running job"><i></i><span></span></button>
       <span class="clock" id="clock">--:--:-- IST</span>
@@ -1914,12 +1938,15 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Compressor">Video <em>Compressor</em></div>
-          <div class="sub">HandBrake-quality compression in the cloud — pick a size or quality, get the smaller file in Drive.</div>
+          <div class="sub">HandBrake-quality compression on cloud machines, a Studio laptop or this computer — pick a size or quality, get the smaller file back.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
           <div class="panel-h"><h3>Videos</h3></div>
+          <div class="field"><label>Compress on</label>
+            <div class="seg" data-seg="cEngine"><div class="seg-pill"></div><button type="button" data-v="cloud" class="on">Cloud</button><button type="button" data-v="studio">Studio laptop</button><button type="button" data-v="local">This computer</button></div></div>
+          <label class="cmp-apple" id="cAppleRow" hidden><input type="checkbox" id="cApple" checked><span><b>Use the Apple chip</b><small>Mac laptops only — about as fast as HandBrake (one pass, slightly bigger files). Off = best quality per MB (x264, slower).</small></span></label>
           <div class="cmp-where" id="cWhere"></div>
           <div class="field">
             <label>Videos from</label>
@@ -1930,7 +1957,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
             <textarea id="cSrc" style="min-height:92px" spellcheck="false" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/drive/folders/…"></textarea>
           </div>
           <div class="field" id="cUpBlock" hidden>
-            <label>Pick videos <em>sent straight to your Drive — never encoded here</em></label>
+            <label>Pick videos <em id="cPickHint">sent straight to your Drive — never encoded here</em></label>
             <label class="cmp-drop" id="cDrop"><input type="file" id="cFiles" accept="video/*,.mkv,.mov,.mts,.m2ts" multiple hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
               <b>Choose videos</b><small>or drop them here · up to 20 GB each</small></label>
@@ -2042,7 +2069,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
  </div>
  <div class="drawer-body" id="drawerBody">
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
-  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud run</button><button data-v="local">Local run</button></div>
+  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud run</button><button data-v="studio">Studio laptop</button><button data-v="local">Local run</button></div>
 
   <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
     <h4>Cloud run · Groq AI</h4>
@@ -2056,6 +2083,11 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
     </details>
   </div>
 
+  <div class="set-block" id="blkStudio"><span class="badge-on">IN USE</span>
+    <h4>Studio laptop · run on a teammate’s laptop</h4>
+    <p>For phones, tablets and any computer without the runner. The job goes to a shared team laptop and runs there with its <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b> and its own plan — no keys on your device. Progress and results show here live.</p>
+    <div id="studioList" class="sl-list"></div>
+  </div>
   <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
     <h4>Local run · this computer</h4>
     <p>Runs on your Mac with <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b>, using the plans you're signed in with. Results appear right here and save on your computer.</p>
@@ -2086,6 +2118,12 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
     <div class="field"><label>Model</label><select id="cModel"></select></div>
     <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
       <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+    <div class="share" id="shareBox" hidden>
+      <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. Keep the runner window open.</small></div>
+        <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
+      <div class="field"><label>Laptop name <em>what teammates see</em></label><input class="input" id="shareName" maxlength="40" placeholder="Arman’s MacBook"></div>
+      <div class="share-state" id="shareState"></div>
+    </div>
     <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
     <div class="row2">
       <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
@@ -2401,6 +2439,7 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
 /* =========================================================
    Settings / live mode
    ========================================================= */
+const NTFY = window.FSA_NTFY || 'https://ntfy.sh';   // live relay (tests point this at a local copy)
 const startFileName = () => /Win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent) ? 'start-windows.bat' : 'start-mac.command';
 let cfg = Object.assign({mode:'local', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
   runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus', effort:'medium', engine:'designer', flowAllow:1000}, store.get('fsa_cfg', {}));
@@ -2417,8 +2456,16 @@ function fillModels(sel, provider, value){
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
-const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
-let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null;
+const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName(), studio:'Studio laptop · ' + aiName()}[m]);
+const runOn = () => cfg.mode === 'cloud' ? 'cloud' : cfg.via === 'studio' ? 'studio' : 'local';
+function setRunOn(v){
+  if (v === 'cloud' && !cfg.token){ toast('Cloud run isn’t connected — join with a team code from your admin.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
+  if (v === 'studio' && !cfg.token){ toast('Studio laptops need the team connection — join with a team code (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
+  if (v === 'local' && !cfg.runnerToken){ toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return false; }
+  cfg.mode = v === 'cloud' ? 'cloud' : 'local'; cfg.via = v === 'studio' ? 'studio' : 'this';
+  store.set('fsa_cfg', cfg); pingLocal(); renderMode(); return true;
+}
+let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null, localFfmpeg = null, localApple = false;
 const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){ if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
@@ -2435,13 +2482,14 @@ function renderMode(){ if (window.__teamReady) try{ teamConnect(); }catch(_){} i
   $('#engLocalLed').classList.toggle('live', localOnline === true);
   $('#runsTag').textContent = cfg.mode === 'cloud' ? 'WHOLE TEAM' : 'THIS BROWSER';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
-  setSeg('runMode', cfg.mode);
+  setSeg('runMode', runOn());
+  $('#modeLabel').textContent = runOn().toUpperCase(); $('#sysTag').textContent = runOn().toUpperCase();
   renderRunSettings();
 }
 const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function renderRunSettings(){
   const html = tool => {
-    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
+    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['cloud','Cloud'],['studio','Studio'],['local','This computer']], runOn())}</div>`;
     if (cfg.mode !== 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
     }
@@ -2452,6 +2500,7 @@ function renderRunSettings(){
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> (new AI designer) — close the runner window and double-click ${startFileName()} again (after any run in progress finishes).</div>`;
+      if (cfg.via === 'studio'){ const w = window.__studioReady ? studioWorker() : null, n = window.__studioReady ? workersOnline().length : 0; h += `<div class="rs-note">${w ? `Runs on <b>${esc(cfg.worker && cfg.worker !== 'any' ? w.name : 'the first free Studio laptop')}</b> · ${n} online · Drive ${w.drive ? '<b>connected</b>' : '<span class="bad">not connected</span>'}` : '<span class="bad">No Studio laptop online</span> — a teammate needs their runner open with “Share this laptop” on'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''}</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">Groq qwen3.8-27b · works with your computer off${tool === 'thumbnail' ? ' · Drive folder only' : ''}</div>`;
@@ -2469,9 +2518,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.runset .seg button'); if (!b) return;
   const rs = b.closest('.seg').dataset.rs, v = b.dataset.v;
   if (rs === 'mode'){
-    if (v === 'cloud' && !cfg.token) { toast('Cloud run isn’t connected — join with a team code from your admin.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
-    if (v === 'local' && !cfg.runnerToken) { toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
-    cfg.mode = v; if (v === 'local') pingLocal();
+    if (!setRunOn(v)) return;
   } else if (rs === 'provider'){ cfg.provider = v; cfg.model = (MODELS[v] || MODELS.claude)[0][0]; }
   else if (rs === 'effort'){ cfg.effort = v; }
   else if (rs === 'engine'){ cfg.engine = v; }
@@ -2486,11 +2533,12 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
   try{ const r = await fetch(`${base}/health?token=${encodeURIComponent(tok)}`, {cache:'no-store'}); return await r.json(); }catch(e){ return null; }
 }
 async function pingLocal(){
-  if (!cfg.runnerToken) { localOnline = null; renderMode(); return; }
+  if (cfg.via === 'studio' && cfg.mode === 'local'){ const w = window.__studioReady ? studioWorker() : null; localOnline = !!w; localDrive = w ? !!w.drive : null; runnerOld = false; runnerFlow = w ? w.flow || null : null; renderMode(); return; }
+  if (!cfg.runnerToken) { localOnline = null; renderMode(); if (window.__studioReady) renderShareCard(); return; }
   const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; runnerOld = !!(h && h.paired && (h.version || '0') < RUNNER_MIN);
   if (localOnline && h.models && h.models.antigravity){ MODELS.antigravity = Object.entries(h.models.antigravity).map(([v,l]) => [v, v ? `${l}` : 'Antigravity — default model']); }
-  if (localOnline) runnerFlow = h.flow || null;
-  renderMode();
+  if (localOnline){ runnerFlow = h.flow || null; localFfmpeg = h.ffmpeg === undefined ? false : !!h.ffmpeg; localApple = !!h.apple; }
+  renderMode(); if (window.__studioReady) renderShareCard();
 }
 renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && document.visibilityState === 'visible') pingLocal(); }, 20000);
 
@@ -2500,9 +2548,9 @@ function fillDrawer(){
   if (window.__credReady) renderFlowStatus();
   $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = ''; $('#cDriveKey').value = ''; $('#driveOut').innerHTML = localDrive ? '<span class="ok">✓ Drive connected on this computer</span>' : '';
   $('#removeDrive').style.display = localDrive ? '' : 'none';
-  setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
+  setSeg('setMode', runOn()); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(runOn()); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
-function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
+function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
@@ -2517,7 +2565,7 @@ function closeDrawer(fromHistory){
   $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open');
 }
 $('#openSettings').onclick = () => openDrawer(); $('#drawerX').onclick = () => closeDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
-document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); if (e.target.closest('[data-open-studio]')){ openDrawer(); setSeg('setMode', 'studio'); markBlocks('studio'); } });
 $('#testRunner').onclick = async () => {
   const out = $('#testOut'); out.textContent = 'Checking…';
   const h = await runnerHealth(($('#cRunner').value.trim() || 'http://127.0.0.1:8787').replace(/\/+$/,''), $('#cRunnerTok').value.trim());
@@ -2551,27 +2599,26 @@ $('#removeDrive').onclick = async () => {
   catch(e){ $('#driveOut').innerHTML = `<span class="bad">✗ ${esc(e.message)}</span>`; }
 };
 $('#saveSettings').onclick = () => {
-  const mode = segVal('setMode');
-  const next = Object.assign({}, cfg, {mode, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
+  const pick = segVal('setMode'), mode = pick === 'cloud' ? 'cloud' : 'local';
+  const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
     ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value, effort: segVal('setEffort')});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
-  if (mode === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
+  if (pick === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
+  if (pick === 'studio' && !next.token) { toast('Studio laptops need the team connection — join with a team code first.', 'err'); return; }
   cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
-  toast(`Saved. Runs now happen on: ${modeName(cfg.mode)}.`, 'ok');
+  toast(`Saved. Runs now happen on: ${modeName(runOn())}.`, 'ok');
 };
 /* quick switch in the top bar */
 $('#runMode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const m = b.dataset.v;
-  if (m === 'cloud' && !cfg.token) { setSeg('runMode', cfg.mode); toast('Cloud run isn’t connected — join with a team code from your admin.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
-  if (m === 'local' && !cfg.runnerToken) { setSeg('runMode', cfg.mode); toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
-  cfg.mode = m; store.set('fsa_cfg', cfg); renderMode(); if (m === 'local') pingLocal();
+  if (!setRunOn(m)) { setSeg('runMode', runOn()); return; }
   if (current === 'runs') loadRuns();
-  toast(`Runs now happen on: ${modeName(m)}.`, 'ok');
+  toast(`Runs now happen on: ${modeName(runOn())}.`, 'ok');
 });
 
 /* Local runner: start a job and stream its progress into a pipeline + log */
-const runner = (path, opts = {}) => fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
+const runner = (path, opts = {}, via = cfg.via) => via === 'studio' && window.__studioReady ? studioFetch(path, opts) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
 async function runLocalJob(kind, body, pipeEl, log, statusEl, jr){
   runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
   try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr); }
@@ -2580,18 +2627,19 @@ async function runLocalJob(kind, body, pipeEl, log, statusEl, jr){
 async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}); }
-  catch(e){ localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
+  catch(e){ if (cfg.via === 'studio') throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
-  log(`<span class="cy">↳</span> running on this computer with ${aiName()}`);
+  log(cfg.via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || 'a Studio laptop')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
   while (true){
     await sleep(1200);
     let st;
     try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
     catch(e){ if (++misses > 8) { timer.stop(); throw new Error('Lost contact with the local runner.'); } continue; }
+    if (st.status === 'cancelled'){ timer.stop(); throw new Error(st.error || 'Stopped'); }
     (st.log || []).forEach((l, k) => { log(prettyLine(l)); if (jr) jEvent(jr, l, (st.log_step || [])[k] ?? st.step ?? -1, ((st.log_t || [])[k] || Date.now() / 1000) * 1000); });
     if (jr && st.steps) jr.steps = st.steps;
     since = st.log_total ?? since;
@@ -2601,7 +2649,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
     if (st.status === 'error'){ timer.stop(); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
 }
-const fileUrl = (job, id) => `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
+const fileUrl = (job, id) => /^w[a-f0-9]{11}$/.test(String(job)) ? ((window.__studioReady && STUDIO.jobs[job] && STUDIO.jobs[job].files[id]) || '') : `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
 
 /* GitHub workflow_dispatch + polling */
 const gh = (path, opts={}) => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
@@ -2728,7 +2776,7 @@ function coverMeta(label, headline, notes, extra = ''){
 function newChannel(){ const a = new Uint8Array(18); crypto.getRandomValues(a); return 'ffs' + [...a].map(b => (b % 36).toString(36)).join(''); }
 function listenRelay(chan, on){
   let es = null;
-  try{ es = new EventSource(`https://ntfy.sh/${chan}/sse`); }catch(e){ return {close(){}}; }
+  try{ es = new EventSource(`${NTFY}/${chan}/sse`); }catch(e){ return {close(){}}; }
   es.onmessage = e => { try{ const d = JSON.parse(e.data); if (d.event && d.event !== 'message') return; on({...JSON.parse(d.message), attachment: d.attachment || null}); }catch(_){} };
   return {close(){ try{ es.close(); }catch(_){} }};
 }
@@ -2880,7 +2928,7 @@ function applyLocal(st){
 function relayListen(){
   if (!L.chan || relayConn) return;
   let es = null;
-  try{ es = new EventSource(`https://ntfy.sh/${L.chan}/sse?since=all`); }catch(e){ return; }
+  try{ es = new EventSource(`${NTFY}/${L.chan}/sse?since=all`); }catch(e){ return; }
   es.onmessage = e => {
     let d; try{ d = JSON.parse(e.data); }catch(_){ return; }
     if (!L || (d.event && d.event !== 'message') || L.seen.includes(d.id)) return;
@@ -3027,7 +3075,7 @@ async function resumeLive(){
     syncAll(true); return;
   }
   // nothing saved here (other browser/device): pick up a run that's already going
-  if (cfg.mode === 'local' && cfg.runnerToken){
+  if (cfg.mode === 'local' && (cfg.runnerToken || cfg.via === 'studio')){
     try{
       const j = await (await runner('/jobs/active')).json();
       if (j.job && j.job.kind === 'thumbnail'){
@@ -3485,7 +3533,7 @@ function renderCredits(){
   }
 }
 async function pollCredits(){
-  if (cfg.mode !== 'local' || !cfg.runnerToken) return renderCredits();
+  if (cfg.mode !== 'local' || (!cfg.runnerToken && cfg.via !== 'studio')) return renderCredits();
   const jobs = [L && L.mode === 'local' && L.job, activeJob.broll, activeJob.script].filter(Boolean);
   try{
     const r = await runner('/credits' + (jobs.length ? '?jobs=' + jobs.join(',') : ''));
@@ -3808,7 +3856,7 @@ $('#setupGo').addEventListener('click', () => {
   setTimeout(() => $('#setupBody').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'}), 60);
   const since = Math.floor(Date.now() / 1000) - 5;
   try{
-    setupES = new EventSource(`https://ntfy.sh/${chan}/sse?since=${since}`);
+    setupES = new EventSource(`${NTFY}/${chan}/sse?since=${since}`);
     setupES.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message){
       if ($('#setupBox').dataset.heard !== '1'){ $('#setupBox').dataset.heard = '1'; $('#setupState').textContent = 'installing…'; renderSetup(); }
       setupLine(m.message); if (/^✗/.test(m.message)) $('#setupState').textContent = 'stopped — fix it and paste again';
@@ -4057,6 +4105,9 @@ let cmpPicked = [];
 function renderCmpForm(){
   const st = cmpSettings(), up = segVal('cSource') === 'upload';
   $('#cDriveBlock').hidden = up; $('#cUpBlock').hidden = !up;
+  const here = up && segVal('cEngine') === 'local';
+  $('#cPickHint').textContent = here ? 'handed to this computer’s runner — never uploaded anywhere' : 'sent straight to your Drive — never encoded here';
+  $('#cOut').closest('.field').hidden = here;
   $('#cOutHint').textContent = up ? 'required · originals and results go into this Drive folder' : 'optional · default: a “Compressed” folder next to the videos';
   $('#cSizeBlock').hidden = st.mode !== 'size'; $('#cQualBlock').hidden = st.mode === 'size';
   $('#cQualVal').textContent = `${st.quality} · ${QLBL(st.quality)}`;
@@ -4079,9 +4130,23 @@ function renderCmpForm(){
   $('#cEst').innerHTML = `<div class="cmp-est-row"><span>Estimated size</span><p>${est}</p></div><div class="cmp-est-row"><span>Time</span><p>Videos over 30 minutes are split across several cloud machines that work at the same time, so a 1-hour or a 4-hour video both take about <b>${fmtDur(partT)}</b>. A 20-minute video takes about <b>${fmtDur(shortT)}</b>${st.mode === 'size' && st.codec !== 'av1' ? ' (two passes for an exact size)' : ''}.</p></div>${warn}`;
   renderCmpWhere();
 }
+const cmpEngine = () => segVal('cEngine') || 'cloud';
+function cmpLaptop(){   // the laptop a laptop-compress would use, and whether it can
+  const eng = cmpEngine();
+  if (eng === 'studio'){ const on = window.__studioReady ? workersOnline().filter(w => w.ffmpeg) : []; const w = (cfg.worker && cfg.worker !== 'any' && on.find(x => x.id === cfg.worker)) || on.find(x => !x.busy && !x.running) || on[0]; return w ? {ok: !!w.drive, drive: !!w.drive, ffmpeg: true, name: w.name, apple: !!w.apple, why: w.drive ? '' : `${w.name} has no Google Drive connected`} : {ok: false, why: 'No Studio laptop with FFmpeg is online'}; }
+  return localOnline ? {ok: !!localDrive && localFfmpeg !== false, drive: !!localDrive, ffmpeg: localFfmpeg !== false, name: 'this computer', apple: !!localApple, why: localFfmpeg === false ? 'FFmpeg isn’t installed on this computer (Mac: brew install ffmpeg · Windows: winget install Gyan.FFmpeg)' : !localDrive ? 'Drive isn’t connected on this computer' : ''} : {ok: false, why: 'This computer’s runner isn’t online'};
+}
 function renderCmpWhere(){
   const el = $('#cWhere'); if (!el) return;
-  const up = segVal('cSource') === 'upload';
+  const up = segVal('cSource') === 'upload', eng = cmpEngine();
+  const lap = eng === 'cloud' ? null : cmpLaptop();
+  $('#cAppleRow').hidden = !(lap && lap.apple);
+  if (eng !== 'cloud'){
+    if (eng === 'local' && !lap.ok && lap.ffmpeg && localOnline && up){ el.innerHTML = `Runs on <b>this computer</b> with FFmpeg${lap.apple && $('#cApple').checked ? ' and the Apple chip' : ''} — your files never leave it. Results go to <b>Movies / Videos → FlexiFunnels Compressed</b> with a Download button here.`; $('#cAppleRow').hidden = !lap.apple; return; }
+    el.innerHTML = lap.ok ? `Runs on <b>${esc(lap.name)}</b> with FFmpeg${lap.apple && $('#cApple').checked ? ' and the Apple chip' : ''} — reads from Drive, saves to Drive and keeps a copy on that laptop. One video at a time.`
+      : `<span class="bad">${esc(lap.why)}.</span> ${eng === 'studio' ? 'Pick <b>Cloud machines</b>, or ask a teammate to share a Mac with FFmpeg.' : 'Pick <b>Cloud machines</b> or another option.'}`;
+    return;
+  }
   let h;
   if (cfg.mode === 'demo') h = `<b>Demo</b> — a simulated run so you can see how it works. <button class="linkish" type="button" data-open-settings>Set up Cloud run</button> to compress real videos.`;
   else if (!cfg.token) h = `<span class="bad">Cloud isn’t connected on this browser.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-open-cloud>join with a team code from your admin</button>.`;
@@ -4092,8 +4157,8 @@ function renderCmpWhere(){
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud]')){ openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); } });
 $('.chips[data-chips="cPreset"]').addEventListener('click', e => { const b = e.target.closest('.ch'); if (b) setTimeout(() => applyPreset(b.dataset.v)); });
-['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
-['#cQual', '#cTarget', '#cAudio'].forEach(id => $(id).addEventListener('input', renderCmpForm));
+['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource', 'cEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
+['#cQual', '#cTarget', '#cAudio', '#cApple'].forEach(id => $(id).addEventListener('input', renderCmpForm));
 $('#cFiles').addEventListener('change', e => { cmpPick([...e.target.files]); e.target.value = ''; });
 const drop = $('#cDrop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -4126,7 +4191,7 @@ function cmpFileHTML(job, f){
   const pp = f.pp || [], pdone = pp.filter(x => x && x.done).length;
   const plabel = st === 'parts' ? `${pp.length} machines · ${pdone} of ${pp.length} parts done` : PHASE[st];
   const stats = live ? [plabel, f.fps ? `${f.fps} fps` : '', f.speed ? `${f.speed}× real time` : '', f.eta ? `${fmtDur(f.eta)} left` : ''].filter(Boolean).join(' · ') : st === 'done' ? `Done in ${fmtDur(f.secs)}` : PHASE[st];
-  const acts = f.out && !f.skipped && f.link ? `<div class="cf-acts">${f.dl ? `<a class="small-btn" href="${esc(f.dl)}" target="_blank" rel="noopener">${ICON_DOWN}Download</a>` : ''}<a class="small-btn" href="${esc(f.link)}" target="_blank" rel="noopener">Open in Drive</a></div>` : '';
+  const acts = f.out && !f.skipped && (f.link || f.dl || f.local) ? `<div class="cf-acts">${f.dl ? `<a class="small-btn" href="${esc(f.dl)}" target="_blank" rel="noopener" download>${ICON_DOWN}Download</a>` : ''}${f.link ? `<a class="small-btn" href="${esc(f.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${f.local ? `<span class="cf-local" title="${esc(f.local)}">Saved on ${esc(job.on || 'the laptop')} · ${esc(job.via === 'this' ? 'Movies / Videos → FlexiFunnels Compressed' : 'FlexiFunnels Compressed folder')}</span>` : ''}</div>` : '';
   return `<div class="cf cf-${st}">
     <div class="cf-top"><b title="${esc(f.name || '')}">${esc(f.name || `Video ${f.i + 1}`)}</b><span class="cf-pct">${st === 'error' ? '✗' : Math.round(pct) + '%'}</span></div>
     <div class="cf-sizes">${sizes}</div>${info ? `<div class="cf-info">${esc(info)}</div>` : ''}
@@ -4157,7 +4222,7 @@ function renderCmpOut(){
       : live ? `<div class="cf cf-waiting"><div class="cf-stats">${job.status === 'running' ? 'Finding your videos in Drive…' : 'Waiting for a cloud machine…'}</div><div class="cf-bar ind"><i></i></div></div>`
       : `<div class="cf"><div class="cf-stats bad">${esc(job.error || 'Nothing was compressed.')}</div></div>`;
     return `<div class="cj" data-status="${job.status}">
-      <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${CJ_ST[job.status] || job.status} · ${fmtDur(el)}${summary}${job.mode === 'demo' ? ' · demo' : ''}</small></div>
+      <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${CJ_ST[job.status] || job.status} · ${fmtDur(el)}${summary}${job.mode === 'demo' ? ' · demo' : job.mode === 'laptop' ? ` · on ${esc(job.on || 'a laptop')}` : ''}</small></div>
         <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-cmp-cancel="${job.key}">Cancel</button>` : ''}${folder ? `<a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Drive folder</a>` : ''}${job.runUrl ? `<a class="linkish" href="${esc(job.runUrl)}" target="_blank" rel="noopener">Cloud run ↗</a>` : ''}</div></div>
       ${files.length > 1 || live ? `<div class="cj-bar"><i style="width:${pct}%"></i></div>` : ''}
       ${job.error && files.length ? `<div class="cf-note bad">${esc(job.error)}</div>` : ''}
@@ -4196,6 +4261,7 @@ function cmpHandle(job, ev){
     else if (ev.k === 'part_done'){ const f = cmpFile(job, ev.i); if (f.pp && f.pp[ev.p]){ Object.assign(f.pp[ev.p], {done: true, pct: 100}); if (!f.joining){ f.phase = 'parts'; f.pct = f.pp.reduce((a, x) => a + ((x && x.pct) || 0), 0) / f.pp.length * 0.9; } } }
     else if (ev.k === 'file_done'){
       const f = Object.assign(cmpFile(job, ev.i), ev, {pct: 100});
+      if (f.link && !/^https?:/.test(f.link)){ f.local = f.link; f.link = ''; f.dl = job.via === 'this' && job.rjob ? fileUrl(job.rjob, 'o' + ev.i) : ''; }
       if (!ev.skipped) cmpLog(job, `✓ ${f.name}: ${fmtBytes(ev.orig)} → ${fmtBytes(ev.out)} (${Math.round(ev.saved)}% smaller)`, ev.i);
       else cmpLog(job, `${f.name}: ${ev.note}`, ev.i);
       if (job.files.every(x => x.out || x.skipped || x.err)) cmpFinish(job);
@@ -4225,7 +4291,7 @@ function cmpWatch(job){
   if (job.mode === 'demo' || cmpES.has(job.key)) return;
   const since = job.lastId || Math.floor(job.started / 1000) - 10;
   try{
-    const es = new EventSource(`https://ntfy.sh/${job.ch}/sse?since=${since}`);
+    const es = new EventSource(`${NTFY}/${job.ch}/sse?since=${since}`);
     es.onmessage = e => { try{
       const m = JSON.parse(e.data); if (m.event !== 'message') return;
       if (m.id) job.lastId = m.id;
@@ -4257,6 +4323,7 @@ function cmpWatch(job){
 async function cmpCancel(job){
   if (job.mode === 'demo'){ job.status = 'cancelled'; cmpFinish(job, 'cancelled'); return; }
   if (job.status === 'uploading'){ job.abort && job.abort(); job.status = 'cancelled'; job.error = 'Upload stopped.'; cmpFinish(job, 'cancelled'); return; }
+  if (job.mode === 'laptop'){ if (job.rjob) await runner(`/jobs/${job.rjob}/cancel`, {method: 'POST'}, job.via).catch(() => {}); job.status = 'cancelled'; cmpLog(job, '■ Stopped by you'); cmpFinish(job, 'cancelled'); return; }
   job.wantCancel = true;
   if (job.runId){
     const r = await gh(`/actions/runs/${job.runId}/cancel`, {method: 'POST'});
@@ -4270,7 +4337,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cmp-
 function cmpUploadOne(job, file, folder){
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `${runnerBase()}/drive/upload?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(file.name)}`);
+    x.open('POST', folder === null ? `${runnerBase()}/local/upload?name=${encodeURIComponent(file.name)}` : `${runnerBase()}/drive/upload?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(file.name)}`);
     x.setRequestHeader('X-Runner-Token', cfg.runnerToken);
     x.setRequestHeader('Content-Type', 'application/octet-stream');
     const t0 = Date.now();
@@ -4312,9 +4379,15 @@ $('#cGo').addEventListener('click', async () => {
   const src = $('#cSrc').value.trim(), out = $('#cOut').value.trim();
   if (st.mode === 'size' && !(st.target > 0)) { toast('Set a target size first.', 'err'); $('#cTarget').focus(); return; }
   if (st.mode === 'size' && st.unit === '%' && st.target >= 100) { toast('Pick a percentage under 100.', 'err'); return; }
-  if (!demo && !cfg.token) { toast('Compression runs in the cloud — join with a team code from your admin (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
+  const eng = cmpEngine(), lap = eng === 'cloud' ? null : cmpLaptop();
+  if (up && eng === 'studio') { toast('Files on this device can’t reach a Studio laptop — paste Google Drive links instead, or pick “This computer”.', 'err'); return; }
+  if (eng === 'cloud' && !cfg.token) { toast('Cloud machines need the team connection — join with a team code from your admin (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
+  if (lap && !lap.ok && !(lap.drive === false && lap.ffmpeg && up && eng === 'local')) { toast(esc(lap.why) + '.', 'err'); return; }
+  if (lap && lap.apple && $('#cApple').checked && st.codec !== 'av1') st.hw = 'apple';
+  if (!demo && !up && eng !== 'cloud' && lap && !lap.drive) { toast(`Drive links need Google Drive connected on ${esc(lap.name)} — or pick “Upload from this computer”.`, 'err'); return; }
   if (!demo && !up && !/drive\.google\.com|docs\.google\.com|^[\w-]{25,}$/m.test(src)) { toast('Paste at least one Google Drive link to a video or a folder.', 'err'); $('#cSrc').focus(); return; }
-  if (!demo && up){
+  if (up && eng === 'local') { if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; } }
+  else if (!demo && up){
     if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; }
     if (!localOnline || !localDrive) { toast('Uploading needs this computer set up for Local run with Drive connected (Settings → Local run).', 'err'); return; }
     if (!/\/folders\/[\w-]{10,}/.test(out)) { toast('Paste the Drive folder to save into (…/drive/folders/…).', 'err'); $('#cOut').focus(); return; }
@@ -4322,16 +4395,26 @@ $('#cGo').addEventListener('click', async () => {
   if (cmpJobs.some(j => CMP_ACTIVE.includes(j.status) && j.mode !== 'demo') && !confirm('A batch is still compressing. Start another one at the same time?')) return;
   const preset = chipVal('cPreset'), label = `${$(`.chips[data-chips="cPreset"] .ch[data-v="${preset}"]`).textContent} · ${st.codec.toUpperCase().replace('H2', 'H.2')}${st.mode === 'size' ? ` · ${st.target} ${st.unit}` : ''}`;
   const key = 'c' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const job = {key, ch: 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), mode: demo ? 'demo' : 'cloud', status: demo ? 'running' : up ? 'uploading' : 'starting',
+  const job = {key, ch: 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), mode: demo ? 'demo' : eng === 'cloud' ? 'cloud' : 'laptop', via: eng === 'studio' ? 'studio' : 'this', on: lap ? lap.name : '', status: demo ? 'running' : up ? 'uploading' : 'starting',
                settings: st, label, title: `Videos · ${label}`, files: []};
-  const jr = jStart('compress', `Compress · ${label}`); if (jr){ jr.ai = demo ? 'Demo · no encoding' : 'FFmpeg · cloud'; job.jr = jr.id; jSave(); }
+  const jr = jStart('compress', `Compress · ${label}`); if (jr){ jr.ai = demo ? 'Demo · no encoding' : eng === 'cloud' ? 'FFmpeg · cloud' : `FFmpeg · ${lap.name}${st.hw === 'apple' ? ' · Apple chip' : ''}`; job.jr = jr.id; jSave(); }
   cmpJobs.unshift(job); cmpSave(); renderCmpOut();
   $('#cOutList').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
   if (demo){ demoCompress(job); return; }
   const btn = $('#cGo'); busy(btn, true);
   try{
-    let source = src;
-    if (up){
+    let source = src, local = null;
+    if (up && eng === 'local'){
+      local = [];
+      cmpLog(job, `Handing ${cmpPicked.length} video${cmpPicked.length > 1 ? 's' : ''} to this computer's runner (no Drive upload)`);
+      for (const [n, f] of cmpPicked.entries()){
+        if (job.status === 'cancelled') return;
+        job.upName = `${f.name} (${n + 1} of ${cmpPicked.length})`; job.upPct = 0; renderCmpOut();
+        const r = await cmpUploadOne(job, f, null);
+        local.push(r.id);
+      }
+      job.status = 'starting'; cmpPicked = []; renderPicked(); cmpSave(); renderCmpOut();
+    } else if (up){
       const ids = [];
       cmpLog(job, `Uploading ${cmpPicked.length} video${cmpPicked.length > 1 ? 's' : ''} from this computer to Drive`);
       for (const [n, f] of cmpPicked.entries()){
@@ -4342,6 +4425,13 @@ $('#cGo').addEventListener('click', async () => {
       }
       source = ids.join('\n'); job.status = 'starting'; cmpPicked = []; renderPicked(); cmpSave(); renderCmpOut();
     }
+    if (eng !== 'cloud'){
+      const r = await runner('/run/compress', {method: 'POST', body: JSON.stringify(local ? {local, settings: st, title: label} : {source, output: out, settings: st, title: label})}, job.via);
+      const j = await r.json();
+      if (!r.ok || !j.job) throw new Error(j.error || `Couldn't start (${r.status})`);
+      job.rjob = j.job; job.status = 'starting'; cmpLog(job, `Sent to ${lap.name}`); cmpSave(); cmpLaptopPoll(job);
+      return;
+    }
     const res = await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {
       source: source.slice(0, 60000), output: out, settings: JSON.stringify(st), progress_channel: job.ch, job_key: key}})});
     if (res.status !== 204) throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`);
@@ -4350,9 +4440,29 @@ $('#cGo').addEventListener('click', async () => {
     if (job.status !== 'cancelled'){ job.error = err.message; cmpFinish(job, 'failure'); }
   }finally{ busy(btn, false); renderCmpOut(); }
 });
+async function cmpLaptopPoll(job){
+  if (job.polling) return; job.polling = true;
+  let k = job.k || 0, e = job.e || 0, fails = 0;
+  while (CMP_ACTIVE.includes(job.status)){
+    try{
+      const r = await runner(`/jobs/${job.rjob}?since=${k}&ev=${e}`, {}, job.via);
+      if (r.status === 404){ job.error = job.via === 'studio' ? 'The Studio laptop lost this job.' : 'This computer’s runner restarted and lost this job.'; cmpFinish(job, 'failure'); break; }
+      const st = await r.json(); fails = 0;
+      (st.log || []).forEach(l => { const m = /^\[(\d+)\]\s*/.exec(l); cmpLog(job, String(l).replace(/^\[\d+\]\s*/, ''), m ? +m[1] - 1 : -1); });
+      (st.events || []).forEach(ev => cmpHandle(job, ev));
+      k = st.log_total ?? k; e = st.events_total ?? e; job.k = k; job.e = e;
+      if (st.status === 'running' && ['starting', 'queued'].includes(job.status)) job.status = 'running';
+      if (['done', 'error', 'cancelled'].includes(st.status)){ if (st.status === 'error' && !job.error) job.error = st.error; cmpFinish(job, st.status === 'done' ? 'success' : st.status === 'cancelled' ? 'cancelled' : 'failure'); break; }
+      cmpSave(); renderCmpOut();
+    }catch(_){ if (++fails > 40){ job.error = 'Lost contact with the laptop.'; cmpFinish(job, 'failure'); break; } }
+    await sleep(2000);
+  }
+  job.polling = false;
+}
 applyPreset('balanced'); renderCmpOut(); window.__cmpReady = true;
 cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)).forEach(j => {
   if (j.mode === 'demo' || j.status === 'uploading'){ j.error = j.status === 'uploading' ? 'Upload stopped when the page closed.' : ''; j.status = 'cancelled'; cmpFinish(j, 'cancelled'); }
+  else if (j.mode === 'laptop'){ j.polling = false; if (j.rjob) cmpLaptopPoll(j); else { j.status = 'cancelled'; cmpFinish(j, 'cancelled'); } }
   else cmpWatch(j);
 });
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
@@ -4589,7 +4699,7 @@ async function teamTick(){
   let body = JSON.stringify(msg);
   while (body.length > 3800 && msg.ev.length){ msg.ev.pop(); body = JSON.stringify(msg); }
   try{
-    const res = await fetch(`https://ntfy.sh/${TEAM.ch}`, {method: 'POST', body, headers: {'Firebase': 'no'}});
+    const res = await fetch(`${NTFY}/${TEAM.ch}`, {method: 'POST', body, headers: {'Firebase': 'no'}});
     if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, at: Date.now()};
   }catch(_){}
 }
@@ -4614,8 +4724,8 @@ async function teamConnect(){
   if (TEAM.es){ TEAM.es.close(); TEAM.es = null; }
   TEAM.ch = ch; if (!ch) { renderLiveDock(); return; }
   try{
-    TEAM.es = new EventSource(`https://ntfy.sh/${ch}/sse?since=12h`);
-    TEAM.es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message) teamApply(JSON.parse(m.message)); }catch(_){} };
+    TEAM.es = new EventSource(`${NTFY}/${ch}/sse?since=12h`);
+    TEAM.es.onmessage = async e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}'); if (!p) return; if (p.t === 'run') teamApply(p); else if (window.__studioReady) studioTeamMessage(p, (m.time || Date.now() / 1000) * 1000); }catch(_){} };
   }catch(_){}
 }
 setInterval(teamTick, 6000);
@@ -4660,6 +4770,144 @@ renderLiveDock(); window.__teamReady = true;
     ['icon', 'apple-touch-icon'].forEach(rel => { const l = pd.createElement('link'); l.rel = rel; l.type = 'image/png'; l.href = href; pd.head.appendChild(l); });
   }catch(_){ /* a different-origin host page can't be changed from here */ }
 })();
+/* =========================================================
+   STUDIO LAPTOPS — run anything on a teammate's laptop from any device (phone included).
+   Laptops that turn on "Share this laptop" listen to the team's private live channel. A run request goes out as a
+   "job" message; the first free laptop to "claim" it (everyone sees claims in the same order) runs it with its own
+   Claude Code / Codex / Antigravity / FFmpeg, and streams the run's state back on a one-off channel. To the rest of
+   the dashboard this looks exactly like a local runner, so every tool works unchanged.
+   ========================================================= */
+const STUDIO = {workers: {}, claims: {}, jobs: store.get('fsa_sjobs', {}), es: {}};
+const sSave = () => { const keep = Object.values(STUDIO.jobs).sort((a, b) => b.at - a.at).slice(0, 20); STUDIO.jobs = Object.fromEntries(keep.map(j => [j.id, j])); try{ localStorage.setItem('fsa_sjobs', JSON.stringify(STUDIO.jobs)); }catch(_){} };
+const W_ONLINE = 100 * 1000;
+const workersOnline = () => Object.values(STUDIO.workers).filter(w => Date.now() - w.seen < W_ONLINE).sort((a, b) => (a.busy || a.running ? 1 : 0) - (b.busy || b.running ? 1 : 0) || a.name.localeCompare(b.name));
+function studioWorker(){
+  const on = workersOnline();
+  if (cfg.worker && cfg.worker !== 'any') return on.find(w => w.id === cfg.worker) || null;
+  return on.find(w => !w.busy && !w.running) || on[0] || null;
+}
+async function ntfyJSON(m){
+  try{
+    const meta = JSON.parse(m.message || '{}');
+    if (m.attachment && m.attachment.url && meta.t === 'big') return await (await fetch(m.attachment.url)).json();
+    if (m.attachment && m.attachment.url && meta.t === 'file') return {...meta, url: m.attachment.url};
+    return meta;
+  }catch(_){ return null; }
+}
+function studioTeamMessage(msg, at){      // called for every team-channel message
+  if (!msg) return;
+  if (msg.t === 'worker' && msg.id){ if (msg.off) delete STUDIO.workers[msg.id]; else STUDIO.workers[msg.id] = {...msg, seen: at}; if (cfg.via === 'studio') pingLocal(); renderStudioBlock(); }
+  else if (msg.t === 'claim' && msg.id && !STUDIO.claims[msg.id]){
+    STUDIO.claims[msg.id] = msg;
+    const j = STUDIO.jobs[msg.id];
+    if (j && !j.worker){ j.worker = msg.name; if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
+  }
+}
+async function teamPost(ch, obj){
+  const body = JSON.stringify(obj);
+  const big = body.length > 3800;
+  const r = await fetch(`${NTFY}/${ch}`, big ? {method: 'PUT', body, headers: {'Filename': 'job.json', 'Message': JSON.stringify({t: 'big'}), 'Firebase': 'no'}}
+                                                    : {method: 'POST', body, headers: {'Firebase': 'no'}});
+  if (!r.ok) throw new Error(`The team channel refused the message (${r.status}). Try again in a few seconds.`);
+}
+function studioListen(id){
+  const j = STUDIO.jobs[id]; if (!j || STUDIO.es[id]) return;
+  if (['done', 'error', 'cancelled'].includes(j.st.status) && j.ended) return;
+  const es = new EventSource(`${NTFY}/${j.ch}/sse?since=all`);
+  STUDIO.es[id] = es;
+  es.onmessage = async e => {
+    let m; try{ m = JSON.parse(e.data); }catch(_){ return; }
+    if (m.event !== 'message') return;
+    const p = await ntfyJSON(m); if (!p) return;
+    if (p.t === 'file'){ j.files[p.id] = p.url || ''; if (p.big) j.big = (j.big || 0) + 1; }
+    else if (p.t === 'st' && p.st){
+      const v = p.st, st = j.st;
+      if (v.log){ const s0 = Math.max(0, (v.log_total ?? v.log.length) - v.log.length); st.log = st.log.slice(0, s0).concat(v.log); st.log_t = st.log_t.slice(0, s0).concat(v.log_t || v.log.map(() => Date.now() / 1000)); st.log_step = st.log_step.slice(0, s0).concat(v.log_step || v.log.map(() => -1)); }
+      if (v.events){ const e0 = (v.events_total ?? v.events.length) - v.events.length; st.events = st.events.slice(0, Math.max(0, e0)).concat(v.events); }
+      ['status', 'step', 'steps', 'result', 'error', 'started', 'ended', 'step_times', 'covers', 'usage', 'meta', 'kind'].forEach(k => { if (v[k] !== undefined) st[k] = v[k]; });
+      if (p.worker) j.worker = p.worker;
+    } else if (p.t === 'end'){ j.ended = Date.now(); setTimeout(() => { es.close(); delete STUDIO.es[id]; }, 4000); }
+    sSave();
+  };
+}
+const fakeResp = (status, data) => ({ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data)});
+async function studioFetch(path, opts = {}){
+  const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
+  if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the team connection — join with a team code (Settings → Cloud run).'});
+  let m;
+  if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress)$/))){
+    const w = studioWorker();
+    if (!w) return fakeResp(409, {error: cfg.worker && cfg.worker !== 'any' ? 'That Studio laptop isn’t online right now — pick another one in Settings → Studio laptops.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
+    const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    const body = JSON.parse(opts.body || '{}');
+    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save']}[m[1]] || [];
+    STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, files: {}, notes: [[`Sent to ${cfg.worker && cfg.worker !== 'any' ? w.name : 'the first free Studio laptop'}`, now]],
+      st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
+    sSave(); studioListen(id);
+    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: cfg.worker && cfg.worker !== 'any' ? cfg.worker : 'any', ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()}); }
+    catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
+    return fakeResp(202, {job: id});
+  }
+  if (method === 'GET' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})$/))){
+    const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
+    studioListen(j.id);
+    const st = j.st, since = +u.searchParams.get('since') || 0, ev = +u.searchParams.get('ev') || 0;
+    if (st.status === 'queued' && !j.worker && !st.log.length && Date.now() - j.at > 45000 && !j.warned){ j.warned = 1; j.notes.push(['Still waiting — every Studio laptop is busy or offline. It starts as soon as one is free.', Date.now() / 1000]); }
+    const notes = j.notes || [], log = notes.map(x => x[0]).concat(st.log), log_t = notes.map(x => x[1]).concat(st.log_t), log_step = notes.map(() => -1).concat(st.log_step);
+    return fakeResp(200, {...st, log: log.slice(since), log_t: log_t.slice(since), log_step: log_step.slice(since), log_total: log.length,
+      events: (st.events || []).slice(ev), events_total: (st.events || []).length, now: Date.now() / 1000});
+  }
+  if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/cancel$/))){
+    const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
+    try{ await teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me}); }catch(_){}
+    if (!j.worker){ j.st.status = 'cancelled'; j.st.error = 'Stopped by you'; j.st.ended = Date.now() / 1000; j.ended = Date.now(); }
+    sSave();
+    return fakeResp(200, {ok: true, status: j.st.status});
+  }
+  if (u.pathname === '/jobs/active'){
+    const a = Object.values(STUDIO.jobs).filter(j => ['queued', 'running'].includes(j.st.status)).sort((x, y) => y.at - x.at)[0];
+    return fakeResp(200, {job: a ? {id: a.id, kind: a.tool, status: a.st.status, meta: a.st.meta, started: a.st.started} : null});
+  }
+  if (u.pathname === '/health'){ const w = studioWorker(); return fakeResp(200, w ? {ok: true, paired: true, ...w} : {ok: false, paired: false}); }
+  if (u.pathname === '/credits') return fakeResp(200, {summary: {}, flow: (studioWorker() || {}).flow || {}, probing: [], now: Date.now() / 1000});
+  return fakeResp(400, {error: 'That isn’t available on a Studio laptop from here — do it on the laptop itself.'});
+}
+/* settings: pick a laptop; share this laptop */
+function renderStudioBlock(){
+  const box = $('#studioList'); if (!box) return;
+  const on = workersOnline();
+  const opt = (id, name, sub, ok = true) => `<label class="sl-row${ok ? '' : ' off'}"><input type="radio" name="slw" value="${id}" ${(cfg.worker || 'any') === id ? 'checked' : ''}><span><b>${esc(name)}</b><small>${sub}</small></span></label>`;
+  box.innerHTML = !TEAM.ch ? '<div class="cloud-state"><span class="bad">● Not connected to the team.</span> Join with a team code first (Cloud run → Join with a team code).</div>'
+    : opt('any', 'Any free laptop', on.length ? `${on.length} online now — the first free one takes the job` : 'none online right now')
+      + on.map(w => opt(w.id, w.name, [w.running ? `busy · ${esc((w.running && w.running.tool) || '')}` : w.busy ? 'busy' : 'free',
+          Object.entries(w.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool',
+          w.ffmpeg ? (w.apple ? 'FFmpeg + Apple chip' : 'FFmpeg') : '', w.drive ? 'Drive' : 'no Drive'].filter(Boolean).join(' · '))).join('');
+}
+document.addEventListener('change', e => { const r = e.target.closest('input[name="slw"]'); if (r){ cfg.worker = r.value; store.set('fsa_cfg', cfg); renderMode(); } });
+async function renderShareCard(){
+  const box = $('#shareBox'); if (!box) return;
+  if (!(cfg.runnerToken && localOnline)){ box.hidden = true; return; }
+  box.hidden = false;
+  let h; try{ h = await runnerHealth(); }catch(_){ h = null; }
+  const ws = (h && h.worker) || null;
+  if (!ws){ box.innerHTML = `<div class="cloud-state">Restart this computer's runner to turn on sharing (close its window, then double-click ${startFileName()}).</div>`; return; }
+  $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
+  $('#shareOn').checked = !!ws.enabled;
+  $('#shareState').innerHTML = ws.enabled ? (ws.connected ? `<span class="ok">● Shared with the team</span>${ws.running ? ` · running a ${esc(ws.running.tool)} job for ${esc(ws.running.from || 'a teammate')}` : ` · free · ${ws.served || 0} job${ws.served === 1 ? '' : 's'} done`}` : '<span class="bad">● Connecting…</span>') : 'Not shared — only you can use this laptop.';
+}
+document.addEventListener('change', async e => {
+  if (!e.target.closest('#shareOn')) return;
+  if (!TEAM.ch){ e.target.checked = false; toast('Connect this browser to the team first (Cloud run → Join with a team code).', 'err'); return; }
+  try{
+    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: e.target.checked, channel: TEAM.ch, name: $('#shareName').value.trim()})});
+    const j = await r.json(); if (j.error) throw new Error(j.error);
+    toast(e.target.checked ? 'This laptop is now a Studio laptop for the team.' : 'Sharing turned off.', 'ok'); renderShareCard();
+  }catch(err){ e.target.checked = !e.target.checked; toast(esc(err.message), 'err'); }
+});
+document.addEventListener('change', e => { if (e.target.closest('#shareName') && $('#shareOn').checked) $('#shareOn').dispatchEvent(new Event('change', {bubbles: true})); });
+setInterval(() => { if ($('#drawer').classList.contains('open')){ renderStudioBlock(); renderShareCard(); } }, 8000);
+window.__studioReady = true;
+
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
   if (!lastScript) { toast('Generate a script first.', 'err'); return; }

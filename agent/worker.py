@@ -1,0 +1,306 @@
+"""Studio laptop sharing — lets phones and other computers run jobs on this laptop's runner.
+
+How it works (no server of our own):
+  * The team's private live channel on ntfy.sh (name derived from the team's GitHub key by the dashboard) carries
+    small JSON messages. This laptop listens to it and says hello every 40 s ("worker" message: name, AI tools, busy).
+  * A phone posts a "job" message (tool + the same settings a local run would send + a one-off progress channel).
+  * Every free shared laptop answers with a "claim". ntfy delivers messages to everyone in the same order, so all
+    laptops agree that the first claim wins — no double runs, no central server.
+  * The winner runs the job exactly like a local run (Claude Code / Codex / Antigravity / FFmpeg on this laptop),
+    and every few seconds posts the job's state (the same data /jobs/<id> returns) to the job's progress channel,
+    plus finished images as small attachments. The phone's dashboard reads that like it reads a local runner.
+  * A "cancel" message stops it.
+
+Only people with the team key (admin) or a team code can work out the channel name. Turning sharing off stops it.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import time
+import uuid
+from pathlib import Path
+
+import requests
+
+RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
+HOME = Path.home() / ".flexi-studio"
+CONF = HOME / "worker.json"
+CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
+JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
+TOOLS = {"thumbnail", "broll", "script", "compress"}
+ATTACH_MAX = 14 * 1024 * 1024
+
+CFG = {"enabled": False, "channel": "", "name": "", "id": ""}
+STATE = {"connected": False, "running": None, "served": 0, "last_error": ""}
+API: dict = {}
+_seen_jobs: dict = {}     # job id -> job message (+ "_t" server time)
+_claims: dict = {}        # job id -> first claimer worker id
+_cancelled: set = set()   # jobs the requester stopped before they started
+_mine: set = set()        # jobs this laptop has started (never start twice)
+_lock = threading.Lock()
+_gen = {"n": 0}           # bumps when sharing is reconfigured, so old threads stop
+_started_at = {"t": 0.0}
+_pending = {"id": None, "t": 0.0}   # the one claim this laptop is waiting to hear back on
+
+
+def _save():
+    try:
+        HOME.mkdir(parents=True, exist_ok=True)
+        CONF.write_text(json.dumps(CFG))
+    except Exception:
+        pass
+
+
+def init(**api):
+    API.update(api)
+    try:
+        CFG.update(json.loads(CONF.read_text()))
+    except Exception:
+        pass
+    if not CFG.get("id"):
+        CFG["id"] = "w" + uuid.uuid4().hex[:12]
+        _save()
+    if CFG.get("enabled") and CH_RE.match(CFG.get("channel", "")):
+        _start()
+
+
+def public_state() -> dict:
+    return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""),
+            "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"]}
+
+
+def configure(body: dict) -> dict:
+    """Called by the dashboard on this laptop: turn sharing on/off, set the team channel and the laptop's name."""
+    enabled = bool(body.get("enabled"))
+    ch = str(body.get("channel") or CFG.get("channel") or "")
+    if enabled and not CH_RE.match(ch):
+        return {"error": "This browser isn't connected to the team (Cloud run key or team code needed)."}
+    name = re.sub(r"[^\w .'·\-]", "", str(body.get("name") or CFG.get("name") or "Studio laptop"))[:40] or "Studio laptop"
+    CFG.update(enabled=enabled, channel=ch if enabled else CFG.get("channel", ""), name=name)
+    _save()
+    _gen["n"] += 1
+    STATE["connected"] = False
+    if enabled:
+        _start()
+        print(f"  Studio sharing ON as “{name}” — teammates can run jobs on this laptop.", flush=True)
+    else:
+        if CH_RE.match(CFG.get("channel") or ""):
+            threading.Thread(target=_post, args=(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": name, "off": True}, 2), daemon=True).start()
+        print("  Studio sharing OFF.", flush=True)
+    return public_state()
+
+
+# ---------------------------------------------------------------- relay helpers
+def _post(ch: str, obj: dict, tries: int = 8) -> bool:
+    body = json.dumps(obj, ensure_ascii=False).encode()
+    for k in range(tries):
+        try:
+            if len(body) > 3800:   # long states go as a small attachment; the dashboard fetches it
+                r = requests.put(f"{RELAY}/{ch}", data=body, timeout=20,
+                                 headers={"Filename": "state.json", "Message": json.dumps({"t": "big"}), "Firebase": "no"})
+            else:
+                r = requests.post(f"{RELAY}/{ch}", data=body, timeout=10, headers={"Firebase": "no"})
+            if r.status_code < 300:
+                return True
+            if r.status_code not in (429,) and r.status_code < 500:
+                return False
+        except requests.RequestException:
+            pass
+        time.sleep(6 if k else 2)
+    return False
+
+
+def _put_file(ch: str, path: str, meta: dict) -> str:
+    p = Path(path)
+    for k in range(5):
+        try:
+            r = requests.put(f"{RELAY}/{ch}", data=p.read_bytes(), timeout=60,
+                             headers={"Filename": p.name, "Message": json.dumps(meta), "Firebase": "no"})
+            if r.status_code < 300:
+                return ((r.json() or {}).get("attachment") or {}).get("url", "")
+        except Exception:
+            pass
+        time.sleep(6)
+    return ""
+
+
+def _payload(m: dict):
+    """A message's JSON, fetching it from the attachment when it was too long for a plain message."""
+    att = m.get("attachment") or {}
+    try:
+        meta = json.loads(m.get("message") or "{}")
+    except Exception:
+        meta = {}
+    if att.get("url") and meta.get("t") == "big":
+        try:
+            return requests.get(att["url"], timeout=30).json()
+        except Exception:
+            return None
+    return meta
+
+
+# ---------------------------------------------------------------- threads
+def _start():
+    gen = _gen["n"]
+    _started_at["t"] = time.time()
+    threading.Thread(target=_listen, args=(gen,), daemon=True).start()
+    threading.Thread(target=_hello_loop, args=(gen,), daemon=True).start()
+
+
+def _alive(gen) -> bool:
+    return gen == _gen["n"] and CFG.get("enabled")
+
+
+def _hello(gen):
+    h = API["health"]() if API.get("health") else {}
+    _post(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": CFG["name"], "at": time.time(), **h,
+                           "running": STATE["running"], "served": STATE["served"]}, tries=2)
+
+
+def _hello_loop(gen):
+    while _alive(gen):
+        _hello(gen)
+        _maybe_claim()        # picks up anything missed while busy or offline
+        for _ in range(40):
+            if not _alive(gen):
+                return
+            time.sleep(1)
+
+
+def _listen(gen):
+    since = "10m"   # catch jobs posted a few minutes before this laptop came online
+    while _alive(gen):
+        try:
+            with requests.get(f"{RELAY}/{CFG['channel']}/json?since={since}", stream=True, timeout=(10, 120)) as r:
+                STATE["connected"] = r.ok
+                for line in r.iter_lines(chunk_size=None):
+                    if not _alive(gen):
+                        return
+                    if not line:
+                        continue
+                    m = json.loads(line)
+                    if m.get("event") != "message":
+                        continue
+                    since = m.get("id") or since
+                    msg = _payload(m)
+                    if isinstance(msg, dict):
+                        _handle(msg, float(m.get("time") or time.time()))
+        except Exception as e:
+            STATE["connected"] = False
+            STATE["last_error"] = str(e)[:120]
+            time.sleep(5)
+
+
+def _handle(msg: dict, at: float):
+    t = msg.get("t")
+    if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
+        if msg.get("to") not in ("any", CFG["id"]):
+            return
+        with _lock:
+            _seen_jobs[msg["id"]] = {**msg, "_t": at}
+        if at > time.time() - 30 * 60:
+            _maybe_claim()
+    elif t == "claim" and msg.get("id"):
+        with _lock:
+            first = msg["id"] not in _claims
+            if first:
+                _claims[msg["id"]] = msg.get("worker")
+            lost = _pending["id"] == msg["id"] and _claims[msg["id"]] != CFG["id"]
+            if _pending["id"] == msg["id"]:
+                _pending["id"] = None
+        if lost:              # another laptop got there first — try the next waiting job
+            threading.Thread(target=_maybe_claim, daemon=True).start()
+        # the first claim in the channel's order wins; start only jobs claimed while this laptop is listening now
+        if first and msg.get("worker") == CFG["id"] and at >= _started_at["t"] - 5 and msg["id"] not in _mine:
+            job = _seen_jobs.get(msg["id"])
+            if job and msg["id"] in _cancelled:
+                _mine.add(msg["id"])
+                _post(job["ch"], {"t": "st", "worker": CFG["name"], "st": {"status": "cancelled", "error": "Stopped by you", "log": [], "log_total": 0}})
+                _post(job["ch"], {"t": "end", "status": "cancelled"})
+            elif job:
+                _mine.add(msg["id"])
+                threading.Thread(target=_run, args=(job,), daemon=True).start()
+    elif t == "cancel" and msg.get("id") and not (STATE["running"] and STATE["running"].get("req") == msg["id"]):
+        _cancelled.add(msg["id"])
+    elif t == "cancel" and msg.get("id"):
+        jid = STATE["running"].get("job")
+        job = (API.get("jobs") or {}).get(jid)
+        if job:
+            API["cancel_job"](job)
+
+
+def _maybe_claim():
+    """Claim the oldest waiting job if this laptop is free."""
+    h = API["health"]() if API.get("health") else {}
+    if STATE["running"] or h.get("busy"):
+        return
+    with _lock:
+        if _pending["id"] and time.time() - _pending["t"] < 20:
+            return            # one claim at a time; its echo decides what happens next
+        waiting = sorted((j for jid, j in _seen_jobs.items() if jid not in _claims and jid not in _mine and jid not in _cancelled
+                          and j["_t"] > time.time() - 30 * 60 and _can_do(j, h)), key=lambda j: j["_t"])
+    if waiting:
+        j = waiting[0]
+        with _lock:
+            _pending.update(id=j["id"], t=time.time())
+        _post(CFG["channel"], {"t": "claim", "id": j["id"], "worker": CFG["id"], "name": CFG["name"], "at": time.time()}, tries=3)
+
+
+def _can_do(j: dict, h: dict) -> bool:
+    if j["tool"] == "compress":
+        return bool(h.get("ffmpeg"))
+    prov = (j.get("body") or {}).get("provider") or "claude"
+    return bool((h.get("providers") or {}).get(prov))
+
+
+def _run(req: dict):
+    ch, rid = req["ch"], req["id"]
+    STATE["running"] = {"req": rid, "job": None, "tool": req["tool"], "from": req.get("fromName", "")}
+    print(f"  Studio job from {req.get('fromName') or 'a teammate'}: {req['tool']} ({rid})", flush=True)
+    try:
+        body = dict(req.get("body") or {})
+        body.pop("local", None)   # only this laptop's own browser can hand over files on disk
+        code, payload = API["start_tool"]("/run/" + req["tool"], body)
+        if code != 202:
+            _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": payload.get("error", "Couldn't start"), "log": [], "log_total": 0}})
+            _post(ch, {"t": "end", "status": "error"})
+            return
+        jid = payload["job"]
+        STATE["running"]["job"] = jid
+        job = API["jobs"][jid]
+        k = e = 0
+        sent_files: set = set()
+        while True:
+            view = API["job_view"](job, k, e)
+            for fid, path in list(API["files"](jid).items()):
+                if fid in sent_files or req["tool"] == "compress":   # videos stay on the laptop + Drive, never the relay
+                    continue
+                sent_files.add(fid)
+                size = Path(path).stat().st_size if Path(path).exists() else 0
+                if 0 < size <= ATTACH_MAX:
+                    url = _put_file(ch, path, {"t": "file", "id": fid, "name": Path(path).name})
+                    _post(ch, {"t": "file", "id": fid, "url": url, "name": Path(path).name}) if url else None
+                else:
+                    _post(ch, {"t": "file", "id": fid, "big": True, "name": Path(path).name, "bytes": size})
+            _post(ch, {"t": "st", "worker": CFG["name"], "st": view})
+            k, e = view["log_total"], view.get("events_total", 0)
+            if view["status"] in ("done", "error", "cancelled") and (req["tool"] == "compress" or set(API["files"](jid)) <= sent_files):
+                _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, k, e)})
+                _post(ch, {"t": "end", "status": view["status"]})
+                break
+            time.sleep(5)
+        STATE["served"] += 1
+    except Exception as ex:
+        _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": str(ex)[:300], "log": [], "log_total": 0}})
+        _post(ch, {"t": "end", "status": "error"})
+    finally:
+        STATE["running"] = None
+        threading.Thread(target=_after, daemon=True).start()
+
+
+def _after():
+    time.sleep(3)
+    _maybe_claim()
