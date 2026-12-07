@@ -53,7 +53,7 @@ def brand_kit(pf: drive.ProjectFiles) -> dict:
     return kit
 
 
-def _flow_covers(jobs, heads, idea, say, step) -> list[dict]:
+def _flow_covers(jobs, heads, idea, say, step, board: str = "") -> list[dict]:
     """Google Flow engine: the AI writes an exact recreation prompt per reference, Flow (Nano Banana) renders it
     with the reference, SB's photo and the logo attached as ingredients."""
     from . import flow, render as _r
@@ -68,7 +68,9 @@ def _flow_covers(jobs, heads, idea, say, step) -> list[dict]:
             "his size and crop, where the headline sits, its size, line breaks, letter style, colours, outline, background and "
             "graphic shapes — so the new 9:16 cover copies it, with SB in place of the reference person. Replace all of the "
             f"reference's words with this headline, spelled exactly: \"{h['text']}\". No other text, names, prices or logos "
-            "from the reference. Keep the whole headline inside the middle 3:4 area. Return JSON {\"prompt\": \"...\"}.",
+            "from the reference. Keep the whole headline inside the middle 3:4 area."
+            + (f" The user connected their images on a board like this — follow it: {board}" if board else "")
+            + " Return JSON {\"prompt\": \"...\"}.",
             images=[job.folder / "reference_9x16.jpg", job.folder / "sb_original.jpg"])
         prompt = str(res.get("prompt") or "").strip()
         if len(prompt) < 40:
@@ -130,6 +132,9 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     step(1)
     frames = [imaging.to_frame(imaging.load_rgb(p)) for p in pf.pinterest]
     order = analysis.rank_references(frames, idea)
+    if opts.get("board_order"):
+        names = [p.name for p in pf.pinterest]
+        order = [names.index(x) for x in opts["board_order"] if x in names] or order
     picks = [order[i % len(order)] for i in range(n)]
     say(f"Best references for this idea: " + ", ".join(f"#{r + 1}" for r in dict.fromkeys(picks)) + f" (of {len(frames)})")
 
@@ -159,6 +164,14 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     # 4. Match SB
     step(3)
     match = analysis.match_sb(layouts, analysis.describe_sb(pf.sb_photos))
+    pairs = opts.get("board_pairs") or {}
+    if pairs:
+        names = [p.name for p in pf.sb_photos]
+        for i, r in enumerate(picks):
+            want = pairs.get(pf.pinterest[r].name)
+            if want in names:
+                match[i] = names.index(want)
+        say("Board: SB photos paired with layouts as you connected them")
     say("Matched SB photos: " + ", ".join(f"{render.ANGLES[a]['label']} → photo {m + 1}" for a, m in zip(angles, match)))
 
     # 5. Cutouts
@@ -211,10 +224,16 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
             angle = h.get("angle") or angles[i]
             job = designer.CoverJob(angle, work / "design" / angle)
             designer.prepare(job, pf.pinterest[picks[i]], cutouts[sb]["path"], pf.sb_photos[sb], kit_files)
+            for x, (pth, _lbl) in enumerate(opts.get("board_extras") or []):
+                shutil.copy(pth, job.folder / f"board_{x + 1}{Path(pth).suffix.lower()}")
             jobs.append(job)
+        dkit["board"] = opts.get("board_text") or ""
+        dkit["board_files"] = [(f"board_{x + 1}{Path(p).suffix.lower()}", lbl) for x, (p, lbl) in enumerate(opts.get("board_extras") or [])]
+        if dkit["board"]:
+            say("Board: the AI designer gets your connections — " + dkit["board"].replace("\n", " · ")[:220])
         eff = os.environ.get(cli_ai.effort_env(groq_ai.provider()), "medium")
         if opts.get("engine") == "flow":
-            results = _flow_covers(jobs, heads, idea, say, step)
+            results = _flow_covers(jobs, heads, idea, say, step, opts.get("board_text") or "")
         else:
             results = designer.design_all(jobs, heads, idea, dkit, eff, say, step=step)
         for i, (job, res, h, sb) in enumerate(zip(jobs, results, heads, match)):

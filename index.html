@@ -903,6 +903,116 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
 .credit-probe:disabled{opacity:.6;cursor:default}
 
 .credit-row:nth-of-type(3) b{white-space:normal;overflow:visible}
+
+/* ===== simplified layout (Dec 2026) ===== */
+.hud .ticker,.hud .runmode{display:none!important}
+.hud{justify-content:space-between}
+.page-head{margin-bottom:18px}
+.page .title{font-size:clamp(26px,3.2vw,42px)}
+.page .sub{margin-top:8px;font-size:14px}
+.panel-h{margin-bottom:14px}
+.runset{margin:0 0 12px}
+.form-sep{height:1px;background:var(--line-2);margin:4px 0 16px}
+.hint{font-size:12px;color:var(--muted);margin:-8px 0 14px;line-height:1.5}
+.hint b{color:var(--text);font-weight:600}
+.angle-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:-4px 0 16px}
+.angle-line i{font-style:normal;padding:3px 10px;border-radius:99px;border:1px solid var(--line-2);color:var(--c);background:var(--field);font-weight:600;font-size:11.5px}
+/* compact credit meter */
+.credit{padding:10px 12px;margin:0 0 14px}
+.credit-h{margin-bottom:8px}
+.credit-h span{font-size:8.5px}
+.credit-body{gap:12px}
+.credit-ring{width:56px;height:56px}
+.credit-ring::before{inset:5px}
+.credit-ring b{font-size:12px;max-width:44px}
+.credit-ring b small{font-size:7px}
+.credit-rows{gap:3px}
+.credit-row{font-size:12px}
+.credit-foot{display:none}
+.credit-srcs{margin-top:8px}
+/* image board */
+#tBoardWrap{margin-bottom:22px}
+.board{position:relative;border-radius:var(--r);border:1px solid var(--line-2);background:
+  radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1px,transparent 1.4px) 0 0/22px 22px,var(--field);
+  height:min(64vh,520px);overflow:auto;transition:border-color .25s,box-shadow .25s}
+body.light .board{background:radial-gradient(circle at 1px 1px,rgba(40,16,80,.12) 1px,transparent 1.4px) 0 0/22px 22px,var(--glass-2)}
+.board.drop{border-color:var(--neon);box-shadow:0 0 0 3px rgba(255,46,116,.18)}
+.board-canvas{position:relative;width:1120px;height:620px}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.bedge{fill:none;stroke:url(#bg1);stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(255,46,116,.55))}
+.bedge.tmp{stroke:var(--neon);stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.blabels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.blabel{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:600 11px var(--display);color:#fff;background:linear-gradient(90deg,#8b3dff,#ff2e74);border:0;border-radius:99px;padding:4px 10px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(255,46,116,.8)}
+.blabel.empty{background:var(--panel);color:var(--muted);border:1px dashed var(--line-2);box-shadow:none}
+.bnode{position:absolute;width:200px;border-radius:16px;background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(14px);
+  box-shadow:0 16px 40px -18px rgba(0,0,0,.7);padding:8px;display:grid;gap:6px;transition:box-shadow .2s,border-color .2s;z-index:1}
+body.light .bnode{background:#fff}
+.bnode.dragging{box-shadow:0 24px 50px -16px rgba(255,46,116,.55);border-color:var(--neon);z-index:3}
+.bnode.target{border-color:var(--neon);box-shadow:0 0 0 3px rgba(255,46,116,.25)}
+.bn-img{position:relative;height:120px;border-radius:11px;overflow:hidden;cursor:grab;touch-action:none;background:#000}
+.bn-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.bn-del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.bn-role,.bn-note{font-size:12px!important;padding:7px 10px!important;border-radius:10px!important}
+.bn-role{padding-right:28px!important;background-position:right 9px center!important}
+.bport{position:absolute;top:60px;width:18px;height:18px;border-radius:50%;background:var(--bg-2);border:2px solid var(--neon);box-shadow:0 0 10px rgba(255,46,116,.6);z-index:2}
+.bport.in{left:-10px;border-color:var(--mag);box-shadow:0 0 10px rgba(167,75,255,.6)}
+.bport.out{right:-10px;cursor:crosshair;touch-action:none}
+.bport.out::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+.bnode.out{width:190px;padding:16px 14px;border-color:rgba(255,46,116,.55);background:radial-gradient(120% 120% at 100% 0,rgba(255,46,116,.22),transparent 60%),var(--panel);cursor:grab;touch-action:none}
+body.light .bnode.out{background:radial-gradient(120% 120% at 100% 0,rgba(255,46,116,.14),transparent 60%),#fff}
+.bnode.out .bport.in{top:50%;margin-top:-9px}
+.bout-h{font-family:var(--hero);font-size:11px;letter-spacing:.16em}
+.bout-a{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}
+.bout-a i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--c);border:1px solid var(--line-2);border-radius:99px;padding:2px 7px}
+.bnode.out small{color:var(--muted);font-size:11px}
+.bempty{position:absolute;left:24px;top:24px;max-width:min(520px,70%);color:var(--muted);font-size:13.5px;line-height:1.6;pointer-events:none}
+.bempty b{color:var(--text)}
+.bedit{position:absolute;z-index:5;width:290px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(16px);box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+body.light .bedit{background:#fff}
+.bee-h{font-size:12.5px;font-weight:600;margin-bottom:8px}
+.bee-p{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bee-p button{font:500 11.5px var(--display);color:var(--text);background:var(--field);border:1px solid var(--line-2);border-radius:99px;padding:4px 9px;cursor:pointer}
+.bee-p button:hover{border-color:var(--neon)}
+.bee-a{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.board-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.board-bar small{color:var(--muted);font-size:12px;margin-right:4px}
+/* run view: small cover strip at the top, process + summary below */
+.lv-grid{display:flex!important;flex-direction:column}
+.lv-covers{display:flex!important;gap:8px;order:-1;margin:0 0 14px;flex-wrap:wrap}
+.lv-cov{width:52px;flex:none;border-radius:10px;cursor:default;transition:transform .2s,box-shadow .2s}
+.lv-cov.got{cursor:zoom-in}
+.lv-cov-img{border-radius:10px}
+.lv-cov-img>span{font-size:7px!important;letter-spacing:.06em!important}
+.lv-cov-m{display:none!important}
+.lv-cov.got:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px var(--c)}
+.lv-track{max-height:460px}
+.lv-sum{margin-top:8px;display:grid;gap:4px}
+.lv-sum div{display:flex;gap:8px;font-size:12.5px;align-items:baseline;flex-wrap:wrap}
+.lv-sum i{font-style:normal;font-weight:700;color:var(--c);min-width:72px}
+.lv-sum span{color:var(--text)}
+.lbox{position:fixed;inset:0;z-index:160;background:rgba(6,3,14,.84);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px}
+.lbox[hidden]{display:none}
+.lbox-in{display:flex;gap:18px;align-items:center;max-height:92vh;flex-wrap:wrap;justify-content:center}
+.lbox-img{height:min(80vh,720px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;position:relative;background:#000;box-shadow:0 30px 80px -20px rgba(255,46,116,.5)}
+.lbox-img img{width:100%;height:100%;object-fit:cover}
+.lbox-meta{max-width:280px;color:#fff}
+.lbox-meta b{display:block;font-family:var(--hero);font-size:13px;letter-spacing:.16em;color:var(--c,#fff)}
+.lbox-meta p{font-size:16px;font-weight:600;margin:8px 0 14px;line-height:1.3}
+.lbox-x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;z-index:2}
+@media (max-width:900px){
+  .board{height:62vh}
+  .bnode{width:170px}
+  .bn-img{height:96px}
+  .bport{top:48px}
+  .lbox-img{height:min(64vh,560px)}
+}
+@media (max-width:520px){
+  .lv-cov{width:44px}
+  .board-bar .btn-text{display:none}
+  .lbox-meta{max-width:100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -1002,14 +1112,14 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
           <div class="num" style="margin-top:16px">BETA</div>
           <h4>B-roll Lab</h4>
-          <p>Turn a script into a timed shot list with prompts.</p>
+          <p>Turn a reel script into a 9:16 shot list, with optional Flow clips.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
         <button class="launch rise" data-go="script" style="--c:var(--mag)" data-tilt>
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8"/></svg></div>
           <div class="num" style="margin-top:16px">BETA</div>
           <h4>Script Studio</h4>
-          <p>Write scripts for YouTube, Shorts and webinars.</p>
+          <p>Write 2–3 minute Instagram Reel scripts in SB's voice.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -1042,31 +1152,47 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Thumbnails">Thumbnails</div>
-          <div class="sub">Drop the Drive link and get 4 reel covers that copy your Pinterest references' layout with SB, one for each angle.</div>
+          <div class="sub">4 Instagram reel covers (9:16) that copy your references' layout with SB — one per angle.</div>
         </div>
+      </div>
+      <div class="panel rise" id="tBoardWrap" hidden>
+        <div class="panel-h"><h3>Image board</h3>
+          <div class="board-bar"><small id="tBoardCount">no images yet</small>
+            <button class="small-btn" id="bClear" type="button">Clear</button>
+            <button class="small-btn" id="bAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="btn-text">Add images</span></button></div>
+        </div>
+        <p class="hint">Add images, pick what each one is, then drag from a pink dot to another image or to <b>4 Reel covers</b> to connect them. Tap a connection to tell the AI what it means. The AI follows your board.</p>
+        <input type="file" id="bFile" accept="image/*" multiple hidden>
+        <div class="board" id="bBoard"><div class="board-canvas" id="bCanvas">
+          <svg id="bEdges"></svg><div class="blabels" id="bLabels"></div>
+          <div class="bempty" id="bEmpty"><b>Drop images here</b> (or paste, or press Add images). Start with a Pinterest cover to copy and an SB photo — they connect to the covers automatically.</div>
+          <div class="bedit" id="bEdgeEd" hidden></div>
+        </div></div>
       </div>
       <div class="split">
         <div class="panel rise">
-          <div class="panel-h"><h3>Brief</h3><span class="tag">AI AGENT</span></div>
+          <div class="panel-h"><h3>Brief</h3></div>
+          <div class="runset" data-tool="thumbnail"></div>
           <div class="credit" data-tool="thumbnail"></div>
+          <div class="form-sep"></div>
           <div class="field">
-            <label id="tSrcLabel">Google Drive project link</label>
-            <div class="input-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…">
+            <label>Images from</label>
+            <div class="seg" data-seg="tSource"><div class="seg-pill"></div><button data-v="drive" class="on">Drive folder</button><button data-v="board">Image board</button></div>
+          </div>
+          <div id="tDriveBlock">
+            <div class="field">
+              <div class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input class="input" id="tDrive" placeholder="https://drive.google.com/drive/folders/…" aria-label="Project folder link or path">
+              </div>
             </div>
-          </div>
-          <div class="folders">
-            <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2bd6" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>Pinterest Research</b>layout references</div></div>
-            <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2e74" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><b>SB Reference</b>photos + brand kit</div></div>
+            <p class="hint">The folder needs <b>Pinterest Research</b> and <b>SB Reference</b> inside.</p>
           </div>
           <div class="field">
-            <label>What's the reel about? <em>optional — helps the headlines</em></label>
+            <label>What's the reel about? <em>optional</em></label>
             <textarea id="tIdea" style="min-height:72px" placeholder="e.g. How I built a ₹1 lakh/month business with just one funnel"></textarea>
           </div>
-          <div class="field" style="margin-bottom:8px"><label>You get 4 reel covers (9:16)</label></div>
-          <div class="angles"><span style="--c:#22e07a"><b>01</b> Money</span><span style="--c:#ffe600"><b>02</b> Hype</span><span style="--c:#ff3b3b"><b>03</b> Curiosity</span><span style="--c:var(--cy)"><b>04</b> Authority</span></div>
-          <div class="runset" data-tool="thumbnail"></div>
+          <div class="angle-line">You get <i style="--c:#22e07a">Money</i><i style="--c:#ffe600">Hype</i><i style="--c:#ff3b3b">Curiosity</i><i style="--c:var(--cy)">Authority</i></div>
           <button class="btn full" id="tGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="lbl">Generate 4 reel covers</span></button>
         </div>
 
@@ -1074,7 +1200,7 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
           <div class="panel-h"><h3>Progress</h3><span class="tag" id="tStatus">IDLE</span></div>
           <div id="tLive">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/></svg></div>
-              <h4>Your 4 reel covers will show here</h4>Paste the Drive link and hit generate. Every stage, AI call and cover shows up live — even after a refresh.</div>
+              <h4>Your 4 reel covers will show here</h4>Every stage and AI call shows up live — even after a refresh.</div>
           </div>
         </div>
       </div>
@@ -1086,35 +1212,27 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="B-roll Lab">B-roll <em>Lab</em></div>
-          <div class="sub">Turn a script into a timed shot list with prompts.</div>
+          <div class="sub">Turn a reel script into a timed 9:16 shot list — with optional Google Flow clips.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
-          <div class="panel-h"><h3>Script</h3><span class="tag">AI AGENT</span></div>
+          <div class="panel-h"><h3>Script</h3></div>
+          <div class="runset" data-tool="broll"></div>
           <div class="credit" data-tool="broll"></div>
+          <div class="form-sep"></div>
           <div class="field">
-            <label>Voiceover / script <em id="bCount">0 words</em></label>
-            <textarea id="bScript" style="min-height:200px" placeholder="Paste the script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
+            <label>Reel script <em id="bCount">0 words</em></label>
+            <textarea id="bScript" style="min-height:180px" placeholder="Paste the reel script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
           </div>
-          <div class="row2">
-            <div class="field">
-              <label>Visual style</label>
-              <select id="bStyle">
-                <option value="clean modern studio, soft daylight">Clean modern studio</option>
-                <option value="cinematic, moody teal-orange grade">Cinematic moody</option>
-                <option value="bright, energetic, high saturation">Bright & energetic</option>
-                <option value="minimal 3D motion graphic, FlexiFunnels green on dark">3D motion graphic</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Aspect</label>
-              <select id="bAspect">
-                <option value="16:9">16:9 YouTube</option>
-                <option value="9:16">9:16 Reels / Shorts</option>
-                <option value="1:1">1:1 Feed</option>
-              </select>
-            </div>
+          <div class="field">
+            <label>Visual style</label>
+            <select id="bStyle">
+              <option value="clean modern studio, soft daylight">Clean modern studio</option>
+              <option value="cinematic, moody teal-orange grade">Cinematic moody</option>
+              <option value="bright, energetic, high saturation">Bright & energetic</option>
+              <option value="minimal 3D motion graphic, FlexiFunnels green on dark">3D motion graphic</option>
+            </select>
           </div>
           <div class="field">
             <label>Source</label>
@@ -1129,7 +1247,6 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
           <div class="field local-flow"><label>Google Flow clips <em>Veo video for some shots · uses Flow credits</em></label>
             <div class="seg" data-seg="bClips"><div class="seg-pill"></div><button data-v="0" class="on">Off</button><button data-v="3">3 clips</button><button data-v="6">6 clips</button><button data-v="12">12 clips</button></div>
           </div>
-          <div class="runset" data-tool="broll"></div>
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
         </div>
         <div class="panel m rise">
@@ -1149,32 +1266,23 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Script Studio">Script <em>Studio</em></div>
-          <div class="sub">Write scripts in FlexiFunnels tone for YouTube, Shorts and webinars.</div>
+          <div class="sub">Instagram Reel scripts in SB's voice — 2 to 3 minutes.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
-          <div class="panel-h"><h3>Topic</h3><span class="tag">AI AGENT</span></div>
+          <div class="panel-h"><h3>Topic</h3></div>
+          <div class="runset" data-tool="script"></div>
           <div class="credit" data-tool="script"></div>
+          <div class="form-sep"></div>
           <div class="field">
             <label>Topic / idea</label>
             <textarea id="sTopic" placeholder="e.g. 3 funnels every beginner coach should build before running ads"></textarea>
           </div>
-          <div class="field">
-            <label>Format</label>
-            <div class="seg" data-seg="sFormat"><div class="seg-pill"></div>
-              <button data-v="youtube" class="on">YouTube</button><button data-v="shorts">Shorts</button><button data-v="webinar">Webinar</button>
-            </div>
-          </div>
           <div class="row2">
             <div class="field">
-              <label>Length</label>
-              <select id="sLen">
-                <option value="45s">45 seconds</option>
-                <option value="3min">3 minutes</option>
-                <option value="8min" selected>8 minutes</option>
-                <option value="15min">15 minutes</option>
-              </select>
+              <label>Reel length</label>
+              <div class="seg" data-seg="sLen"><div class="seg-pill"></div><button data-v="2min">2:00</button><button data-v="2min30s" class="on">2:30</button><button data-v="3min">3:00</button></div>
             </div>
             <div class="field">
               <label>Language</label>
@@ -1192,9 +1300,8 @@ body.light .credit-ring.low{background:conic-gradient(var(--red) calc(var(--p) *
           </div>
           <div class="field">
             <label>Call to action</label>
-            <input class="input" id="sCta" placeholder="e.g. Join the free 1 Lakh Business webinar — link in description">
+            <input class="input" id="sCta" placeholder="e.g. Comment 'FUNNEL' and I'll DM you the free webinar link">
           </div>
-          <div class="runset" data-tool="script"></div>
           <button class="btn m full" id="sGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Write script</span></button>
         </div>
         <div class="panel m rise">
@@ -1459,7 +1566,7 @@ document.addEventListener('keydown', e => {
 /* Touch swipe between pages (phones and tablets) with a drag preview */
 (function swipe(){
   const main = $('#main'); let sx = 0, sy = 0, t0 = 0, active = false, horiz = null, wrap = null;
-  const blocked = el => el.closest('input,textarea,select,button,a,[data-noswipe],.shot-list,.runs,.console,.thumb-grid,.seg,.chips,.drawer');
+  const blocked = el => el.closest('input,textarea,select,button,a,[data-noswipe],.shot-list,.runs,.console,.thumb-grid,.seg,.chips,.drawer,.board,.lbox');
   main.addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || blocked(e.target) || $('#drawer').classList.contains('open')) { active = false; return; }
     const t = e.touches[0];
@@ -1531,7 +1638,7 @@ function fillModels(sel, provider, value){
 }
 const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName()}[m]);
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null;
-const RUNNER_MIN = '1.3';   // runners older than this lack live timestamps and instant cancel
+const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){
   const live = cfg.mode !== 'demo';
@@ -1545,7 +1652,6 @@ function renderMode(){
   $('#engLocal').textContent = !cfg.runnerToken ? 'This computer · not paired' : localOnline === true ? `This computer · ${aiName()} · online` : localOnline === false ? 'This computer · runner offline' : 'This computer · checking…';
   $('#engLocalLed').classList.toggle('live', localOnline === true);
   $('#runsTag').textContent = cfg.mode === 'cloud' ? 'WHOLE TEAM' : 'THIS BROWSER';
-  $('#tSrcLabel').textContent = cfg.mode === 'local' ? 'Project folder on this computer (or Drive link)' : 'Google Drive project link';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
   setSeg('runMode', cfg.mode);
   renderRunSettings();
@@ -1553,7 +1659,10 @@ function renderMode(){
 const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function renderRunSettings(){
   const html = tool => {
-    let h = `<div class="rs-title">RUN SETTINGS</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['demo','Demo'],['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
+    let h = `<div class="rs-title">AI &amp; RUN SETTINGS</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['demo','Demo'],['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
+    if (cfg.mode !== 'local'){
+      h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
+    }
     if (cfg.mode === 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude'],['codex','Codex'],['antigravity','Antigravity']], cfg.provider)}</div>`;
       h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
@@ -1561,11 +1670,11 @@ function renderRunSettings(){
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> (new AI designer) — close the runner window and double-click start-mac.command again (after any run in progress finishes).</div>`;
-      h += `<div class="rs-note">Runner: ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start local-runner/start-mac.command</span>' : 'checking…'}${localOnline ? ` · Drive: ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''} · higher effort = better thinking, slower run</div>`;
+      h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start start-mac.command</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''}</div>`;
     } else if (cfg.mode === 'cloud'){
-      h += `<div class="rs-note">AI: <b>Groq · qwen3.8-27b</b> (cloud, fixed) · effort: automatic · works with your computer off</div>`;
+      h += `<div class="rs-note">Groq qwen3.8-27b · works with your computer off${tool === 'thumbnail' ? ' · Drive folder only' : ''}</div>`;
     } else {
-      h += `<div class="rs-note">Simulated preview — no AI runs. Switch to Cloud or Local for real covers.</div>`;
+      h += `<div class="rs-note">Preview only — switch to Cloud or Local for real results.</div>`;
     }
     return h;
   };
@@ -1920,11 +2029,12 @@ function newRun(mode, brief){
 }
 
 /* ---------- local runner ---------- */
+let pendingBoard = null;   // image-board payload for the next local run (too big to keep in the saved run state)
 async function localStart(){
-  const gen = liveGen;
+  const gen = liveGen, boardBody = pendingBoard; pendingBoard = null;
   let r, j;
   try{
-    r = await runner('/run/thumbnail', {method:'POST', body: JSON.stringify({source: L.brief.drive, idea: L.brief.idea, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || '', engine: cfg.engine || 'designer'})});
+    r = await runner('/run/thumbnail', {method:'POST', body: JSON.stringify({source: boardBody ? '' : L.brief.drive, board: boardBody || undefined, idea: L.brief.idea, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || '', engine: cfg.engine || 'designer'})});
     j = await r.json().catch(() => ({}));
   }catch(e){ localOnline = false; renderMode(); return finish('error', {error: `Can't reach the local runner at ${runnerBase()}. Start it (local-runner/start-mac.command) and try again.`}); }
   if (gen !== liveGen) return;
@@ -2115,8 +2225,10 @@ async function demoRun(){
 }
 
 /* ---------- start / resume ---------- */
-async function startCovers(mode, drive, idea){
+async function startCovers(mode, drive, idea, boardBody){
+  pendingBoard = boardBody || null;
   newRun(mode, {drive, idea});
+  if (boardBody) L.prep.push({t: Date.now(), text: `Image board: ${boardBody.nodes.length - 1} images, ${boardBody.edges.length} connections sent with the brief`});
   if (mode === 'local') localStart();
   else if (mode === 'cloud') cloudStart();
   else demoRun();
@@ -2235,7 +2347,9 @@ function syncLive(root, fresh){
   let bh = '';
   if (L.status === 'done'){
     const r = L.result || {};
-    bh = `<div class="lv-b ok">${ICON_OK}<div><b>${L.covers.length || 4} reel covers ready</b><small>${r.demo ? 'Demo previews — switch to Cloud or Local for real covers' : r.local ? 'Saved: ' + esc(r.saved_to || '') : 'Saved in Drive → Output → ' + esc(r.folder || 'newest folder')}</small></div>
+    const ac = Object.fromEntries(ANGLES.map(a => [a.label, a.c]));
+    const made = L.covers.filter(c => c.headline && c.headline !== 'demo preview').map(c => `<div style="--c:${ac[c.v] || 'var(--neon)'}"><i>${esc(c.v)}</i><span>“${esc(c.headline)}”${c.readable === false ? ' · ⚠ small text' : ''}${c.crop === false ? ' · ⚠ may be cut in grid' : ''}</span></div>`).join('');
+    bh = `<div class="lv-b ok">${ICON_OK}<div><b>Made ${L.covers.length || 4} reel covers · ${fmt(S.elapsed)} · ${S.ai} AI call${S.ai === 1 ? '' : 's'}</b><small>${r.demo ? 'Demo previews — switch to Cloud or Local for real covers' : r.local ? 'Saved: ' + esc(r.saved_to || '') : 'Saved in Drive → Output → ' + esc(r.folder || 'newest folder')}</small>${made ? `<div class="lv-sum">${made}</div>` : ''}</div>
       ${r.local ? '<button class="small-btn" type="button" data-live-reveal>Open folder</button>' : r.folder_link ? `<a class="small-btn" href="${esc(r.folder_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}</div>`;
   } else if (L.status === 'error'){
     bh = `<div class="lv-b bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Run didn't finish</b><small>${esc(L.error || '')}</small></div>${/Settings/.test(L.error || '') ? '<button class="small-btn" type="button" data-open-settings>Open Settings</button>' : ''}</div>`;
@@ -2315,6 +2429,19 @@ function syncAll(fresh){
   syncChip();
 }
 setInterval(() => { if (isActive() && document.visibilityState === 'visible') syncAll(); else syncChip(); }, 1000);
+/* full-size cover preview (the run view only shows small thumbnails) */
+function openLightbox(c, color){
+  let lb = $('#lbox');
+  if (!lb){ lb = document.createElement('div'); lb.id = 'lbox'; lb.className = 'lbox'; lb.hidden = true; document.body.appendChild(lb); }
+  const img = c.demo !== undefined ? coverHTML(c.demo, L.brief.idea) : `<img src="${esc(c.url || '')}" alt="${esc(c.v)} cover">`;
+  const open = c.link ? `<a class="small-btn" href="${esc(c.link)}" target="_blank" rel="noopener">Open in Drive</a>` : c.url && L.mode === 'local' ? `<a class="small-btn" href="${esc(c.url)}" target="_blank" rel="noopener">Open full size</a>` : '';
+  lb.innerHTML = `<button class="lbox-x" type="button" aria-label="Close">×</button><div class="lbox-in"><div class="lbox-img">${img}</div>
+    <div class="lbox-meta" style="--c:${color || 'var(--neon)'}"><b>${esc(c.v).toUpperCase()}</b><p>${esc(c.headline && c.headline !== 'demo preview' ? '“' + c.headline + '”' : 'Demo preview')}</p>
+    <small style="color:var(--muted);display:block;margin-bottom:12px">${c.readable === false ? '⚠ text may be small on phones' : c.readable ? '✓ readable on phones' : ''}${c.crop === false ? ' · ⚠ may be cut in the profile grid' : ''}</small>${open}</div></div>`;
+  lb.hidden = false;
+}
+function closeLightbox(){ const lb = $('#lbox'); if (lb) lb.hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-live-cancel]')){
     const b = e.target.closest('[data-live-cancel]');
@@ -2323,6 +2450,9 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-live-reveal]') && L && L.job) runner('/reveal', {method:'POST', body: JSON.stringify({job: L.job})}).catch(() => toast('Could not open the folder.', 'err'));
   if (e.target.closest('#liveChip')) go('thumb');
+  const cov = e.target.closest('.lv-cov.got');
+  if (cov && L){ const c = L.covers.find(x => x.v === cov.dataset.v); if (c) openLightbox(c, cov.style.getPropertyValue('--c')); }
+  if (e.target.closest('.lbox-x') || e.target.classList.contains('lbox')) closeLightbox();
 });
 document.addEventListener('scroll', e => { const tr = e.target.closest && e.target.closest('.lv-track'); if (tr){ const lv = tr.closest('.lv'); lv.dataset.follow = tr.scrollTop + tr.clientHeight >= tr.scrollHeight - 30 ? '1' : '0'; } }, true);
 window.addEventListener('storage', e => { if (e.key === 'fsa_live'){ const n = store.get('fsa_live', null); if (n && (!L || n.key !== L.key || n.status !== L.status)){ L = n; syncAll(); } } });
@@ -2330,6 +2460,13 @@ window.addEventListener('storage', e => { if (e.key === 'fsa_live'){ const n = s
 $('#tGo').addEventListener('click', async () => {
   if (isActive()) { toast('A run is already going — cancel it first.', 'err'); return; }
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
+  if (segVal('tSource') === 'board'){
+    if (cfg.mode === 'cloud') { toast('The image board runs on Local run (or Demo). For Cloud run, switch to Drive folder.', 'err'); return; }
+    if (cfg.mode === 'local'){ const p = boardProblem(); if (p) { toast(p, 'err'); $('#tBoardWrap').scrollIntoView({behavior:'smooth', block:'start'}); return; } }
+    const n = board.nodes.filter(x => x.role !== 'output').length;
+    startCovers(cfg.mode, `Image board · ${n} image${n === 1 ? '' : 's'}`, idea, cfg.mode === 'local' ? boardPayload() : null);
+    return;
+  }
   if (/docs\.google\.com|drive\.google\.com\/file\//.test(drive)) {
     const kind = /\/document\//.test(drive) ? 'a Google Doc' : /\/spreadsheets\//.test(drive) ? 'a Google Sheet' : /\/presentation\//.test(drive) ? 'Google Slides' : 'a single file';
     toast(`That link opens ${kind}. Paste the project FOLDER link instead — the folder that holds "Pinterest Research" and "SB Reference" (drive.google.com/drive/folders/…).`, 'err'); $('#tDrive').focus(); return;
@@ -2344,6 +2481,197 @@ $('#tGo').addEventListener('click', async () => {
 $('#tLive').dataset.emptyHtml = $('#tLive').innerHTML;
 $('#runsLive').dataset.emptyHtml = '';
 resumeLive();
+/* =========================================================
+   IMAGE BOARD (Thumbnails) — add images, say what each one is, connect them.
+   On screen it's a node board; the runner turns the nodes + connections into plain instructions for the AI.
+   ========================================================= */
+const BROLES = [['layout','Layout reference'],['person','SB photo'],['logo','Logo'],['style','Style / colours'],['background','Background'],['other','Other']];
+const BDEFAULT = {layout:'copy this layout', person:'put SB in it', logo:'use this logo', style:'use these colours / style', background:'use as the background', other:''};
+const BPRESETS = ['copy this layout','put SB in it','put this person into that layout','use this logo','use these colours / style','use as the background','match this font','keep the text here'];
+let board = store.get('fsa_board', null) || {nodes: [], edges: []};
+if (!board.nodes.some(n => n.role === 'output')) board.nodes.push({id:'out', role:'output', x: 820, y: 180});
+const saveBoard = () => { try{ localStorage.setItem('fsa_board', JSON.stringify(board)); }catch(e){ /* too big for this browser: keep in memory */ } };
+const bid = () => 'n' + Math.random().toString(36).slice(2, 8);
+function shrinkImage(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const png = /png|webp|gif/i.test(file.type), max = png ? 900 : 1280, k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      res(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .86));   // PNG keeps logo transparency
+    }; im.onerror = rej; im.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+async function addBoardFiles(files){
+  const imgs = [...files].filter(f => /^image\//.test(f.type)).slice(0, 16);
+  if (!imgs.length) return toast('Add image files (JPG, PNG, WebP).', 'err');
+  let k = board.nodes.filter(n => n.role !== 'output').length;
+  for (const f of imgs){
+    const hasLayout = board.nodes.some(n => n.role === 'layout'), hasPerson = board.nodes.some(n => n.role === 'person');
+    const role = /logo/i.test(f.name) ? 'logo' : !hasLayout ? 'layout' : !hasPerson ? 'person' : 'other';
+    let data; try{ data = await shrinkImage(f); }catch(e){ continue; }
+    const id = bid();
+    board.nodes.push({id, role, note:'', data, name: f.name.slice(0, 40), x: 30 + (k % 3) * 250, y: 24 + Math.floor(k / 3) * 230});
+    board.edges.push({id: bid(), from: id, to: 'out', note: BDEFAULT[role]});
+    k++;
+  }
+  saveBoard(); drawBoard();
+  toast(`${imgs.length} image${imgs.length > 1 ? 's' : ''} added — set what each one is and connect them.`, 'ok');
+}
+function nodeHTML(n){
+  if (n.role === 'output') return `<div class="bnode out" data-id="out" style="left:${n.x}px;top:${n.y}px">
+      <span class="bport in" title="Connect images here"></span>
+      <div class="bout-h">4 REEL COVERS</div>
+      <div class="bout-a"><i style="--c:#22e07a">Money</i><i style="--c:#ffe600">Hype</i><i style="--c:#ff3b3b">Curiosity</i><i style="--c:var(--cy)">Authority</i></div>
+      <small>9:16 · what the AI makes</small></div>`;
+  return `<div class="bnode" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">
+      <span class="bport in" title="Connect into this image"></span>
+      <div class="bn-img bdrag"><img src="${n.data}" alt="${esc(n.name || 'image')}" draggable="false"><button class="bn-del" type="button" aria-label="Remove image">×</button></div>
+      <select class="bn-role" aria-label="What is this image?">${BROLES.map(([v,l]) => `<option value="${v}" ${v === n.role ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <input class="bn-note" placeholder="note for the AI (optional)" value="${esc(n.note || '')}">
+      <span class="bport out" title="Drag to connect"></span></div>`;
+}
+function portXY(id, side){
+  const el = $(`#bCanvas .bnode[data-id="${id}"]`); if (!el) return null;
+  const p = el.querySelector('.bport.' + side), c = $('#bCanvas').getBoundingClientRect(), r = p.getBoundingClientRect();
+  return {x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2};
+}
+const curve = (a, b) => { const dx = Math.max(60, Math.abs(b.x - a.x) * .5); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; };
+function drawEdges(){
+  const svg = $('#bEdges'), labels = $('#bLabels'); if (!svg || $('#tBoardWrap').hidden) return;
+  svg.innerHTML = '<defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#a74bff"/><stop offset="1" stop-color="#ff2e74"/></linearGradient></defs>';
+  labels.innerHTML = '';
+  board.edges = board.edges.filter(e => board.nodes.some(n => n.id === e.from) && board.nodes.some(n => n.id === e.to));
+  for (const e of board.edges){
+    const a = portXY(e.from, 'out'), b = portXY(e.to, 'in'); if (!a || !b) continue;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', curve(a, b)); path.setAttribute('class', 'bedge'); svg.appendChild(path);
+    const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'blabel' + (e.note ? '' : ' empty'); lb.dataset.edge = e.id;
+    lb.textContent = e.note || '+ note'; lb.style.left = ((a.x + b.x) / 2) + 'px'; lb.style.top = ((a.y + b.y) / 2) + 'px';
+    labels.appendChild(lb);
+  }
+}
+function drawBoard(){
+  const cv = $('#bCanvas'); if (!cv) return;
+  cv.querySelectorAll('.bnode').forEach(x => x.remove());
+  cv.insertAdjacentHTML('beforeend', board.nodes.map(nodeHTML).join(''));
+  const count = board.nodes.filter(n => n.role !== 'output').length;
+  $('#bEmpty').hidden = count > 0;
+  $('#tBoardCount').textContent = count ? `${count} image${count > 1 ? 's' : ''} · ${board.edges.length} connection${board.edges.length === 1 ? '' : 's'}` : 'no images yet';
+  requestAnimationFrame(drawEdges);
+}
+/* drag nodes / draw connections — pointer events work for mouse, pen and touch */
+let bDrag = null;
+document.addEventListener('pointerdown', e => {
+  const cv = $('#bCanvas'); if (!cv || !cv.contains(e.target)) return;
+  const node = e.target.closest('.bnode'); if (!node) return;
+  if (e.target.closest('.bport.out')){
+    e.preventDefault();
+    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); tmp.setAttribute('class', 'bedge tmp'); $('#bEdges').appendChild(tmp);
+    bDrag = {kind:'link', from: node.dataset.id, tmp}; return;
+  }
+  if (e.target.closest('select, input, button, .bport')) return;
+  if (!e.target.closest('.bdrag') && !node.classList.contains('out')) return;
+  e.preventDefault();
+  const n = board.nodes.find(x => x.id === node.dataset.id);
+  bDrag = {kind:'move', n, el: node, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y};
+  node.classList.add('dragging');
+});
+document.addEventListener('pointermove', e => {
+  if (!bDrag) return;
+  if (bDrag.kind === 'move'){
+    const cv = $('#bCanvas');
+    bDrag.n.x = Math.max(0, Math.min(cv.clientWidth - bDrag.el.offsetWidth, bDrag.ox + e.clientX - bDrag.sx));
+    bDrag.n.y = Math.max(0, Math.min(cv.clientHeight - bDrag.el.offsetHeight, bDrag.oy + e.clientY - bDrag.sy));
+    bDrag.el.style.left = bDrag.n.x + 'px'; bDrag.el.style.top = bDrag.n.y + 'px'; drawEdges();
+  } else {
+    const c = $('#bCanvas').getBoundingClientRect(), a = portXY(bDrag.from, 'out');
+    bDrag.tmp.setAttribute('d', curve(a, {x: e.clientX - c.left, y: e.clientY - c.top}));
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    $$('#bCanvas .bnode').forEach(x => x.classList.toggle('target', !!over && x.contains(over) && x.dataset.id !== bDrag.from));
+  }
+});
+document.addEventListener('pointerup', e => {
+  if (!bDrag) return;
+  if (bDrag.kind === 'move'){ bDrag.el.classList.remove('dragging'); saveBoard(); }
+  else {
+    bDrag.tmp.remove(); $$('#bCanvas .bnode.target').forEach(x => x.classList.remove('target'));
+    const hit = document.elementFromPoint(e.clientX, e.clientY), to = hit && hit.closest('#bCanvas .bnode');
+    if (to && to.dataset.id !== bDrag.from && !board.edges.some(x => x.from === bDrag.from && x.to === to.dataset.id)){
+      const fromN = board.nodes.find(x => x.id === bDrag.from), toN = board.nodes.find(x => x.id === to.dataset.id);
+      const note = toN.role === 'output' ? BDEFAULT[fromN.role] : (fromN.role === 'person' && toN.role === 'layout') ? 'put this person into that layout' : '';
+      const edge = {id: bid(), from: bDrag.from, to: to.dataset.id, note};
+      board.edges.push(edge); saveBoard(); drawBoard();
+      if (!note) setTimeout(() => openEdgeEditor(edge.id), 60);
+    }
+  }
+  bDrag = null;
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('#bCanvas .bn-role'); if (!sel) return;
+  const n = board.nodes.find(x => x.id === sel.closest('.bnode').dataset.id), old = n.role;
+  n.role = sel.value;
+  board.edges.forEach(x => { if (x.from === n.id && x.to === 'out' && (x.note === BDEFAULT[old] || !x.note)) x.note = BDEFAULT[n.role]; });
+  saveBoard(); drawBoard();
+});
+document.addEventListener('input', e => {
+  const inp = e.target.closest('#bCanvas .bn-note'); if (!inp) return;
+  board.nodes.find(x => x.id === inp.closest('.bnode').dataset.id).note = inp.value.slice(0, 200); saveBoard();
+});
+document.addEventListener('click', e => {
+  const del = e.target.closest('#bCanvas .bn-del');
+  if (del){ const id = del.closest('.bnode').dataset.id; board.nodes = board.nodes.filter(n => n.id !== id); board.edges = board.edges.filter(x => x.from !== id && x.to !== id); saveBoard(); drawBoard(); return; }
+  const lb = e.target.closest('.blabel'); if (lb){ openEdgeEditor(lb.dataset.edge); return; }
+  if (!e.target.closest('#bEdgeEd')) closeEdgeEditor();
+});
+function openEdgeEditor(id){
+  const ed = $('#bEdgeEd'), edge = board.edges.find(x => x.id === id); if (!edge) return;
+  const lb = $(`#bLabels .blabel[data-edge="${id}"]`);
+  ed.dataset.edge = id; ed.hidden = false;
+  ed.innerHTML = `<div class="bee-h">What should the AI do with this connection?</div>
+    <div class="bee-p">${BPRESETS.map(p => `<button type="button" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <input class="input" id="bEdgeNote" maxlength="200" placeholder="or write it yourself" value="${esc(edge.note || '')}">
+    <div class="bee-a"><button type="button" class="small-btn" id="bEdgeDel">Remove connection</button><button type="button" class="small-btn" id="bEdgeOk">Done</button></div>`;
+  if (lb){ ed.style.left = Math.max(6, Math.min(lb.offsetLeft - 145, $('#bCanvas').clientWidth - 300)) + 'px'; ed.style.top = (lb.offsetTop + 18) + 'px'; }
+  ed.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { $('#bEdgeNote').value = b.dataset.p; });
+  $('#bEdgeOk').onclick = () => { edge.note = $('#bEdgeNote').value.trim(); saveBoard(); closeEdgeEditor(); drawBoard(); };
+  $('#bEdgeDel').onclick = () => { board.edges = board.edges.filter(x => x.id !== id); saveBoard(); closeEdgeEditor(); drawBoard(); };
+  $('#bEdgeNote').onkeydown = ev => { if (ev.key === 'Enter') $('#bEdgeOk').click(); };
+}
+function closeEdgeEditor(){ const ed = $('#bEdgeEd'); if (ed) ed.hidden = true; }
+$('#bAdd').onclick = () => $('#bFile').click();
+$('#bFile').onchange = e => { addBoardFiles(e.target.files); e.target.value = ''; };
+$('#bClear').onclick = () => {
+  const b = $('#bClear'); if (!board.nodes.some(n => n.role !== 'output')) return;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear'; }, 3000); return; }
+  b.dataset.armed = ''; b.textContent = 'Clear';
+  board = {nodes: [{id:'out', role:'output', x: 820, y: 180}], edges: []}; saveBoard(); drawBoard();
+};
+const bWrap = $('#bBoard');
+['dragenter','dragover'].forEach(t => bWrap.addEventListener(t, e => { e.preventDefault(); bWrap.classList.add('drop'); }));
+['dragleave','drop'].forEach(t => bWrap.addEventListener(t, e => { e.preventDefault(); bWrap.classList.remove('drop'); }));
+bWrap.addEventListener('drop', e => addBoardFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => { if (segVal('tSource') !== 'board' || !$('#page-thumb').classList.contains('active')) return; const f = [...((e.clipboardData || {}).files || [])]; if (f.length) addBoardFiles(f); });
+window.addEventListener('resize', () => requestAnimationFrame(drawEdges));
+function boardPayload(){
+  return {nodes: board.nodes.map(n => n.role === 'output' ? {id:'out', role:'output'} : {id: n.id, role: n.role, note: n.note || '', name: n.name || '', data: n.data}),
+          edges: board.edges.map(e => ({from: e.from, to: e.to, note: e.note || ''}))};
+}
+function boardProblem(){
+  const roles = board.nodes.map(n => n.role);
+  if (!roles.includes('layout')) return 'Add at least one image set to "Layout reference" (a Pinterest cover to copy).';
+  if (!roles.includes('person')) return 'Add at least one image set to "SB photo".';
+  return '';
+}
+function setSource(v){
+  $('#tDriveBlock').hidden = v === 'board'; $('#tBoardWrap').hidden = v !== 'board';
+  if (v === 'board') requestAnimationFrame(drawBoard);
+  store.set('fsa_tsrc', v);
+}
+$('.seg[data-seg="tSource"]').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTimeout(() => setSource(b.dataset.v)); });
+(() => { const v = store.get('fsa_tsrc', 'drive'); setSeg('tSource', v); setSource(v); })();
 
 /* =========================================================
    CREDIT METERS — one per tool (Thumbnails, B-roll Lab, Script Studio).
@@ -2527,7 +2855,7 @@ let lastShots = [];
 $('#bGo').addEventListener('click', async () => {
   const script = $('#bScript').value.trim();
   if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
-  const style = $('#bStyle').value, aspect = $('#bAspect').value, source = segVal('bSource'), pace = +$('#bPace').value;
+  const style = $('#bStyle').value, aspect = '9:16', source = segVal('bSource'), pace = +$('#bPace').value;
   const btn = $('#bGo'); busy(btn, true); resetPipe($('#bPipe')); $('#bStatus').textContent = 'RUNNING'; $('#bOut').innerHTML = '';
   const title = script.split(/[.!?]/)[0].slice(0,60);
   try{
@@ -2592,11 +2920,11 @@ function draftScript(topic, format, len, lang, tone, cta){
       hin ? 'Point 3 — Real example. Ek student ne yahi system use karke pehli sale 15 din mein li — bina ads ke.' : 'Point 3 — A real example. One of our students used this exact system to land a first sale in 15 days — without ads.',
       hin ? 'Point 4 — Galtiyaan jo avoid karni hain: bahut saare offers, koi follow-up nahi, aur launch se pehle perfection ka wait.' : 'Point 4 — Mistakes to avoid: too many offers, no follow-up, and waiting for perfection before launching.'
     ];
-  const close = cta || (hin ? 'Description mein link hai — free webinar join karo.' : 'The link is in the description — join the free webinar.');
+  const close = cta || (hin ? 'Comment mein "FUNNEL" likho — main free webinar ka link DM karta hoon.' : 'Comment "FUNNEL" and I\'ll DM you the free webinar link.');
   return [
-    ['Hook · 0–5s', hook],
-    ...(format === 'shorts' ? [] : [['Intro', hin ? `Namaste doston, main SB. Is video mein ${len} mein aapko ${T} ka poora breakdown milega — step by step.` : `Hey everyone, SB here. In the next ${len}, you'll get the full breakdown of ${T}, step by step.`]]),
-    ['Body', body.join('\n\n')],
+    ['Hook · 0–3s', hook],
+    ['Value', body.join('\n\n')],
+    ['Recap', hin ? `Toh yaad rakho — ${T} teen cheezon pe chalta hai: offer, funnel aur follow-up.` : `So remember — ${T} runs on three things: offer, funnel and follow-up.`],
     ['CTA', close]
   ];
 }
@@ -2604,7 +2932,7 @@ let lastScript = '';
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
   if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
-  const format = segVal('sFormat'), len = $('#sLen').value, lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
+  const format = 'instagram', len = segVal('sLen'), lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
   const btn = $('#sGo'); busy(btn, true); resetPipe($('#sPipe'));
   const out = $('#sOut');
   try{
@@ -2633,7 +2961,7 @@ $('#sGo').addEventListener('click', async () => {
         caret.remove(); out.appendChild(document.createTextNode('\n'));
       }
       const words = lastScript.split(/\s+/).length;
-      countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.5); countUp($('#sSecs'), secs.length);
+      countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.4); countUp($('#sSecs'), secs.length);
       toast(cfg.mode === 'local' ? 'Script ready.' : 'Demo draft ready. Switch to Local run to write it with AI.', 'ok');
       record('script', topic, 'success', 1);
     }

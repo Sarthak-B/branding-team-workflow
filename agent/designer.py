@@ -92,6 +92,15 @@ def _report(m: dict) -> dict:
             "in_grid_crop": bool(h) and h["top"] >= SAFE_TOP - 4 and h["bottom"] <= SAFE_BOTTOM + 4}
 
 
+def _board_block(kit: dict) -> str:
+    """How the user wired their images on the dashboard's image board — follow it after the hard rules."""
+    if not kit.get("board"):
+        return ""
+    files = "".join(f"\n- {n} — {lbl}" for n, lbl in kit.get("board_files") or [])
+    return (f"\nTHE USER'S IMAGE BOARD (they connected their images to say what they want — follow it):\n{kit['board']}"
+            + (f"\nExtra images from the board in this folder:{files}" if files else "") + "\n")
+
+
 def _brief(angle: str, headline: dict, idea: str, kit: dict) -> str:
     a = render.ANGLES[angle]
     colors = kit.get("colors") or {}
@@ -105,7 +114,7 @@ Files in this folder (open the images with the Read tool):
 - sb.png — SB cut out on a transparent background. sb_original.jpg — the photo it came from.
 {f"- {kit['logo']} — the FlexiFunnels logo." if kit.get("logo") else ""}
 {"- brand-font" + kit.get("font_ext", "") + " — the brand font." if kit.get("font_ext") else ""}
-
+{_board_block(kit)}
 Angle: {a['label'].upper()} — {a['brief']}.
 Headline (use these exact words): "{headline['text']}"{f' — emphasise "{headline["highlight"]}"' if headline.get("highlight") else ""}
 Topic of the reel: {idea or "(not given)"}

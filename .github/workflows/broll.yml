@@ -16,10 +16,10 @@ on:
         type: string
         default: "clean modern studio, soft daylight"
       aspect:
-        description: "16:9, 9:16 or 1:1"
+        description: "9:16 (Instagram Reels)"
         required: false
         type: string
-        default: "16:9"
+        default: "9:16"
       source:
         description: "ai, stock or both"
         required: false

@@ -11,15 +11,15 @@ on:
         required: true
         type: string
       format:
-        description: "youtube, shorts or webinar"
+        description: "instagram (Reels only)"
         required: false
         type: string
-        default: "youtube"
+        default: "instagram"
       length:
-        description: "45s, 3min, 8min or 15min"
+        description: "2min, 2min30s or 3min"
         required: false
         type: string
-        default: "8min"
+        default: "2min30s"
       language:
         description: "Hinglish, English or Hindi"
         required: false

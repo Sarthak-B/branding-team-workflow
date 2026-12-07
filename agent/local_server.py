@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail
 
-VERSION = "1.3"
+VERSION = "1.4"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -215,9 +215,73 @@ def logger(job):
 
 
 # ---- thumbnails
+ROLE_LABEL = {"layout": "Layout reference", "person": "SB photo", "logo": "Logo", "style": "Style / colours",
+              "background": "Background", "other": "Other image", "output": "Reel covers"}
+
+
+def build_board(board: dict, log) -> dict:
+    """Turn the dashboard's image board into a project folder + plain-language instructions for the AI.
+    Nodes = images with a role and optional note; edges = 'A → B' connections with an optional note."""
+    import base64
+    nodes = [n for n in board.get("nodes", []) if isinstance(n, dict)][:24]
+    edges = [e for e in board.get("edges", []) if isinstance(e, dict)][:60]
+    root = Path.home() / "Pictures" / "FlexiFunnels Reel Covers" / ("Board " + time.strftime("%Y-%m-%d %H%M%S"))
+    pin, sb, extra = root / "Pinterest Research", root / "SB Reference", root / "Board extras"
+    for d in (pin, sb, extra):
+        d.mkdir(parents=True, exist_ok=True)
+    names, label, extras = {}, {}, []
+    for k, n in enumerate(nodes):
+        nid, role = str(n.get("id")), str(n.get("role") or "other")
+        if role == "output":
+            names[nid], label[nid] = "", "the 4 reel covers"
+            continue
+        data = str(n.get("data") or "")
+        if "," in data:
+            data = data.split(",", 1)[1]
+        try:
+            raw = base64.b64decode(data)
+        except Exception:
+            continue
+        if not raw:
+            continue
+        tag = f"img{k + 1}"
+        fname = {"layout": f"{tag}.jpg", "person": f"{tag}.jpg", "logo": f"logo {tag}.png"}.get(role, f"{tag}.jpg")
+        folder = {"layout": pin, "person": sb, "logo": sb}.get(role, extra)
+        (folder / fname).write_bytes(raw)
+        names[nid] = fname
+        note = str(n.get("note") or "").strip()[:200]
+        label[nid] = f"{tag} ({ROLE_LABEL.get(role, role)}{': ' + note if note else ''})"
+        if folder is extra:
+            extras.append((str(folder / fname), label[nid]))
+    lines, pairs, order = [], {}, []
+    roles = {str(n.get("id")): str(n.get("role") or "other") for n in nodes}
+    for e in edges:
+        a, b = str(e.get("from")), str(e.get("to"))
+        if a not in label or b not in label:
+            continue
+        note = str(e.get("note") or "").strip()[:200]
+        lines.append(f"- {label[a]} → {label[b]}" + (f": {note}" if note else ""))
+        if roles.get(a) == "person" and roles.get(b) == "layout":
+            pairs[names[b]] = names[a]
+        if roles.get(a) == "layout" and roles.get(b) == "person":
+            pairs[names[a]] = names[b]
+        if roles.get(a) == "layout" and roles.get(b) == "output" and names[a] not in order:
+            order.append(names[a])
+    for n in nodes:
+        nid = str(n.get("id"))
+        if nid in label and n.get("note") and not any(nid in (str(e.get("from")), str(e.get("to"))) for e in edges):
+            lines.append(f"- {label[nid]} (not connected)")
+    if not any(roles.get(str(n.get("id"))) == "layout" for n in nodes) or not any(roles.get(str(n.get("id"))) == "person" for n in nodes):
+        raise ValueError("The board needs at least one Layout reference and one SB photo.")
+    text = "\n".join(lines) or "(images added without connections)"
+    log(f"Board: {len([x for x in names.values() if x])} images, {len(lines)} connection{'s' if len(lines) != 1 else ''} — saved in {root}")
+    return {"source": str(root), "board_text": text, "board_pairs": pairs, "board_order": order, "board_extras": extras}
+
+
 def thumb_fn(body):
     def fn(job):
         job["covers"] = []
+        extra = build_board(body["board"], logger(job)) if isinstance(body.get("board"), dict) else {}
 
         def on_cover(png, rep):
             fid = uuid.uuid4().hex[:10]
@@ -227,7 +291,7 @@ def thumb_fn(body):
 
         res = thumbnail.generate(
             {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover,
-             "engine": body.get("engine") or "designer"},
+             "engine": body.get("engine") or "designer", **extra},
             log=logger(job), step=lambda i: set_step(job, i))
         files = {}
         for p in res["pngs"] + [res["preview"]]:
@@ -249,22 +313,25 @@ def script_fn(body):
         topic = body.get("topic", "").strip()
         if len(topic) < 4:
             raise ValueError("Add a topic first.")
-        fmt, length, lang = body.get("format", "youtube"), body.get("length", "8min"), body.get("language", "Hinglish")
+        secs = {"2min": 120, "2min30s": 150, "3min": 180}.get(body.get("length", "2min30s"), 150)
+        lang = body.get("language", "Hinglish")
         tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
-        log(f"Settings: {length} {fmt} script · {lang} · {tone} · AI {groq_ai.describe()}")
+        words = int(secs * 2.4)
+        log(f"Settings: Instagram Reel · {secs // 60}:{secs % 60:02d} (~{words} words) · {lang} · {tone} · AI {groq_ai.describe()}")
         set_step(job, 1)
         prompt = (
-            "You write video scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
+            "You write Instagram Reel scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
             "all-in-one funnel and website builder. Audience: Indian coaches, creators and small-business owners who "
             "want to sell online. Voice: warm, confident teacher; simple words; concrete examples with ₹ figures; "
             "no hype or false promises.\n"
-            f"Topic: {topic}\nFormat: {fmt}\nTarget length: {length}\nLanguage: {lang} "
-            "(Hinglish = natural Hindi-English mix written in Roman script)\n"
-            f"Tone: {tone}\nCall to action: {cta or 'invite them to the free FlexiFunnels webinar (link in description)'}\n"
-            "Structure: a hook for the first 5 seconds, a short intro (skip it for shorts), the body as clear numbered "
-            "points with one example, and the CTA. Write the full spoken words, not an outline.\n"
-            'Return JSON: {"sections":[{"title":"Hook · 0–5s","body":"..."},{"title":"Intro","body":"..."},'
-            '{"title":"Body","body":"..."},{"title":"CTA","body":"..."}]}'
+            f"Topic: {topic}\nFormat: Instagram Reel, vertical, spoken to camera\n"
+            f"Length: {secs // 60} min {secs % 60:02d} s when spoken — about {words} words (never under 2 minutes, never over 3)\n"
+            f"Language: {lang} (Hinglish = natural Hindi-English mix written in Roman script)\n"
+            f"Tone: {tone}\nCall to action: {cta or 'comment a keyword or tap the link in bio for the free FlexiFunnels webinar'}\n"
+            "Structure: a scroll-stopping hook in the first 3 seconds, then the value as short numbered points with one real "
+            "example, a quick recap, and the CTA. Short sentences that are easy to say on camera. Write every spoken word.\n"
+            'Return JSON: {"sections":[{"title":"Hook · 0–3s","body":"..."},{"title":"Value","body":"..."},'
+            '{"title":"Recap","body":"..."},{"title":"CTA","body":"..."}]}'
         )
         res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
         set_step(job, 3)
@@ -292,11 +359,11 @@ def broll_fn(body):
             timed.append({"i": len(timed), "start": round(t, 1), "end": round(t + dur, 1), "line": l})
             t += dur
         set_step(job, 1)
-        style, aspect, source = body.get("style", ""), body.get("aspect", "16:9"), body.get("source", "ai")
+        style, aspect, source = body.get("style", ""), "9:16", body.get("source", "ai")
         log(f"Settings: {len(timed)} lines · {t:.0f}s total · {aspect} · AI {groq_ai.describe()}")
         set_step(job, 2)
         prompt = (
-            "You are a video editor planning B-roll for a FlexiFunnels YouTube video (Indian funnel-building SaaS; "
+            "You are a video editor planning B-roll for a FlexiFunnels Instagram Reel (vertical 9:16; Indian funnel-building SaaS; "
             "presenter SB). For EVERY numbered voiceover line, choose a shot that shows what is being said.\n"
             f"Visual style: {style}. Aspect ratio: {aspect}.\n"
             "shot types: Close-up, Screen recording, Wide establishing, Over-the-shoulder, Motion graphic, Overhead flat-lay, Reaction cut, Text callout.\n"
@@ -346,7 +413,7 @@ def broll_fn(body):
 
 
 THUMB_STEPS = thumbnail.STEPS
-SCRIPT_STEPS = ["Angle & hook", "Outline", "Write draft", "Tone pass"]
+SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
 
 
