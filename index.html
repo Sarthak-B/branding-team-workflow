@@ -1686,7 +1686,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8"/></svg></div>
           <div class="num" style="margin-top:16px">BETA</div>
           <h4>Script Studio</h4>
-          <p>Write 2–3 minute Instagram Reel scripts in SB's voice.</p>
+          <p>Write 30–90 second Instagram Reel scripts in SB's voice.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
         <button class="launch rise" data-go="compress" style="--c:var(--acid)" data-tilt>
@@ -1849,7 +1849,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Script Studio">Script <em>Studio</em></div>
-          <div class="sub">Instagram Reel scripts in SB's voice — 2 to 3 minutes.</div>
+          <div class="sub">Instagram Reel scripts in SB's voice — 30, 45, 60 or 90 seconds.</div>
         </div>
       </div>
       <div class="split">
@@ -1865,7 +1865,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
           <div class="row2">
             <div class="field">
               <label>Reel length</label>
-              <div class="seg" data-seg="sLen"><div class="seg-pill"></div><button data-v="2min">2:00</button><button data-v="2min30s" class="on">2:30</button><button data-v="3min">3:00</button></div>
+              <div class="seg" data-seg="sLen"><div class="seg-pill"></div><button data-v="30s">30s</button><button data-v="45s">45s</button><button data-v="60s" class="on">60s</button><button data-v="90s">90s</button></div>
             </div>
             <div class="field">
               <label>Language</label>
@@ -3981,7 +3981,7 @@ $('#sGo').addEventListener('click', async () => {
   const btn = $('#sGo'); busy(btn, true);
   const out = $('#sOut'); out.classList.remove('script-doc');
   const jr = jStart('script', 'Script · ' + topic);
-  out.innerHTML = working('Writing your script…', `Instagram Reel · ${len.replace('min', ' min ').replace('30s', '30 s').trim()}.`);
+  out.innerHTML = working('Writing your script…', `Instagram Reel · ${len.replace('s', ' seconds')}.`);
   try{
     if (cfg.mode === 'cloud'){
       jEvent(jr, 'Sent to the cloud agent');

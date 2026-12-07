@@ -415,11 +415,11 @@ def script_fn(body):
         topic = body.get("topic", "").strip()
         if len(topic) < 4:
             raise ValueError("Add a topic first.")
-        secs = {"2min": 120, "2min30s": 150, "3min": 180}.get(body.get("length", "2min30s"), 150)
+        secs = {"30s": 30, "45s": 45, "60s": 60, "90s": 90}.get(body.get("length", "60s"), 60)
         lang = body.get("language", "Hinglish")
         tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
         words = int(secs * 2.4)
-        log(f"Settings: Instagram Reel · {secs // 60}:{secs % 60:02d} (~{words} words) · {lang} · {tone} · AI {groq_ai.describe()}")
+        log(f"Settings: Instagram Reel · {secs}s (~{words} words) · {lang} · {tone} · AI {groq_ai.describe()}")
         set_step(job, 1)
         prompt = (
             "You write Instagram Reel scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
@@ -427,11 +427,11 @@ def script_fn(body):
             "want to sell online. Voice: warm, confident teacher; simple words; concrete examples with ₹ figures; "
             "no hype or false promises.\n"
             f"Topic: {topic}\nFormat: Instagram Reel, vertical, spoken to camera\n"
-            f"Length: {secs // 60} min {secs % 60:02d} s when spoken — about {words} words (never under 2 minutes, never over 3)\n"
+            f"Length: {secs} seconds when spoken — about {words} words in total (stay within 10% of that; never go over {int(secs * 1.1)} seconds)\n"
             f"Language: {lang} (Hinglish = natural Hindi-English mix written in Roman script)\n"
             f"Tone: {tone}\nCall to action: {cta or 'comment a keyword or tap the link in bio for the free FlexiFunnels webinar'}\n"
-            "Structure: a scroll-stopping hook in the first 3 seconds, then the value as short numbered points with one real "
-            "example, a quick recap, and the CTA. Short sentences that are easy to say on camera. Write every spoken word.\n"
+            f"Structure: a scroll-stopping hook in the first 3 seconds, then the value as {'one or two' if secs <= 30 else 'two or three' if secs <= 60 else 'three or four'} short numbered points"
+            f"{'' if secs <= 45 else ' with one real example'}, a {'one-line' if secs <= 45 else 'quick'} recap, and the CTA. Short sentences that are easy to say on camera. Write every spoken word.\n"
             'Return JSON: {"sections":[{"title":"Hook · 0–3s","body":"..."},{"title":"Value","body":"..."},'
             '{"title":"Recap","body":"..."},{"title":"CTA","body":"..."}]}'
         )

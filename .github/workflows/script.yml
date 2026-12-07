@@ -16,10 +16,10 @@ on:
         type: string
         default: "instagram"
       length:
-        description: "2min, 2min30s or 3min"
+        description: "30s, 45s, 60s or 90s"
         required: false
         type: string
-        default: "2min30s"
+        default: "60s"
       language:
         description: "Hinglish, English or Hindi"
         required: false
