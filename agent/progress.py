@@ -28,6 +28,7 @@ class Relay:
         self.lines: list[str] = []
         self.lock = threading.Lock()
         self.last_flush = 0.0
+        self._prog_sent: dict = {}
         if self.channel:
             threading.Thread(target=self._sender, daemon=True).start()
 
@@ -39,15 +40,20 @@ class Relay:
         body = json.dumps(event, ensure_ascii=False)
         if len(body.encode()) > 3800:  # ntfy turns long messages into attachments
             body = json.dumps({**event, **({"lines": [l[:200] for l in event.get("lines", [])][:12]} if "lines" in event else {})}, ensure_ascii=False)[:3800]
-        for _ in range(3):
+        # ntfy.sh allows a short burst, then about one message per 5 s per machine. Live progress ticks are
+        # throwaway (the next one replaces them); everything else is retried until it gets through.
+        droppable = event.get("k") == "prog" and event.get("pct", 0) < 100
+        for attempt in range(2 if droppable else 14):
             try:
                 r = requests.post(f"{RELAY}/{self.channel}", data=body.encode(), timeout=8,
                                   headers={"Firebase": "no"})
                 if r.status_code < 500 and r.status_code != 429:
                     return
+                if r.status_code == 429 and droppable:
+                    return
             except requests.RequestException:
                 pass
-            time.sleep(2)
+            time.sleep(6 if attempt else 2)
 
     def _sender(self):
         while True:
@@ -98,11 +104,23 @@ class Relay:
         if due:
             self.flush_lines()
 
+    PROG_EVERY = 10.0   # seconds between live-progress ticks from one machine (keeps under ntfy's rate limit)
+
     def event(self, ev: dict):
-        """Any small JSON event (usage / quota updates for the credit meter)."""
-        if self.on:
-            self.flush_lines()
+        """Any small JSON event. Live progress ("prog") is thinned to one tick per 10 s per part, except phase changes."""
+        if not self.on:
+            return
+        if ev.get("k") == "prog":
+            key = (ev.get("i"), ev.get("p"))
+            last = self._prog_sent.get(key)
+            now = time.time()
+            if last and now - last[0] < self.PROG_EVERY and last[1] == ev.get("phase") and ev.get("pct", 0) < 100:
+                return
+            self._prog_sent[key] = (now, ev.get("phase"))
             self._send(ev)
+            return
+        self.flush_lines()
+        self._send(ev)
 
     def step(self, i: int):
         self.flush_lines()
@@ -123,7 +141,7 @@ class Relay:
         self.flush_lines()
         self._send({"t": "error", "msg": str(msg)[:400]})
 
-    def close(self, wait: float = 20):
+    def close(self, wait: float = 90):
         """Let queued events go out before the process exits."""
         if not self.on:
             return

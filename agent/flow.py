@@ -176,6 +176,92 @@ def _click_text(page, patterns, timeout=2500) -> bool:
     return False
 
 
+DISMISS = [r"^got it$", r"^dismiss$", r"^close$", r"^no,? thanks$", r"^skip$", r"^accept( all)?$", r"^i agree$", r"^agree$", r"^continue$", r"^ok$"]
+ENTER = [r"create with flow", r"^new project$", r"new project", r"get started", r"start creating", r"try (it )?now", r"^create$"]
+BOX_SELECTORS = ['textarea', '[contenteditable="true"]', '[role="textbox"]', 'input[type="text"]']
+
+PAGE_STATE_JS = """() => ({url: location.href.split('?')[0],
+  title: document.title,
+  buttons: [...document.querySelectorAll('button,[role=button],a')].filter(b => b.offsetParent && (b.innerText || b.getAttribute('aria-label') || '').trim())
+    .map(b => (b.innerText || b.getAttribute('aria-label')).trim().replace(/\\s+/g, ' ').slice(0, 30)).slice(0, 14),
+  boxes: [...document.querySelectorAll('textarea,[contenteditable=true],[role=textbox],input[type=text]')].filter(e => e.offsetParent).length})"""
+
+
+def page_state(pg) -> str:
+    """One line describing where Flow is — goes into the error, so a failure can be fixed without the screenshot."""
+    try:
+        st = pg.evaluate(PAGE_STATE_JS)
+        path = re.sub(r"^https?://[^/]+", "", st["url"])[:60]
+        return f"page {path or '/'} · {st['boxes']} text boxes · buttons: {', '.join(st['buttons'][:10]) or 'none'}"
+    except Exception:
+        return "page state unavailable"
+
+
+def _dismiss(pg):
+    for pat in DISMISS:
+        try:
+            pg.get_by_role("button", name=re.compile(pat, re.I)).first.click(timeout=400)
+            pg.wait_for_timeout(300)
+        except Exception:
+            pass
+
+
+def _find_box(pg):
+    """The prompt box: the biggest visible text field, preferring one whose placeholder talks about a prompt."""
+    best, score = None, -1
+    for sel in BOX_SELECTORS:
+        loc = pg.locator(sel)
+        for k in range(min(loc.count(), 8)):
+            el = loc.nth(k)
+            try:
+                if not el.is_visible():
+                    continue
+                bb = el.bounding_box() or {}
+                hint = " ".join(filter(None, [el.get_attribute("placeholder"), el.get_attribute("aria-label"), el.get_attribute("data-placeholder")])).lower()
+                sc = (bb.get("width", 0) * max(bb.get("height", 0), 20)) + (1e6 if re.search(r"prompt|describe|create|imagine|what", hint) else 0)
+                if sc > score and bb.get("width", 0) > 150:
+                    best, score = el, sc
+            except Exception:
+                continue
+    return best
+
+
+def _open_editor(pg, log=print, wait_s: int = 60):
+    """Get from wherever Flow opens (landing page, project list, a pop-up) to an editor with a prompt box."""
+    t0, clicked = time.time(), set()
+    while time.time() - t0 < wait_s:
+        cli_ai.check_cancel()
+        if "accounts.google.com" in pg.url:
+            raise FlowError("Flow wants you to sign in again. Dashboard → Settings → Google Flow → Connect, sign in, then retry.")
+        _dismiss(pg)
+        box = _find_box(pg)
+        if box is not None:
+            return box
+        for pat in ENTER:
+            if pat in clicked and pat != r"^create$":
+                continue
+            if _click_text(pg, [pat], timeout=1200):
+                clicked.add(pat)
+                pg.wait_for_timeout(3000)
+                break
+        else:
+            pg.wait_for_timeout(2000)
+    raise FlowError("Flow's editor didn't open — " + page_state(pg))
+
+
+def _type_prompt(pg, box, prompt: str):
+    try:
+        box.click(timeout=5000)
+    except Exception:
+        _dismiss(pg)
+        box.click(timeout=5000, force=True)
+    try:
+        box.fill(prompt, timeout=5000)
+    except Exception:
+        pg.keyboard.press("Meta+A" if platform.system() == "Darwin" else "Control+A")
+        pg.keyboard.insert_text(prompt)
+
+
 MEDIA_JS = """(kind) => [...document.querySelectorAll(kind === 'video' ? 'video, video source' : 'img')]
   .map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || e.videoWidth || e.clientWidth || 0}))
   .filter(m => m.src && !m.src.startsWith('data:') && (kind === 'video' || m.w >= 300))
@@ -205,8 +291,7 @@ def generate(kind: str, prompt: str, out_dir: Path, refs: list[Path] | None = No
             raise FlowError("Flow isn't signed in. Dashboard → Settings → Google Flow → Connect, then sign in to Google.")
         cli_ai.check_cancel()
         try:
-            _click_text(pg, [r"^new project$", r"new project"], timeout=4000)
-            pg.wait_for_timeout(2500)
+            _open_editor(pg, log)
             # choose the mode
             want = [r"create image", r"text to image", r"^image$"] if kind == "image" else \
                    ([r"ingredients to video", r"frames to video"] if refs else [r"text to video"])
@@ -227,9 +312,8 @@ def generate(kind: str, prompt: str, out_dir: Path, refs: list[Path] | None = No
                     inputs.first.set_input_files([str(p) for p in refs[:3]])
                     pg.wait_for_timeout(4000)
             # prompt
-            box = pg.locator('textarea, [contenteditable="true"]').last
-            box.click()
-            box.fill(prompt)
+            box = _find_box(pg) or _open_editor(pg, log, wait_s=30)
+            _type_prompt(pg, box, prompt)
             seen = set(pg.evaluate(MEDIA_JS, kind))
             if not _click_text(pg, [r"^create$", r"generate", r"send", r"submit"], timeout=2000):
                 box.press("Enter")
@@ -255,7 +339,9 @@ def generate(kind: str, prompt: str, out_dir: Path, refs: list[Path] | None = No
             raise
         except Exception as e:
             shot = _debug(pg, f"{kind}-fail")
-            raise FlowError(f"{e} (screenshot: {shot})") from None
+            msg = str(e).split("\n")[0][:200]
+            state = page_state(pg) if "—" not in msg else ""
+            raise FlowError(f"{msg}{' — ' + state if state else ''} (screenshot: {shot})") from None
         after = read_credits(pg).get("credits")
         spent = (before - after) if (before is not None and after is not None) else 0
         usage.record("flow", credits=max(spent, 0), model="veo" if kind == "video" else "nano-banana", note=kind)
