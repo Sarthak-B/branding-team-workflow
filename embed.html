@@ -16,6 +16,9 @@
   var rawUrl = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
 
   function load(html) {
+    var m = html.match(/<link rel="icon" href="([^"]+)"/);
+    if (m) { [].forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { l.parentNode.removeChild(l); });
+      var l = document.createElement('link'); l.rel = 'icon'; l.href = m[1]; document.head.appendChild(l); }
     frame.onload = function () { frame.style.opacity = 1; msg.style.display = 'none'; };
     frame.srcdoc = html;
   }
