@@ -160,6 +160,11 @@ The **Compressor** page compresses big videos (1–20 GB) like HandBrake, but **
 - Live progress (pass, fps, speed, time left, sizes) goes over the private ntfy channel; the public Actions log shows numbers only, never file names or links. Progress survives page refreshes; Cancel stops the cloud run.
 - Limits: a GitHub job stops at 6 hours, so very long videos with H.265/AV1 at Slow may not finish — the dashboard warns, and the job warns live if it's falling behind. No GPU on the free machines (CPU encoding gives the best quality per MB anyway). Needs the same `GDRIVE_OAUTH_JSON` secret as the other tools.
 
+### Admin settings (secret word)
+Connection settings — the GitHub access key, account/project, the Drive key and team codes — are no longer in the normal Settings drawer. Type the **secret word** anywhere on the dashboard (outside text boxes) to open **Admin settings**; on a phone tap the pink “Studio / …” label 5 times and type it. The default word is `admin` — change it in Admin settings → Security straight away (only a PBKDF2 fingerprint is saved, in `config/admin.json`). Admin settings lock after 15 minutes idle or when the tab closes.
+
+Teammates get cloud access with a **team code + passcode** (Admin settings → Team access): the access key travels AES-encrypted and their browser never shows it. Honest limit: this is a static page, so a technical person could still dig a key out of their own browser's storage — keep the key fine-grained (this repo only, Actions read/write) and replace it if someone leaves.
+
 ### Credit meters
 Each tool shows what the current AI is burning: this run (live), today, and what's left —
 Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude Code / Antigravity token use

@@ -1302,6 +1302,79 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
   .side-foot{gap:4px}
   .theme-btn,.ghost-btn{padding:9px}
 }
+
+/* ===== Admin panel ===== */
+.adm-veil{position:fixed;inset:0;z-index:140;background:radial-gradient(circle at 50% 45%,rgba(255,46,116,.18),rgba(2,1,8,.86) 60%);backdrop-filter:blur(10px) saturate(1.2);opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+.adm-veil.open{opacity:1;pointer-events:auto}
+.adm{position:fixed;z-index:141;left:50%;top:50%;width:min(920px,calc(100vw - 32px));height:min(760px,calc(100vh - 40px));transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;overflow:hidden;border-radius:28px;border:1px solid rgba(255,46,116,.55);
+  background:linear-gradient(160deg,rgba(30,12,48,.97),rgba(10,6,24,.98));box-shadow:0 40px 120px -30px rgba(255,46,116,.55),0 0 0 1px rgba(255,255,255,.04) inset}
+body.light .adm{background:linear-gradient(160deg,#fff,#fbf6ff)}
+.adm[hidden]{display:none!important}
+.adm.in{animation:admIn .7s var(--ease) both}
+.adm.out{animation:admOut .36s var(--ease) both}
+@keyframes admIn{0%{opacity:0;transform:translate(-50%,-46%) scale(.9);clip-path:circle(0% at 50% 50%);filter:blur(8px)}55%{filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1);clip-path:circle(150% at 50% 50%)}}
+@keyframes admOut{to{opacity:0;transform:translate(-50%,-48%) scale(.94);filter:blur(6px)}}
+.adm-scan{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,transparent 0,rgba(255,46,116,.0) 40%,rgba(255,46,116,.35) 50%,rgba(255,46,116,0) 60%,transparent 100%);background-size:100% 220%;opacity:0}
+.adm.in .adm-scan{animation:admScan 1.1s .15s var(--ease) both}
+@keyframes admScan{0%{opacity:1;background-position:0 120%}100%{opacity:0;background-position:0 -120%}}
+.adm-head{flex:none;display:flex;align-items:center;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.adm-badge{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--neon),#ff7ab0);box-shadow:0 0 30px rgba(255,46,116,.6)}
+.adm-badge svg{width:24px;height:24px}
+.adm.granted .adm-badge{animation:admPulse 1.2s var(--ease)}
+@keyframes admPulse{0%{transform:scale(.6) rotate(-12deg)}50%{transform:scale(1.12) rotate(4deg);box-shadow:0 0 60px rgba(255,46,116,.9)}100%{transform:none}}
+.adm-head > div:nth-child(2){flex:1;min-width:0}
+.adm-title{font-family:var(--hero);font-weight:400;font-size:22px;letter-spacing:.12em;text-transform:uppercase;margin:4px 0 4px}
+.adm.granted .adm-title{animation:admType 1s steps(14) both;overflow:hidden;white-space:nowrap}
+@keyframes admType{from{max-width:0}to{max-width:100%}}
+.adm-head small{display:block;font-size:12.5px;color:var(--muted)}
+.adm-head-acts{display:flex;gap:8px;align-items:center}
+.adm-head-acts svg{width:14px;height:14px}
+.adm-tabs{flex:none;display:flex;gap:6px;padding:12px 24px;border-bottom:1px solid var(--line);overflow-x:auto}
+.adm-tabs button{flex:none;padding:9px 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:600 13px/1 inherit;cursor:pointer;white-space:nowrap;transition:all .25s}
+.adm-tabs button:hover{color:var(--text);border-color:var(--neon)}
+.adm-tabs button.on{background:var(--neon);border-color:var(--neon);color:#fff;box-shadow:0 8px 24px -10px var(--neon)}
+.adm-body{flex:1;min-height:0;overflow-y:auto;padding:18px 24px 24px;overscroll-behavior:contain}
+.adm-sec{display:none}
+.adm-sec.on{display:grid;gap:14px;animation:admSec .45s var(--ease) both}
+@keyframes admSec{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.adm.in .adm-sec.on .adm-card{animation:rise .55s var(--ease) both}
+.adm.in .adm-sec.on .adm-card:nth-child(2){animation-delay:.08s}.adm.in .adm-sec.on .adm-card:nth-child(3){animation-delay:.16s}
+.adm-card{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);padding:18px 18px 14px}
+.adm-card.warn{border-color:rgba(255,193,69,.5);background:rgba(255,193,69,.07)}
+.adm-card h4{font-family:var(--hero);font-weight:400;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px;color:var(--text)}
+.adm-card.warn h4{color:var(--acid)}
+.adm-card p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}.adm-card p:last-child{margin-bottom:0}
+.adm-card p b{color:var(--text)}
+.adm-row{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:6px 0 4px}
+.adm-row .btn{padding:11px 22px}
+.adm-code{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:#05050b;border:1px solid var(--line-2)}
+.adm-code span{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.adm-code code{font-family:var(--code);font-size:11.5px;color:#e9e9f5;word-break:break-all;max-height:70px;overflow:auto}
+.adm-code.pass code{font-size:18px;letter-spacing:.18em;color:var(--neon)}
+.adm-hint{font-size:12px!important;margin-top:10px!important}
+.adm-pre{font-family:var(--code);font-size:11px;background:#05050b;color:#e9e9f5;border-radius:10px;padding:10px;white-space:pre-wrap;margin:8px 0}
+.cloud-state{font-size:12.5px;line-height:1.6;color:var(--muted);padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);margin:0 0 12px}
+.cloud-state:empty{display:none}
+.cloud-state .ok{color:var(--ok);font-weight:600}.cloud-state .bad{color:var(--acid);font-weight:600}
+.setup-manual.join{margin-bottom:10px}
+.adm-ask{position:fixed;inset:0;z-index:142;display:grid;place-items:center;background:rgba(2,1,8,.7);backdrop-filter:blur(8px)}
+.adm-ask[hidden]{display:none}
+.adm-ask-card{width:min(340px,calc(100vw - 40px));padding:22px;border-radius:22px;border:1px solid rgba(255,46,116,.5);background:linear-gradient(160deg,rgba(30,12,48,.97),rgba(10,6,24,.98));display:grid;gap:12px;animation:rise .4s var(--ease) both}
+body.light .adm-ask-card{background:#fff}
+.adm-ask-card small{font-size:12px;color:var(--red);min-height:1em}
+.adm-ask-card.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+body.adm-open{overflow:hidden}
+@media (max-width:640px){
+  .adm{width:100vw;height:94vh;top:auto;bottom:0;left:0;transform:none;border-radius:24px 24px 0 0;border-width:1px 0 0}
+  @keyframes admIn{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:none}}
+  @keyframes admOut{to{opacity:0;transform:translateY(40px)}}
+  .adm-head{padding:16px;flex-wrap:wrap}.adm-badge{width:42px;height:42px}.adm-title{font-size:17px}
+  .adm-head-acts{width:100%;justify-content:flex-end}
+  .adm-tabs{padding:10px 16px}.adm-body{padding:14px 14px 22px}
+  .adm-code{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1765,13 +1838,14 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
   </div>
   <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
     <h4>Cloud run · Groq AI</h4>
-    <p>Runs on a cloud machine with the free Groq AI, so it works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder. Paste the access key you were given.</p>
-    <div class="row2">
-      <div class="field"><label>Account</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
-      <div class="field"><label>Project</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
-    </div>
-    <div class="field"><label>Access key <em>stored only in this browser</em></label><input class="input" id="cToken" type="password" placeholder="paste the access key"></div>
-    <div class="field"><label>Version</label><input class="input" id="cRef" placeholder="main"></div>
+    <p>Runs on a cloud machine with the free Groq AI, so it works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder.</p>
+    <div class="cloud-state" id="cloudState"></div>
+    <details class="setup-manual join" id="joinBox"><summary>Join with a team code <em>from your admin</em></summary>
+      <div class="field"><label>Team code</label><textarea class="input" id="joinCode" rows="2" spellcheck="false" placeholder="FFS1.…"></textarea></div>
+      <div class="field"><label>Passcode</label><input class="input" id="joinPass" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX"></div>
+      <button class="small-btn" id="joinGo" type="button">Connect this browser</button>
+      <div class="test-out" id="joinOut"></div>
+    </details>
   </div>
 
   <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
@@ -1812,10 +1886,7 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
     <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
     <div class="test-out" id="testOut"></div>
     </details>
-    <div class="field" style="margin-top:16px"><label>Google Drive access <em>only needed for Drive links · stays on this computer</em></label>
-      <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea></div>
-    <p style="font-size:12.5px;margin:-4px 0 10px">Paste the same Drive key you used for Cloud run setup. It's checked with Google, then saved only on your Mac (never uploaded). Prefer no key? Use a local folder path instead — e.g. a folder synced by Google Drive for desktop.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="connectDrive" type="button">Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect</button></div>
+    <div class="cloud-state" id="driveState"></div>
     <div class="flow-block">
       <h5>Google Flow <span class="tag" id="flowTag">NOT CONNECTED</span></h5>
       <p>Makes cover images (Nano Banana) and B-roll clips (Veo) with your Google AI plan's Flow credits. Connect opens Google Chrome on your Mac with its own profile — sign in to Google there once, then press Check credits.</p>
@@ -1823,13 +1894,87 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
       <div class="test-out" id="flowOut" style="margin-top:10px"></div>
       <div class="field"><label>Flow credits per month <em>for the credit meter · Pro plan is usually 1,000</em></label><input class="input" id="cFlowAllow" type="number" min="0" step="50" placeholder="1000"></div>
     </div>
-    <div class="test-out" id="driveOut"></div>
   </div>
  </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
     <button class="btn" id="saveSettings"><span class="lbl">Save</span></button>
   </div>
+</div>
+
+<!-- ========== ADMIN (opened by the secret word) ========== -->
+<div class="adm-veil" id="admVeil"></div>
+<div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Admin settings" hidden>
+  <div class="adm-scan"></div>
+  <div class="adm-head">
+    <div class="adm-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div><div class="kicker">ADMIN ACCESS</div><h3 class="adm-title" data-text="Admin settings">Admin settings</h3><small id="admSub">Only you can open this. Changes here affect how the whole dashboard connects.</small></div>
+    <div class="adm-head-acts"><button class="small-btn" id="admLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Lock</button>
+      <button class="drawer-x" id="admX" type="button" aria-label="Close admin settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  </div>
+  <div class="adm-tabs" role="tablist">
+    <button class="on" data-adm="cloud" type="button">GitHub &amp; cloud</button>
+    <button data-adm="drive" type="button">Google Drive</button>
+    <button data-adm="team" type="button">Team access</button>
+    <button data-adm="security" type="button">Security</button>
+  </div>
+  <div class="adm-body">
+    <section class="adm-sec on" data-adm="cloud">
+      <div class="adm-card">
+        <h4>GitHub connection</h4>
+        <p>The access key starts cloud runs (thumbnails, B-roll, scripts, compressor). Make it a fine-grained token for <b>this one repository only</b>, with <b>Actions: read and write</b> — nothing else.</p>
+    <div class="row2">
+      <div class="field"><label>Account</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
+      <div class="field"><label>Project</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
+    </div>
+    <div class="field"><label>Access key <em>admin only · never shown to the team</em></label><input class="input" id="cToken" type="password" placeholder="paste the access key"></div>
+    <div class="field"><label>Version</label><input class="input" id="cRef" placeholder="main"></div>
+        <div class="adm-row"><button class="small-btn" id="admTest" type="button">Test key</button><button class="btn" id="admSaveCloud" type="button"><span class="lbl">Save connection</span></button></div>
+        <div class="test-out" id="admCloudOut"></div>
+      </div>
+    </section>
+    <section class="adm-sec" data-adm="drive">
+      <div class="adm-card">
+        <h4>Google Drive key · this computer</h4>
+        <p>Lets this computer's runner read Drive links and upload videos for the compressor. It's checked with Google, then saved only on this computer (never uploaded). Cloud runs use the <code>GDRIVE_OAUTH_JSON</code> repository secret instead.</p>
+    <div class="field"><label>Google Drive access <em>only needed for Drive links · stays on this computer</em></label>
+      <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea></div>
+    <p style="font-size:12.5px;margin:-4px 0 10px">Paste the same Drive key you used for Cloud run setup. It's checked with Google, then saved only on your Mac (never uploaded). Prefer no key? Use a local folder path instead — e.g. a folder synced by Google Drive for desktop.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="connectDrive" type="button">Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect</button></div>
+    <div class="test-out" id="driveOut"></div>
+      </div>
+    </section>
+    <section class="adm-sec" data-adm="team">
+      <div class="adm-card">
+        <h4>Give a teammate cloud access</h4>
+        <p>Makes a <b>team code</b> and a separate <b>passcode</b>, locked with AES encryption. The teammate pastes both in Settings → Cloud run → <i>Join with a team code</i>. Their browser can start cloud runs but never shows the key, and they can't open these settings. Send the code and the passcode by different routes (e.g. code on WhatsApp, passcode by voice).</p>
+        <div class="adm-row"><button class="btn" id="admMakeCode" type="button"><span class="lbl">Make a team code</span></button></div>
+        <div id="admCodeOut"></div>
+      </div>
+      <div class="adm-card">
+        <h4>This browser</h4>
+        <p id="admWho"></p>
+      </div>
+    </section>
+    <section class="adm-sec" data-adm="security">
+      <div class="adm-card" id="admWeak"></div>
+      <div class="adm-card">
+        <h4>Change the secret word</h4>
+        <p>Type the word anywhere on the dashboard (not inside a text box) to open this panel. On a phone, tap the pink “Studio / …” label at the top 5 times quickly, then type the word. Only a scrambled fingerprint of the word is saved — in the repository, so it works on every computer. Use a long word nobody would guess.</p>
+        <div class="row2"><div class="field"><label>New secret word</label><input class="input" id="admNew" type="password" autocomplete="new-password" spellcheck="false" placeholder="at least 8 characters"></div>
+          <div class="field"><label>Type it again</label><input class="input" id="admNew2" type="password" autocomplete="new-password" spellcheck="false"></div></div>
+        <div class="adm-row"><button class="btn" id="admChangeWord" type="button"><span class="lbl">Save new word</span></button></div>
+        <div class="test-out" id="admWordOut"></div>
+      </div>
+      <div class="adm-card">
+        <h4>Auto-lock</h4>
+        <p>Admin settings lock themselves after 15 minutes without activity, and when this tab closes.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="adm-ask" id="admAsk" hidden>
+  <div class="adm-ask-card"><div class="kicker">ADMIN</div><input class="input" id="admAskIn" type="password" autocomplete="off" spellcheck="false" placeholder="secret word"><div class="adm-row"><button class="small-btn" id="admAskNo" type="button">Cancel</button><button class="btn" id="admAskGo" type="button"><span class="lbl">Open</span></button></div><small id="admAskOut"></small></div>
 </div>
 <div class="toasts" id="toasts"></div>
 
@@ -2066,7 +2211,7 @@ const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · '
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null;
 const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
-function renderMode(){ if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
+function renderMode(){ if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
@@ -2114,7 +2259,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.runset .seg button'); if (!b) return;
   const rs = b.closest('.seg').dataset.rs, v = b.dataset.v;
   if (rs === 'mode'){
-    if (v === 'cloud' && !cfg.token) { toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
+    if (v === 'cloud' && !cfg.token) { toast('Cloud run isn’t connected — join with a team code from your admin.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
     if (v === 'local' && !cfg.runnerToken) { toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
     cfg.mode = v; if (v === 'local') pingLocal();
   } else if (rs === 'provider'){ cfg.provider = v; cfg.model = (MODELS[v] || MODELS.claude)[0][0]; }
@@ -2208,7 +2353,7 @@ $('#saveSettings').onclick = () => {
 $('#runMode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const m = b.dataset.v;
-  if (m === 'cloud' && !cfg.token) { setSeg('runMode', cfg.mode); toast('Set up Cloud run first.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
+  if (m === 'cloud' && !cfg.token) { setSeg('runMode', cfg.mode); toast('Cloud run isn’t connected — join with a team code from your admin.', 'err'); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return; }
   if (m === 'local' && !cfg.runnerToken) { setSeg('runMode', cfg.mode); toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
   cfg.mode = m; store.set('fsa_cfg', cfg); renderMode(); if (m === 'local') pingLocal();
   if (current === 'runs') loadRuns();
@@ -2270,7 +2415,7 @@ function napOrWake(ms){
 async function dispatchAndWatch(workflow, inputs, log, statusEl, opts = {}){
   const started = new Date(Date.now() - 5000).toISOString(), t0 = Date.now();
   const res = await gh(`/actions/workflows/${workflow}/dispatches`, {method:'POST', cache:'no-store', body:JSON.stringify({ref:cfg.ref, inputs})});
-  if (res.status !== 204) { const t = await res.text(); throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Check the access key in Settings.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`); }
+  if (res.status !== 204) { const t = await res.text(); throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`); }
   log('<span class="ok">✓</span> brief sent to the cloud agent');
   let run = null;
   for (let i = 0; i < 20 && !run; i++){
@@ -2559,7 +2704,7 @@ async function cloudStart(){
   try{ res = await gh(`/actions/workflows/thumbnail.yml/dispatches`, {method:'POST', cache:'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {drive_link: L.brief.drive, idea: L.brief.idea, progress_channel: L.chan}})}); }
   catch(e){ return finish('error', {error: "Couldn't reach the cloud. Check your internet and try again."}); }
   if (gen !== liveGen) return;
-  if (res.status !== 204) return finish('error', {error: [401,403,404].includes(res.status) ? `Couldn't start the cloud run (${res.status}). Check the access key in Settings.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`});
+  if (res.status !== 204) return finish('error', {error: [401,403,404].includes(res.status) ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`});
   L.prep.push({t: Date.now(), text: 'Brief sent to the cloud agent'}); L.status = 'queued'; saveL(); syncAll();
   cloudWatch();
 }
@@ -2788,7 +2933,7 @@ $('#tGo').addEventListener('click', async () => {
   if (cfg.mode === 'local' ? drive.length < 2 : cfg.mode === 'cloud' ? !/drive\.google\.com/.test(drive) : false) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (cfg.mode === 'local' && /drive\.google\.com/.test(drive)){
     const h = await runnerHealth();
-    if (h && h.paired && !h.drive){ localDrive = false; renderMode(); toast("Drive isn't connected on this computer yet — Settings → Local run → Google Drive access.", 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+    if (h && h.paired && !h.drive){ localDrive = false; renderMode(); toast("Drive isn't connected on this computer yet — ask your admin to connect it (admin settings → Google Drive).", 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
   }
   startCovers(cfg.mode, drive, idea);
 });
@@ -3679,7 +3824,7 @@ function renderCmpWhere(){
   const up = segVal('cSource') === 'upload';
   let h;
   if (cfg.mode === 'demo') h = `<b>Demo</b> — a simulated run so you can see how it works. <button class="linkish" type="button" data-open-settings>Set up Cloud run</button> to compress real videos.`;
-  else if (!cfg.token) h = `<span class="bad">Needs the cloud access key.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-open-cloud>add the key in Settings → Cloud run</button>.`;
+  else if (!cfg.token) h = `<span class="bad">Cloud isn’t connected on this browser.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-open-cloud>join with a team code from your admin</button>.`;
   else h = `Runs on <b>cloud machines</b> (FFmpeg · 4 CPU cores each, several videos at once). Your computer does no encoding.`;
   if (up && cfg.mode !== 'demo') h += localOnline && localDrive ? ` <span class="ok">Uploads go from this computer straight to your Drive.</span>`
     : ` <span class="bad">Uploading needs this computer set up for Local run with Drive connected</span> — or put the videos in Drive and use “Google Drive”.`;
@@ -3825,7 +3970,7 @@ function cmpWatch(job){
           if (run.status === 'in_progress' && ['starting', 'queued'].includes(job.status)) job.status = 'running';
           if (run.status === 'completed') setTimeout(() => cmpFinish(job, run.conclusion), 4000);  // let the last progress events land
         }
-      } else if (Date.now() - job.started > 10 * 60 * 1000 && job.status === 'starting'){ job.error = "The cloud run didn't start. Check the access key in Settings → Cloud run."; cmpFinish(job, 'failure'); }
+      } else if (Date.now() - job.started > 10 * 60 * 1000 && job.status === 'starting'){ job.error = "The cloud run didn't start. Ask your admin to check the cloud connection."; cmpFinish(job, 'failure'); }
       cmpSave(); renderCmpOut();
     }catch(_){}
   };
@@ -3889,7 +4034,7 @@ $('#cGo').addEventListener('click', async () => {
   const src = $('#cSrc').value.trim(), out = $('#cOut').value.trim();
   if (st.mode === 'size' && !(st.target > 0)) { toast('Set a target size first.', 'err'); $('#cTarget').focus(); return; }
   if (st.mode === 'size' && st.unit === '%' && st.target >= 100) { toast('Pick a percentage under 100.', 'err'); return; }
-  if (!demo && !cfg.token) { toast('Compression runs in the cloud — add the access key in Settings → Cloud run.', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
+  if (!demo && !cfg.token) { toast('Compression runs in the cloud — join with a team code from your admin (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
   if (!demo && !up && !/drive\.google\.com|docs\.google\.com|^[\w-]{25,}$/m.test(src)) { toast('Paste at least one Google Drive link to a video or a folder.', 'err'); $('#cSrc').focus(); return; }
   if (!demo && up){
     if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; }
@@ -3921,7 +4066,7 @@ $('#cGo').addEventListener('click', async () => {
     }
     const res = await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {
       source: source.slice(0, 60000), output: out, settings: JSON.stringify(st), progress_channel: job.ch, job_key: key}})});
-    if (res.status !== 204) throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Check the access key in Settings → Cloud run.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`);
+    if (res.status !== 204) throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`);
     cmpLog(job, 'Sent to the cloud — waiting for a machine'); cmpSave(); cmpWatch(job);
   }catch(err){
     if (job.status !== 'cancelled'){ job.error = err.message; cmpFinish(job, 'failure'); }
@@ -3933,6 +4078,192 @@ cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)).forEach(j => {
   else cmpWatch(j);
 });
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
+
+/* =========================================================
+   ADMIN — hidden settings opened by a secret word typed anywhere (or 5 taps on the logo on phones).
+   Only a PBKDF2 fingerprint of the word is stored (config/admin.json in the repo, so every computer agrees).
+   Admin holds: GitHub access key, Drive key, team codes, the secret word. Teammates join with an
+   AES-encrypted team code + passcode: their browser can start cloud runs but never shows the key.
+   ========================================================= */
+const ADM_DEFAULT = {v: 1, salt: 'flexi-studio-admin-v1', iter: 120000, len: 5, hash: '59983987a8ba1083c1e65a94db4579ab47cf27fd4bc64c96dc64e286aac93066'};
+let admCfg = Object.assign({}, ADM_DEFAULT, store.get('fsa_admcfg', {}));
+const te = new TextEncoder();
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function pbkdf2Bits(word, salt, iter, bits = 256){
+  const k = await crypto.subtle.importKey('raw', te.encode(word), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: typeof salt === 'string' ? te.encode(salt) : salt, iterations: iter}, k, bits);
+}
+const wordHash = async (w, c = admCfg) => hex(await pbkdf2Bits(w.toLowerCase(), c.salt, c.iter));
+(async () => {  // the shared fingerprint lives in the repo; fall back to the last one seen, then the default
+  for (const url of [`https://raw.githubusercontent.com/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/main/config/admin.json`,
+                     `https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/contents/config/admin.json?ref=main`]){
+    try{
+      const r = await fetch(url, {cache: 'no-store', headers: url.includes('api.github') ? {Accept: 'application/vnd.github.raw'} : {}});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && /^[a-f0-9]{64}$/.test(j.hash) && j.salt && j.iter >= 50000 && j.len > 0){ admCfg = j; store.set('fsa_admcfg', j); renderAdmWeak(); }
+      return;
+    }catch(_){}
+  }
+})();
+/* session: unlocked for this tab only, locks after 15 min idle */
+const ADM_IDLE = 15 * 60 * 1000;
+const admSession = () => { try{ const t = +sessionStorage.getItem('fsa_admin') || 0; return t && Date.now() - t < ADM_IDLE; }catch(_){ return false; } };
+const admTouch = () => { try{ if (admSession()) sessionStorage.setItem('fsa_admin', String(Date.now())); }catch(_){} };
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, admTouch, true));
+setInterval(() => { if (!$('#adm').hidden && !admSession()) { admClose(); toast('Admin settings locked after 15 minutes idle.', 'ok'); } }, 30000);
+
+/* secret word: typed anywhere outside text boxes */
+let admBuf = '', admBusy = false, admPending = false;
+document.addEventListener('keydown', async e => {
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  admBuf = (admBuf + e.key.toLowerCase()).slice(-64);
+  admPending = true;
+  if (admBusy) return;   // the running check picks up the newest keys when it finishes
+  admBusy = true;
+  try{
+    while (admPending){
+      admPending = false;
+      if (admBuf.length < admCfg.len || !$('#adm').hidden) break;
+      if (await wordHash(admBuf.slice(-admCfg.len)) === admCfg.hash){ admBuf = ''; admUnlock(); break; }
+    }
+  }finally{ admBusy = false; }
+});
+/* phones: 5 quick taps on the logo → ask for the word */
+let taps = [];
+const admTapTargets = [document.querySelector('aside .brand'), $('#hudPath')].filter(Boolean);
+admTapTargets.forEach(el => el.addEventListener('click', () => {
+  taps = taps.filter(x => Date.now() - x < 2500).concat(Date.now());
+  if (taps.length >= 5){ taps = []; if (admSession()) admOpen(); else { $('#admAsk').hidden = false; $('#admAskOut').textContent = ''; $('#admAskIn').value = ''; setTimeout(() => $('#admAskIn').focus(), 50); } }
+}));
+async function admAskTry(){
+  const w = $('#admAskIn').value.trim();
+  if (w && await wordHash(w) === admCfg.hash){ $('#admAsk').hidden = true; admUnlock(); }
+  else { $('#admAskOut').textContent = 'Not the right word.'; $('#admAsk .adm-ask-card').classList.remove('shake'); void $('#admAsk').offsetWidth; $('#admAsk .adm-ask-card').classList.add('shake'); }
+}
+$('#admAskGo').onclick = admAskTry; $('#admAskIn').addEventListener('keydown', e => { if (e.key === 'Enter') admAskTry(); if (e.key === 'Escape') $('#admAsk').hidden = true; });
+$('#admAskNo').onclick = () => { $('#admAsk').hidden = true; };
+
+function admUnlock(){ try{ sessionStorage.setItem('fsa_admin', String(Date.now())); }catch(_){} admOpen(true); }
+function admOpen(fresh){
+  if (!admSession()) return;
+  fillDrawer(); admFill();
+  const a = $('#adm'), v = $('#admVeil');
+  a.hidden = false; v.classList.add('open'); document.body.classList.add('adm-open');
+  a.classList.remove('in'); void a.offsetWidth; a.classList.add('in');
+  if (fresh) a.classList.add('granted'); setTimeout(() => a.classList.remove('granted'), 1400);
+  requestAnimationFrame(() => $$('#adm .seg').forEach(placeSeg));
+}
+function admClose(){
+  const a = $('#adm'); if (a.hidden) return;
+  a.classList.remove('in'); a.classList.add('out'); $('#admVeil').classList.remove('open');
+  setTimeout(() => { a.hidden = true; a.classList.remove('out'); document.body.classList.remove('adm-open'); }, reduced ? 0 : 380);
+}
+$('#admX').onclick = admClose; $('#admVeil').onclick = admClose;
+$('#admLock').onclick = () => { try{ sessionStorage.removeItem('fsa_admin'); }catch(_){} admClose(); renderCloudState(); toast('Admin settings locked.', 'ok'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#adm').hidden) admClose(); });
+$$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
+  $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
+}));
+document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
+
+function admFill(){
+  $('#admCloudOut').innerHTML = ''; $('#admWordOut').innerHTML = '';
+  $('#admWho').innerHTML = cfg.token ? (cfg.managed ? 'Connected with a team code.' : 'Connected with your own access key — this is the admin browser.') : 'Not connected to the cloud yet.';
+  renderAdmWeak();
+}
+async function renderAdmWeak(){
+  const el = $('#admWeak'); if (!el) return;
+  const weak = admCfg.hash === ADM_DEFAULT.hash;
+  el.classList.toggle('warn', weak);
+  el.innerHTML = weak ? '<h4>⚠ The secret word is still “admin”</h4><p>This project’s code is public, so anyone could guess it and open these settings in their own browser. Set your own word below.</p>'
+    : '<h4>✓ Your own secret word is set</h4><p>It works on every computer that opens the dashboard.</p>';
+}
+$('#admSaveCloud').onclick = () => {
+  const owner = $('#cOwner').value.trim(), repo = $('#cRepo').value.trim(), token = $('#cToken').value.trim(), ref = $('#cRef').value.trim() || 'main';
+  if (!owner || !repo || !token) { $('#admCloudOut').innerHTML = '<span class="bad">Fill in the account, project and access key.</span>'; return; }
+  cfg = Object.assign(cfg, {owner, repo, token, ref, managed: false}); store.set('fsa_cfg', cfg); renderMode(); renderCloudState(); admFill();
+  $('#admCloudOut').innerHTML = '<span class="ok">✓ Saved. Cloud runs from this browser use this key.</span>';
+};
+$('#admTest').onclick = async () => {
+  const out = $('#admCloudOut'), owner = $('#cOwner').value.trim(), repo = $('#cRepo').value.trim(), token = $('#cToken').value.trim();
+  out.innerHTML = 'Checking…';
+  try{
+    const h = {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'};
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows`, {headers: h, cache: 'no-store'});
+    if (!r.ok) { out.innerHTML = `<span class="bad">✗ GitHub said ${r.status}.</span> ${r.status === 401 ? 'The key is wrong or expired.' : 'The key can’t see this project’s Actions.'}`; return; }
+    const j = await r.json(), names = (j.workflows || []).map(w => w.path.split('/').pop());
+    out.innerHTML = `<span class="ok">✓ Key works.</span> Sees ${names.length} workflows${names.includes('compress.yml') ? ', including the compressor' : ''}.`;
+  }catch(_){ out.innerHTML = '<span class="bad">✗ Couldn’t reach GitHub.</span>'; }
+};
+/* team codes */
+const PASS_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function teamKey(pass, salt){ const bits = await pbkdf2Bits(pass.toUpperCase().replace(/[^A-Z0-9]/g, ''), salt, 150000); return crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+$('#admMakeCode').onclick = async () => {
+  if (!cfg.token) { $('#admCodeOut').innerHTML = '<div class="test-out"><span class="bad">Save the GitHub connection first.</span></div>'; return; }
+  const pass = rnd(4, PASS_ABC) + '-' + rnd(4, PASS_ABC);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = te.encode(JSON.stringify({v: 1, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, at: Date.now()}));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await teamKey(pass, salt), body));
+  const all = new Uint8Array(salt.length + iv.length + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+  const code = 'FFS1.' + b64u(all);
+  $('#admCodeOut').innerHTML = `<div class="adm-code"><span>Team code</span><code>${code}</code><button class="small-btn" type="button" data-copy="${code}">Copy code</button></div>
+    <div class="adm-code pass"><span>Passcode</span><code>${pass}</code><button class="small-btn" type="button" data-copy="${pass}">Copy passcode</button></div>
+    <p class="adm-hint">Anyone with both can start cloud runs until you change the access key. To cut everyone off, make a new key in GitHub, save it here and send new codes.</p>`;
+};
+$('#joinGo').onclick = async () => {
+  const out = $('#joinOut'), code = $('#joinCode').value.trim().replace(/\s+/g, ''), pass = $('#joinPass').value.trim();
+  if (!/^FFS1\.[\w-]{40,}$/.test(code)) { out.innerHTML = '<span class="bad">That isn’t a team code — it starts with FFS1.</span>'; return; }
+  if (pass.replace(/[^A-Za-z0-9]/g, '').length < 8) { out.innerHTML = '<span class="bad">Type the 8-character passcode.</span>'; return; }
+  out.innerHTML = 'Checking…';
+  try{
+    const all = unb64u(code.slice(5));
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(16, 28)}, await teamKey(pass, all.slice(0, 16)), all.slice(28));
+    const j = JSON.parse(new TextDecoder().decode(plain));
+    cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: j.t, managed: true}); store.set('fsa_cfg', cfg);
+    $('#joinCode').value = ''; $('#joinPass').value = '';
+    out.innerHTML = '<span class="ok">✓ Connected. You can use Cloud run now.</span>';
+    fillDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); renderMode(); renderCloudState();
+  }catch(_){ out.innerHTML = '<span class="bad">✗ The code or passcode is wrong.</span>'; }
+};
+function renderCloudState(){
+  const el = $('#cloudState'); if (!el) return;
+  const admin = admSession();
+  el.innerHTML = cfg.token
+    ? `<span class="ok">● Connected</span> ${cfg.managed ? '— set up by your admin.' : '— admin key on this browser.'}${admin ? ' <button class="linkish" type="button" data-open-admin>Admin settings</button>' : ''}`
+    : `<span class="bad">● Not connected.</span> Ask your admin for a <b>team code</b> and passcode, then use <i>Join with a team code</i> below.${admin ? ' <button class="linkish" type="button" data-open-admin>Admin settings</button>' : ''}`;
+  $('#joinBox').open = !cfg.token;
+  const d = $('#driveState');
+  if (d) d.innerHTML = localDrive ? '<span class="ok">● Google Drive connected on this computer</span>' : localOnline ? `<span class="bad">● Google Drive not connected on this computer</span> — needed for Drive links and uploads. ${admin ? '<button class="linkish" type="button" data-open-admin>Connect in admin settings</button>' : 'Ask your admin to connect it.'}` : '';
+}
+/* change the secret word: saved as config/admin.json in the repo (needs a key that can edit files) */
+$('#admChangeWord').onclick = async () => {
+  const out = $('#admWordOut'), w = $('#admNew').value, w2 = $('#admNew2').value;
+  if (w.length < 8 || /\s/.test(w)) { out.innerHTML = '<span class="bad">Use at least 8 characters, no spaces.</span>'; return; }
+  if (w !== w2) { out.innerHTML = '<span class="bad">The two words don’t match.</span>'; return; }
+  if (!cfg.token) { out.innerHTML = '<span class="bad">Save the GitHub connection first.</span>'; return; }
+  out.innerHTML = 'Saving…';
+  const next = {v: 1, salt: rnd(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), iter: 150000, len: w.length};
+  next.hash = await wordHash(w, next);
+  const content = JSON.stringify(next, null, 2) + '\n';
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/admin.json`, h = {Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json'};
+  try{
+    const cur = await fetch(api + '?ref=main', {headers: h, cache: 'no-store'});
+    const sha = cur.ok ? (await cur.json()).sha : undefined;
+    const r = await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'Update dashboard admin word fingerprint', content: btoa(content), branch: 'main', ...(sha ? {sha} : {})})});
+    if (r.ok){
+      admCfg = next; store.set('fsa_admcfg', next); $('#admNew').value = $('#admNew2').value = '';
+      out.innerHTML = '<span class="ok">✓ Saved. The new word works everywhere in a few minutes; this browser uses it now.</span>'; renderAdmWeak(); return;
+    }
+    out.innerHTML = `<span class="bad">GitHub didn’t allow it (${r.status}).</span> Your key can only start runs, which is safest. Either give it <b>Contents: read and write</b> for a minute, or add this file to the repo as <code>config/admin.json</code> yourself:<pre class="adm-pre">${esc(content)}</pre><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file</button>`;
+  }catch(_){ out.innerHTML = '<span class="bad">Couldn’t reach GitHub.</span>'; }
+};
+renderCloudState(); window.__admReady = true;
 
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
