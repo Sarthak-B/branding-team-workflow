@@ -1606,7 +1606,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
   <main id="main">
     <div class="hud">
       <span class="path" id="hudPath">Studio / Home</span>
-      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud</button><button data-v="local">Local</button></div>
+      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="local">Local</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
       <button class="live-chip" id="liveChip" type="button" hidden title="Open the running job"><i></i><span></span></button>
       <span class="clock" id="clock">--:--:-- IST</span>
@@ -2013,12 +2013,8 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
  </div>
  <div class="drawer-body" id="drawerBody">
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
-  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="demo">Demo</button><button data-v="cloud">Cloud run</button><button data-v="local">Local run</button></div>
+  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud run</button><button data-v="local">Local run</button></div>
 
-  <div class="set-block" id="blkDemo"><span class="badge-on">IN USE</span>
-    <h4>Demo · preview only</h4>
-    <p>Shows how each tool works with sample results — no AI, no setup and nothing is saved. Pick <b>Local run</b> to make real covers, B-roll and scripts on your Mac, or <b>Cloud run</b> to run on GitHub.</p>
-  </div>
   <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
     <h4>Cloud run · Groq AI</h4>
     <p>Runs on a cloud machine with the free Groq AI, so it works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder.</p>
@@ -2377,9 +2373,11 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
    Settings / live mode
    ========================================================= */
 const startFileName = () => /Win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent) ? 'start-windows.bat' : 'start-mac.command';
-let cfg = Object.assign({mode:'demo', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
+let cfg = Object.assign({mode:'local', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
   runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus', effort:'medium', engine:'designer', flowAllow:1000}, store.get('fsa_cfg', {}));
-if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; if (!cfg.mode) cfg.mode = 'demo'; store.set('fsa_cfg', cfg); }
+if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; store.set('fsa_cfg', cfg); }
+// Demo mode is gone: real runs only — cloud when this browser has the access key, otherwise this computer
+if (!['cloud', 'local'].includes(cfg.mode)) { cfg.mode = cfg.token ? 'cloud' : 'local'; store.set('fsa_cfg', cfg); }
 const AI_NAME = {claude:'Claude Code', codex:'Codex'};
 const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']], antigravity: [['','Antigravity — default model']]};
 const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
@@ -2414,7 +2412,7 @@ function renderMode(){ if (window.__setupHook) try{ renderSetup(); }catch(_){} i
 const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function renderRunSettings(){
   const html = tool => {
-    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['demo','Demo'],['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
+    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['cloud','Cloud'],['local','Local']], cfg.mode)}</div>`;
     if (cfg.mode !== 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
     }
@@ -2475,7 +2473,7 @@ function fillDrawer(){
   $('#removeDrive').style.display = localDrive ? '' : 'none';
   setSeg('setMode', cfg.mode); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(cfg.mode); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
-function markBlocks(m){ $('#blkDemo').classList.toggle('on', m === 'demo'); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
+function markBlocks(m){ $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
