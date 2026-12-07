@@ -1375,6 +1375,118 @@ body.adm-open{overflow:hidden}
   .adm-tabs{padding:10px 16px}.adm-body{padding:14px 14px 22px}
   .adm-code{grid-template-columns:1fr}
 }
+
+/* =====================================================================
+   GLASS LAYER — transparent, glossy surfaces (frosted panels, top sheen,
+   light-catching edges, glowing gradient accents). Last in the cascade.
+   ===================================================================== */
+:root{
+  --gl-bg:linear-gradient(155deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.028) 42%,rgba(255,255,255,.045) 100%);
+  --gl-bg-2:linear-gradient(155deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.04) 50%,rgba(255,255,255,.06) 100%);
+  --gl-edge:rgba(255,255,255,.13);
+  --gl-hi:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03);
+  --gl-shadow:0 30px 60px -28px rgba(0,0,0,.85),0 10px 30px -18px rgba(120,40,200,.35);
+  --gl-blur:blur(26px) saturate(165%);
+  --gl-field:rgba(6,3,16,.42);
+  --accent-grad:linear-gradient(135deg,#ff2e74 0%,#d43bff 100%);
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.085); --field:var(--gl-field); --panel:rgba(255,255,255,.05);
+}
+body.light{
+  --gl-bg:linear-gradient(155deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.68) 100%);
+  --gl-bg-2:linear-gradient(155deg,rgba(255,255,255,.92),rgba(255,255,255,.7));
+  --gl-edge:rgba(255,255,255,.9);
+  --gl-hi:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(120,60,200,.06);
+  --gl-shadow:0 26px 50px -28px rgba(70,20,130,.32),0 8px 20px -14px rgba(70,20,130,.18);
+  --gl-field:rgba(255,255,255,.6);
+}
+/* depth behind the glass */
+.sky{background:
+  radial-gradient(42% 40% at 82% 18%,rgba(255,46,116,.26),transparent 65%),
+  radial-gradient(40% 45% at 18% 88%,rgba(150,70,255,.28),transparent 65%),
+  radial-gradient(35% 35% at 55% 55%,rgba(110,60,255,.12),transparent 70%),
+  conic-gradient(from 210deg at 70% 60%,rgba(255,255,255,.025),transparent 25%,rgba(255,255,255,.02) 50%,transparent 75%),
+  linear-gradient(160deg,#06040d 0%,#0e0820 50%,#140a24 100%)!important}
+.sky::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.018) 58% 72%,transparent 72%),
+  linear-gradient(65deg,transparent 0 30%,rgba(255,255,255,.015) 30% 44%,transparent 44%)}
+body.light .sky{background:radial-gradient(45% 40% at 82% 16%,rgba(255,46,116,.18),transparent 65%),radial-gradient(45% 50% at 15% 90%,rgba(150,70,255,.2),transparent 65%),linear-gradient(160deg,#f7f3ff,#ece4f8)!important}
+body.light .sky::before{opacity:.0}
+
+/* shared glass surface */
+.panel,.launch,.stat,.set-block,.jr,.cj,.g-card,.sd-sec,.adm-card,.setup,.vid-card,.cmp-file,.cloud-state,.cmp-where,.cmp-est,.runset,.credit,.setup-manual,.flow-block,.lv,.empty,.shot{
+  background:var(--gl-bg)!important;border-color:var(--gl-edge)!important;
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi),var(--gl-shadow)}
+.runset,.credit,.cloud-state,.cmp-where,.cmp-est,.cmp-file,.setup-manual,.flow-block,.shot{box-shadow:var(--gl-hi)}
+.empty{border-style:solid!important}
+/* glossy top sheen on the big surfaces */
+.panel{border-radius:24px;overflow:hidden;isolation:isolate}
+.panel::before{display:block!important;content:"";position:absolute;inset:0 0 auto 0;width:auto;height:120px;border:0;filter:none;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent);border-radius:inherit}
+.panel::after{display:block!important;content:"";position:absolute;top:-40%;left:-20%;width:60%;height:80%;border:0;filter:blur(40px);z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(212,59,255,.10),transparent 70%)}
+body.light .panel::before{background:linear-gradient(180deg,rgba(255,255,255,.7),transparent)}
+body.light .panel::after{opacity:.5}
+
+/* sidebar: floating glass slab */
+@media (min-width:901px){
+  .app{grid-template-columns:262px 1fr}
+  aside{margin:14px 0 14px 14px;height:calc(100vh - 28px);border-radius:28px;border:1px solid var(--gl-edge)!important;
+    background:var(--gl-bg)!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi),var(--gl-shadow)}
+  aside::after{display:none}
+  .hud{margin:14px 14px 0 14px;border-radius:20px;border:1px solid var(--gl-edge)!important}
+}
+.hud{background:var(--gl-bg)!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi)}
+@media (max-width:900px){aside{background:var(--gl-bg-2)!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi),var(--gl-shadow)}}
+.nav-btn{border-radius:14px;border:1px solid transparent;transition:background .3s,box-shadow .3s,color .3s,transform .2s}
+.nav-btn:hover{background:rgba(255,255,255,.05)}
+.nav-btn.active{color:#fff!important;background:var(--accent-grad)!important;border-color:rgba(255,255,255,.18)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px -10px rgba(212,59,255,.75),0 0 0 1px rgba(255,46,116,.25)}
+.nav-btn.active .ix{color:rgba(255,255,255,.85)!important}
+.nav-btn.active::before{display:none}
+.sys,.side-foot .theme-btn,.side-foot .ghost-btn{background:var(--gl-bg)!important;border:1px solid var(--gl-edge)!important;box-shadow:var(--gl-hi);border-radius:18px}
+
+/* glossy icon badges */
+.launch .icon,.setup-ico,.adm-badge{border-radius:16px!important;border:1px solid rgba(255,255,255,.2)!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c,var(--neon)) 85%,#fff 15%),color-mix(in srgb,var(--c,var(--neon)) 55%,#2a0a4a 45%))!important;
+  color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(0,0,0,.18),0 10px 26px -8px color-mix(in srgb,var(--c,var(--neon)) 70%,transparent)!important}
+.launch{border-radius:24px!important;transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.launch:hover{border-color:color-mix(in srgb,var(--c,var(--neon)) 55%,transparent)!important;box-shadow:var(--gl-hi),0 30px 60px -26px color-mix(in srgb,var(--c,var(--neon)) 55%,transparent)}
+.stat{border-radius:18px}
+
+/* fields: recessed glass */
+.input,textarea,select,.seg,.ch{background:var(--gl-field)!important;border-color:rgba(255,255,255,.1)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.04)}
+body.light .input,body.light textarea,body.light select,body.light .seg,body.light .ch{border-color:rgba(80,40,140,.12)!important;box-shadow:inset 0 2px 6px rgba(80,40,140,.06)}
+.input:focus,textarea:focus,select:focus{border-color:rgba(255,46,116,.7)!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.25),0 0 0 3px rgba(255,46,116,.16),0 0 24px -6px rgba(212,59,255,.6)!important}
+.seg-pill{background:var(--accent-grad)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px -6px rgba(212,59,255,.8)!important}
+.ch.on{background:linear-gradient(135deg,rgba(255,46,116,.28),rgba(212,59,255,.22))!important;border-color:rgba(255,46,116,.6)!important;color:var(--text)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+
+/* buttons: glossy pills */
+.btn:not(.o){background:var(--accent-grad)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -8px 18px rgba(80,0,120,.25),0 14px 34px -12px rgba(212,59,255,.75)!important}
+.btn:not(.o)::after{content:"";position:absolute;inset:1px 1px 50% 1px;border-radius:999px 999px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);pointer-events:none}
+.btn.o{background:var(--gl-bg)!important;border:1px solid rgba(255,46,116,.6)!important;box-shadow:var(--gl-hi)}
+.small-btn,.icon-btn,.drawer-x,.setup-copy,.adm-tabs button:not(.on){background:var(--gl-bg)!important;border:1px solid var(--gl-edge)!important;box-shadow:var(--gl-hi)}
+.small-btn:hover,.icon-btn:hover,.drawer-x:hover{border-color:rgba(255,46,116,.55)!important}
+.adm-tabs button.on{background:var(--accent-grad)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px -10px rgba(212,59,255,.8)!important}
+
+/* progress & accents */
+.cj-bar i,.cf-bar i,.cj-bar,.boot-bar i{background-image:linear-gradient(90deg,#ff2e74,#d43bff)}
+.cj-bar{background:rgba(255,255,255,.06)}
+.cf-done .cf-bar i{background:linear-gradient(90deg,#2fd486,#6cf0b5)!important}
+.jr-h:hover,.jl.has-d > .jl-row:hover{background:rgba(255,255,255,.04)}
+
+/* overlays: drawer, admin, lightbox in glass */
+.drawer,.adm,.adm-ask-card{background:linear-gradient(160deg,rgba(40,18,66,.72),rgba(14,8,30,.78))!important;-webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%);
+  border-color:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 40px 100px -30px rgba(0,0,0,.9),0 0 80px -40px rgba(212,59,255,.7)!important}
+body.light .drawer,body.light .adm,body.light .adm-ask-card{background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(248,242,255,.8))!important;border-color:rgba(255,255,255,.95)!important}
+.overlay{background:rgba(4,2,10,.45)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.toast{background:var(--gl-bg-2)!important;-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border-radius:16px!important;box-shadow:var(--gl-hi),var(--gl-shadow)}
+body.light .toast{color:var(--text)}
+
+@media (max-width:900px){.app{grid-template-rows:auto 1fr;align-content:start}}
+/* type polish */
+.panel-h h3{letter-spacing:.14em}
+.page-head .sub{color:var(--muted)}
 </style>
 </head>
 <body>
