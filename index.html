@@ -1550,6 +1550,31 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .cf-segs span{flex:1;height:4px;border-radius:999px;background:var(--fill);overflow:hidden}
 .cf-segs span i{display:block;height:100%;background:var(--acc-hi);border-radius:inherit;transition:width .6s}
 .cf-segs span.ok i{background:#30c463}
+
+/* team live dock */
+.live-dock{position:fixed;right:18px;bottom:18px;z-index:120;display:grid;gap:8px;justify-items:end;max-width:min(380px,calc(100vw - 24px))}
+.live-dock[hidden]{display:none}
+.ld-pill{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 12px;border-radius:999px;border:.5px solid var(--ag-rim);cursor:pointer;color:var(--text);font:inherit;
+  background:var(--ag);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px -12px rgba(0,0,0,.65);max-width:100%;animation:rise .4s var(--ease) both}
+.ld-pill b{font-size:13px;font-weight:650;white-space:nowrap}
+.ld-pill small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ld-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc-hi);box-shadow:0 0 10px var(--acc-hi);animation:lvPulse 1.2s infinite}
+.ld-chev{color:var(--muted);transition:transform .2s}
+.live-dock.open .ld-chev{transform:rotate(-90deg)}
+.ld-list{order:-1;display:grid;gap:2px;width:min(380px,calc(100vw - 24px));max-height:50vh;overflow:auto;padding:6px;border-radius:20px;border:.5px solid var(--ag-rim);
+  background:var(--ag);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -16px rgba(0,0,0,.7);animation:rise .3s var(--ease) both}
+.ld-row{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border:0;border-radius:14px;background:transparent;color:var(--text);cursor:pointer;font:inherit}
+.ld-row:hover{background:var(--fill)}
+.ld-row .ld-dot{margin-top:6px}
+.ld-tt{min-width:0;display:grid;gap:2px}
+.ld-tt b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-tt small{font-size:12px;color:var(--muted)}
+.ld-tt i{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-dev{color:var(--acc-hi);font-weight:600}
+.jr[data-status=stale] .jr-dot{background:var(--dim);box-shadow:none;animation:none}
+@media (max-width:640px){.live-dock{right:12px;left:12px;bottom:12px;justify-items:stretch}.ld-pill{justify-content:flex-start}.ld-list{width:auto}}
+@media (max-width:900px){.app{grid-template-rows:auto 1fr;align-content:start}}
+.chips .ch{white-space:nowrap}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -2396,7 +2421,7 @@ const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · '
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null;
 const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
-function renderMode(){ if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
+function renderMode(){ if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
@@ -3594,7 +3619,7 @@ function rowHTML(r, e, i){
       <div class="jl-row"><span class="jl-t">${text}</span>${detail ? '<span class="jl-chev">›</span>' : ''}${assetThumb(r, a)}</div>
       ${detail ? `<div class="jl-d">${esc(detail)}</div>` : ''}</div>`;
 }
-const JST = {running: 'Running', queued: 'Waiting', starting: 'Starting', done: 'Done', success: 'Done', error: 'Failed', failure: 'Failed', cancelled: 'Stopped'};
+const JST = {stale: 'No updates', running: 'Running', queued: 'Waiting', starting: 'Starting', done: 'Done', success: 'Done', error: 'Failed', failure: 'Failed', cancelled: 'Stopped'};
 function cardHTML(r){
   const open = jOpen.has(r.id), live = ['running', 'queued', 'starting'].includes(r.status);
   const dur = ((r.ended || Date.now()) - r.started) / 1000;
@@ -3611,14 +3636,14 @@ function cardHTML(r){
   }
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
-      <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
-      <span class="jr-st">${JST[r.status] || r.status}</span>${live && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}${live ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
+      <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
+      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
 function renderJournal(){
   const box = $('#jList'); if (!box || !window.__jReady) return;
   const tr = thumbRecord(), filt = (document.querySelector('.chips[data-chips="jFilter"] .ch.on') || {}).dataset?.v || 'all';
-  let list = journal.slice();
+  let list = journal.slice().concat(window.__teamReady ? Object.values(TEAM.runs).map(r => ACTIVE_ST.includes(r.status) && Date.now() - (r.seen || 0) > REMOTE_STALE ? {...r, status: 'stale'} : r) : []);
   if (tr){ const i = list.findIndex(x => x.id === tr.id); if (i >= 0) list[i] = tr; else list.unshift(tr); if (ACTIVE_ST.includes(tr.status) && !jOpen.has(tr.id)){ [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); }); jOpen.add(tr.id); } }
   list.sort((a, b) => b.started - a.started);
   if (filt !== 'all') list = list.filter(x => x.tool === filt);
@@ -4187,6 +4212,7 @@ function cmpFinish(job, result){
   job.ended = Date.now(); cmpStop(job); cmpSave();
   const r = cmpJr(job);
   jEnd(r, job.status === 'done' || job.status === 'partial' ? 'done' : job.status === 'cancelled' ? 'cancelled' : 'error', [], job.status === 'error' ? job.error : '');
+  if (job.remote){ renderCmpOut(); return; }
   if (job.status === 'done' || job.status === 'partial'){
     const saved = files.reduce((a, f) => a + ((f.info && f.info.size) || 0) - (f.out || (f.info && f.info.size) || 0), 0);
     toast(`${ok} video${ok > 1 ? 's' : ''} compressed${saved > 0 ? ` — ${fmtBytes(saved)} saved` : ''}.`, 'ok');
@@ -4516,6 +4542,113 @@ $('#admChangeWord').onclick = async () => {
   }catch(_){ out.innerHTML = '<span class="bad">Couldn’t reach GitHub.</span>'; }
 };
 renderCloudState(); window.__admReady = true;
+
+/* =========================================================
+   TEAM LIVE FEED — every run started on any device shows on every other device in real time.
+   Each browser posts its runs to a private ntfy.sh channel derived from the team's GitHub access key
+   (only people with the key or a team code can work it out) and listens to the same channel.
+   ntfy keeps 12 hours of history, so a device that opens or refreshes later catches up at once.
+   ========================================================= */
+const TEAM = {ch: null, es: null, runs: store.get('fsa_team', {}), pub: {}, rr: 0};
+TEAM.me = store.get('fsa_dev', '') || ('d' + rnd(10, 'abcdefghijklmnopqrstuvwxyz0123456789')); store.set('fsa_dev', TEAM.me);
+TEAM.name = (() => {
+  const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Mac/.test(p) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(p) ? 'Mac' : /Win/.test(p) ? 'Windows PC' : 'Linux';
+  const br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+  return `${os} · ${br}`;
+})();
+const teamSave = () => { const keep = Object.values(TEAM.runs).sort((a, b) => b.started - a.started).slice(0, 40); TEAM.runs = Object.fromEntries(keep.map(r => [r.id, r])); try{ localStorage.setItem('fsa_team', JSON.stringify(TEAM.runs)); }catch(_){} };
+async function teamChannel(){
+  if (!cfg.token) return null;
+  const h = hex(await crypto.subtle.digest('SHA-256', te.encode(`flexi-team-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)));
+  return 'ffst' + h.slice(0, 28);
+}
+const shareable = a => a && a.url && /^https:\/\//.test(a.url) && !/127\.0\.0\.1|localhost/.test(a.url);
+function teamRecord(r){
+  const cj = r.tool === 'compress' ? cmpJobs.find(j => j.jr === r.id) : null;
+  return {t: 'run', id: r.id, tool: r.tool, title: r.title, ai: r.ai, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
+          error: r.error || '', dev: {id: TEAM.me, name: TEAM.name}, assets: (r.assets || []).filter(shareable).slice(0, 8).map(a => ({kind: a.kind, label: a.label, url: a.url, name: a.name})),
+          cmp: cj ? {key: cj.key, ch: cj.ch, started: cj.started, label: cj.label, title: cj.title, settings: cj.settings, runId: cj.runId || 0, runUrl: cj.runUrl || ''} : null};
+}
+/* publish: one message per tick (ntfy allows ~1 every 5 s per device), newest changes first */
+async function teamTick(){
+  if (!TEAM.ch) return;
+  const tr = thumbRecord();
+  const mine = journal.filter(r => !r.remote).concat(tr && !journal.some(x => x.id === tr.id) ? [tr] : []);
+  const due = mine.filter(r => {
+    const p = TEAM.pub[r.id];
+    const active = ACTIVE_ST.includes(r.status);
+    if (!p) return active || (r.ended && Date.now() - r.ended < 120000);
+    return p.n !== r.events.length || p.status !== r.status || p.assets !== (r.assets || []).length || (active && Date.now() - p.at > 60000);
+  });
+  if (!due.length) return;
+  const r = due[TEAM.rr++ % due.length];
+  const p = TEAM.pub[r.id] || {n: 0};
+  const from = Math.min(p.n || 0, r.events.length);
+  const msg = Object.assign(teamRecord(r), {n0: from, ev: r.events.slice(from, from + 25).map(e => ({t: e.t, text: String(e.text).slice(0, 220), s: e.s, k: e.k}))});
+  let body = JSON.stringify(msg);
+  while (body.length > 3800 && msg.ev.length){ msg.ev.pop(); body = JSON.stringify(msg); }
+  try{
+    const res = await fetch(`https://ntfy.sh/${TEAM.ch}`, {method: 'POST', body, headers: {'Firebase': 'no'}});
+    if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, at: Date.now()};
+  }catch(_){}
+}
+function teamApply(m){
+  if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
+  const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
+  Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+                    dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
+  if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
+  if (m.cmp && m.cmp.key && !cmpJobs.some(j => j.key === m.cmp.key)){
+    // a compress batch started on another device: follow its own live channel here too
+    const job = Object.assign({}, m.cmp, {mode: 'cloud', status: ACTIVE_ST.includes(m.status) ? 'starting' : m.status === 'done' ? 'done' : m.status, files: [], remote: true, dev: m.dev.name});
+    cmpJobs.unshift(job); cmpSave();
+    if (CMP_ACTIVE.includes(job.status)) cmpWatch(job); else job.ended = m.ended || Date.now();
+    renderCmpOut();
+  }
+  teamSave(); renderJournal(); renderLiveDock();
+}
+async function teamConnect(){
+  const ch = await teamChannel();
+  if (ch === TEAM.ch && TEAM.es) return;
+  if (TEAM.es){ TEAM.es.close(); TEAM.es = null; }
+  TEAM.ch = ch; if (!ch) { renderLiveDock(); return; }
+  try{
+    TEAM.es = new EventSource(`https://ntfy.sh/${ch}/sse?since=12h`);
+    TEAM.es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message) teamApply(JSON.parse(m.message)); }catch(_){} };
+  }catch(_){}
+}
+setInterval(teamTick, 6000);
+setInterval(() => { teamConnect(); renderLiveDock(); }, 30000);
+teamConnect();
+
+/* everything running anywhere — a small live dock on every page */
+const REMOTE_STALE = 12 * 60 * 1000;
+function allActive(){
+  const tr = thumbRecord();
+  const mine = journal.filter(r => !r.remote && ACTIVE_ST.includes(r.status)).map(r => ({...r, dev: 'This device'}));
+  if (tr && ACTIVE_ST.includes(tr.status) && !mine.some(x => x.id === tr.id)) mine.unshift({...tr, dev: 'This device'});
+  const remote = Object.values(TEAM.runs).filter(r => ACTIVE_ST.includes(r.status) && Date.now() - (r.seen || 0) < REMOTE_STALE);
+  return mine.concat(remote).sort((a, b) => b.started - a.started);
+}
+function renderLiveDock(){
+  let d = $('#liveDock');
+  const list = allActive();
+  if (!list.length){ if (d) d.hidden = true; return; }
+  if (!d){ d = document.createElement('div'); d.id = 'liveDock'; d.className = 'live-dock'; document.body.appendChild(d); }
+  d.hidden = false;
+  const open = d.classList.contains('open');
+  d.innerHTML = `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
+    ${open ? `<div class="ld-list">${list.map(r => { const last = (r.events || []).slice(-1)[0];
+      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-ld-toggle]')){ $('#liveDock').classList.toggle('open'); renderLiveDock(); return; }
+  const g = e.target.closest('[data-ld-go]');
+  if (g){ jOpen.add(g.dataset.ldGo); $('#liveDock').classList.remove('open'); go('runs'); renderJournal(); renderLiveDock(); }
+});
+setInterval(() => { if (document.visibilityState === 'visible') renderLiveDock(); }, 5000);
+renderLiveDock(); window.__teamReady = true;
 
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
