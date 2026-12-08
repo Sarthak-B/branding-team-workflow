@@ -1599,6 +1599,86 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .cmp-apple input{accent-color:var(--neon);width:18px;height:18px;margin-top:2px;flex:none}
 .cmp-apple b{display:block;font-size:13.5px}.cmp-apple small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
 .cf-local{font-size:12px;color:var(--muted);align-self:center}
+
+/* AiSensy mode */
+.cmp-prof button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cmp-prof button svg{width:14px;height:14px;color:#25d366}
+.cmp-lockwrap{position:relative}
+.cmp-settings{transition:filter .45s cubic-bezier(.2,.8,.2,1),opacity .45s,transform .45s}
+.cmp-lockwrap.locked .cmp-settings{filter:blur(7px) saturate(.5);opacity:.42;pointer-events:none;user-select:none;transform:scale(.985)}
+.cmp-lockcard{position:absolute;z-index:3;left:50%;top:22px;width:min(420px,calc(100% - 8px));transform:translate(-50%,-10px) scale(.96);opacity:0;pointer-events:none;
+  padding:20px 20px 18px;border-radius:22px;text-align:center;background:var(--ag,rgba(30,30,40,.7));backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);
+  border:.5px solid rgba(37,211,102,.45);box-shadow:0 24px 60px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.04) inset;transition:opacity .4s,transform .5s cubic-bezier(.2,1.2,.3,1)}
+.cmp-lockwrap.locked .cmp-lockcard{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+@keyframes lkIn{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:1;transform:none}}
+.lk-ic{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#3be47b,#1fa855);color:#fff;box-shadow:0 8px 22px rgba(37,211,102,.4)}
+.lk-ic svg{width:24px;height:24px}
+.cmp-lockcard b{display:block;font-size:16px;font-weight:700}
+.cmp-lockcard p{font-size:13px;line-height:1.55;color:var(--muted);margin:6px 0 12px}
+.cmp-lockcard p b{display:inline;font-size:inherit;color:var(--text)}
+.lk-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.lk-tags span{font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(37,211,102,.14);color:#34d670}
+.ais #cGo{background:linear-gradient(180deg,#2fd66e,#1ea653);box-shadow:0 10px 26px rgba(37,211,102,.35)}
+/* Drive video picker */
+.dv{margin-top:12px}
+.dv[hidden]{display:none}
+.dv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dv-head b{font-size:14px}
+.dv-head small{font-size:12.5px;color:var(--muted)}
+.dv-acts{margin-left:auto;display:flex;gap:6px}
+.dv-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--fill-2);border-top-color:var(--neon);animation:dvSpin .8s linear infinite}
+@keyframes dvSpin{to{transform:rotate(360deg)}}
+.dv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:460px;overflow:auto;padding:2px;overscroll-behavior:contain}
+.dv-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2);cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,background .25s;min-width:0}
+.dv-card:hover{transform:translateY(-2px)}
+.dv-card:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.dv-card.on{border-color:var(--neon);box-shadow:0 0 0 1.5px var(--neon),0 10px 26px rgba(136,86,235,.22);background:color-mix(in srgb,var(--neon) 9%,var(--fill))}
+.dv-card.warn{opacity:.62}
+.dv-card.in{animation:dvIn .55s cubic-bezier(.2,1,.3,1) both;animation-delay:var(--d)}
+@keyframes dvIn{from{opacity:0;transform:translateY(14px) scale(.94);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.dv-card.pop{animation:dvPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dvPop{50%{transform:scale(.95)}}
+.dv-th{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--neon) 35%,#111),#1b1b26);display:grid;place-items:center}
+.dv-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-play{width:26px;height:26px;color:rgba(255,255,255,.85);position:relative;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.dv-dur{position:absolute;right:6px;bottom:6px;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-variant-numeric:tabular-nums}
+.dv-chk{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.8);display:grid;place-items:center;transition:background .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.dv-chk svg{width:13px;height:13px;color:#fff;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .05s}
+.dv-card.on .dv-chk{background:var(--neon);border-color:var(--neon);transform:scale(1.08)}
+.dv-card.on .dv-chk svg{stroke-dashoffset:0}
+.dv-name{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;padding:0 2px}
+.dv-meta{font-size:11.5px;color:var(--muted);padding:0 2px}
+.dv-ok{color:#34d670;font-weight:600}.dv-bad{color:var(--acid);font-weight:600}
+.dv-skel{cursor:default;animation:dvIn .4s both;animation-delay:var(--d)}
+.dv-skel .dv-th,.dv-skel .dv-l1,.dv-skel .dv-l2{background:linear-gradient(90deg,var(--fill) 0%,var(--fill-2) 50%,var(--fill) 100%);background-size:200% 100%;animation:dvShim 1.3s linear infinite}
+.dv-l1{height:11px;border-radius:6px;width:85%}.dv-l2{height:9px;border-radius:6px;width:50%}
+@keyframes dvShim{to{background-position:-200% 0}}
+.dv-err{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--fill);font-size:12.5px;color:var(--muted);animation:dvIn .4s both}
+@media (max-width:560px){.dv-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:400px}.dv-acts{margin-left:0;width:100%}}
+/* finish animation */
+.cele{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none}
+.cele-card{pointer-events:auto;cursor:pointer;position:relative;min-width:220px;padding:26px 30px 20px;border-radius:28px;text-align:center;
+  background:var(--ag,rgba(28,28,36,.72));backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7);border:.5px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 80px rgba(0,0,0,.45);opacity:0;transform:scale(.7) translateY(16px);transition:opacity .35s,transform .55s cubic-bezier(.2,1.5,.35,1)}
+.cele.show .cele-card{opacity:1;transform:none}
+.cele.hide .cele-card{opacity:0;transform:scale(.92) translateY(-10px);transition:opacity .35s,transform .4s}
+.cele-card b{display:block;font-size:18px;font-weight:700;margin-top:12px}
+.cele-card small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.cele-ring{width:64px;height:64px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,rgba(52,199,89,.25),transparent 70%);display:grid;place-items:center}
+.cele-ring svg{width:64px;height:64px;fill:none;stroke:#34c759;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.cele-ring circle{stroke-dasharray:146;stroke-dashoffset:146;transform:rotate(-90deg);transform-origin:center}
+.cele-ring path{stroke-dasharray:40;stroke-dashoffset:40}
+.cele.show .cele-ring circle{animation:celeDraw .6s .15s cubic-bezier(.6,0,.2,1) forwards}
+.cele.show .cele-ring path{animation:celeDraw .4s .6s cubic-bezier(.6,0,.2,1) forwards}
+.cele.show .cele-ring{animation:celePulse .9s .9s ease-out}
+@keyframes celeDraw{to{stroke-dashoffset:0}}
+@keyframes celePulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.5)}100%{box-shadow:0 0 0 26px rgba(52,199,89,0)}}
+.cele-burst{position:absolute;left:50%;top:58px;width:0;height:0}
+.cele-burst i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--c);opacity:0}
+.cele.show .cele-burst i{animation:celeBurst .9s .75s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes celeBurst{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.cele-card,.dv-card.in,.dv-skel,.cmp-settings,.cmp-lockcard{animation:none!important;transition:opacity .2s!important}.cele-ring circle,.cele-ring path{stroke-dashoffset:0;animation:none!important}.cele-burst{display:none}}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -1949,12 +2029,17 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
           <label class="cmp-apple" id="cAppleRow" hidden><input type="checkbox" id="cApple" checked><span><b>Use the Apple chip</b><small>Mac laptops only — about as fast as HandBrake (one pass, slightly bigger files). Off = best quality per MB (x264, slower).</small></span></label>
           <div class="cmp-where" id="cWhere"></div>
           <div class="field">
+            <label>Compress for</label>
+            <div class="seg cmp-prof" data-seg="cProfile"><div class="seg-pill"></div><button type="button" data-v="std" class="on">Any use</button><button type="button" data-v="aisensy"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" opacity=".9"/></svg>AiSensy</button></div>
+          </div>
+          <div class="field">
             <label>Videos from</label>
             <div class="seg" data-seg="cSource"><div class="seg-pill"></div><button type="button" data-v="drive" class="on">Google Drive</button><button type="button" data-v="upload">This computer</button></div>
           </div>
           <div class="field" id="cDriveBlock">
             <label>Drive links <em>a video, several videos, or a folder of videos · one per line</em></label>
             <textarea id="cSrc" style="min-height:92px" spellcheck="false" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/drive/folders/…"></textarea>
+            <div class="dv" id="cBrowse" hidden></div>
           </div>
           <div class="field" id="cUpBlock" hidden>
             <label>Pick videos <em id="cPickHint">sent straight to your Drive — never encoded here</em></label>
@@ -1968,6 +2053,14 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
             <input class="input" id="cOut" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…">
           </div>
           <div class="form-sep"></div>
+          <div class="cmp-lockwrap" id="cLock">
+          <div class="cmp-lockcard" id="cLockCard" aria-hidden="true">
+            <div class="lk-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></div>
+            <b>AiSensy mode is on</b>
+            <p>Every video — from a Drive link or uploaded — comes out <b>under 15 MB</b> with the best picture that fits: H.264 + AAC MP4 that plays in WhatsApp. Size, resolution and frame rate are picked for each video.</p>
+            <div class="lk-tags"><span>≤ 15 MB</span><span>H.264 · AAC</span><span>Best quality</span><span>WhatsApp-ready</span></div>
+          </div>
+          <div class="cmp-settings">
           <div class="field">
             <label>Preset</label>
             <div class="chips cmp-presets" data-chips="cPreset">
@@ -2009,6 +2102,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
           </div>
           <div class="field"><label>Encoding speed <em id="cSpeedHint">slower = better quality at the same size</em></label>
             <div class="seg" data-seg="cSpeed"><div class="seg-pill"></div><button type="button" data-v="fastest">Fastest</button><button type="button" data-v="fast">Fast</button><button type="button" data-v="medium" class="on">Medium</button><button type="button" data-v="slow">Slow</button></div></div>
+          </div></div>
           <div class="cmp-est" id="cEst"></div>
           <button class="btn full" id="cGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/></svg><span class="lbl">Compress videos</span></button>
         </div>
@@ -2304,6 +2398,7 @@ const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll 
 function record(module, title, status, assets){
   runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: cfg.mode === 'demo', via: cfg.mode});
   runHistory = runHistory.slice(0, 40); store.set('fsa_history', runHistory);
+  if (status === 'success' && window.__browseReady) celebrate(module, assets);
   if (status === 'success'){ stats.runs++; stats.assets += assets; store.set('fsa_stats', stats); countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets); }
   renderFeed(); renderBars();
 }
@@ -4098,6 +4193,7 @@ const QLBL = q => q >= 80 ? 'near-original' : q >= 65 ? 'high' : q >= 45 ? 'bala
 // rough speed on the 4-core cloud machine at 1080p, as × real time (1 h of video at 2× = 30 min)
 const CMP_SPEED = {h264: {fastest: 6, fast: 4, medium: 2.2, slow: 1.1}, h265: {fastest: 3, fast: 1.6, medium: 0.8, slow: 0.35}, av1: {fastest: 5, fast: 2.5, medium: 1.1, slow: 0.45}};
 function cmpSettings(){
+  if (window.__browseReady && aisensy()) return {profile: 'aisensy', mode: 'size', target: 15, unit: 'MB', quality: 60, resolution: 'auto', fps: 'original', codec: 'h264', audio_kbps: 96, speed: 'slow'};
   return {mode: segVal('cMode'), target: +$('#cTarget').value || 0, unit: segVal('cUnit'), quality: +$('#cQual').value,
           resolution: segVal('cRes'), fps: segVal('cFps'), codec: segVal('cCodec'), audio_kbps: +$('#cAudio').value, speed: segVal('cSpeed')};
 }
@@ -4105,6 +4201,12 @@ let cmpPicked = [];
 function renderCmpForm(){
   const st = cmpSettings(), up = segVal('cSource') === 'upload';
   $('#cDriveBlock').hidden = up; $('#cUpBlock').hidden = !up;
+  if (window.__browseReady){ renderLock(); }
+  if (st.profile === 'aisensy'){
+    const n = up ? cmpPicked.length : 0, total = cmpPicked.reduce((a, f) => a + f.size, 0);
+    $('#cEst').innerHTML = `<div class="cmp-est-row"><span>Size</span><p>Every video comes out <b>under 15 MB</b>${n ? ` — ${fmtBytes(total)} → <b>≤ ${fmtBytes(Math.min(total, 15 * 1048576 * n))}</b>` : ''}. Short clips stay sharp at 720p–1080p; longer ones step down to 480p–360p so they still fit. Videos already under 15 MB in a WhatsApp format are kept as they are. Max length about 27 minutes.</p></div><div class="cmp-est-row"><span>Time</span><p>About 1–3 minutes per video on the cloud (two passes for an exact size).</p></div>`;
+    renderCmpWhere(); return;
+  }
   const here = up && segVal('cEngine') === 'local';
   $('#cPickHint').textContent = here ? 'handed to this computer’s runner — never uploaded anywhere' : 'sent straight to your Drive — never encoded here';
   $('#cOut').closest('.field').hidden = here;
@@ -4157,7 +4259,7 @@ function renderCmpWhere(){
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud]')){ openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); } });
 $('.chips[data-chips="cPreset"]').addEventListener('click', e => { const b = e.target.closest('.ch'); if (b) setTimeout(() => applyPreset(b.dataset.v)); });
-['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource', 'cEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
+['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource', 'cEngine', 'cProfile'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
 ['#cQual', '#cTarget', '#cAudio', '#cApple'].forEach(id => $(id).addEventListener('input', renderCmpForm));
 $('#cFiles').addEventListener('change', e => { cmpPick([...e.target.files]); e.target.value = ''; });
 const drop = $('#cDrop');
@@ -4374,9 +4476,133 @@ function demoCompress(job){
     }, reduced ? 40 : 450 + i * 150);
   });
 }
+/* ---------- AiSensy mode: every video WhatsApp-ready under 15 MB, settings locked ---------- */
+const aisensy = () => segVal('cProfile') === 'aisensy';
+const AIS_MAX_S = 15 * 1048576 * 0.93 * 8 / 1000 / 72;    // longest video that can fit in 15 MB (~27 min)
+function renderLock(){
+  const on = aisensy(), w = $('#cLock'); if (!w) return;
+  w.classList.toggle('locked', on);
+  w.querySelectorAll('.cmp-settings input, .cmp-settings select, .cmp-settings button').forEach(el => { el.tabIndex = on ? -1 : 0; });
+  $('#cLockCard').setAttribute('aria-hidden', on ? 'false' : 'true');
+  $('#cGo .lbl').textContent = on ? 'Compress for AiSensy' : 'Compress videos';
+  $('#page-compress').classList.toggle('ais', on);
+  if (on && BR.status === 'ready') BR.files.forEach(f => { if (f.dur > AIS_MAX_S) BR.sel.delete(f.id); });
+  renderBrowse();
+}
+/* ---------- Drive folder browser: see every video in the link, pick which to compress ---------- */
+const BR = {link: '', key: '', ch: '', status: 'idle', files: [], sel: new Set(), err: '', es: null, timer: null, t0: 0};
+const BR_CACHE = 'fsa_browse';
+const brLinks = v => v.split(/[\s,]+/).filter(x => /drive\.google\.com|docs\.google\.com/.test(x));
+function brCached(link){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}')[link]; return c && Date.now() - c.at < 30 * 60 * 1000 ? c.files : null; }catch(_){ return null; } }
+function brCache(link, files){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}'); c[link] = {files, at: Date.now()}; const keys = Object.keys(c).sort((a, b) => c[b].at - c[a].at).slice(0, 12); localStorage.setItem(BR_CACHE, JSON.stringify(Object.fromEntries(keys.map(k => [k, c[k]])))); }catch(_){} }
+function brReset(){ if (BR.es){ BR.es.close(); BR.es = null; } clearTimeout(BR.timer); Object.assign(BR, {link: '', status: 'idle', files: [], sel: new Set(), err: ''}); }
+function brSetFiles(files){
+  BR.files = files; BR.status = 'ready';
+  BR.sel = new Set(files.filter(f => !(aisensy() && f.dur > AIS_MAX_S)).map(f => f.id));
+  renderBrowse(true);
+}
+async function brOpen(link, force){
+  if (!force && BR.link === link && BR.status !== 'error') return;
+  brReset(); BR.link = link;
+  const cached = !force && brCached(link);
+  if (cached){ brSetFiles(cached); return; }
+  if (cfg.mode === 'demo' || !cfg.token){ BR.status = 'error'; BR.err = 'Join with a team code to browse Drive folders (Settings → Cloud run). You can still paste links and compress everything in them.'; renderBrowse(); return; }
+  BR.status = 'loading'; BR.t0 = Date.now(); BR.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); BR.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  renderBrowse();
+  const me = BR.key;
+  try{
+    BR.es = new EventSource(`${NTFY}/${BR.ch}/sse?since=all`);
+    BR.es.onmessage = e => { try{
+      if (BR.key !== me) return;
+      const m = JSON.parse(e.data); if (m.event !== 'message') return;
+      const ev = JSON.parse(m.message || '{}');
+      if (ev.k === 'browse'){ BR.es.close(); BR.es = null; clearTimeout(BR.timer); brCache(link, ev.files || []); brSetFiles(ev.files || []); }
+      else if (ev.t === 'error'){ BR.es.close(); BR.es = null; BR.status = 'error'; BR.err = ev.msg || 'The cloud couldn’t open that link.'; renderBrowse(); }
+    }catch(_){} };
+    const r = await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {
+      source: link, output: '', settings: JSON.stringify({browse: true}), progress_channel: BR.ch, job_key: BR.key}})});
+    if (r.status !== 204) throw new Error(`Couldn't ask the cloud to open the folder (${r.status}).`);
+    BR.timer = setTimeout(() => { if (BR.key === me && BR.status === 'loading'){ BR.status = 'error'; BR.err = 'The cloud took too long to open the folder. Try again, or just press Compress to do every video in it.'; renderBrowse(); } }, 4 * 60 * 1000);
+  }catch(err){ if (BR.key === me){ BR.status = 'error'; BR.err = err.message; renderBrowse(); } }
+}
+const fmtDurS = s => !s ? '' : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function renderBrowse(animate){
+  const box = $('#cBrowse'); if (!box) return;
+  const up = segVal('cSource') === 'upload';
+  if (up || BR.status === 'idle'){ box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  if (BR.status === 'loading'){
+    const s = Math.round((Date.now() - BR.t0) / 1000);
+    box.innerHTML = `<div class="dv-head"><span class="dv-spin"></span><b>Opening the Drive link on the cloud…</b><small>${s < 60 ? 'usually 20–40 s' : 'almost there'} · ${s}s</small></div>
+      <div class="dv-grid">${Array.from({length: 6}, (_, i) => `<div class="dv-card dv-skel" style="--d:${i * 70}ms"><div class="dv-th"></div><div class="dv-l1"></div><div class="dv-l2"></div></div>`).join('')}</div>`;
+    clearTimeout(BR.tick); BR.tick = setTimeout(() => BR.status === 'loading' && renderBrowse(), 1000);
+    return;
+  }
+  if (BR.status === 'error'){
+    box.innerHTML = `<div class="dv-err"><span>${esc(BR.err)}</span><button type="button" class="small-btn" data-br="retry">Try again</button></div>`; return;
+  }
+  const files = BR.files, ais = aisensy();
+  const sel = files.filter(f => BR.sel.has(f.id)), tot = sel.reduce((a, f) => a + f.size, 0);
+  box.innerHTML = `<div class="dv-head"><b>${files.length} video${files.length === 1 ? '' : 's'}</b><small>${BR.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}</small>
+      <span class="dv-acts">${files.length > 1 ? `<button type="button" class="small-btn" data-br="all">Select all</button><button type="button" class="small-btn" data-br="none">Clear</button>` : ''}<button type="button" class="small-btn" data-br="retry" title="Read the folder again">↻</button></span></div>
+    <div class="dv-grid">${files.map((f, i) => {
+      const long = ais && f.dur > AIS_MAX_S, on = BR.sel.has(f.id);
+      return `<button type="button" class="dv-card${on ? ' on' : ''}${long ? ' warn' : ''}${animate ? ' in' : ''}" style="--d:${Math.min(i, 14) * 45}ms" data-br-f="${esc(f.id)}" aria-pressed="${on}">
+        <div class="dv-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<svg class="dv-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${f.dur ? `<span class="dv-dur">${fmtDurS(f.dur)}</span>` : ''}<span class="dv-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+        <div class="dv-name" title="${esc(f.name)}">${esc(f.name)}</div>
+        <div class="dv-meta">${[f.size ? fmtBytes(f.size) : '', f.h ? f.h + 'p' : ''].filter(Boolean).join(' · ')}${ais ? (long ? ' · <span class="dv-bad">too long for 15 MB</span>' : ' · <span class="dv-ok">→ under 15 MB</span>') : ''}</div>
+      </button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-br-f]');
+  if (c){ const id = c.dataset.brF; BR.sel.has(id) ? BR.sel.delete(id) : BR.sel.add(id);
+    const on = BR.sel.has(id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    const sel = BR.files.filter(f => BR.sel.has(f.id)), tot = sel.reduce((a, f) => a + f.size, 0);
+    const sm = $('#cBrowse .dv-head small'); if (sm) sm.textContent = `${BR.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}`; return; }
+  const b = e.target.closest('[data-br]'); if (!b) return;
+  if (b.dataset.br === 'all'){ BR.sel = new Set(BR.files.map(f => f.id)); renderBrowse(); }
+  else if (b.dataset.br === 'none'){ BR.sel = new Set(); renderBrowse(); }
+  else if (b.dataset.br === 'retry'){ const l = BR.link || brLinks($('#cSrc').value)[0]; if (l) brOpen(l, true); }
+});
+let brDeb;
+function brWatchInput(){
+  clearTimeout(brDeb);
+  brDeb = setTimeout(() => {
+    const links = brLinks($('#cSrc').value);
+    if (links.length === 1) brOpen(links[0]);
+    else { brReset(); renderBrowse(); }
+  }, 650);
+}
+$('#cSrc').addEventListener('input', brWatchInput);
+$('#cSrc').addEventListener('paste', () => setTimeout(brWatchInput, 0));
+/* what to compress: the picked videos when the link was opened, otherwise everything in the links */
+function cmpSource(){
+  const raw = $('#cSrc').value.trim(), links = brLinks(raw);
+  if (BR.status === 'ready' && links.length === 1 && links[0] === BR.link && BR.files.length)
+    return {src: BR.files.filter(f => BR.sel.has(f.id)).map(f => `https://drive.google.com/file/d/${f.id}/view`).join('\n'), picked: BR.sel.size};
+  return {src: raw, picked: null};
+}
+/* ---------- finish animation, used by every tool ---------- */
+function celebrate(tool, count){
+  if (document.hidden) return;
+  const T = {thumbnail: ['Covers ready', 'reel cover'], broll: ['B-roll ready', 'clip'], script: ['Script ready', ''], compress: ['Videos compressed', 'video']}[tool];
+  if (!T) return;
+  $$('.cele').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'status');
+  const dots = Array.from({length: 14}, (_, i) => `<i style="--a:${i * (360 / 14)}deg;--r:${70 + (i % 3) * 22}px;--c:${['var(--neon)', '#34c759', '#ffd60a', '#5ac8fa'][i % 4]}"></i>`).join('');
+  el.innerHTML = `<div class="cele-card"><div class="cele-burst">${dots}</div><div class="cele-ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <b>${T[0]}</b><small>${count && T[1] ? `${count} ${T[1]}${count === 1 ? '' : 's'} · ` : ''}tap to close</small></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  const close = () => { el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.remove(), 450); };
+  el.querySelector('.cele-card').addEventListener('click', close);
+  setTimeout(close, reduced ? 1600 : 2900);
+}
+window.__browseReady = true;
 $('#cGo').addEventListener('click', async () => {
   const st = cmpSettings(), up = segVal('cSource') === 'upload', demo = cfg.mode === 'demo';
-  const src = $('#cSrc').value.trim(), out = $('#cOut').value.trim();
+  const pick = cmpSource(), src = pick.src, out = $('#cOut').value.trim();
+  if (!up && pick.picked === 0) { toast('Select at least one video from the list.', 'err'); return; }
   if (st.mode === 'size' && !(st.target > 0)) { toast('Set a target size first.', 'err'); $('#cTarget').focus(); return; }
   if (st.mode === 'size' && st.unit === '%' && st.target >= 100) { toast('Pick a percentage under 100.', 'err'); return; }
   const eng = cmpEngine(), lap = eng === 'cloud' ? null : cmpLaptop();
@@ -4392,8 +4618,8 @@ $('#cGo').addEventListener('click', async () => {
     if (!localOnline || !localDrive) { toast('Uploading needs this computer set up for Local run with Drive connected (Settings → Local run).', 'err'); return; }
     if (!/\/folders\/[\w-]{10,}/.test(out)) { toast('Paste the Drive folder to save into (…/drive/folders/…).', 'err'); $('#cOut').focus(); return; }
   }
-  if (cmpJobs.some(j => CMP_ACTIVE.includes(j.status) && j.mode !== 'demo') && !confirm('A batch is still compressing. Start another one at the same time?')) return;
-  const preset = chipVal('cPreset'), label = `${$(`.chips[data-chips="cPreset"] .ch[data-v="${preset}"]`).textContent} · ${st.codec.toUpperCase().replace('H2', 'H.2')}${st.mode === 'size' ? ` · ${st.target} ${st.unit}` : ''}`;
+  if (cmpJobs.some(j => CMP_ACTIVE.includes(j.status) && j.mode !== 'demo' && !j.remote) && !confirm('A batch is still compressing. Start another one at the same time?')) return;
+  const preset = chipVal('cPreset'), label = st.profile === 'aisensy' ? 'AiSensy · under 15 MB' : `${$(`.chips[data-chips="cPreset"] .ch[data-v="${preset}"]`).textContent} · ${st.codec.toUpperCase().replace('H2', 'H.2')}${st.mode === 'size' ? ` · ${st.target} ${st.unit}` : ''}`;
   const key = 'c' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = {key, ch: 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), mode: demo ? 'demo' : eng === 'cloud' ? 'cloud' : 'laptop', via: eng === 'studio' ? 'studio' : 'this', on: lap ? lap.name : '', status: demo ? 'running' : up ? 'uploading' : 'starting',
                settings: st, label, title: `Videos · ${label}`, files: []};

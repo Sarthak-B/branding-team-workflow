@@ -49,6 +49,8 @@ SPEED = {  # encoder presets: faster = bigger/lower quality per bit, slower = be
     "av1": {"fastest": "12", "fast": "10", "medium": "8", "slow": "6"},
 }
 ENC = {"h264": "libx264", "h265": "libx265", "av1": "libsvtav1"}
+AISENSY_MB = 15        # AiSensy / WhatsApp video limit is 16 MB; we stay under 15
+AISENSY_FIT = 0.93     # aim a little lower so the file always lands under 15 MB
 HEIGHTS = {"2160": 2160, "1440": 1440, "1080": 1080, "720": 720, "480": 480}
 
 
@@ -75,6 +77,10 @@ def norm_settings(raw) -> dict:
     s["resolution"] = str(s["resolution"]).replace("p", "")
     s["fps"] = str(s["fps"])
     s["hw"] = "apple" if s.get("hw") == "apple" else "cpu"
+    s["profile"] = "aisensy" if s.get("profile") == "aisensy" else ""
+    if s["profile"]:      # AiSensy / WhatsApp: H.264 + AAC MP4, never over 15 MB, best picture that fits
+        s.update(mode="size", target=AISENSY_MB, unit="MB", codec="h264", speed="slow", hw="cpu", resolution="auto", fps="original",
+                 audio_kbps=min(s["audio_kbps"], 96))
     return s
 
 
@@ -133,6 +139,8 @@ def plan(info: dict, s: dict) -> dict:
     p = {"width": out_w, "height": out_h, "fps": out_fps, "audio_kbps": audio, "codec": s["codec"], "hw": s.get("hw", "cpu"), "quality_raw": s["quality"],
          "preset": SPEED[s["codec"]][s["speed"]], "mode": s["mode"], "notes": []}
     dur = info["duration"]
+    if s.get("profile") == "aisensy":
+        return plan_aisensy(info, s, p, out_fps)
     if s["mode"] == "size":
         if s["unit"] == "%":
             target = info["size"] * s["target"] / 100
@@ -172,6 +180,48 @@ def plan(info: dict, s: dict) -> dict:
         bpp = 0.09 * 2 ** ((ref - crf) / 6)
         est_v = min(out_w * out_h * out_fps * bpp / 1000, max(info["bitrate"] - info["abr"], 200))
         p["est_bytes"] = int((est_v + audio) * 1000 / 8 * dur * 1.01)
+    return p
+
+
+def plan_aisensy(info: dict, s: dict, p: dict, out_fps: float) -> dict:
+    """Best picture under 15 MB: pick the frame size and frame rate that give the bitrate enough room to look sharp."""
+    limit = AISENSY_MB * 1024 ** 2
+    dur = max(info["duration"], 0.5)
+    p["target_bytes"] = limit
+    compatible = info.get("vcodec") == "h264" and info.get("acodec") in ("aac", None, "") and info["height"] <= 1080
+    if info["size"] <= limit and compatible:
+        p["skip"] = True
+        p["notes"].append("Already under 15 MB and WhatsApp-ready — kept as it is.")
+        return p
+    usable = (limit * AISENSY_FIT - 300 * 1024) * 8 / dur / 1000        # kbps for video + audio
+    audio = 0
+    if info["has_audio"]:
+        audio = 96 if usable > 900 else 64 if usable > 350 else 48 if usable > 160 else 32
+    p["audio_kbps"] = audio
+    vk = usable - audio
+    src_vk = max(info["bitrate"] - (info["abr"] or 0), 0)
+    if src_vk:
+        vk = min(vk, src_vk * 1.05)            # never spend more than the original had
+    if vk < 40:
+        mins = limit * AISENSY_FIT * 8 / 1000 / (40 + 32) / 60
+        raise CompressError(f"This video is {fmt_dur(dur)} long — too long to fit in 15 MB for AiSensy. "
+                            f"The most that fits is about {mins:.0f} minutes; trim or split it first.")
+    fps = min(out_fps, 30.0)
+    if vk < 300:
+        fps = min(fps, 24.0)
+    # largest frame (by height) that keeps ≥ 0.045 bits per pixel — sharp text and faces with two-pass x264 slow
+    out_h = 240
+    for h in (1080, 720, 540, 480, 360, 240):
+        if h > info["height"]:
+            continue
+        w = info["width"] * h / max(info["height"], 1)
+        if vk * 1000 / (w * h * fps) >= 0.045:
+            out_h = h
+            break
+    out_h = min(out_h, info["height"]) - min(out_h, info["height"]) % 2
+    p.update(height=out_h, width=round(info["width"] * out_h / max(info["height"], 1) / 2) * 2, fps=fps, video_kbps=int(vk),
+             mode="size", codec="h264", preset="slow", est_bytes=int((vk + audio) * 1000 / 8 * dur))
+    p["notes"].append(f"AiSensy: {out_h}p, {fps:g} fps, {int(vk)} kbps video — sized to stay under 15 MB.")
     return p
 
 
@@ -321,7 +371,7 @@ def list_sources(drive, source: str) -> list[dict]:
     for link in links:
         fid = drive_id(link)
         try:
-            meta = drive.svc.files().get(fileId=fid, fields="id, name, mimeType, size, parents, videoMediaMetadata", supportsAllDrives=True).execute()
+            meta = drive.svc.files().get(fileId=fid, fields="id, name, mimeType, size, parents, videoMediaMetadata, thumbnailLink", supportsAllDrives=True).execute()
         except HttpError as e:
             raise CompressError("The cloud can't open one of the Drive links. Share it with the Google account that's "
                                 "connected to the cloud (the Drive key), or check the link.") from e
@@ -331,7 +381,9 @@ def list_sources(drive, source: str) -> list[dict]:
                     if Path(i["name"]).suffix.lower() in VIDEO_EXT or i["mimeType"].startswith("video/")]
             for v in vids:
                 try:
-                    v["videoMediaMetadata"] = drive.svc.files().get(fileId=v["id"], fields="videoMediaMetadata", supportsAllDrives=True).execute().get("videoMediaMetadata")
+                    extra = drive.svc.files().get(fileId=v["id"], fields="videoMediaMetadata, thumbnailLink", supportsAllDrives=True).execute()
+                    v["videoMediaMetadata"] = extra.get("videoMediaMetadata")
+                    v["thumbnailLink"] = extra.get("thumbnailLink", "")
                 except Exception:
                     pass
             for v in sorted(vids, key=lambda x: x["name"].lower()):
@@ -467,6 +519,16 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
         prog("pass1" if len(cmds) == 2 else "encode", 10)
         run_ffmpeg(cmds, info["duration"], on_p)
         out_size = dst.stat().st_size
+        tries = 0
+        while settings.get("profile") == "aisensy" and out_size > AISENSY_MB * 1024 ** 2 and tries < 3:
+            tries += 1                      # rare overshoot: squeeze the bitrate and go again
+            p["video_kbps"] = int(p["video_kbps"] * 0.85)
+            relay.log(f"[{i + 1}] came out at {fmt_size(out_size)} — over 15 MB, re-encoding a little smaller")
+            cmds = ffmpeg_cmds(src, dst, info, p, work / "passlog")
+            run_ffmpeg(cmds, info["duration"], on_p)
+            out_size = dst.stat().st_size
+        if settings.get("profile") == "aisensy" and out_size > AISENSY_MB * 1024 ** 2:
+            raise CompressError(f"Couldn't get this video under 15 MB ({fmt_size(out_size)}). Trim it and try again.")
         saved = 100 - out_size * 100 / info["size"] if info["size"] else 0
         relay.log(f"[{i + 1}] encoded: {fmt_size(info['size'])} → {fmt_size(out_size)} ({saved:.0f}% smaller) in {fmt_dur(time.time() - enc_t0)}")
         out_name = f"{Path(name).stem} (compressed).mp4"
@@ -744,7 +806,23 @@ def main():
             return
         drive = _drive()
         files = list_sources(drive, inp.get("source", ""))
-        plan_n = [parts_for(f) for f in files]
+        raw = inp.get("settings") or a.settings
+        try:
+            browse = bool(json.loads(raw).get("browse")) if raw else False
+        except Exception:
+            browse = False
+        if a.list and browse:          # just show the folder's videos so the dashboard can let people pick
+            def card(f):
+                vm = f.get("videoMediaMetadata") or {}
+                return {"id": f["id"], "name": f["name"], "size": int(f.get("size") or 0), "dur": round(float(vm.get("durationMillis") or 0) / 1000),
+                        "w": int(vm.get("width") or 0), "h": int(vm.get("height") or 0), "thumb": f.get("thumbnailLink") or ""}
+            relay.event({"t": "cmp", "k": "browse", "files": [card(f) for f in files]})
+            out = os.environ.get("GITHUB_OUTPUT")
+            if out:
+                with open(out, "a") as fh:
+                    fh.write("matrix=[]\ncount=0\nmerge=false\n")
+            return
+        plan_n = [1 if settings.get("profile") == "aisensy" else parts_for(f) for f in files]
         if a.list:
             for f, n in zip(files, plan_n):
                 if n > 1:

@@ -72,6 +72,7 @@ jobs:
 
   compress:
     needs: list
+    if: needs.list.outputs.count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -138,7 +139,7 @@ jobs:
 
   finish:
     needs: [list, compress]
-    if: always() && needs.list.result == 'success' && needs.list.outputs.merge != 'true'
+    if: always() && needs.list.result == 'success' && needs.list.outputs.merge != 'true' && needs.list.outputs.count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
