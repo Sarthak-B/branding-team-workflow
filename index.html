@@ -5065,7 +5065,7 @@ function studioTeamMessage(msg, at){      // called for every team-channel messa
   else if (msg.t === 'claim' && msg.id && !STUDIO.claims[msg.id]){
     STUDIO.claims[msg.id] = msg;
     const j = STUDIO.jobs[msg.id];
-    if (j && !j.worker){ j.worker = msg.name; if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
+    if (j && !j.worker){ j.worker = msg.name; j.claimedAt = Date.now(); if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
   }
 }
 async function teamPost(ch, obj){
@@ -5086,6 +5086,7 @@ function studioListen(id){
     const p = await ntfyJSON(m); if (!p) return;
     if (p.t === 'file'){ j.files[p.id] = p.url || ''; if (p.big) j.big = (j.big || 0) + 1; }
     else if (p.t === 'st' && p.st){
+      j.lastSt = Date.now();
       const v = p.st, st = j.st;
       if (v.log){ const s0 = Math.max(0, (v.log_total ?? v.log.length) - v.log.length); st.log = st.log.slice(0, s0).concat(v.log); st.log_t = st.log_t.slice(0, s0).concat(v.log_t || v.log.map(() => Date.now() / 1000)); st.log_step = st.log_step.slice(0, s0).concat(v.log_step || v.log.map(() => -1)); }
       if (v.events){ const e0 = (v.events_total ?? v.events.length) - v.events.length; st.events = st.events.slice(0, Math.max(0, e0)).concat(v.events); }
@@ -5117,6 +5118,12 @@ async function studioFetch(path, opts = {}){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
     studioListen(j.id);
     const st = j.st, since = +u.searchParams.get('since') || 0, ev = +u.searchParams.get('ev') || 0;
+    // the laptop running it went quiet (shut down, slept or lost internet): it sends a heartbeat every 5 s
+    const beat = j.lastSt || (j.worker ? j.claimedAt || j.at : 0);
+    if (['queued', 'running'].includes(st.status) && beat && Date.now() - beat > 90000){
+      st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. Run it again and another laptop will take it.`;
+      st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
+    }
     if (st.status === 'queued' && !j.worker && !st.log.length && Date.now() - j.at > 45000 && !j.warned){ j.warned = 1; j.notes.push(['Still waiting — every Studio laptop is busy or offline. It starts as soon as one is free.', Date.now() / 1000]); }
     const notes = j.notes || [], log = notes.map(x => x[0]).concat(st.log), log_t = notes.map(x => x[1]).concat(st.log_t), log_step = notes.map(() => -1).concat(st.log_step);
     return fakeResp(200, {...st, log: log.slice(since), log_t: log_t.slice(since), log_step: log_step.slice(since), log_total: log.length,
