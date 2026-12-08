@@ -9,6 +9,7 @@ be tuned against the real page.
 from __future__ import annotations
 
 import base64
+import os
 import platform
 import re
 import shutil
@@ -38,7 +39,8 @@ def chrome_path() -> str | None:
             if Path(p).exists():
                 return p
     if platform.system() == "Windows":
-        for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"):
+        for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                  str(Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "Application" / "chrome.exe")):
             if Path(p).exists():
                 return p
     return shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")

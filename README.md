@@ -42,6 +42,19 @@ Local runs read a **project folder on your Mac** (with `Pinterest Research` and 
 
 The runner listens only on `127.0.0.1`, runs one job at a time, and refuses any request without the pairing token, so other websites can't use it.
 
+## Setting up a laptop (Mac or Windows)
+
+Dashboard → Settings → Local run → **Start setup**, then paste the command it shows into Terminal (Mac) or Command Prompt (Windows). No admin password needed. It installs everything:
+
+- **uv** with Python 3.12 and every Python package (no system Python needed)
+- the renderer browser (Chromium) and the person-cutout model
+- **Claude Code** (official installer), plus **Google Chrome** for B-roll if it's missing
+- the pairing with the dashboard
+
+Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hidden task at sign-in): it starts with the computer, restarts itself if it stops, keeps the laptop awake while a job runs (and on the charger), and updates itself from GitHub when idle. The Terminal window can be closed. If Claude Code isn't signed in, a window opens for a one-time sign-in.
+
+Restart it any time with `start-mac.command` / `start-windows.bat` in the "FlexiFunnels Studio" folder. Logs: `~/.flexi-studio/runner.log`.
+
 ## Studio laptops (run from a phone on a teammate's laptop)
 
 Phones and computers without the runner can send any job — Thumbnails, B-roll, Script or Compressor — to a shared team laptop.

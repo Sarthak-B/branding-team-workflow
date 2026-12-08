@@ -1,3 +1,3 @@
 #!/bin/bash
-# Linux / any terminal: same as start-mac.command
-exec "$(dirname "$0")/start-mac.command"
+# Start the runner in this terminal (Linux, or for debugging). Normally it runs as a background service.
+exec bash "$(dirname "$0")/run.sh"

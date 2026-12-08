@@ -2239,7 +2239,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
     <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
       <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
     <div class="share" id="shareBox" hidden>
-      <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. Keep the runner window open.</small></div>
+      <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. The runner works in the background — keep the laptop on and plugged in.</small></div>
         <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
       <div class="field"><label>Laptop name <em>what teammates see</em></label><input class="input" id="shareName" maxlength="40" placeholder="Arman’s MacBook"></div>
       <div class="share-state" id="shareState"></div>
@@ -2247,7 +2247,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
     <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
     <div class="row2">
       <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
-      <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="from the runner window"></div>
+      <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="filled in by setup"></div>
     </div>
     <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
     <div class="test-out" id="testOut"></div>
@@ -2587,7 +2587,8 @@ function setRunOn(v){
   store.set('fsa_cfg', cfg); pingLocal(); renderMode(); return true;
 }
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null, localFfmpeg = null, localApple = false;
-const RUNNER_MIN = '1.4';   // runners older than this lack live timestamps and instant cancel
+const RUNNER_MIN = '1.7';
+const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function renderMode(){ if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
@@ -2620,7 +2621,7 @@ function renderRunSettings(){
       h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
-      if (runnerOld) h += `<div class="rs-note"><span class="bad">Runner update ready</span> (new AI designer) — close the runner window and double-click ${startFileName()} again (after any run in progress finishes).</div>`;
+      if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
       if (cfg.via === 'studio'){ const w = window.__studioReady ? studioWorker() : null, n = window.__studioReady ? workersOnline().length : 0; h += `<div class="rs-note">${w ? `Runs on <b>${esc(cfg.worker && cfg.worker !== 'any' ? w.name : 'the first free Studio laptop')}</b> · ${n} online · Drive ${w.drive ? '<b>connected</b>' : '<span class="bad">not connected</span>'}` : '<span class="bad">No Studio laptop online</span> — a teammate needs their runner open with “Share this laptop” on'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''}</div>`;
     } else if (cfg.mode === 'cloud'){
@@ -2656,7 +2657,7 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
 async function pingLocal(){
   if (cfg.via === 'studio' && cfg.mode === 'local'){ const w = window.__studioReady ? studioWorker() : null; localOnline = !!w; localDrive = w ? !!w.drive : null; runnerOld = false; runnerFlow = w ? w.flow || null : null; renderMode(); return; }
   if (!cfg.runnerToken) { localOnline = null; renderMode(); if (window.__studioReady) renderShareCard(); return; }
-  const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; runnerOld = !!(h && h.paired && (h.version || '0') < RUNNER_MIN);
+  const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; runnerOld = !!(h && h.paired && verLess(h.version || '0', RUNNER_MIN));
   if (localOnline && h.models && h.models.antigravity){ MODELS.antigravity = Object.entries(h.models.antigravity).map(([v,l]) => [v, v ? `${l}` : 'Antigravity — default model']); }
   if (localOnline){ runnerFlow = h.flow || null; localFfmpeg = h.ffmpeg === undefined ? false : !!h.ffmpeg; localApple = !!h.apple; }
   renderMode(); if (window.__studioReady) renderShareCard();
@@ -2690,8 +2691,8 @@ document.addEventListener('click', e => { if (e.target.closest('[data-open-setti
 $('#testRunner').onclick = async () => {
   const out = $('#testOut'); out.textContent = 'Checking…';
   const h = await runnerHealth(($('#cRunner').value.trim() || 'http://127.0.0.1:8787').replace(/\/+$/,''), $('#cRunnerTok').value.trim());
-  if (!h) { out.innerHTML = `<span class="bad">✗ Can't reach the runner.</span> Is it running? Double-click ${startFileName()}, and use Chrome.`; return; }
-  if (!h.paired) { out.innerHTML = '<span class="bad">✗ Runner found, but the pairing token is wrong.</span> Copy it from the runner window.'; return; }
+  if (!h) { out.innerHTML = `<span class="bad">✗ Can't reach the runner.</span> Is it running? Double-click ${startFileName()} to restart it, or run setup again.`; return; }
+  if (!h.paired) { out.innerHTML = '<span class="bad">✗ Runner found, but the pairing token is wrong.</span> Run setup again to pair this browser.'; return; }
   const p = h.providers || {};
   out.innerHTML = `<span class="ok">✓ Connected</span> · Claude Code ${p.claude ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Codex ${p.codex ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Drive ${h.drive ? '<span class="ok">connected</span>' : '<span class="bad">not connected</span>'}`;
 };
@@ -2724,7 +2725,7 @@ $('#saveSettings').onclick = () => {
   const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
     ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value, effort: segVal('setEffort')});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
-  if (pick === 'local' && !next.runnerToken) { toast('Local run needs the pairing token from the runner window.', 'err'); return; }
+  if (pick === 'local' && !next.runnerToken) { toast('Local run needs this computer set up — Settings → Local run → Start setup.', 'err'); return; }
   if (pick === 'studio' && !next.token) { toast('Studio laptops need the team connection — join with a team code first.', 'err'); return; }
   cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
   toast(`Saved. Runs now happen on: ${modeName(runOn())}.`, 'ok');
@@ -3612,7 +3613,7 @@ function ringFor(p, d){
 }
 function creditHTML(tool){
   if (cfg.mode === 'demo') return `<div class="credit-h"><span>CREDITS</span><small>Demo</small></div><div class="credit-foot">Demo runs use no AI and no credits. Switch to Cloud or Local to see real usage.</div>`;
-  if (cfg.mode === 'local' && credState.status === 'old') return `<div class="credit-h"><span>CREDITS</span><small>runner update needed</small></div><div class="credit-foot">Restart the runner (close its window, double-click ${startFileName()}) to turn on the credit meter.</div>`;
+  if (cfg.mode === 'local' && credState.status === 'old') return `<div class="credit-h"><span>CREDITS</span><small>runner update needed</small></div><div class="credit-foot">Run setup again once (Settings → Local run) to turn on the credit meter.</div>`;
   if (cfg.mode === 'local' && credState.status === 'offline') return `<div class="credit-h"><span>CREDITS</span><small>runner offline</small></div><div class="credit-foot">Start the local runner to see credits.</div>`;
   const ps = providersFor(tool), p = ps[0], d = providerData(p, tool), r = ringFor(p, d);
   const cls = r.pct == null ? 'unk' : r.pct < 15 ? 'low' : r.pct < 35 ? 'warn' : '';
@@ -3934,7 +3935,7 @@ function setupTexts(){
   $('#setupHow').innerHTML = win
     ? 'Open <b>Command Prompt</b> — press the <kbd>⊞ Win</kbd> key, type <i>cmd</i>, press <kbd>Enter</kbd> — then paste this (right-click pastes) and press <kbd>Enter</kbd>:'
     : 'Open <b>Terminal</b> — press <kbd>⌘</kbd> <kbd>Space</kbd>, type <i>Terminal</i>, press <kbd>Return</kbd> — then paste this and press <kbd>Return</kbd>:';
-  $('#setupNote').innerHTML = `Keep that ${win ? 'Command Prompt' : 'Terminal'} window open while you work. Next time just double-click <code>${START_FILE()}</code> in the “FlexiFunnels Studio” folder in your ${win ? 'user' : 'home'} folder.`;
+  $('#setupNote').innerHTML = `It installs everything — Python and its packages, Claude Code, Google Chrome and the image tools — with no admin password. The runner then works in the background: it starts with the computer, restarts itself and updates itself, so you can close the ${win ? 'Command Prompt' : 'Terminal'} window when it says “All set”. If Claude Code isn’t signed in yet, a window opens for a one-time sign-in.`;
   $$('#setupTrack li[data-s="2"] span').forEach(sp => { sp.textContent = win ? 'Paste in Command Prompt' : 'Paste in Terminal'; });
   $('.setup-cmd').classList.toggle('win', win);
   if (/^waiting for/.test($('#setupState').textContent)) $('#setupState').textContent = `waiting for ${win ? 'Command Prompt' : 'Terminal'}`;
@@ -3958,10 +3959,10 @@ function renderSetup(){
   box.dataset.state = st;
   $('#setupPill').textContent = {new: 'Not set up', run: 'Setting up…', ok: '● Connected', off: 'Runner off'}[st];
   $('#setupSub').innerHTML = {
-    new: 'One paste in Terminal — downloads the project, installs everything and connects it here.',
+    new: 'One paste — installs everything this computer needs (Python, Claude Code, Chrome, packages) and runs it in the background.',
     run: `Paste the command below in ${setupOs() === 'win' ? 'Command Prompt' : 'Terminal'}. This card updates by itself as each step finishes.`,
-    ok: `This computer is ready${localOnline && aiName ? ' · ' + esc(aiName()) : ''}. Run setup again any time to update it.`,
-    off: `Set up, but the runner isn’t running. Double-click <b>${START_FILE()}</b> in the “FlexiFunnels Studio” folder — or run setup again.`
+    ok: `This computer is ready${localOnline && aiName ? ' · ' + esc(aiName()) : ''}. It runs in the background and updates itself.`,
+    off: `Set up, but the runner isn’t answering — the computer may be asleep. Double-click <b>${START_FILE()}</b> in the “FlexiFunnels Studio” folder to restart it, or run setup again.`
   }[st];
   const stage = st === 'ok' ? 4 : st === 'run' ? (box.dataset.heard === '1' ? 3 : 2) : 1;
   box.querySelectorAll('.setup-track li').forEach(li => { const n = +li.dataset.s; li.classList.toggle('done', n < stage); li.classList.toggle('on', n === stage); });
@@ -5162,7 +5163,7 @@ async function renderShareCard(){
   box.hidden = false;
   let h; try{ h = await runnerHealth(); }catch(_){ h = null; }
   const ws = (h && h.worker) || null;
-  if (!ws){ box.innerHTML = `<div class="cloud-state">Restart this computer's runner to turn on sharing (close its window, then double-click ${startFileName()}).</div>`; return; }
+  if (!ws){ box.innerHTML = `<div class="cloud-state">Run setup again once to turn on sharing — it updates this computer’s runner.</div>`; return; }
   $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
   $('#shareOn').checked = !!ws.enabled;
   $('#shareState').innerHTML = ws.enabled ? (ws.connected ? `<span class="ok">● Shared with the team</span>${ws.running ? ` · running a ${esc(ws.running.tool)} job for ${esc(ws.running.from || 'a teammate')}` : ` · free · ${ws.served || 0} job${ws.served === 1 ? '' : 's'} done`}` : '<span class="bad">● Connecting…</span>') : 'Not shared — only you can use this laptop.';

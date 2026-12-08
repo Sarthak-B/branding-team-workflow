@@ -26,9 +26,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake
 
-VERSION = "1.6"
+VERSION = "1.7"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -593,6 +593,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self._authed():
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/restart":   # the background service starts it again with the newest code
+            live = [j for j in JOBS.values() if j.get("status") in ("queued", "running")]
+            if live:
+                return self._send(409, {"error": "A run is still going on this computer — restart after it finishes."})
+            threading.Timer(0.6, lambda: os._exit(0)).start()
+            return self._send(200, {"ok": True, "restarting": True})
         if u.path == "/local/upload":
             q = parse_qs(u.query)
             try:
@@ -844,13 +850,51 @@ TOKEN = ""
 ACTIVE = {"id": None}
 
 
+def _extend_path():
+    """The background service starts with a bare PATH: add the places Claude Code, Codex and Antigravity install to."""
+    h = Path.home()
+    extra = [h / ".local/bin", h / ".npm-global/bin", h / ".bun/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
+    extra += sorted((h / ".nvm/versions/node").glob("*/bin"), reverse=True)
+    if platform.system() == "Windows":
+        extra += [h / ".local" / "bin", Path(os.environ.get("APPDATA", "")) / "npm",
+                  Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Antigravity" / "bin"]
+    have = os.environ.get("PATH", "").split(os.pathsep)
+    add = [str(p) for p in extra if p.is_dir() and str(p) not in have]
+    if add:
+        os.environ["PATH"] = os.pathsep.join(add + have)
+
+
+def _auto_update():
+    """Under the background service: every 3 hours, if GitHub has newer code and nothing is running, exit so the
+    service starts again with the update (run.sh / run.ps1 download it before starting)."""
+    import urllib.request
+    while True:
+        time.sleep(3 * 3600)
+        try:
+            req = urllib.request.Request("https://api.github.com/repos/Sarthak-B/branding-team-workflow/commits/main",
+                                         headers={"Accept": "application/vnd.github.sha", "User-Agent": "flexi-studio-runner"})
+            sha = urllib.request.urlopen(req, timeout=15).read().decode().strip()[:40]
+            have = (HOME / "version").read_text().strip() if (HOME / "version").exists() else ""
+            busy = any(j.get("status") in ("queued", "running") for j in list(JOBS.values())) or worker.public_state().get("running")
+            if sha and have and sha != have and not busy:
+                print(f"  Update available ({sha[:7]}) — restarting to install it", flush=True)
+                os._exit(0)
+        except Exception:
+            pass
+
+
 def main():
     global TOKEN
+    _extend_path()
     TOKEN = token()
     load_drive_secret()
     usage.use_file(HOME / "usage.json")
     worker.init(start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, jobs=JOBS, health=worker_health,
                 files=lambda jid: (JOBS.get(jid) or {}).get("files", {}))
+    keepawake.start(busy=lambda: any(j.get("status") in ("queued", "running") for j in list(JOBS.values())),
+                    shared=lambda: bool(worker.public_state().get("enabled")))
+    if os.environ.get("FLEXI_SERVICE") == "1":
+        threading.Thread(target=_auto_update, daemon=True, name="autoupdate").start()
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58
@@ -861,7 +905,7 @@ def main():
     print(f"  Google Flow     : {'Chrome found — connect it from the dashboard (Settings → Google Flow)' if flow.chrome_path() else 'needs Google Chrome installed'}")
     print(f"  Google Drive    : {'connected' if drive_connected() else 'not connected  (dashboard → Settings → Local run → Google Drive access)'}")
     print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
-    print(f"  Keep this window open while you use Local run. Ctrl+C to stop.\n{line}\n", flush=True)
+    print(f"  Runs in the background, starts with the computer and updates itself.\n{line}\n", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -1,27 +1,13 @@
 #!/bin/bash
-# Flexi Studio local runner — double-click to start (first run installs everything, ~3-5 min).
-cd "$(dirname "$0")/.." || exit 1
-
-PY=""
-for c in python3.13 python3.12 python3.11 python3.10 python3; do
-  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' 2>/dev/null; then PY="$c"; break; fi
-done
-if [ -z "$PY" ]; then
-  echo "Python 3.10 or newer is needed. Install it with:  brew install python@3.12"
-  echo "(No Homebrew? See https://brew.sh)"; read -n 1 -s -r -p "Press any key to close"; exit 1
+# FlexiFunnels Studio — restart the background runner (double-click). It also picks up the newest version.
+# Not set up yet? Use the dashboard: Settings → Local run → Set up this computer.
+LABEL="com.flexifunnels.studio"
+PL="$HOME/Library/LaunchAgents/$LABEL.plist"
+if [ -f "$PL" ]; then
+  launchctl kickstart -k "gui/$(id -u)/$LABEL" 2>/dev/null || { launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null; launchctl bootstrap "gui/$(id -u)" "$PL"; }
+  echo "Restarting the FlexiFunnels Studio runner…"
+  for i in $(seq 1 45); do curl -s -m 2 http://127.0.0.1:8787/health >/dev/null 2>&1 && { echo "✓ Runner is running. You can close this window."; exit 0; }; sleep 2; done
+  echo "The runner didn't come back. Last log lines:"; tail -n 15 "$HOME/.flexi-studio/runner.log"
+else
+  cd "$(dirname "$0")/.." && bash local-runner/run.sh
 fi
-
-if [ ! -d .venv ]; then
-  echo "First run: setting up (this takes a few minutes)…"
-  "$PY" -m venv .venv || exit 1
-fi
-source .venv/bin/activate
-if [ ! -f .venv/.installed ] || [ requirements.txt -nt .venv/.installed ]; then
-  pip install --upgrade pip >/dev/null
-  pip install -r requirements.txt || { read -n 1 -s -r -p "Install failed. Press any key to close"; exit 1; }
-  python -m playwright install chromium || exit 1
-  touch .venv/.installed
-fi
-
-git pull --ff-only >/dev/null 2>&1 || true   # pick up the latest agent code when this is a git clone
-python -m agent.local_server

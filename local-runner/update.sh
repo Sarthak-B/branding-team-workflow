@@ -1,0 +1,88 @@
+#!/bin/bash
+# FlexiFunnels Studio — keep this laptop's copy current (Mac / Linux).
+# Run by install.sh and every time the background runner starts. Safe to run any time.
+#   1. newest project files from GitHub (zip — no git or Xcode needed)
+#   2. Python 3.12 + packages through uv (fast, no system Python needed)
+#   3. renderer browser + person-cutout model, downloaded once
+# Progress lines go to stdout and, when FLEXI_CHAN is set, to the dashboard's setup log.
+
+main() {   # everything runs inside main so replacing this file mid-update is safe
+REPO="Sarthak-B/branding-team-workflow"
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+STATE="$HOME/.flexi-studio"
+mkdir -p "$STATE"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+CHAN="${FLEXI_CHAN:-}"
+[[ "$CHAN" =~ ^ffs[a-z0-9]{8,40}$ ]] || CHAN=""
+
+say() {
+  echo "▸ $1"
+  [ -n "$CHAN" ] && curl -s -m 6 -H "Content-Type: text/plain" --data-binary "$1" "https://ntfy.sh/$CHAN" >/dev/null 2>&1
+  return 0
+}
+fail() { say "✗ $1"; exit 1; }
+
+# ---- uv (Python manager) -------------------------------------------------------------
+if ! command -v uv >/dev/null 2>&1; then
+  say "Installing uv (Python manager, one time)…"
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh >"$STATE/uv-install.log" 2>&1 \
+    || fail "Couldn't install uv: $(tail -n 2 "$STATE/uv-install.log" | tr '\n' ' ')"
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v uv >/dev/null 2>&1 || fail "uv installed but isn't on PATH — open a new Terminal and run setup again."
+fi
+
+# ---- project files ---------------------------------------------------------------------
+if [ "${FLEXI_SKIP_CODE:-0}" != 1 ]; then
+  SHA="$(curl -fsS -m 15 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main" 2>/dev/null | tr -cd 'a-f0-9' | cut -c1-40)"
+  HAVE="$(cat "$STATE/version" 2>/dev/null)"
+  if [ -n "$SHA" ] && [ "$SHA" != "$HAVE" ] || [ ! -f "$DIR/agent/local_server.py" ]; then
+    REF="${SHA:-main}"
+    say "Downloading the newest project files (${REF:0:7})…"
+    TMP="$(mktemp -d)"
+    if curl -fsSL -m 180 "https://codeload.github.com/$REPO/zip/$REF" -o "$TMP/p.zip" && unzip -q "$TMP/p.zip" -d "$TMP"; then
+      SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+      # copy over the old files; .venv and anything the runner made are left alone
+      (cd "$SRC" && tar cf - .) | (cd "$DIR" && tar xf -) && [ -n "$SHA" ] && printf '%s' "$SHA" > "$STATE/version"
+      chmod +x "$DIR"/local-runner/*.sh "$DIR"/local-runner/*.command 2>/dev/null
+      say "✓ Project files up to date"
+    else
+      say "⚠ Couldn't download updates — keeping the files already here"
+    fi
+    rm -rf "$TMP"
+  fi
+fi
+cd "$DIR" || fail "Project folder missing: $DIR"
+
+# ---- Python + packages -----------------------------------------------------------------
+PY="$DIR/.venv/bin/python"
+if ! "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' >/dev/null 2>&1; then
+  say "Setting up Python 3.12 (one time, about a minute)…"
+  rm -rf "$DIR/.venv"
+  uv venv -q --python 3.12 "$DIR/.venv" >"$STATE/venv.log" 2>&1 || fail "Couldn't set up Python: $(tail -n 2 "$STATE/venv.log" | tr '\n' ' ')"
+  rm -f "$STATE/req.hash"
+fi
+SUM="shasum"; command -v shasum >/dev/null 2>&1 || SUM="sha1sum"
+REQ_HASH="$( (cat requirements.txt; "$PY" -V) 2>/dev/null | $SUM | cut -c1-40)"
+if [ "$REQ_HASH" != "$(cat "$STATE/req.hash" 2>/dev/null)" ]; then
+  say "Installing Python packages (1–3 minutes the first time)…"
+  uv pip install -q --python "$PY" -r requirements.txt >"$STATE/pip.log" 2>&1 \
+    || fail "Package install failed: $(tail -n 3 "$STATE/pip.log" | tr '\n' ' ')"
+  printf '%s' "$REQ_HASH" > "$STATE/req.hash"
+  say "✓ Python packages installed"
+fi
+
+# ---- one-time downloads ------------------------------------------------------------------
+if [ ! -f "$STATE/chromium.ok" ]; then
+  say "Installing the renderer browser (Chromium, one time)…"
+  "$PY" -m playwright install chromium >"$STATE/pw.log" 2>&1 && touch "$STATE/chromium.ok" && say "✓ Renderer browser installed" \
+    || say "⚠ Renderer browser didn't install: $(tail -n 1 "$STATE/pw.log") — thumbnails may fail until setup runs again"
+fi
+if [ ! -f "$STATE/cutout.ok" ]; then
+  say "Downloading the person-cutout model (≈170 MB, one time)…"
+  "$PY" -c "from rembg import new_session; new_session('u2net_human_seg')" >"$STATE/cutout.log" 2>&1 && touch "$STATE/cutout.ok" && say "✓ Cutout model ready" \
+    || say "⚠ Cutout model didn't download — it will retry on the first thumbnail run"
+fi
+return 0
+}
+main "$@"
+exit $?
