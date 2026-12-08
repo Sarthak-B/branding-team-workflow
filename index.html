@@ -1938,13 +1938,13 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Compressor">Video <em>Compressor</em></div>
-          <div class="sub">HandBrake-quality compression on cloud machines, a Studio laptop or this computer — pick a size or quality, get the smaller file back.</div>
+          <div class="sub">HandBrake-quality compression on GitHub’s cloud machines — split into parts, compressed in parallel, joined back. Nothing to install.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
           <div class="panel-h"><h3>Videos</h3></div>
-          <div class="field"><label>Compress on</label>
+          <div class="field" hidden><label>Compress on</label>
             <div class="seg" data-seg="cEngine"><div class="seg-pill"></div><button type="button" data-v="cloud" class="on">Cloud</button><button type="button" data-v="studio">Studio laptop</button><button type="button" data-v="local">This computer</button></div></div>
           <label class="cmp-apple" id="cAppleRow" hidden><input type="checkbox" id="cApple" checked><span><b>Use the Apple chip</b><small>Mac laptops only — about as fast as HandBrake (one pass, slightly bigger files). Off = best quality per MB (x264, slower).</small></span></label>
           <div class="cmp-where" id="cWhere"></div>
@@ -4130,7 +4130,7 @@ function renderCmpForm(){
   $('#cEst').innerHTML = `<div class="cmp-est-row"><span>Estimated size</span><p>${est}</p></div><div class="cmp-est-row"><span>Time</span><p>Videos over 30 minutes are split across several cloud machines that work at the same time, so a 1-hour or a 4-hour video both take about <b>${fmtDur(partT)}</b>. A 20-minute video takes about <b>${fmtDur(shortT)}</b>${st.mode === 'size' && st.codec !== 'av1' ? ' (two passes for an exact size)' : ''}.</p></div>${warn}`;
   renderCmpWhere();
 }
-const cmpEngine = () => segVal('cEngine') || 'cloud';
+const cmpEngine = () => 'cloud';   // compressor always runs on GitHub's machines: split into parts → compress in parallel → join
 function cmpLaptop(){   // the laptop a laptop-compress would use, and whether it can
   const eng = cmpEngine();
   if (eng === 'studio'){ const on = window.__studioReady ? workersOnline().filter(w => w.ffmpeg) : []; const w = (cfg.worker && cfg.worker !== 'any' && on.find(x => x.id === cfg.worker)) || on.find(x => !x.busy && !x.running) || on[0]; return w ? {ok: !!w.drive, drive: !!w.drive, ffmpeg: true, name: w.name, apple: !!w.apple, why: w.drive ? '' : `${w.name} has no Google Drive connected`} : {ok: false, why: 'No Studio laptop with FFmpeg is online'}; }

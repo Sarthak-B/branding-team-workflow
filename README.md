@@ -51,7 +51,7 @@ Phones and computers without the runner can send any job — Thumbnails, B-roll,
 
 Under the hood: laptops say hello on the team's private live channel every 40 s. A run request goes out as a job message; free laptops claim it and the first claim wins (everyone sees the same order, so a job never runs twice). The winner runs it exactly like a local run and streams progress and small result images back on a one-off channel. Videos never go through the relay — they stay on the laptop and in Drive. Several laptops take jobs in parallel, one job each.
 
-Compressor can now run on: **Cloud** (GitHub machines, parallel parts), **Studio laptop** (Drive links in, Drive out, a copy kept on the laptop), or **This computer** (pick files — they never leave the computer, no Drive needed; results land in Movies/Videos → FlexiFunnels Compressed with a Download button). Macs can use the Apple chip (VideoToolbox) for HandBrake-like speed. Install FFmpeg first: `brew install ffmpeg` (Mac) or `winget install Gyan.FFmpeg` (Windows).
+The Compressor always runs on GitHub's cloud machines: long videos are split into parts, each part is compressed on its own machine at the same time, then joined into one file in Drive. Nothing to install on anyone's computer.
 
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 

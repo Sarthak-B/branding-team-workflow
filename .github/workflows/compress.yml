@@ -84,14 +84,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Make room for big videos
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost &
+          # videos work on the big /mnt disk, so no slow clean-up of the system disk is needed
           sudo mkdir -p /mnt/flexi && sudo chown "$USER" /mnt/flexi
-          wait
           df -h / /mnt | tail -n 2
       - name: Install FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          # fast path: skip the slow man-page rebuild and optional extras (was the 15-minute part)
+          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
+          sudo rm -f /var/lib/man-db/auto-update
+          inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
+          inst || { sudo apt-get update -qq && inst; }
           ffmpeg -hide_banner -version | head -n 1
       - uses: actions/setup-python@v5
         with:
@@ -113,13 +115,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Make room
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL &
+          # videos work on the big /mnt disk, so no slow clean-up of the system disk is needed
           sudo mkdir -p /mnt/flexi && sudo chown "$USER" /mnt/flexi
-          wait
       - name: Install FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          # fast path: skip the slow man-page rebuild and optional extras (was the 15-minute part)
+          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
+          sudo rm -f /var/lib/man-db/auto-update
+          inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
+          inst || { sudo apt-get update -qq && inst; }
+          ffmpeg -hide_banner -version | head -n 1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
