@@ -1679,6 +1679,20 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .cele.show .cele-burst i{animation:celeBurst .9s .75s cubic-bezier(.1,.8,.3,1) forwards}
 @keyframes celeBurst{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.cele-card,.dv-card.in,.dv-skel,.cmp-settings,.cmp-lockcard{animation:none!important;transition:opacity .2s!important}.cele-ring circle,.cele-ring path{stroke-dashoffset:0;animation:none!important}.cele-burst{display:none}}
+
+/* Script Studio formats */
+.sfmt .ch{white-space:nowrap}
+.sfmt-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5;min-height:1.5em}
+#sNames[hidden]{display:none}
+.sd-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.sd-fmt{font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--neon) 18%,transparent);color:var(--neon)}
+.sd-angle{font-size:12px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--fill)}
+.sd-title{flex-basis:100%;font-size:18px;font-weight:700;line-height:1.3;margin-top:4px}
+.sd-title small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+.sd-dir{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.sd-dir span{display:inline-block;min-width:68px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);opacity:.75;margin-right:6px}
+.sd-alts .sd-alt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;border-radius:12px;background:var(--fill);margin-top:6px;font-size:13.5px;line-height:1.45;transition:background .2s}
+.sd-alts .sd-alt:hover{background:var(--fill-2)}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -1953,7 +1967,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Script Studio">Script <em>Studio</em></div>
-          <div class="sub">Instagram Reel scripts in SB's voice — 30, 45, 60 or 90 seconds.</div>
+          <div class="sub">Reel scripts in the team’s proven formats only — “X is cooked”, problem → sales system, numbered list and money opportunity.</div>
         </div>
       </div>
       <div class="split">
@@ -1964,7 +1978,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
           <div class="form-sep"></div>
           <div class="field">
             <label>Topic / idea</label>
-            <textarea id="sTopic" placeholder="e.g. 3 funnels every beginner coach should build before running ads"></textarea>
+            <textarea id="sTopic" placeholder="e.g. Meta Pixel — ads without tracking burn money · or · Claude replaced ClickFunnels · or · earn ₹50k per funnel with AI"></textarea>
           </div>
           <div class="row2">
             <div class="field">
@@ -1973,21 +1987,33 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
             </div>
             <div class="field">
               <label>Language</label>
-              <select id="sLang"><option>Hinglish</option><option>English</option><option>Hindi</option></select>
+              <select id="sLang"><option value="">Auto (by style)</option><option>Hinglish</option><option>English</option><option>Hindi</option></select>
             </div>
           </div>
           <div class="field">
-            <label>Tone</label>
-            <div class="chips" data-chips="sTone">
-              <button class="ch on" data-v="SB teaching">SB teaching</button>
-              <button class="ch" data-v="high energy">High energy</button>
-              <button class="ch" data-v="storytelling">Storytelling</button>
-              <button class="ch" data-v="case study">Case study</button>
+            <label>Format</label>
+            <div class="chips sfmt" data-chips="sStyle">
+              <button class="ch on" data-v="auto">Auto</button>
+              <button class="ch" data-v="cooked">“X is cooked”</button>
+              <button class="ch" data-v="system">Problem → system</button>
+              <button class="ch" data-v="list">Numbered list</button>
+              <button class="ch" data-v="money">Money opportunity</button>
+            </div>
+            <div class="sfmt-note" id="sStyleNote"></div>
+          </div>
+          <div class="row2" id="sNames">
+            <div class="field">
+              <label>AI name to drop</label>
+              <select id="sAi"><option value="">Auto</option><option>Claude</option><option>ChatGPT</option><option>OpenAI</option><option>Claude Opus</option><option>Fable 5</option><option>GPT</option></select>
+            </div>
+            <div class="field">
+              <label>Rival platform</label>
+              <select id="sRival"><option value="">Auto</option><option>ClickFunnels</option><option>GoHighLevel</option></select>
             </div>
           </div>
           <div class="field">
-            <label>Call to action</label>
-            <input class="input" id="sCta" placeholder="e.g. Comment 'FUNNEL' and I'll DM you the free webinar link">
+            <label>Comment keyword <em>for the CTA</em></label>
+            <input class="input" id="sCta" maxlength="20" placeholder="FUNNEL" style="text-transform:uppercase">
           </div>
           <button class="btn m full" id="sGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Write script</span></button>
         </div>
@@ -2000,7 +2026,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
             </div>
           </div>
           <div class="pipeline" style="--n:4" id="sPipe"></div>
-          <div class="script-out" id="sOut"><span style="color:var(--dim)">Your reel script shows here — hook, value, recap and CTA, ready to copy.</span></div>
+          <div class="script-out" id="sOut"><span style="color:var(--dim)">Your reel script shows here — every beat with the spoken lines, on-screen text and visuals, ready to copy.</span></div>
           <div class="script-meta">
             <div class="stat"><b id="sWords">0</b><small>Words</small></div>
             <div class="stat"><b id="sTime">0:00</b><small>Runtime</small></div>
@@ -3853,7 +3879,7 @@ function clearOut(tool){
   if (tool === 'compress'){ cmpJobs = cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)); cmpSave(); renderCmpOut(); return; }
   if (tool === 'thumb'){ if (isActive()) { toast('A cover run is still going — cancel it first.', 'err'); return; } dropThumbLive(); syncAll(); return; }
   if (tool === 'broll'){ store.set('fsa_out_broll', null); lastShots = []; $('#bOut').innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE'; }
-  if (tool === 'script'){ store.set('fsa_out_script', null); lastScript = ''; const o = $('#sOut'); o.classList.remove('script-doc'); o.innerHTML = OUT_EMPTY.script; ['#sWords', '#sSecs'].forEach(k => { if ($(k)) $(k).textContent = '0'; }); if ($('#sTime')) $('#sTime').textContent = '0:00'; }
+  if (tool === 'script'){ store.set('fsa_out_script', null); lastScript = ''; lastSpoken = ''; const o = $('#sOut'); o.classList.remove('script-doc'); o.innerHTML = OUT_EMPTY.script; ['#sWords', '#sSecs'].forEach(k => { if ($(k)) $(k).textContent = '0'; }); if ($('#sTime')) $('#sTime').textContent = '0:00'; }
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-clear-out]'); if (!c) return;
@@ -4087,70 +4113,83 @@ function copyText(t){
    04 SCRIPT STUDIO
    ========================================================= */
 buildPipe($('#sPipe'), ['Angle & hook','Outline','Write draft','Tone pass']);
-function draftScript(topic, format, len, lang, tone, cta){
-  const hin = lang === 'Hinglish';
-  const T = topic.replace(/\.$/,'');
-  const hook = format === 'shorts'
-    ? (hin ? `Agar aap "${T}" ko ignore kar rahe ho, toh aap paisa table pe chhod rahe ho.` : `If you're ignoring "${T}", you're leaving money on the table.`)
-    : (hin ? `Main aapko ek simple sawaal poochta hoon — "${T}" ke bina aap kitne leads kho rahe ho? Aaj iska exact system dikhata hoon.` : `Quick question — how many leads are you losing without "${T}"? Today I'll show you the exact system.`);
-  const body = format === 'shorts' ? [
-      hin ? 'Step 1: Ek clear offer banao — ek problem, ek solution.' : 'Step 1: Build one clear offer — one problem, one solution.',
-      hin ? 'Step 2: Usko ek simple funnel mein daalo — landing page, thank-you page, follow-up.' : 'Step 2: Put it in a simple funnel — landing page, thank-you page, follow-up.',
-      hin ? 'Step 3: Har roz ek piece of content jo seedha funnel pe bheje.' : 'Step 3: One piece of content every day that points straight to the funnel.'
-    ] : [
-      hin ? `Point 1 — Problem samjho. Zyaadatar log ${T} ko complicated bana dete hain. Asal mein yeh teen cheezon pe chalta hai: offer, traffic aur follow-up.` : `Point 1 — Understand the problem. Most people overcomplicate ${T}. It really runs on three things: offer, traffic and follow-up.`,
-      hin ? 'Point 2 — Framework. Main screen pe dikhata hoon ki FlexiFunnels mein yeh poora setup kaise 30 minute mein ban jaata hai.' : "Point 2 — The framework. I'll show you on screen how this whole setup comes together in FlexiFunnels in about 30 minutes.",
-      hin ? 'Point 3 — Real example. Ek student ne yahi system use karke pehli sale 15 din mein li — bina ads ke.' : 'Point 3 — A real example. One of our students used this exact system to land a first sale in 15 days — without ads.',
-      hin ? 'Point 4 — Galtiyaan jo avoid karni hain: bahut saare offers, koi follow-up nahi, aur launch se pehle perfection ka wait.' : 'Point 4 — Mistakes to avoid: too many offers, no follow-up, and waiting for perfection before launching.'
-    ];
-  const close = cta || (hin ? 'Comment mein "FUNNEL" likho — main free webinar ka link DM karta hoon.' : 'Comment "FUNNEL" and I\'ll DM you the free webinar link.');
-  return [
-    ['Hook · 0–3s', hook],
-    ['Value', body.join('\n\n')],
-    ['Recap', hin ? `Toh yaad rakho — ${T} teen cheezon pe chalta hai: offer, funnel aur follow-up.` : `So remember — ${T} runs on three things: offer, funnel and follow-up.`],
-    ['CTA', close]
-  ];
+let lastScript = '', lastSpoken = '';
+const S_NOTES = {
+  auto: 'Picks the best of the team’s formats for your topic.',
+  cooked: 'News-jack: “Oh my god, ClickFunnels is so cooked… Claude replaced it.” Hook → Demo → Insight → CTA, with on-screen titles and visuals.',
+  system: 'Education in Hinglish: a costly mistake → the missing piece (Pixel, CAPI, CRM, tracking…) → FlexiFunnels → 14-day trial CTA.',
+  list: '“Bhai… reel end tak dekhna.” Sabse pehla / Doosra / Teesra → Aur best part? → Comment keyword.',
+  money: 'Income angle: “Ek funnel banane ke ₹50,000–80,000…” / “Stop selling your time.” Before vs now with AI → CTA.'};
+function renderStyleNote(){ const v = chipVal('sStyle') || 'auto'; $('#sStyleNote').textContent = S_NOTES[v]; $('#sNames').hidden = !(v === 'cooked' || v === 'auto'); }
+document.addEventListener('click', e => { if (e.target.closest('[data-chips="sStyle"] .ch')) setTimeout(renderStyleNote, 0); });
+renderStyleNote();
+/* a script = {sections:[{title, body, on_screen, visual}], style_name, angle, title_text, alt_hooks, keyword} */
+function scriptFromStore(v){ if (!v) return null; if (Array.isArray(v)) return {sections: v.map(([title, body]) => ({title, body}))}; return v; }
+function scriptText(sc){
+  const head = [sc.style_name && `FORMAT: ${sc.style_name}${sc.angle ? ' · ' + sc.angle : ''}`, sc.title_text && `TITLE: ${sc.title_text}`].filter(Boolean).join('\n');
+  const body = sc.sections.map(x => [x.title.toUpperCase(), x.body, x.on_screen && `On screen: ${x.on_screen}`, x.visual && `Visual: ${x.visual}`].filter(Boolean).join('\n')).join('\n\n');
+  const alts = sc.alt_hooks && sc.alt_hooks.length ? '\n\nALTERNATIVE HOOKS\n' + sc.alt_hooks.map((h, i) => `${i + 1}. ${h}`).join('\n') : '';
+  return (head ? head + '\n\n' : '') + body + alts;
 }
-let lastScript = '';
-function renderScript(secs){
+function showScript(sc){
+  lastScript = scriptText(sc); lastSpoken = sc.sections.map(x => x.body).join('\n');
+  renderScript(sc);
+  const words = lastSpoken.split(/\s+/).filter(Boolean).length;
+  countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.7); countUp($('#sSecs'), sc.sections.length);
+}
+function renderScript(sc){
+  sc = scriptFromStore(sc);
   const out = $('#sOut');
   out.classList.add('script-doc');
-  out.innerHTML = secs.map(([h, b], i) => `<div class="sd-sec" style="animation:rise .5s ${i * .06}s var(--ease) both"><div class="sd-h"><b>${esc(h)}</b><button class="icon-btn" type="button" title="Copy this part" aria-label="Copy ${esc(h)}" data-copy="${esc(b)}">${ICON_COPY}</button></div>${esc(b).split(/\n{2,}/).map(p => `<p>${p}</p>`).join('')}</div>`).join('');
+  const head = sc.style_name ? `<div class="sd-top"><span class="sd-fmt">${esc(sc.style_name)}</span>${sc.angle ? `<span class="sd-angle">${esc(sc.angle)}</span>` : ''}${sc.title_text ? `<div class="sd-title">“${esc(sc.title_text)}”<small>on-screen title</small></div>` : ''}</div>` : '';
+  out.innerHTML = head + sc.sections.map((x, i) => `<div class="sd-sec" style="animation:rise .5s ${i * .06}s var(--ease) both"><div class="sd-h"><b>${esc(x.title)}</b><button class="icon-btn" type="button" title="Copy this part" aria-label="Copy ${esc(x.title)}" data-copy="${esc(x.body)}">${ICON_COPY}</button></div>${esc(x.body).split(/\n{2,}|\n/).map(p => `<p>${p}</p>`).join('')}${x.on_screen || x.visual ? `<div class="sd-dir">${x.on_screen ? `<div><span>On screen</span>${esc(x.on_screen)}</div>` : ''}${x.visual ? `<div><span>Visual</span>${esc(x.visual)}</div>` : ''}</div>` : ''}</div>`).join('')
+    + (sc.alt_hooks && sc.alt_hooks.length ? `<div class="sd-sec sd-alts" style="animation:rise .5s ${sc.sections.length * .06}s var(--ease) both"><div class="sd-h"><b>Alternative hooks to test</b></div>${sc.alt_hooks.map(h => `<button type="button" class="sd-alt" data-copy="${esc(h)}" title="Copy">${esc(h)}</button>`).join('')}</div>` : '');
+}
+/* Cloud: GitHub runs Groq with the same playbook and sends the script back on a private channel */
+async function cloudScript(inputs, jr){
+  const ch = 'ffs' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  let es, got, fail;
+  const result = new Promise((res, rej) => { got = res; fail = rej; });
+  es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+  es.onmessage = async e => { try{
+    const m = JSON.parse(e.data); if (m.event !== 'message') return;
+    let ev = JSON.parse(m.message || '{}');
+    if (ev.t === 'big' && m.attachment && m.attachment.url) ev = await (await fetch(m.attachment.url)).json();
+    if (ev.t === 'script') got(ev);
+    else if (ev.t === 'error') fail(new Error(ev.msg || 'The cloud couldn’t write the script.'));
+    else if (ev.t === 'log' && ev.lines) ev.lines.forEach(l => jEvent(jr, esc(String(l))));
+  }catch(_){} };
+  try{
+    const run = dispatchAndWatch('script.yml', {...inputs, progress_channel: ch}, html => jEvent(jr, html), {set textContent(v){}})
+      .then(r => { if (!r || r.conclusion !== 'success') fail(new Error('Cloud run ' + (r ? r.conclusion : 'did not start'))); else setTimeout(() => fail(new Error('The cloud finished but the script didn’t arrive — try again.')), 20000); });
+    run.catch(fail);
+    return await result;
+  } finally { es.close(); }
 }
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
   if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
-  const format = 'instagram', len = segVal('sLen'), lang = $('#sLang').value, tone = chipVal('sTone'), cta = $('#sCta').value.trim();
+  const length = segVal('sLen'), style = chipVal('sStyle') || 'auto', language = $('#sLang').value;
+  const cta = ($('#sCta').value.trim() || 'FUNNEL').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 20);
+  const inputs = {topic, length, language, style, ai_name: $('#sAi').value, rival: $('#sRival').value, cta};
   const btn = $('#sGo'); busy(btn, true);
   const out = $('#sOut'); out.classList.remove('script-doc');
   const jr = jStart('script', 'Script · ' + topic);
-  out.innerHTML = working('Writing your script…', `Instagram Reel · ${len.replace('s', ' seconds')}.`);
+  out.innerHTML = working('Writing your script…', `Reel · ${length.replace('s', ' seconds')} · ${style === 'auto' ? 'best format for the topic' : S_NOTES[style].split(':')[0].split('.')[0]}.`);
   try{
+    let sc;
     if (cfg.mode === 'cloud'){
-      jEvent(jr, 'Sent to the cloud agent');
-      const run = await dispatchAndWatch('script.yml', {topic, format, length: len, language: lang, tone, cta}, html => jEvent(jr, html), {set textContent(v){}});
-      const ok = run && run.conclusion === 'success';
-      jEnd(jr, ok ? 'done' : 'error', [], ok ? '' : 'Cloud run ' + (run ? run.conclusion : 'did not start'));
-      out.innerHTML = ok ? '<div class="empty"><h4>Done in the cloud</h4>The script is in Drive → Output.</div>' : failed('The cloud run stopped.');
-      record('script', topic, run ? run.conclusion : 'unknown', 1);
+      jEvent(jr, 'Sent to the cloud agent (Groq)');
+      sc = await cloudScript(inputs, jr);
     } else {
-      let secs;
-      if (cfg.mode === 'local'){
-        const res = await runLocalJob('script', {topic, format, length: len, language: lang, tone, cta}, $('#sPipe'), () => {}, null, jr);
-        secs = res.result.sections.map(x => [x.title, x.body]);
-      } else {
-        jEvent(jr, 'Demo run — no AI, sample script');
-        await demoSteps(jr, ['Hook', 'Outline', 'Write script', 'Polish'], [['Picked a 3-second hook'], ['Outlined the value points'], ['Wrote every spoken line'], ['Polished for SB\'s voice']]);
-        secs = draftScript(topic, format, len, lang, tone, cta);
-      }
-      lastScript = secs.map(([h, b]) => `${h.toUpperCase()}\n${b}`).join('\n\n');
-      renderScript(secs); store.set('fsa_out_script', secs);
-      const words = secs.map(x => x[1]).join(' ').split(/\s+/).length;
-      countUp($('#sWords'), words); $('#sTime').textContent = fmt(words / 2.4); countUp($('#sSecs'), secs.length);
-      jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: lastScript.slice(0, 300)}]);
-      toast(cfg.mode === 'local' ? 'Script ready.' : 'Demo draft ready. Switch to Local run to write it with AI.', 'ok');
-      record('script', topic, 'success', 1);
+      const res = await runLocalJob('script', inputs, $('#sPipe'), () => {}, null, jr);
+      sc = res.result;
     }
+    if (!sc || !sc.sections || !sc.sections.length) throw new Error('The AI reply had no script.');
+    showScript(sc); store.set('fsa_out_script', sc);
+    jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: lastSpoken.slice(0, 300)}]);
+    toast('Script ready.', 'ok');
+    record('script', topic, 'success', 1);
   }catch(err){ out.innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
   busy(btn, false);
 });
@@ -4158,7 +4197,7 @@ OUT_EMPTY.broll = $('#bOut').innerHTML; OUT_EMPTY.script = $('#sOut').innerHTML;
 (() => {
   const b = store.get('fsa_out_broll', null), sc = store.get('fsa_out_script', null);
   if (b && b.length){ lastShots = b; try{ renderBrollOut(b); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} }
-  if (sc && sc.length){ lastScript = sc.map(([h, x]) => `${h.toUpperCase()}\n${x}`).join('\n\n'); try{ renderScript(sc); const w = sc.map(x => x[1]).join(' ').split(/\s+/).length; $('#sWords').textContent = w; $('#sTime').textContent = fmt(w / 2.4); $('#sSecs').textContent = sc.length; }catch(_){} }
+  const scs = scriptFromStore(sc); if (scs && scs.sections && scs.sections.length){ try{ showScript(scs); }catch(_){} }
 })();
 /* =========================================================
    VIDEO COMPRESSOR — encoding happens only on cloud machines (GitHub Actions + FFmpeg).
@@ -5137,7 +5176,7 @@ window.__studioReady = true;
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
   if (!lastScript) { toast('Generate a script first.', 'err'); return; }
-  $('#bScript').value = lastScript.split('\n').filter(l => l && l !== l.toUpperCase()).join(' ');
+  $('#bScript').value = lastSpoken.split('\n').filter(Boolean).join(' ');
   $('#bScript').dispatchEvent(new Event('input')); go('broll'); toast('Script sent to the B-roll Lab.', 'ok');
 };
 

@@ -408,41 +408,19 @@ def thumb_fn(body):
     return fn
 
 
-# ---- scripts
+# ---- scripts (the team's reel playbook: agent/script_style.py)
 def script_fn(body):
     def fn(job):
+        from agent import script_style
         log = logger(job)
         set_step(job, 0)
-        topic = body.get("topic", "").strip()
-        if len(topic) < 4:
+        if len(str(body.get("topic", "")).strip()) < 4:
             raise ValueError("Add a topic first.")
-        secs = {"30s": 30, "45s": 45, "60s": 60, "90s": 90}.get(body.get("length", "60s"), 60)
-        lang = body.get("language", "Hinglish")
-        tone, cta = body.get("tone", "SB teaching"), body.get("cta", "")
-        words = int(secs * 2.4)
-        log(f"Settings: Instagram Reel · {secs}s (~{words} words) · {lang} · {tone} · AI {groq_ai.describe()}")
         set_step(job, 1)
-        prompt = (
-            "You write Instagram Reel scripts for SB (Saurabh Bhatnagar), co-founder and face of FlexiFunnels, an Indian "
-            "all-in-one funnel and website builder. Audience: Indian coaches, creators and small-business owners who "
-            "want to sell online. Voice: warm, confident teacher; simple words; concrete examples with ₹ figures; "
-            "no hype or false promises.\n"
-            f"Topic: {topic}\nFormat: Instagram Reel, vertical, spoken to camera\n"
-            f"Length: {secs} seconds when spoken — about {words} words in total (stay within 10% of that; never go over {int(secs * 1.1)} seconds)\n"
-            f"Language: {lang} (Hinglish = natural Hindi-English mix written in Roman script)\n"
-            f"Tone: {tone}\nCall to action: {cta or 'comment a keyword or tap the link in bio for the free FlexiFunnels webinar'}\n"
-            f"Structure: a scroll-stopping hook in the first 3 seconds, then the value as {'one or two' if secs <= 30 else 'two or three' if secs <= 60 else 'three or four'} short numbered points"
-            f"{'' if secs <= 45 else ' with one real example'}, a {'one-line' if secs <= 45 else 'quick'} recap, and the CTA. Short sentences that are easy to say on camera. Write every spoken word.\n"
-            'Return JSON: {"sections":[{"title":"Hook · 0–3s","body":"..."},{"title":"Value","body":"..."},'
-            '{"title":"Recap","body":"..."},{"title":"CTA","body":"..."}]}'
-        )
-        res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
+        log(f"AI {groq_ai.describe()}")
+        out = script_style.write(body, lambda p: cli_ai.chat_json(p, provider=os.environ["AI_PROVIDER"]), log=log)
         set_step(job, 3)
-        secs = [{"title": str(s.get("title", ""))[:60], "body": str(s.get("body", ""))} for s in res.get("sections", []) if s.get("body")]
-        if not secs:
-            raise ValueError("The AI reply had no script sections.")
-        log(f"✓ {len(secs)} sections, {sum(len(s['body'].split()) for s in secs)} words")
-        return {"sections": secs}
+        return out
     return fn
 
 

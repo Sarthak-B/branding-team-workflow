@@ -1,7 +1,8 @@
 name: Script Generator
 
-# Triggered from the dashboard (index.html) in Live mode.
-# Scaffold: accepts the dashboard inputs. Next step: Groq writes the script and saves it to Drive.
+# Started from the dashboard's Script Studio (Cloud run). Groq writes the reel in one of the team's
+# proven formats (agent/script_style.py) and the script goes straight back to the dashboard over the
+# run's private progress channel.
 
 on:
   workflow_dispatch:
@@ -10,11 +11,6 @@ on:
         description: "Topic / idea"
         required: true
         type: string
-      format:
-        description: "instagram (Reels only)"
-        required: false
-        type: string
-        default: "instagram"
       length:
         description: "30s, 45s, 60s or 90s"
         required: false
@@ -25,13 +21,28 @@ on:
         required: false
         type: string
         default: "Hinglish"
-      tone:
-        description: "Tone"
+      style:
+        description: "auto, cooked, system, list or money"
         required: false
         type: string
-        default: "SB teaching"
+        default: "auto"
+      ai_name:
+        description: "AI name to drop (optional)"
+        required: false
+        type: string
+        default: ""
+      rival:
+        description: "Rival platform to name (optional)"
+        required: false
+        type: string
+        default: ""
       cta:
-        description: "Call to action"
+        description: "Comment keyword"
+        required: false
+        type: string
+        default: "FUNNEL"
+      progress_channel:
+        description: "Dashboard's private live channel"
         required: false
         type: string
         default: ""
@@ -39,26 +50,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: script-${{ inputs.progress_channel || github.run_id }}
+
 jobs:
-  generate:
+  write:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-
-      - name: Run summary
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - name: Write the script
         env:
-          TOPIC: ${{ inputs.topic }}
-          FORMAT: ${{ inputs.format }}
-          LENGTH: ${{ inputs.length }}
-          LANGUAGE: ${{ inputs.language }}
-          TONE: ${{ inputs.tone }}
-        run: |
-          {
-            echo "### Script run"
-            echo "- Format: $FORMAT · Length: $LENGTH · Language: $LANGUAGE"
-            echo "- Tone: $TONE"
-            echo "- Topic length: ${#TOPIC} chars"
-            echo ""
-            echo "_Groq writing step is not wired yet — this run only confirms the dashboard → Actions connection._"
-          } >> "$GITHUB_STEP_SUMMARY"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_VISION_MODEL: ${{ vars.GROQ_VISION_MODEL }}
+          GROQ_TEXT_MODEL: ${{ vars.GROQ_TEXT_MODEL }}
+        run: python -m agent.script_style --from-event
