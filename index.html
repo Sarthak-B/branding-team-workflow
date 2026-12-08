@@ -1693,6 +1693,51 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .sd-dir span{display:inline-block;min-width:68px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);opacity:.75;margin-right:6px}
 .sd-alts .sd-alt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;border-radius:12px;background:var(--fill);margin-top:6px;font-size:13.5px;line-height:1.45;transition:background .2s}
 .sd-alts .sd-alt:hover{background:var(--fill-2)}
+
+/* first-visit tour */
+.tour-replay{display:block;margin:8px auto 4px;font-size:12.5px}
+.tour{position:fixed;inset:0;z-index:9000;pointer-events:none}
+.tour-block{position:fixed;pointer-events:auto;background:transparent}
+.tour-hole{position:fixed;border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(4,3,12,.74);opacity:0;
+  transition:left .55s cubic-bezier(.2,.9,.2,1),top .55s cubic-bezier(.2,.9,.2,1),width .55s cubic-bezier(.2,.9,.2,1),height .55s cubic-bezier(.2,.9,.2,1),opacity .4s,border-radius .4s}
+.tour.show .tour-hole{opacity:1}
+.tour.hide .tour-hole{opacity:0}
+.tour-hole i{position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--neon);box-shadow:0 0 24px color-mix(in srgb,var(--neon) 60%,transparent),inset 0 0 18px color-mix(in srgb,var(--neon) 25%,transparent);animation:tourPulse 1.6s ease-in-out infinite}
+.tour.centered .tour-hole i{display:none}
+@keyframes tourPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.035);opacity:.55}}
+.tour[data-wait]:not([data-wait=""]) .tour-hole i{animation:tourPulse 1.1s ease-in-out infinite}
+.tour-card{position:fixed;pointer-events:auto;padding:20px 20px 14px;border-radius:22px;background:var(--ag,rgba(26,24,38,.86));backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7);
+  border:.5px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.5);color:var(--text);opacity:0;transform:translateY(10px) scale(.97);
+  transition:left .5s cubic-bezier(.2,.9,.2,1),top .5s cubic-bezier(.2,.9,.2,1),opacity .3s}
+.tour.show .tour-card.in{animation:tourIn .5s cubic-bezier(.2,1.3,.35,1) forwards}
+.tour.hide .tour-card{opacity:0!important;transform:scale(.95)!important;transition:opacity .3s,transform .3s}
+@keyframes tourIn{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+.tour.centered .tour-card{text-align:center}
+.tour-ic{font-size:40px;line-height:1;margin-bottom:8px;animation:tourWave 1.6s ease-in-out .3s 2}
+.tour-ic[hidden]{display:none}
+@keyframes tourWave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(12deg)}}
+.tour-n{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--neon);margin-bottom:4px}
+.tour-n:empty{display:none}
+.tour-card h3{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.tour-card p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.tour-card p b{color:var(--text)}
+.tour-card kbd{display:inline-block;padding:1px 6px;border-radius:6px;border:.5px solid var(--line-2);background:var(--fill-2);font:600 11.5px/1.5 inherit;color:var(--text)}
+.tour-acts{display:flex;align-items:center;gap:8px;margin-top:16px}
+.tour-acts span{flex:1}
+.tour-acts button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:9px 14px;border-radius:12px;transition:background .2s,transform .2s}
+.tour-acts button:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.tour-acts .tour-skip{color:var(--muted);padding-left:2px}
+.tour-acts .tour-back{background:var(--fill)}
+.tour-back[hidden]{display:none}
+.tour-acts .tour-next{background:var(--neon);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--neon) 40%,transparent)}
+.tour-acts .tour-next:hover{transform:translateY(-1px)}
+.tour-dots{display:flex;justify-content:center;gap:5px;margin-top:12px}
+.tour-dots i{width:6px;height:6px;border-radius:99px;background:var(--fill-2);transition:width .3s,background .3s}
+.tour-dots i.done{background:color-mix(in srgb,var(--neon) 50%,var(--fill-2))}
+.tour-dots i.on{width:18px;background:var(--neon)}
+.tour.centered .tour-acts{justify-content:center}
+@media (max-width:560px){.tour-card{padding:18px 16px 12px}.tour-card h3{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:opacity .2s!important}.tour-hole i,.tour-ic{animation:none!important}.tour.show .tour-card.in{animation:none;opacity:1;transform:none}}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -2261,6 +2306,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
       <div class="field"><label>Flow credits per month <em>for the credit meter · Pro plan is usually 1,000</em></label><input class="input" id="cFlowAllow" type="number" min="0" step="50" placeholder="1000"></div>
     </div>
   </div>
+  <button type="button" class="linkish tour-replay" data-tour>▶ Replay the setup tour</button>
  </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -5180,6 +5226,133 @@ document.addEventListener('change', async e => {
 document.addEventListener('change', e => { if (e.target.closest('#shareName') && $('#shareOn').checked) $('#shareOn').dispatchEvent(new Event('change', {bubbles: true})); });
 setInterval(() => { if ($('#drawer').classList.contains('open')){ renderStudioBlock(); renderShareCard(); } }, 8000);
 window.__studioReady = true;
+
+/* =========================================================
+   FIRST-VISIT TOUR — dims the page and lights up each setup step in turn:
+   Settings → This computer → Mac / Windows → Start setup → Copy → Paste. Phones get the Cloud / Studio tour.
+   Shown once (fsa_tour_done); replay from Settings.
+   ========================================================= */
+const TOUR = {i: 0, steps: [], el: null, waitOff: null};
+const tourVisible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+const firstVisible = sel => [...document.querySelectorAll(sel)].find(tourVisible) || null;
+const tourPhone = () => matchMedia('(max-width: 760px)').matches || (matchMedia('(pointer: coarse)').matches && innerWidth < 1024);
+function tourSteps(){
+  const win = setupOs() === 'win', term = win ? 'Command Prompt' : 'Terminal';
+  const keys = win ? '<kbd>⊞ Win</kbd> → type <i>cmd</i> → <kbd>Enter</kbd>' : '<kbd>⌘</kbd> + <kbd>Space</kbd> → type <i>Terminal</i> → <kbd>Return</kbd>';
+  if (tourPhone()) return [
+    {center: true, icon: '👋', title: 'Welcome to FlexiFunnels Studio', text: 'Covers, B-roll, scripts and video compression — all from this screen. Quick 20-second tour?'},
+    {sel: 'nav', title: 'Your tools', text: 'Home, Thumbnails, B-roll Lab, Script Studio, Compressor and Runs. Every run shows up live on all your devices.', optional: true, pad: 4},
+    {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where runs happen. <b>Tap it</b> to continue.', wait: 'settings', pad: 6},
+    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>Cloud run</b> does everything with nothing installed — perfect on a phone. <b>Studio laptop</b> sends the job to a team laptop with Claude. Tap one, then <b>Save</b>.'},
+    {center: true, icon: '✨', title: 'You’re all set', text: 'Want to use your own laptop’s Claude too? Open this dashboard on the laptop — the setup tour runs there.', last: true}
+  ];
+  return [
+    {center: true, icon: '👋', title: 'Welcome to FlexiFunnels Studio', text: 'Let’s connect this computer in under a minute — one copy, one paste. Everything else installs by itself.'},
+    {sel: '#openSettings', title: 'Open Settings', text: 'Everything about where your runs happen lives here. <b>Click it</b> to continue.', wait: 'settings', pad: 6},
+    {sel: '[data-seg="setMode"]', title: 'Run on this computer', text: 'We’ll pick <b>Local run</b> — your covers, B-roll and scripts run on this computer with its own Claude Code.', before: () => { setSeg('setMode', 'local'); markBlocks('local'); }},
+    {sel: '[data-seg="setupOs"]', title: win ? 'This is a Windows PC' : 'This is a Mac', text: `We detected <b>${win ? 'Windows' : 'macOS'}</b>. If that’s wrong, tap the other one — the command changes to match.`},
+    {sel: '#setupGo', title: 'Start setup', text: 'This makes a one-time command just for this computer. <b>Click Start setup.</b>', wait: 'setup'},
+    {sel: '.setup-cmd', title: 'Copy the command', text: '<b>Click the copy button</b> on the right of the command.', wait: 'copy', pad: 8},
+    {sel: '#setupBox', title: `Paste it in ${term}`, text: `Open <b>${term}</b>: ${keys}. Paste with ${win ? 'right-click' : '<kbd>⌘</kbd> <kbd>V</kbd>'}, press <kbd>${win ? 'Enter' : 'Return'}</kbd>. It installs Python, Claude Code and everything else, and this card fills in live. When it says <b>Connected</b>, you’re done.`, last: true}
+  ];
+}
+function tourBuild(){
+  if (TOUR.el) return TOUR.el;
+  const el = document.createElement('div');
+  el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Setup tour');
+  el.innerHTML = `<div class="tour-block" data-b="t"></div><div class="tour-block" data-b="b"></div><div class="tour-block" data-b="l"></div><div class="tour-block" data-b="r"></div>
+    <div class="tour-hole"><i></i></div>
+    <div class="tour-card"><div class="tour-ic"></div><div class="tour-n"></div><h3></h3><p></p>
+      <div class="tour-acts"><button type="button" class="tour-skip">Skip tour</button><span></span><button type="button" class="tour-back">Back</button><button type="button" class="tour-next">Next</button></div>
+      <div class="tour-dots"></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('.tour-skip').onclick = () => tourEnd(true);
+  el.querySelector('.tour-back').onclick = () => tourGo(TOUR.i - 1);
+  el.querySelector('.tour-next').onclick = () => tourNext(true);
+  TOUR.el = el;
+  return el;
+}
+function tourPlace(){
+  const el = TOUR.el, s = TOUR.steps[TOUR.i]; if (!el || !s) return;
+  const hole = el.querySelector('.tour-hole'), card = el.querySelector('.tour-card');
+  const W = innerWidth, H = innerHeight;
+  let r = null;
+  if (!s.center && s.target && tourVisible(s.target)){ const b = s.target.getBoundingClientRect(), p = s.pad ?? 10; r = {x: b.left - p, y: b.top - p, w: b.width + p * 2, h: b.height + p * 2}; }
+  el.classList.toggle('centered', !r);
+  if (!r) r = {x: W / 2, y: H / 2, w: 0, h: 0};
+  Object.assign(hole.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+  const set = (k, x, y, w, h) => Object.assign(el.querySelector(`[data-b="${k}"]`).style, {left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px'});
+  set('t', 0, 0, W, r.y); set('b', 0, r.y + r.h, W, H - r.y - r.h); set('l', 0, r.y, r.x, r.h); set('r', r.x + r.w, r.y, W - r.x - r.w, r.h);
+  // card: below the target, else above, else beside; always on screen
+  const cw = Math.min(360, W - 24), ch = card.offsetHeight || 220;
+  let cx, cy;
+  if (el.classList.contains('centered')){ cx = (W - cw) / 2; cy = (H - ch) / 2; }
+  else {
+    cx = Math.min(Math.max(12, r.x + r.w / 2 - cw / 2), W - cw - 12);
+    if (r.y + r.h + 16 + ch < H) cy = r.y + r.h + 16;
+    else if (r.y - 16 - ch > 0) cy = r.y - 16 - ch;
+    else { cy = Math.min(Math.max(12, r.y), H - ch - 12); cx = r.x > W / 2 ? Math.max(12, r.x - cw - 16) : Math.min(W - cw - 12, r.x + r.w + 16); }
+  }
+  Object.assign(card.style, {width: cw + 'px', left: cx + 'px', top: cy + 'px'});
+}
+function tourGo(i){
+  if (TOUR.waitOff){ TOUR.waitOff(); TOUR.waitOff = null; }
+  TOUR.steps = tourSteps();
+  if (i < 0) i = 0;
+  while (i < TOUR.steps.length && TOUR.steps[i].optional && !firstVisible(TOUR.steps[i].sel)) i++;
+  if (i >= TOUR.steps.length) return tourEnd(false);
+  TOUR.i = i;
+  const s = TOUR.steps[i], el = tourBuild(), card = el.querySelector('.tour-card');
+  if (s.before) try{ s.before(); }catch(_){}
+  s.target = s.sel ? firstVisible(s.sel) : null;
+  if (s.target) s.target.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
+  card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+  card.querySelector('.tour-ic').textContent = s.icon || '';
+  card.querySelector('.tour-ic').hidden = !s.icon;
+  card.querySelector('.tour-n').textContent = s.center ? '' : `Step ${TOUR.steps.slice(0, i + 1).filter(x => !x.center).length} of ${TOUR.steps.filter(x => !x.center).length}`;
+  card.querySelector('h3').textContent = s.title;
+  card.querySelector('p').innerHTML = s.text;
+  card.querySelector('.tour-back').hidden = i === 0;
+  const next = card.querySelector('.tour-next');
+  next.textContent = s.last ? 'Got it' : i === 0 ? 'Show me' : s.wait ? 'Do it for me' : 'Next';
+  card.querySelector('.tour-dots').innerHTML = TOUR.steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('');
+  el.classList.add('show');
+  el.dataset.wait = s.wait || '';
+  tourPlace(); setTimeout(tourPlace, 380); setTimeout(tourPlace, 800);
+  // wait for the person to do the step themselves
+  if (s.wait === 'settings'){ const h = () => setTimeout(() => tourNext(), 420); $('#openSettings').addEventListener('click', h, {once: true}); TOUR.waitOff = () => $('#openSettings').removeEventListener('click', h); }
+  if (s.wait === 'setup'){ const h = () => setTimeout(() => tourNext(), 300); $('#setupGo').addEventListener('click', h, {once: true}); TOUR.waitOff = () => $('#setupGo').removeEventListener('click', h); }
+  if (s.wait === 'copy'){ const h = () => setTimeout(() => tourNext(), 500); $('#setupCopy').addEventListener('click', h, {once: true}); TOUR.waitOff = () => $('#setupCopy').removeEventListener('click', h); }
+  setTimeout(() => next.focus({preventScroll: true}), 50);
+}
+function tourNext(byButton){
+  const s = TOUR.steps[TOUR.i];
+  if (byButton && s && s.wait){   // "Do it for me"
+    if (s.wait === 'settings'){ if (TOUR.waitOff){ TOUR.waitOff(); TOUR.waitOff = null; } openDrawer(); setTimeout(() => tourGo(TOUR.i + 1), 420); return; }
+    if (s.wait === 'setup' || s.wait === 'copy'){ (s.wait === 'setup' ? $('#setupGo') : $('#setupCopy')).click(); return; }
+  }
+  if (s && s.last) return tourEnd(false);
+  tourGo(TOUR.i + 1);
+}
+function tourEnd(skipped){
+  if (TOUR.waitOff){ TOUR.waitOff(); TOUR.waitOff = null; }
+  try{ localStorage.setItem('fsa_tour_done', skipped ? 'skipped' : 'done'); }catch(_){}
+  const el = TOUR.el; if (!el) return;
+  el.classList.remove('show'); el.classList.add('hide');
+  setTimeout(() => { el.remove(); TOUR.el = null; }, 450);
+}
+function tourStart(){ if (TOUR.el) return; TOUR.i = 0; tourGo(0); }
+addEventListener('resize', () => TOUR.el && tourPlace());
+addEventListener('scroll', () => TOUR.el && tourPlace(), true);
+addEventListener('keydown', e => { if (!TOUR.el) return; if (e.key === 'Escape') tourEnd(true); else if (e.key === 'ArrowRight' && !TOUR.steps[TOUR.i].wait) tourNext(true); else if (e.key === 'ArrowLeft') tourGo(TOUR.i - 1); });
+document.addEventListener('click', e => { if (e.target.closest('[data-tour]')){ closeDrawer(); setTimeout(tourStart, 450); } });
+// first visit: after the intro animation, only on a computer/phone that hasn't been set up and hasn't seen it
+setTimeout(() => {
+  let seen = null; try{ seen = localStorage.getItem('fsa_tour_done'); }catch(_){}
+  if (seen || cfg.runnerToken || /[?&]notour\b/.test(location.search)) return;
+  if (document.querySelector('dialog[open], .adm:not([hidden])')) return;
+  tourStart();
+}, 2600);
 
 $('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
