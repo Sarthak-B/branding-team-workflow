@@ -1738,6 +1738,20 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .tour.centered .tour-acts{justify-content:center}
 @media (max-width:560px){.tour-card{padding:18px 16px 12px}.tour-card h3{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:opacity .2s!important}.tour-hole i,.tour-ic{animation:none!important}.tour.show .tour-card.in{animation:none;opacity:1;transform:none}}
+
+/* team-only tools */
+.page{position:relative}
+.team-lock{display:none}
+body.no-team .team-lock{display:grid;place-items:start center;position:absolute;inset:0;z-index:20;padding:min(14vh,120px) 16px 0;background:rgba(6,5,14,.58);backdrop-filter:blur(16px) saturate(.6);-webkit-backdrop-filter:blur(16px) saturate(.6);border-radius:24px;animation:tlIn .45s ease both}
+[data-theme=light] body.no-team .team-lock,body.no-team[data-theme=light] .team-lock{background:rgba(245,244,250,.62)}
+@keyframes tlIn{from{opacity:0}to{opacity:1}}
+.tl-card{max-width:420px;text-align:center;padding:26px 24px 22px;border-radius:24px;background:color-mix(in srgb,var(--panel,#15121f) 94%,transparent);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:.5px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.45);animation:tourIn .55s cubic-bezier(.2,1.3,.35,1) .1s both}
+.tl-ic{width:54px;height:54px;margin:0 auto 12px;border-radius:17px;display:grid;place-items:center;background:color-mix(in srgb,var(--neon) 18%,transparent);color:var(--neon)}
+.tl-ic svg{width:26px;height:26px}
+.tl-card b{display:block;font-size:18px;font-weight:700}
+.tl-card p{font-size:13.5px;line-height:1.55;color:var(--muted);margin:8px 0 16px}
+.tl-acts{display:flex;flex-direction:column;gap:10px;align-items:center}
+body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.team-lock), body.no-team #page-script > :not(.team-lock){pointer-events:none;user-select:none;filter:blur(6px) saturate(.6);opacity:.55}
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
@@ -1885,6 +1899,10 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 
     <!-- ========== 02 THUMBNAIL ========== -->
     <section class="page" id="page-thumb">
+      <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>Team members only</b><p>Thumbnails, B-roll Lab and Script Studio are for the FlexiFunnels team. Join with the team code from your admin to unlock them.</p>
+      <div class="tl-acts"><button class="btn" type="button" data-open-cloud><span class="lbl">Join with a team code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
@@ -1954,6 +1972,10 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 
     <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
+      <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>Team members only</b><p>Thumbnails, B-roll Lab and Script Studio are for the FlexiFunnels team. Join with the team code from your admin to unlock them.</p>
+      <div class="tl-acts"><button class="btn" type="button" data-open-cloud><span class="lbl">Join with a team code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
@@ -2008,6 +2030,10 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 
     <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
+      <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>Team members only</b><p>Thumbnails, B-roll Lab and Script Studio are for the FlexiFunnels team. Join with the team code from your admin to unlock them.</p>
+      <div class="tl-acts"><button class="btn" type="button" data-open-cloud><span class="lbl">Join with a team code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
@@ -2344,6 +2370,12 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
         <div class="adm-row"><button class="small-btn" id="admTest" type="button">Test key</button><button class="btn" id="admSaveCloud" type="button"><span class="lbl">Save connection</span></button></div>
         <div class="test-out" id="admCloudOut"></div>
       </div>
+      <div class="adm-card">
+        <h4>Public compressor</h4>
+        <p>Lets anyone use the Compressor without a team code. The access key goes to a small Google gateway that can <b>only</b> start, watch and stop compressor runs — it’s never shown in anyone’s browser. Thumbnails, B-roll and Script Studio stay team-only.</p>
+        <div class="adm-row"><button class="small-btn" id="admGwCheck" type="button">Check</button><button class="btn" id="admGwOn" type="button"><span class="lbl">Open the compressor to everyone</span></button></div>
+        <div class="test-out" id="admGwOut"></div>
+      </div>
     </section>
     <section class="adm-sec" data-adm="drive">
       <div class="adm-card">
@@ -2636,7 +2668,7 @@ let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null,
 const RUNNER_MIN = '1.7';
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
-function renderMode(){ if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
+function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo')); if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
@@ -2820,6 +2852,31 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
 const fileUrl = (job, id) => /^w[a-f0-9]{11}$/.test(String(job)) ? ((window.__studioReady && STUDIO.jobs[job] && STUDIO.jobs[job].files[id]) || '') : `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
 
 /* GitHub workflow_dispatch + polling */
+/* Public Compressor: people without a team code reach GitHub through a small Google Apps Script gateway that keeps
+   the token server-side and can only start, watch and stop compressor runs (compress-gateway/Code.gs). */
+const CMP_GATEWAY = window.FSA_CMP_GATEWAY || '';
+const teamOK = () => !!(cfg.token && cfg.mode !== 'demo');
+const cmpPublic = () => !teamOK() && !!CMP_GATEWAY;
+async function gw(action, data = {}){
+  const r = await fetch(CMP_GATEWAY, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action, ...data})});
+  const j = await r.json().catch(() => ({ok: false, error: 'The compressor service didn’t answer.'}));
+  if (!j.ok) throw new Error(j.error || 'The compressor service refused that.');
+  return j;
+}
+async function cmpDispatch(inputs){   // → 204 on success
+  if (teamOK()) return (await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs})})).status;
+  if (!CMP_GATEWAY) throw new Error('The compressor isn’t open to everyone yet — join with a team code, or ask the admin to turn on the public compressor.');
+  return (await gw('dispatch', {inputs})).status;
+}
+async function cmpFindRun(key, since){
+  if (teamOK()){ const j = await ghJson(`/actions/workflows/compress.yml/runs?event=workflow_dispatch&per_page=10&created=>=${new Date(since - 120000).toISOString()}`); return (j.workflow_runs || []).find(x => String(x.name || x.display_title || '').includes(key)) || null; }
+  return (await gw('findRun', {key, since})).run;
+}
+async function cmpRunInfo(id){ return teamOK() ? await ghJson(`/actions/runs/${id}`) : (await gw('run', {id: String(id)})).run; }
+async function cmpCancelRun(id){ if (teamOK()) return (await gh(`/actions/runs/${id}/cancel`, {method: 'POST'})).status; const j = await gw('cancel', {id: String(id)}).catch(() => ({status: 0})); return j.status; }
+document.addEventListener('click', e => {   // team-only tools: belt and braces behind the lock screen
+  if (!teamOK() && e.target.closest('#tGo, #bGo, #sGo')){ e.stopImmediatePropagation(); e.preventDefault(); toast('Thumbnails, B-roll and Script Studio are for the team — join with a team code.', 'err'); }
+}, true);
 const gh = (path, opts={}) => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
   ...opts, headers:{'Accept':'application/vnd.github+json','Authorization':`Bearer ${cfg.token}`,'X-GitHub-Api-Version':'2022-11-28', ...(opts.headers||{})}
 });
@@ -4337,6 +4394,7 @@ function renderCmpWhere(){
   }
   let h;
   if (cfg.mode === 'demo') h = `<b>Demo</b> — a simulated run so you can see how it works. <button class="linkish" type="button" data-open-settings>Set up Cloud run</button> to compress real videos.`;
+  else if (!cfg.token && CMP_GATEWAY) h = `Open to everyone — runs on <b>cloud machines</b>, nothing to install. Share your Drive videos as <b>“Anyone with the link”</b>; you get a link to each compressed video.`;
   else if (!cfg.token) h = `<span class="bad">Cloud isn’t connected on this browser.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-open-cloud>join with a team code from your admin</button>.`;
   else h = `Runs on <b>cloud machines</b> (FFmpeg · 4 CPU cores each, several videos at once). Your computer does no encoding.`;
   if (up && cfg.mode !== 'demo') h += localOnline && localDrive ? ` <span class="ok">Uploads go from this computer straight to your Drive.</span>`
@@ -4491,12 +4549,11 @@ function cmpWatch(job){
   const poll = async () => {
     try{
       if (!job.runId){
-        const j = await ghJson(`/actions/workflows/compress.yml/runs?event=workflow_dispatch&per_page=10&created=>=${new Date(job.started - 120000).toISOString()}`);
-        const run = (j.workflow_runs || []).find(x => String(x.name || x.display_title || '').includes(job.key));
+        const run = await cmpFindRun(job.key, job.started);
         if (run){ job.runId = run.id; job.runUrl = run.html_url; if (job.wantCancel) cmpCancel(job); }
       }
       if (job.runId){
-        const run = await ghJson(`/actions/runs/${job.runId}`);
+        const run = await cmpRunInfo(job.runId);
         if (run && run.status){
           if (run.status === 'queued' && job.status === 'starting') job.status = 'queued';
           if (run.status === 'in_progress' && ['starting', 'queued'].includes(job.status)) job.status = 'running';
@@ -4514,7 +4571,7 @@ async function cmpCancel(job){
   if (job.mode === 'laptop'){ if (job.rjob) await runner(`/jobs/${job.rjob}/cancel`, {method: 'POST'}, job.via).catch(() => {}); job.status = 'cancelled'; cmpLog(job, '■ Stopped by you'); cmpFinish(job, 'cancelled'); return; }
   job.wantCancel = true;
   if (job.runId){
-    const r = await gh(`/actions/runs/${job.runId}/cancel`, {method: 'POST'});
+    const r = {status: await cmpCancelRun(job.runId)};
     if (r.status !== 202 && r.status !== 409) { toast("Couldn't cancel the cloud run — try again.", 'err'); return; }
   }
   job.status = 'cancelled'; cmpLog(job, '■ Stopped by you'); cmpFinish(job, 'cancelled');
@@ -4592,7 +4649,7 @@ async function brOpen(link, force){
   brReset(); BR.link = link;
   const cached = !force && brCached(link);
   if (cached){ brSetFiles(cached); return; }
-  if (cfg.mode === 'demo' || !cfg.token){ BR.status = 'error'; BR.err = 'Join with a team code to browse Drive folders (Settings → Cloud run). You can still paste links and compress everything in them.'; renderBrowse(); return; }
+  if (!teamOK() && !CMP_GATEWAY){ BR.status = 'error'; BR.err = 'The compressor isn’t open to everyone yet — join with a team code (Settings → Cloud run).'; renderBrowse(); return; }
   BR.status = 'loading'; BR.t0 = Date.now(); BR.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); BR.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   renderBrowse();
   const me = BR.key;
@@ -4605,8 +4662,7 @@ async function brOpen(link, force){
       if (ev.k === 'browse'){ BR.es.close(); BR.es = null; clearTimeout(BR.timer); brCache(link, ev.files || []); brSetFiles(ev.files || []); }
       else if (ev.t === 'error'){ BR.es.close(); BR.es = null; BR.status = 'error'; BR.err = ev.msg || 'The cloud couldn’t open that link.'; renderBrowse(); }
     }catch(_){} };
-    const r = await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {
-      source: link, output: '', settings: JSON.stringify({browse: true}), progress_channel: BR.ch, job_key: BR.key}})});
+    const r = {status: await cmpDispatch({source: link, output: '', settings: JSON.stringify({browse: true}), progress_channel: BR.ch, job_key: BR.key})};
     if (r.status !== 204) throw new Error(`Couldn't ask the cloud to open the folder (${r.status}).`);
     BR.timer = setTimeout(() => { if (BR.key === me && BR.status === 'loading'){ BR.status = 'error'; BR.err = 'The cloud took too long to open the folder. Try again, or just press Compress to do every video in it.'; renderBrowse(); } }, 4 * 60 * 1000);
   }catch(err){ if (BR.key === me){ BR.status = 'error'; BR.err = err.message; renderBrowse(); } }
@@ -4693,7 +4749,7 @@ $('#cGo').addEventListener('click', async () => {
   if (st.mode === 'size' && st.unit === '%' && st.target >= 100) { toast('Pick a percentage under 100.', 'err'); return; }
   const eng = cmpEngine(), lap = eng === 'cloud' ? null : cmpLaptop();
   if (up && eng === 'studio') { toast('Files on this device can’t reach a Studio laptop — paste Google Drive links instead, or pick “This computer”.', 'err'); return; }
-  if (eng === 'cloud' && !cfg.token) { toast('Cloud machines need the team connection — join with a team code from your admin (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
+  if (eng === 'cloud' && !teamOK() && !CMP_GATEWAY) { toast('Cloud machines need the team connection — join with a team code from your admin (Settings → Cloud run).', 'err'); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
   if (lap && !lap.ok && !(lap.drive === false && lap.ffmpeg && up && eng === 'local')) { toast(esc(lap.why) + '.', 'err'); return; }
   if (lap && lap.apple && $('#cApple').checked && st.codec !== 'av1') st.hw = 'apple';
   if (!demo && !up && eng !== 'cloud' && lap && !lap.drive) { toast(`Drive links need Google Drive connected on ${esc(lap.name)} — or pick “Upload from this computer”.`, 'err'); return; }
@@ -4744,8 +4800,7 @@ $('#cGo').addEventListener('click', async () => {
       job.rjob = j.job; job.status = 'starting'; cmpLog(job, `Sent to ${lap.name}`); cmpSave(); cmpLaptopPoll(job);
       return;
     }
-    const res = await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {
-      source: source.slice(0, 60000), output: out, settings: JSON.stringify(st), progress_channel: job.ch, job_key: key}})});
+    const res = {status: await cmpDispatch({source: source.slice(0, 60000), output: out, settings: JSON.stringify(st), progress_channel: job.ch, job_key: key})};
     if (res.status !== 204) throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`);
     cmpLog(job, 'Sent to the cloud — waiting for a machine'); cmpSave(); cmpWatch(job);
   }catch(err){
@@ -4916,6 +4971,20 @@ $('#admMakeCode').onclick = async () => {
     <div class="adm-code pass"><span>Passcode</span><code>${pass}</code><button class="small-btn" type="button" data-copy="${pass}">Copy passcode</button></div>
     <p class="adm-hint">Anyone with both can start cloud runs until you change the access key. To cut everyone off, make a new key in GitHub, save it here and send new codes.</p>`;
 };
+async function admGwStatus(){
+  const out = $('#admGwOut'); if (!out) return;
+  if (!CMP_GATEWAY){ out.innerHTML = '<span class="bad">No gateway address in the dashboard yet.</span>'; return; }
+  try{ const j = await gw('ping'); out.innerHTML = j.ready ? '<span class="ok">● Open to everyone</span> — anyone can compress with Drive links.' : '<span class="bad">● Not connected yet</span> — press “Open the compressor to everyone”.'; }
+  catch(err){ out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
+}
+$('#admGwCheck').onclick = admGwStatus;
+$('#admGwOn').onclick = async () => {
+  const out = $('#admGwOut');
+  if (!cfg.token || cfg.managed) { out.innerHTML = '<span class="bad">Do this from the admin browser that holds the GitHub access key.</span>'; return; }
+  out.innerHTML = 'Connecting…';
+  try{ await gw('setToken', {token: cfg.token}); out.innerHTML = '<span class="ok">✓ The compressor is now open to everyone.</span>'; }
+  catch(err){ out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
+};
 $('#joinGo').onclick = async () => {
   const out = $('#joinOut'), code = $('#joinCode').value.trim().replace(/\s+/g, ''), pass = $('#joinPass').value.trim();
   if (!/^FFS1\.[\w-]{40,}$/.test(code)) { out.innerHTML = '<span class="bad">That isn’t a team code — it starts with FFS1.</span>'; return; }
@@ -4929,6 +4998,7 @@ $('#joinGo').onclick = async () => {
     $('#joinCode').value = ''; $('#joinPass').value = '';
     out.innerHTML = '<span class="ok">✓ Connected. You can use Cloud run now.</span>';
     fillDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); renderMode(); renderCloudState();
+    if (!cfg.runnerToken && !tourPhone()) setTimeout(() => { toast('Welcome to the team — let’s connect this computer.', 'ok'); closeDrawer(); setTimeout(() => tourStart(true), 500); }, 1200);
   }catch(_){ out.innerHTML = '<span class="bad">✗ The code or passcode is wrong.</span>'; }
 };
 function renderCloudState(){
@@ -5238,6 +5308,12 @@ const firstVisible = sel => [...document.querySelectorAll(sel)].find(tourVisible
 const tourPhone = () => matchMedia('(max-width: 760px)').matches || (matchMedia('(pointer: coarse)').matches && innerWidth < 1024);
 function tourSteps(){
   const win = setupOs() === 'win', term = win ? 'Command Prompt' : 'Terminal';
+  if (!teamOK() && !TOUR.setup) return [
+    {center: true, icon: '👋', title: 'Welcome to FlexiFunnels Studio', text: 'The <b>Compressor</b> is open to everyone. Thumbnails, B-roll and scripts are for the FlexiFunnels team.'},
+    {sel: '.nav-btn[data-page="compress"]', title: 'Compress any video', text: 'Paste Google Drive links, pick a size or <b>AiSensy</b> (under 15 MB), and cloud machines do the work — nothing to install.', pad: 4},
+    {sel: '#openSettings', title: 'Team member?', text: 'Open <b>Settings</b> and use <b>Join with a team code</b> from your admin to unlock every tool. We’ll then set up your computer in a minute.', pad: 6},
+    {center: true, icon: '✨', title: 'That’s it', text: 'Replay this tour any time from the bottom of Settings.', last: true}
+  ];
   const keys = win ? '<kbd>⊞ Win</kbd> → type <i>cmd</i> → <kbd>Enter</kbd>' : '<kbd>⌘</kbd> + <kbd>Space</kbd> → type <i>Terminal</i> → <kbd>Return</kbd>';
   if (tourPhone()) return [
     {center: true, icon: '👋', title: 'Welcome to FlexiFunnels Studio', text: 'Covers, B-roll, scripts and video compression — all from this screen. Quick 20-second tour?'},
@@ -5341,7 +5417,7 @@ function tourEnd(skipped){
   el.classList.remove('show'); el.classList.add('hide');
   setTimeout(() => { el.remove(); TOUR.el = null; }, 450);
 }
-function tourStart(){ if (TOUR.el) return; TOUR.i = 0; tourGo(0); }
+function tourStart(setup){ if (TOUR.el) return; TOUR.setup = !!setup; TOUR.i = 0; tourGo(0); }
 addEventListener('resize', () => TOUR.el && tourPlace());
 addEventListener('scroll', () => TOUR.el && tourPlace(), true);
 addEventListener('keydown', e => { if (!TOUR.el) return; if (e.key === 'Escape') tourEnd(true); else if (e.key === 'ArrowRight' && !TOUR.steps[TOUR.i].wait) tourNext(true); else if (e.key === 'ArrowLeft') tourGo(TOUR.i - 1); });

@@ -78,6 +78,7 @@ def norm_settings(raw) -> dict:
     s["fps"] = str(s["fps"])
     s["hw"] = "apple" if s.get("hw") == "apple" else "cpu"
     s["profile"] = "aisensy" if s.get("profile") == "aisensy" else ""
+    s["public"] = s.get("public") is True      # set only by the public compressor gateway
     if s["profile"]:      # AiSensy / WhatsApp: H.264 + AAC MP4, never over 15 MB, best picture that fits
         s.update(mode="size", target=AISENSY_MB, unit="MB", codec="h264", speed="slow", hw="cpu", resolution="auto", fps="original",
                  audio_kbps=min(s["audio_kbps"], 96))
@@ -450,6 +451,14 @@ def output_folder(drive, f: dict, out_link: str) -> str:
     return drive.ensure_folder("root", "FlexiFunnels Compressed")
 
 
+def share_link(drive, file_id: str):
+    """Public compressor: people without a team login can still open and download their result from the link."""
+    try:
+        drive.svc.permissions().create(fileId=file_id, body={"type": "anyone", "role": "reader"}, supportsAllDrives=True).execute()
+    except Exception:
+        pass
+
+
 def upload(drive, folder: str, path: Path, name: str, on_frac) -> dict:
     from googleapiclient.http import MediaFileUpload
     media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=CHUNK, resumable=True)
@@ -547,6 +556,8 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
             res = upload(drive, folder, dst, out_name, lambda fr: prog("upload", 90 + fr * 10))
             link = res.get("webViewLink")
             dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
+            if settings.get("public"):
+                share_link(drive, res["id"])
             relay.log(f"[{i + 1}] uploaded to Drive")
         result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
                   "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if not local_out else None,
@@ -695,7 +706,9 @@ def compress_part(i: int, part: int, n: int, f: dict, settings: dict, relay: Rel
         shutil.rmtree(work, ignore_errors=True)  # never holds the user's own file (local tests read it in place)
 
 
-def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link: str = "", local_out: Path | None = None) -> dict:
+def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link: str = "", local_out: Path | None = None,
+              settings: dict | None = None) -> dict:
+    settings = settings or {}
     """Join the encoded parts with the audio — stream copy, so it takes a minute or two, not an encode."""
     t0 = time.time()
     work = work_dir() / f"join{i}"
@@ -751,6 +764,8 @@ def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link
             res = upload(drive, folder, out, out_name, lambda fr: prog("upload", 94 + fr * 6))
             link = res.get("webViewLink")
             dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
+            if settings.get("public"):
+                share_link(drive, res["id"])
             relay.log(f"[{i + 1}] uploaded to Drive")
         parts.cleanup()
         result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
@@ -852,7 +867,7 @@ def main():
                 if n <= 1:
                     continue
                 try:
-                    merge_one(i, f, n, relay, DriveParts(drive, parts_folder(drive, f, out_link, key)), drive, out_link)
+                    merge_one(i, f, n, relay, DriveParts(drive, parts_folder(drive, f, out_link, key)), drive, out_link, settings=settings)
                 except Exception:
                     failed += 1
             relay.done(count=len(files))
