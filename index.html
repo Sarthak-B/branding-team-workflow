@@ -1584,6 +1584,20 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .sl-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .share{margin:6px 0 16px;padding:14px 16px;border-radius:18px;border:.5px solid var(--line-2);background:var(--fill)}
 .share[hidden]{display:none}
+.sd-card{display:grid;gap:4px;padding:12px 14px;border-radius:16px;margin:6px 0 4px;border:.5px solid var(--line-2);background:var(--fill)}
+.sd-card.on{border-color:color-mix(in srgb,var(--neon) 45%,transparent)}
+.sd-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sd-h b{font-size:14.5px}.sd-h small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sd-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.sd-card.on .sd-dot{background:var(--neon);box-shadow:0 0 0 4px color-mix(in srgb,var(--neon) 22%,transparent);animation:sdPulse 1.8s ease-in-out infinite}
+.sd-card.busy .sd-dot{background:var(--cy)}
+@keyframes sdPulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--neon) 6%,transparent)}}
+@media (prefers-reduced-motion:reduce){.sd-card.on .sd-dot{animation:none}}
+.sd-s{font-size:12.5px;color:var(--muted);line-height:1.5}.sd-s b{color:var(--text,inherit)}.sd-s .bad{color:var(--acid);font-weight:600}
+.share-primary{margin-top:12px;padding-top:12px;border-top:.5px solid var(--line-2)}
+.share-primary[hidden]{display:none}
+.live-feed{margin:14px auto 0;max-width:540px;text-align:left;font:12px/1.55 var(--mono);color:var(--muted);display:grid;gap:3px;overflow-wrap:anywhere}
+.live-feed:empty{display:none}.live-feed div{animation:lfIn .3s ease}.live-feed div:last-child{color:var(--text)}
+@keyframes lfIn{from{opacity:0;transform:translateY(4px)}}@media (prefers-reduced-motion:reduce){.live-feed div{animation:none}}
 .share-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
 .share-h b{display:block;font-size:14.5px}
 .share-h small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
@@ -2283,7 +2297,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
  </div>
  <div class="drawer-body" id="drawerBody">
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
-  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud run</button><button data-v="studio">Studio laptop</button><button data-v="local">Local run</button></div>
+  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
 
   <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
     <h4>Cloud run · Groq AI</h4>
@@ -2293,8 +2307,8 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
   </div>
 
   <div class="set-block" id="blkStudio"><span class="badge-on">IN USE</span>
-    <h4>Studio laptop · run on a teammate’s laptop</h4>
-    <p>For phones, tablets and any computer without the runner. The job goes to a shared team laptop and runs there with its <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b> and its own plan — no keys on your device. Progress and results show here live.</p>
+    <h4>Studio device · the office Mac runs it</h4>
+    <p>For phones, tablets and any computer without the runner. <b>Thumbnails, B-roll and Script Studio</b> go to the team’s Studio device (the office Mac) and run there with its <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b> — no keys on your device. Jobs wait in line while it’s busy. Progress, logs and results show here live. The <b>Compressor</b> always runs in the cloud.</p>
     <div id="studioList" class="sl-list"></div>
   </div>
   <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
@@ -2332,6 +2346,8 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
         <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
       <div class="field"><label>Laptop name <em>what teammates see</em></label><input class="input" id="shareName" maxlength="40" placeholder="Arman’s MacBook"></div>
       <div class="share-state" id="shareState"></div>
+      <div class="share-h share-primary" id="primaryRow" hidden><div><b>Team Studio device</b><small>Make this the office machine: every teammate’s Thumbnails, B-roll and Script runs come here, one at a time, in the order they were sent. The Compressor stays in the cloud. Keep it on, awake and plugged in.</small></div>
+        <label class="switch"><input type="checkbox" id="primaryOn"><span></span></label></div>
     </div>
     <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
     <div class="row2">
@@ -2673,13 +2689,13 @@ function fillModels(sel, provider, value){
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
-const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName(), studio:'Studio laptop · ' + aiName()}[m]);
+const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName(), studio:'Studio device · ' + aiName()}[m]);
 const runOn = () => cfg.mode === 'cloud' ? 'cloud' : cfg.via === 'studio' ? 'studio' : 'local';
 function setRunOn(v){
   if (v === 'cloud' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
   if (v === 'studio' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
   if (v === 'local' && !cfg.runnerToken){ toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return false; }
-  cfg.mode = v === 'cloud' ? 'cloud' : 'local'; cfg.via = v === 'studio' ? 'studio' : 'this';
+  cfg.mode = v === 'cloud' ? 'cloud' : 'local'; cfg.via = v === 'studio' ? 'studio' : 'this'; cfg.picked = true;
   store.set('fsa_cfg', cfg); pingLocal(); renderMode(); return true;
 }
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null, localFfmpeg = null, localApple = false;
@@ -2719,7 +2735,7 @@ function renderRunSettings(){
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
-      if (cfg.via === 'studio'){ const w = window.__studioReady ? studioWorker() : null, n = window.__studioReady ? workersOnline().length : 0; h += `<div class="rs-note">${w ? `Runs on <b>${esc(cfg.worker && cfg.worker !== 'any' ? w.name : 'the first free Studio laptop')}</b> · ${n} online · Drive ${w.drive ? '<b>connected</b>' : '<span class="bad">not connected</span>'}` : '<span class="bad">No Studio laptop online</span> — a teammate needs their runner open with “Share this laptop” on'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
+      if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''}</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">Groq qwen3.8-27b · works with your computer off${tool === 'thumbnail' ? ' · Drive folder only' : ''}</div>`;
@@ -2819,7 +2835,7 @@ $('#removeDrive').onclick = async () => {
 };
 $('#saveSettings').onclick = () => {
   const pick = segVal('setMode'), mode = pick === 'cloud' ? 'cloud' : 'local';
-  const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
+  const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', picked: true, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
     ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value, effort: segVal('setEffort')});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
   if (pick === 'local' && !next.runnerToken) { toast('Local run needs this computer set up — Settings → Local run → Start setup.', 'err'); return; }
@@ -2851,7 +2867,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
-  log(cfg.via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || 'a Studio laptop')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
+  log(cfg.via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
   while (true){
     await sleep(1200);
@@ -4164,6 +4180,12 @@ let lastShots = [];
 const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>';
 const working = (title, note) => `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><h4>${title}</h4>${note} <button class="linkish" type="button" data-go="runs">Progress in Runs →</button></div>`;
+/* live lines under a "working" card: queue position on the Studio device, then the run's own log (last 8 lines) */
+function liveFeed(box){
+  const f = document.createElement('div'); f.className = 'live-feed'; f.setAttribute('aria-live', 'polite');
+  (box.querySelector('.empty') || box).appendChild(f);
+  return h => { if (!f.isConnected) return; const d = document.createElement('div'); d.innerHTML = h; f.appendChild(d); while (f.children.length > 8) f.firstChild.remove(); };
+}
 const failed = msg => `<div class="empty"><h4>Couldn't finish</h4>${esc(msg)} <button class="linkish" type="button" data-go="runs">See what happened →</button></div>`;
 function renderBrollOut(shots){
   const clips = shots.filter(s => s.clipUrl);
@@ -4208,7 +4230,7 @@ $('#bGo').addEventListener('click', async () => {
       record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
       if (cfg.mode === 'local'){
-        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN}, $('#bPipe'), () => {}, $('#bStatus'), jr);
+        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN}, $('#bPipe'), liveFeed($('#bOut')), $('#bStatus'), jr);
         lastShots = res.result.shots.map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
       } else {
         jEvent(jr, 'Demo run — no AI, sample prompts');
@@ -4306,7 +4328,7 @@ $('#sGo').addEventListener('click', async () => {
       jEvent(jr, 'Sent to the cloud agent (Groq)');
       sc = await cloudScript(inputs, jr);
     } else {
-      const res = await runLocalJob('script', inputs, $('#sPipe'), () => {}, null, jr);
+      const res = await runLocalJob('script', inputs, $('#sPipe'), liveFeed(out), null, jr);
       sc = res.result;
     }
     if (!sc || !sc.sections || !sc.sections.length) throw new Error('The AI reply had no script.');
@@ -5053,6 +5075,7 @@ async function unlockWith(code){
   }catch(_){ throw new Error('That code isn’t right.'); }
   cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token)});
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
+  if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
   store.set('fsa_cfg', cfg);
   const now = Date.now(); store.set('fsa_unlock', {at: now, last: now});
   try{ wasOpen = true; }catch(_){}
@@ -5288,14 +5311,51 @@ renderLiveDock(); window.__teamReady = true;
    Claude Code / Codex / Antigravity / FFmpeg, and streams the run's state back on a one-off channel. To the rest of
    the dashboard this looks exactly like a local runner, so every tool works unchanged.
    ========================================================= */
-const STUDIO = {workers: {}, claims: {}, jobs: store.get('fsa_sjobs', {}), es: {}};
+const STUDIO = {workers: {}, claims: {}, q: {}, jobs: store.get('fsa_sjobs', {}), es: {}};
 const sSave = () => { const keep = Object.values(STUDIO.jobs).sort((a, b) => b.at - a.at).slice(0, 20); STUDIO.jobs = Object.fromEntries(keep.map(j => [j.id, j])); try{ localStorage.setItem('fsa_sjobs', JSON.stringify(STUDIO.jobs)); }catch(_){} };
 const W_ONLINE = 100 * 1000;
 const workersOnline = () => Object.values(STUDIO.workers).filter(w => Date.now() - w.seen < W_ONLINE).sort((a, b) => (a.busy || a.running ? 1 : 0) - (b.busy || b.running ? 1 : 0) || a.name.localeCompare(b.name));
-function studioWorker(){
-  const on = workersOnline();
-  if (cfg.worker && cfg.worker !== 'any') return on.find(w => w.id === cfg.worker) || null;
-  return on.find(w => !w.busy && !w.running) || on[0] || null;
+/* the team's Studio device (the office Mac): the shared laptop whose runner says "primary"; the newest one to take the role wins */
+const SD_WAIT = 3 * 3600 * 1000;           // a job sent to one device by name waits this long for it (matches the runner)
+const wOnline = w => !!w && Date.now() - w.seen < W_ONLINE;
+const studioPick = () => cfg.worker || 'studio';
+function primaryWorker(){
+  return Object.values(STUDIO.workers).filter(w => w.primary && Date.now() - w.seen < 12 * 3600 * 1000)
+    .sort((a, b) => (b.primary_at || 0) - (a.primary_at || 0))[0] || null;
+}
+const freeLaptop = () => { const on = workersOnline(); return on.find(w => !w.busy && !w.running) || on[0] || null; };
+function studioWorker(){   // the online laptop a run would go to right now (null if none)
+  const pick = studioPick();
+  if (pick === 'studio'){ const p = primaryWorker(); return p ? (wOnline(p) ? p : null) : freeLaptop(); }
+  if (pick !== 'any') return wOnline(STUDIO.workers[pick]) ? STUDIO.workers[pick] : null;
+  return freeLaptop();
+}
+/* where a new job goes: {to, name, w, online}. A device picked by name (or the Studio device) gets the job even while
+   busy or offline — it waits in that device's queue. Without a Studio device yet, any free laptop takes it. */
+function studioTarget(){
+  const pick = studioPick();
+  if (pick === 'studio'){
+    const p = primaryWorker();
+    if (p) return {to: p.id, name: p.name, w: p, online: wOnline(p), primary: true};
+  } else if (pick !== 'any'){
+    const w = STUDIO.workers[pick];
+    if (w) return {to: w.id, name: w.name, w, online: wOnline(w)};
+  }
+  const w = freeLaptop();
+  return w ? {to: 'any', name: 'the first free Studio laptop', w, online: true} : null;
+}
+/* jobs still waiting for a device (seen on the team channel, not claimed or cancelled yet) */
+function queueFor(to, mine){   // mine: a job id — count only the jobs sent before it (relay time, so clocks don't matter)
+  const before = mine ? (STUDIO.q[mine] ? STUDIO.q[mine].at : Infinity) : Infinity;
+  return Object.values(STUDIO.q).filter(q => q.to === to && q.id !== mine && q.at < before && !STUDIO.claims[q.id] && Date.now() - q.at < (to === 'any' ? 30 * 60000 : SD_WAIT));
+}
+const busyLine = w => w && w.running ? `running ${esc(TOOLN[w.running.tool] || w.running.tool || 'a job')}${w.running.from ? ' for ' + esc(w.running.from) : ''}` : w && w.busy ? 'busy' : 'free';
+function studioNote(){
+  const t = studioTarget(), n = workersOnline().length;
+  if (!t) return `<span class="bad">No Studio device online</span> — on the office Mac turn on “Team Studio device” in Settings`;
+  const q = t.to === 'any' ? 0 : queueFor(t.to).length;
+  if (!t.online) return `Runs on <b>${esc(t.name)}</b> · <span class="bad">offline</span> — jobs wait for it (up to 3 h)`;
+  return `Runs on <b>${esc(t.name)}</b>${t.primary ? ' (Studio device)' : ''} · ${busyLine(t.w)}${q ? ` · ${q} waiting` : ''} · Drive ${t.w.drive ? '<b>connected</b>' : '<span class="bad">not connected</span>'}${t.to === 'any' ? ` · ${n} online` : ''}`;
 }
 async function ntfyJSON(m){
   try{
@@ -5308,8 +5368,12 @@ async function ntfyJSON(m){
 function studioTeamMessage(msg, at){      // called for every team-channel message
   if (!msg) return;
   if (msg.t === 'worker' && msg.id){ if (msg.off) delete STUDIO.workers[msg.id]; else STUDIO.workers[msg.id] = {...msg, seen: at}; if (cfg.via === 'studio') pingLocal(); renderStudioBlock(); }
+  else if (msg.t === 'job' && msg.id && msg.to){ STUDIO.q[msg.id] = {id: msg.id, to: msg.to, at, tool: msg.tool, from: msg.fromName || ''}; }
+  else if (msg.t === 'cancel' && msg.id){ delete STUDIO.q[msg.id]; }
   else if (msg.t === 'claim' && msg.id && !STUDIO.claims[msg.id]){
-    STUDIO.claims[msg.id] = msg;
+    const q = STUDIO.q[msg.id], w = STUDIO.workers[msg.worker];
+    if (w && q) w.running = {req: msg.id, tool: q.tool, from: q.from};   // busy from the claim, before its next hello
+    STUDIO.claims[msg.id] = msg; delete STUDIO.q[msg.id];
     const j = STUDIO.jobs[msg.id];
     if (j && !j.worker){ j.worker = msg.name; j.claimedAt = Date.now(); if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
   }
@@ -5348,15 +5412,20 @@ async function studioFetch(path, opts = {}){
   if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the access code — enter it first.'});
   let m;
   if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress)$/))){
-    const w = studioWorker();
-    if (!w) return fakeResp(409, {error: cfg.worker && cfg.worker !== 'any' ? 'That Studio laptop isn’t online right now — pick another one in Settings → Studio laptops.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
+    const t = studioTarget();
+    if (!t) return fakeResp(409, {error: studioPick() === 'studio' ? 'No Studio device is set up and no Studio laptop is online. On the office Mac: Settings → This computer → turn on “Team Studio device”.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
     const body = JSON.parse(opts.body || '{}');
     const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save']}[m[1]] || [];
-    STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, files: {}, notes: [[`Sent to ${cfg.worker && cfg.worker !== 'any' ? w.name : 'the first free Studio laptop'}`, now]],
+    const ahead = t.to === 'any' ? 0 : queueFor(t.to).length;
+    const first = !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
+      : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`
+      : ahead ? `Sent to ${t.name} — ${ahead} job${ahead === 1 ? '' : 's'} ahead of yours` : `Sent to ${t.name}`;
+    const run0 = t.online && t.w && t.w.running ? t.w.running : null;
+    STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
-    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: cfg.worker && cfg.worker !== 'any' ? cfg.worker : 'any', ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()}); }
+    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()}); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
     return fakeResp(202, {job: id});
   }
@@ -5367,10 +5436,26 @@ async function studioFetch(path, opts = {}){
     // the laptop running it went quiet (shut down, slept or lost internet): it sends a heartbeat every 5 s
     const beat = j.lastSt || (j.worker ? j.claimedAt || j.at : 0);
     if (['queued', 'running'].includes(st.status) && beat && Date.now() - beat > 90000){
-      st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. Run it again and another laptop will take it.`;
+      st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
       st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
     }
-    if (st.status === 'queued' && !j.worker && !st.log.length && Date.now() - j.at > 45000 && !j.warned){ j.warned = 1; j.notes.push(['Still waiting — every Studio laptop is busy or offline. It starts as soon as one is free.', Date.now() / 1000]); }
+    if (st.status === 'queued' && !j.worker && j.to && j.to !== 'any'){
+      const w = STUDIO.workers[j.to], ahead = queueFor(j.to, j.id).length;
+      if (Date.now() - j.at > SD_WAIT + 5 * 60000){ st.status = 'error'; st.error = `${j.target || 'The Studio device'} didn’t come back within 3 hours, so the job was dropped. Run it again when it’s online.`; st.ended = Date.now() / 1000; j.ended = Date.now(); }
+      else {
+        const run = wOnline(w) && w.running && w.running.req !== j.id ? w.running : null;
+        const key = !wOnline(w) ? 'off' : `${ahead}|${run ? run.req || run.tool : ''}`;
+        if (key !== j.qkey){
+          const was = j.qkey; j.qkey = key; j.ahead = ahead;
+          const line = key === 'off' ? `${j.target} is offline — your job stays in its queue and starts when it’s back.`
+            : run ? `${j.target} is running ${TOOLN[run.tool] || 'a job'}${run.from ? ' for ' + run.from : ''} — ${ahead ? `${ahead} more ahead, then yours` : 'yours is next'}`
+            : ahead ? `${ahead} job${ahead === 1 ? '' : 's'} ahead of yours on ${j.target}` : was ? `You’re next on ${j.target}` : '';
+          if (line) j.notes.push([line, Date.now() / 1000]);
+        }
+      }
+      sSave();
+    }
+    if (st.status === 'queued' && !j.worker && (!j.to || j.to === 'any') && !st.log.length && Date.now() - j.at > 45000 && !j.warned){ j.warned = 1; j.notes.push(['Still waiting — every Studio laptop is busy or offline. It starts as soon as one is free.', Date.now() / 1000]); }
     const notes = j.notes || [], log = notes.map(x => x[0]).concat(st.log), log_t = notes.map(x => x[1]).concat(st.log_t), log_step = notes.map(() => -1).concat(st.log_step);
     return fakeResp(200, {...st, log: log.slice(since), log_t: log_t.slice(since), log_step: log_step.slice(since), log_total: log.length,
       events: (st.events || []).slice(ev), events_total: (st.events || []).length, now: Date.now() / 1000});
@@ -5394,12 +5479,20 @@ async function studioFetch(path, opts = {}){
 function renderStudioBlock(){
   const box = $('#studioList'); if (!box) return;
   const on = workersOnline();
-  const opt = (id, name, sub, ok = true) => `<label class="sl-row${ok ? '' : ' off'}"><input type="radio" name="slw" value="${id}" ${(cfg.worker || 'any') === id ? 'checked' : ''}><span><b>${esc(name)}</b><small>${sub}</small></span></label>`;
-  box.innerHTML = !TEAM.ch ? '<div class="cloud-state"><span class="bad">● Not connected to the team.</span> Enter the access code first (Settings → Cloud run).</div>'
-    : opt('any', 'Any free laptop', on.length ? `${on.length} online now — the first free one takes the job` : 'none online right now')
-      + on.map(w => opt(w.id, w.name, [w.running ? `busy · ${esc((w.running && w.running.tool) || '')}` : w.busy ? 'busy' : 'free',
+  const opt = (id, name, sub, ok = true) => `<label class="sl-row${ok ? '' : ' off'}"><input type="radio" name="slw" value="${id}" ${studioPick() === id ? 'checked' : ''}><span><b>${esc(name)}</b><small>${sub}</small></span></label>`;
+  const p = primaryWorker(), others = on.filter(w => !p || w.id !== p.id);
+  const pq = p ? queueFor(p.id).length : 0;
+  const card = !p ? `<div class="sd-card"><div class="sd-h"><span class="sd-dot"></span><b>No Studio device yet</b></div><div class="sd-s">On the office Mac: open this dashboard → Settings → <b>This computer</b> → turn on <b>Share this laptop</b>, then <b>Team Studio device</b>. Until then runs go to any free Studio laptop.</div></div>`
+    : `<div class="sd-card ${wOnline(p) ? 'on' : ''} ${wOnline(p) && (p.running || p.busy) ? 'busy' : ''}"><div class="sd-h"><span class="sd-dot"></span><b>${esc(p.name)}</b><small>Team Studio device</small></div>
+       <div class="sd-s">${wOnline(p) ? `<b>Online</b> · ${busyLine(p)}${pq ? ` · <b>${pq}</b> waiting` : ''} · ${esc(Object.entries(p.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool')} · ${p.drive ? 'Drive connected' : '<span class="bad">Drive not connected</span>'}`
+         : `<span class="bad">Offline</span> · last seen ${ago(p.seen)} — jobs sent now wait in its queue for up to 3 hours.`}</div></div>`;
+  const sub = w => [w.running ? `busy · ${esc(TOOLN[(w.running && w.running.tool)] || '')}` : w.busy ? 'busy' : 'free',
           Object.entries(w.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool',
-          w.ffmpeg ? (w.apple ? 'FFmpeg + Apple chip' : 'FFmpeg') : '', w.drive ? 'Drive' : 'no Drive'].filter(Boolean).join(' · '))).join('');
+          w.ffmpeg ? (w.apple ? 'FFmpeg + Apple chip' : 'FFmpeg') : '', w.drive ? 'Drive' : 'no Drive'].filter(Boolean).join(' · ');
+  box.innerHTML = !TEAM.ch ? '<div class="cloud-state"><span class="bad">● Not connected to the team.</span> Enter the access code first.</div>'
+    : card + opt('studio', p ? `Studio device — ${p.name}` : 'Studio device', p ? 'Recommended · every run goes to the office Mac and waits in line if it’s busy' : 'Recommended · uses the office Mac as soon as it’s set up')
+      + opt('any', 'Any free laptop', on.length ? `${on.length} online now — the first free one takes the job` : 'none online right now')
+      + others.map(w => opt(w.id, w.name, sub(w))).join('');
 }
 document.addEventListener('change', e => { const r = e.target.closest('input[name="slw"]'); if (r){ cfg.worker = r.value; store.set('fsa_cfg', cfg); renderMode(); } });
 async function renderShareCard(){
@@ -5411,7 +5504,8 @@ async function renderShareCard(){
   if (!ws){ box.innerHTML = `<div class="cloud-state">Run setup again once to turn on sharing — it updates this computer’s runner.</div>`; return; }
   $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
   $('#shareOn').checked = !!ws.enabled;
-  $('#shareState').innerHTML = ws.enabled ? (ws.connected ? `<span class="ok">● Shared with the team</span>${ws.running ? ` · running a ${esc(ws.running.tool)} job for ${esc(ws.running.from || 'a teammate')}` : ` · free · ${ws.served || 0} job${ws.served === 1 ? '' : 's'} done`}` : '<span class="bad">● Connecting…</span>') : 'Not shared — only you can use this laptop.';
+  const pr = $('#primaryRow'); pr.hidden = !ws.enabled; $('#primaryOn').checked = !!ws.primary; $('#primaryOn').disabled = ws.primary === undefined;
+  $('#shareState').innerHTML = ws.enabled ? (ws.connected ? `<span class="ok">● ${ws.primary ? 'Team Studio device' : 'Shared with the team'}</span>${ws.primary && ws.queue ? ` · ${ws.queue} waiting` : ''}${ws.primary === undefined ? ' · restart the runner to use “Team Studio device”' : ''}${ws.running ? ` · running a ${esc(ws.running.tool)} job for ${esc(ws.running.from || 'a teammate')}` : ` · free · ${ws.served || 0} job${ws.served === 1 ? '' : 's'} done`}` : '<span class="bad">● Connecting…</span>') : 'Not shared — only you can use this laptop.';
 }
 document.addEventListener('change', async e => {
   if (!e.target.closest('#shareOn')) return;
@@ -5421,6 +5515,15 @@ document.addEventListener('change', async e => {
     const j = await r.json(); if (j.error) throw new Error(j.error);
     toast(e.target.checked ? 'This laptop is now a Studio laptop for the team.' : 'Sharing turned off.', 'ok'); renderShareCard();
   }catch(err){ e.target.checked = !e.target.checked; toast(esc(err.message), 'err'); }
+});
+document.addEventListener('change', async e => {
+  if (!e.target.closest('#primaryOn')) return;
+  const on = e.target.checked;
+  try{
+    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: $('#shareName').value.trim(), primary: on})});
+    const j = await r.json(); if (j.error) throw new Error(j.error);
+    toast(on ? 'This computer is now the team’s Studio device — teammates’ runs come here.' : 'No longer the Studio device. It still takes “any free laptop” jobs.', 'ok'); renderShareCard();
+  }catch(err){ e.target.checked = !on; toast(esc(err.message), 'err'); }
 });
 document.addEventListener('change', e => { if (e.target.closest('#shareName') && $('#shareOn').checked) $('#shareOn').dispatchEvent(new Event('change', {bubbles: true})); });
 setInterval(() => { if ($('#drawer').classList.contains('open')){ renderStudioBlock(); renderShareCard(); } }, 8000);
@@ -5448,7 +5551,7 @@ function tourSteps(){
     {center: true, icon: '👋', title: 'Welcome to FlexiFunnels Studio', text: 'Covers, B-roll, scripts and video compression — all from this screen. Quick 20-second tour?'},
     {sel: 'nav', title: 'Your tools', text: 'Home, Thumbnails, B-roll Lab, Script Studio, Compressor and Runs. Every run shows up live on all your devices.', optional: true, pad: 4},
     {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where runs happen. <b>Tap it</b> to continue.', wait: 'settings', pad: 6},
-    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>Cloud run</b> does everything with nothing installed — perfect on a phone. <b>Studio laptop</b> sends the job to a team laptop with Claude. Tap one, then <b>Save</b>.'},
+    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>Cloud run</b> does everything with nothing installed — perfect on a phone. <b>Studio device</b> sends Thumbnails, B-roll and Script to the office Mac with Claude. Tap one, then <b>Save</b>.'},
     {center: true, icon: '✨', title: 'You’re all set', text: 'Want to use your own laptop’s Claude too? Open this dashboard on the laptop — the setup tour runs there.', last: true}
   ];
   return [

@@ -55,12 +55,21 @@ Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hi
 
 Restart it any time with `start-mac.command` / `start-windows.bat` in the "FlexiFunnels Studio" folder. Logs: `~/.flexi-studio/runner.log`.
 
-## Studio laptops (run from a phone on a teammate's laptop)
+## Studio device (the office Mac runs everyone's jobs)
 
-Phones and computers without the runner can send any job — Thumbnails, B-roll, Script or Compressor — to a shared team laptop.
+Settings has three run modes: **Cloud**, **Studio device** and **This computer**. With **Studio device**, Thumbnails, B-roll and Script Studio go to the team's Studio device (the office Mac) and run there with its Claude Code / Codex / Antigravity. The **Compressor always runs in the cloud**, whatever the mode.
 
-1. On a laptop with Claude Code / Codex / Antigravity (and FFmpeg for compression): start the runner, open Settings → Local run, turn on **Share this laptop with the team** and give it a name.
-2. On a phone: Settings → **Studio laptop** (or the top-bar switch → Studio). Pick "Any free laptop" or a specific one.
+1. **On the office Mac, once:** run setup (Settings → This computer), then turn on **Share this laptop with the team**, name it (e.g. "Office Mac") and turn on **Team Studio device**. Keep it on, awake and plugged in. Only one device holds the role; turning it on somewhere else moves it there.
+2. **On phones, tablets and other computers:** Settings → **Studio device** → Save. A device without its own runner switches to Studio device by itself after the access code is entered.
+
+What teammates see, live: the device's status (online / running Script Studio for iPhone / offline) in Settings and on every tool page, their place in line ("yours is next", "2 more ahead"), the Mac's log lines under the working card, and the finished script, covers or clips. Jobs run one at a time in the order they were sent. If the Mac is offline, the job waits in its queue for up to 3 hours and starts when it comes back; if the Mac goes offline mid-run, the phone shows an error after 90 s. Settings → Studio device can also send runs to "Any free laptop" or a specific shared laptop instead.
+
+### Studio laptops (any shared laptop)
+
+Phones and computers without the runner can also send jobs to any shared team laptop.
+
+1. On a laptop with Claude Code / Codex / Antigravity (and FFmpeg for compression): start the runner, open Settings → This computer, turn on **Share this laptop with the team** and give it a name.
+2. On a phone: Settings → **Studio device** → pick "Any free laptop" or a specific one.
 
 Under the hood: laptops say hello on the team's private live channel every 40 s. A run request goes out as a job message; free laptops claim it and the first claim wins (everyone sees the same order, so a job never runs twice). The winner runs it exactly like a local run and streams progress and small result images back on a one-off channel. Videos never go through the relay — they stay on the laptop and in Drive. Several laptops take jobs in parallel, one job each.
 

@@ -10,6 +10,9 @@ How it works (no server of our own):
     and every few seconds posts the job's state (the same data /jobs/<id> returns) to the job's progress channel,
     plus finished images as small attachments. The phone's dashboard reads that like it reads a local runner.
   * A "cancel" message stops it.
+  * One laptop can be the team's **Studio device** (the office Mac). Its hellos carry "primary": every teammate's
+    dashboard then sends Thumbnails, B-roll and Script jobs straight to it ("to": its id). Jobs wait in line while
+    it is busy, and up to 3 hours while it is offline. Only one device holds the role: the newest one wins.
 
 Only people with the team key (admin) or a team code can work out the channel name. Turning sharing off stops it.
 """
@@ -32,8 +35,10 @@ CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
 JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
 TOOLS = {"thumbnail", "broll", "script", "compress"}
 ATTACH_MAX = 14 * 1024 * 1024
+ANY_WINDOW = 30 * 60          # jobs for "any free laptop" go stale after 30 min
+DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h (Studio device queue)
 
-CFG = {"enabled": False, "channel": "", "name": "", "id": ""}
+CFG = {"enabled": False, "channel": "", "name": "", "id": "", "primary": False, "primary_at": 0.0}
 STATE = {"connected": False, "running": None, "served": 0, "last_error": ""}
 API: dict = {}
 _seen_jobs: dict = {}     # job id -> job message (+ "_t" server time)
@@ -69,6 +74,7 @@ def init(**api):
 
 def public_state() -> dict:
     return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""),
+            "primary": bool(CFG.get("enabled") and CFG.get("primary")), "queue": _queue_len(),
             "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"]}
 
 
@@ -80,12 +86,20 @@ def configure(body: dict) -> dict:
         return {"error": "This browser isn't connected to the team (Cloud run key or team code needed)."}
     name = re.sub(r"[^\w .'·\-]", "", str(body.get("name") or CFG.get("name") or "Studio laptop"))[:40] or "Studio laptop"
     CFG.update(enabled=enabled, channel=ch if enabled else CFG.get("channel", ""), name=name)
+    if "primary" in body:
+        want = bool(body.get("primary")) and enabled
+        if want and not CFG.get("primary"):
+            CFG["primary_at"] = time.time()
+        CFG["primary"] = want
+    if not enabled:
+        CFG["primary"] = False
     _save()
     _gen["n"] += 1
     STATE["connected"] = False
     if enabled:
         _start()
-        print(f"  Studio sharing ON as “{name}” — teammates can run jobs on this laptop.", flush=True)
+        print(f"  Studio sharing ON as “{name}” — teammates can run jobs on this laptop."
+              + (" This is the team's Studio device." if CFG.get("primary") else ""), flush=True)
     else:
         if CH_RE.match(CFG.get("channel") or ""):
             threading.Thread(target=_post, args=(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": name, "off": True}, 2), daemon=True).start()
@@ -157,7 +171,12 @@ def _alive(gen) -> bool:
 def _hello(gen):
     h = API["health"]() if API.get("health") else {}
     _post(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": CFG["name"], "at": time.time(), **h,
-                           "running": STATE["running"], "served": STATE["served"]}, tries=2)
+                           "running": STATE["running"], "served": STATE["served"], "queue": _queue_len(),
+                           "primary": bool(CFG.get("primary")), "primary_at": CFG.get("primary_at") or 0}, tries=2)
+
+
+def _hello_now():
+    threading.Thread(target=_hello, args=(_gen["n"],), daemon=True).start()
 
 
 def _hello_loop(gen):
@@ -171,7 +190,8 @@ def _hello_loop(gen):
 
 
 def _listen(gen):
-    since = "10m"   # catch jobs posted a few minutes before this laptop came online
+    # catch jobs posted before this laptop came online: the Studio device keeps a 3-hour queue
+    since = "3h" if CFG.get("primary") else "10m"
     while _alive(gen):
         try:
             with requests.get(f"{RELAY}/{CFG['channel']}/json?since={since}", stream=True, timeout=(10, 120)) as r:
@@ -194,14 +214,33 @@ def _listen(gen):
             time.sleep(5)
 
 
+def _window(j: dict) -> float:
+    return DIRECT_WINDOW if j.get("to") == CFG["id"] else ANY_WINDOW
+
+
+def _queue_len() -> int:
+    """Jobs sent to this device by name that are still waiting for it."""
+    now = time.time()
+    with _lock:
+        return sum(1 for jid, j in _seen_jobs.items() if j.get("to") == CFG["id"] and jid not in _claims and jid not in _mine
+                   and jid not in _cancelled and j["_t"] > now - DIRECT_WINDOW)
+
+
 def _handle(msg: dict, at: float):
     t = msg.get("t")
+    if t == "worker" and msg.get("id") and msg["id"] != CFG["id"] and msg.get("primary") and CFG.get("primary"):
+        # another device became the team's Studio device after this one: hand the role over
+        if float(msg.get("primary_at") or 0) > float(CFG.get("primary_at") or 0):
+            CFG["primary"] = False
+            _save()
+            print(f"  {msg.get('name') or 'Another laptop'} is now the team's Studio device — this laptop still takes “any free laptop” jobs.", flush=True)
+        return
     if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
         if msg.get("to") not in ("any", CFG["id"]):
             return
         with _lock:
             _seen_jobs[msg["id"]] = {**msg, "_t": at}
-        if at > time.time() - 30 * 60:
+        if at > time.time() - _window(msg):
             _maybe_claim()
     elif t == "claim" and msg.get("id"):
         with _lock:
@@ -241,7 +280,7 @@ def _maybe_claim():
         if _pending["id"] and time.time() - _pending["t"] < 20:
             return            # one claim at a time; its echo decides what happens next
         waiting = sorted((j for jid, j in _seen_jobs.items() if jid not in _claims and jid not in _mine and jid not in _cancelled
-                          and j["_t"] > time.time() - 30 * 60 and _can_do(j, h)), key=lambda j: j["_t"])
+                          and j["_t"] > time.time() - _window(j) and _can_do(j, h)), key=lambda j: (j.get("to") != CFG["id"], j["_t"]))
     if waiting:
         j = waiting[0]
         with _lock:
@@ -259,6 +298,7 @@ def _can_do(j: dict, h: dict) -> bool:
 def _run(req: dict):
     ch, rid = req["ch"], req["id"]
     STATE["running"] = {"req": rid, "job": None, "tool": req["tool"], "from": req.get("fromName", "")}
+    _hello_now()   # teammates see "busy" at once, not at the next 40-second hello
     print(f"  Studio job from {req.get('fromName') or 'a teammate'}: {req['tool']} ({rid})", flush=True)
     try:
         body = dict(req.get("body") or {})
@@ -298,6 +338,7 @@ def _run(req: dict):
         _post(ch, {"t": "end", "status": "error"})
     finally:
         STATE["running"] = None
+        _hello_now()
         threading.Thread(target=_after, daemon=True).start()
 
 
