@@ -376,15 +376,18 @@ def mcp_servers(max_age: float = 600) -> list[dict]:
     out = []
     if shutil.which("claude"):
         try:
-            r = subprocess.run(["claude", "mcp", "list"], capture_output=True, text=True, timeout=60, cwd=str(Path.home()),
-                               encoding="utf-8", errors="replace")
+            try:   # it health-checks every connector, which can take a while with several connected
+                stdout = subprocess.run(["claude", "mcp", "list"], capture_output=True, text=True, timeout=180, cwd=str(Path.home()),
+                                        encoding="utf-8", errors="replace").stdout
+            except subprocess.TimeoutExpired as te:   # keep whatever it listed before the time ran out
+                stdout = te.stdout.decode("utf-8", "replace") if isinstance(te.stdout, bytes) else (te.stdout or "")
             import re as _re
-            for line in (r.stdout or "").splitlines():
+            for line in (stdout or "").splitlines():
                 m = _re.match(r"^\s*(.+?):\s+\S.*\s-\s*(✓|✗|!|⚠)?\s*(.*)$", line)
                 if not m or line.lower().startswith("checking"):
                     continue
                 name = m.group(1).strip()
-                out.append({"name": name, "tool": _re.sub(r"[^A-Za-z0-9_-]", "_", name),
+                out.append({"name": name, "tool": _re.sub(r"[^A-Za-z0-9_-]", "_", name), "remote": "http" in line.lower(),
                             "ok": (m.group(2) == "✓") or "connected" in (m.group(3) or "").lower() and "fail" not in (m.group(3) or "").lower()})
         except Exception:
             pass
@@ -401,6 +404,13 @@ def captic_server() -> str:
         if (want and s["name"] == want) or (not want and re.search(r"capti[kc]", s["name"], re.I)):
             return s["tool"]
     return want
+
+
+def captic_remote() -> bool:
+    """True when Captik runs on its own servers (claude.ai connector or an HTTP connector): it can't open files on
+    this computer, so it gets a temporary web link to the audio instead."""
+    tool = captic_server()
+    return any(s["tool"] == tool and (s.get("remote") or s["name"].lower().startswith("claude.ai")) for s in mcp_servers())
 
 
 def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:

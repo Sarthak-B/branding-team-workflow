@@ -497,15 +497,27 @@ THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
 CAPTION_STEPS = ["Get the file", "Captik transcribes", "Claude checks", "Captions"]
-CAPTIC = {"server": ""}   # Claude Code's Captik connector on this computer, refreshed in the background
+CAPTIC = {"server": "", "checked": False, "checking": False, "names": []}   # Claude Code's Captik connector here
+
+
+def captic_check():
+    """Ask Claude Code which connectors it has (slow: it health-checks each one)."""
+    if CAPTIC["checking"]:
+        return
+    CAPTIC["checking"] = True
+    try:
+        servers = cli_ai.mcp_servers(max_age=0)
+        CAPTIC["names"] = [x["name"] for x in servers][:20]
+        CAPTIC["server"] = cli_ai.captic_server()
+    except Exception:
+        pass
+    finally:
+        CAPTIC.update(checked=True, checking=False)
 
 
 def _captic_watch():
     while True:
-        try:
-            CAPTIC["server"] = cli_ai.captic_server()
-        except Exception:
-            pass
+        captic_check()
         time.sleep(600)
 
 
@@ -572,7 +584,8 @@ class Handler(BaseHTTPRequestHandler):
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
-                            worker=worker.public_state(), captic=bool(CAPTIC["server"]))
+                            worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
+                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"])
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -612,6 +625,9 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self._authed():
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/mcp/refresh":   # "Check again" in Captions: look for Captik now
+            threading.Thread(target=captic_check, daemon=True).start()
+            return self._send(200, {"ok": True})
         if u.path == "/restart":   # the background service starts it again with the newest code
             live = [j for j in JOBS.values() if j.get("status") in ("queued", "running")]
             if live:
@@ -697,7 +713,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def worker_health() -> dict:
     return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "version": VERSION,
-            "captic": bool(CAPTIC["server"]),
+            "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"],
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
@@ -743,8 +759,7 @@ def start_tool(path: str, body: dict):
         if not cli_ai.installed().get("claude"):
             return 400, {"error": "Claude Code isn't installed on this computer."}
         if not CAPTIC["server"]:          # just connected? look again now instead of waiting for the next check
-            cli_ai.mcp_servers(max_age=30)
-            CAPTIC["server"] = cli_ai.captic_server()
+            captic_check()
         if not CAPTIC["server"]:
             return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
         if not compress_tools():

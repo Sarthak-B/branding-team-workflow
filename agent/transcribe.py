@@ -130,11 +130,39 @@ def extract_audio(src: Path, dst: Path):
 
 # ---------------------------------------------------------------- step 1: Captik (through Claude Code)
 
-def captic_transcribe(audio: Path, original: Path, work: Path, server: str, log) -> dict:
+def public_audio_link(audio: Path, total: float, work: Path, log) -> str:
+    """A temporary web link to the speech audio, for a Captik that runs on its own servers (it can't open files on this
+    computer). Kept on the relay for a few hours at a long random address; small mono MP3, under the relay's 15 MB."""
+    import secrets
+    kbps = min(48, int(14e6 * 8 / max(total, 1) / 1000))
+    if kbps < 16:
+        log("⚠ too long for a temporary audio link (over ~2 hours) — Captik gets the file path only")
+        return ""
+    src = audio
+    if kbps < 48:
+        src = work / "speech-link.mp3"
+        r = run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(audio), "-c:a", "libmp3lame", "-b:a", f"{kbps}k", str(src)])
+        if r.returncode != 0:
+            return ""
+    relay = os.environ.get("FLEXI_RELAY", "https://ntfy.sh").rstrip("/")
+    try:
+        r = requests.put(f"{relay}/ffa{secrets.token_hex(14)}", data=src.read_bytes(), timeout=(15, 300),
+                         headers={"Filename": "speech.mp3", "Firebase": "no", "Cache": "no"})
+        url = ((r.json() or {}).get("attachment") or {}).get("url", "")
+        if url:
+            log("made a temporary private link to the audio for Captik")
+        return url
+    except Exception as e:
+        log(f"⚠ couldn't make an audio link for Captik ({type(e).__name__}) — it gets the file path only")
+        return ""
+
+
+def captic_transcribe(audio: Path, original: Path, work: Path, server: str, log, link: str = "") -> dict:
     """Claude Code calls the Captik connector and saves its timed transcript, untouched, for us to read."""
+    where = (f"  - web link to the speech audio (MP3, works for a few hours — use this if Captik takes a URL): {link}\n" if link else "")
     prompt = f"""Use the **Captik** transcription tools (the `{server}` MCP server) to transcribe this recording:
-  - speech audio (small MP3, use this one if Captik takes a file): {audio}
-  - original file: {original}
+{where}  - speech audio on this computer (small MP3, use this one if Captik takes a file): {audio}
+  - original file on this computer: {original}
 
 Ask Captik for timestamps on every segment (and on every word if it offers word timings). Do NOT correct, translate
 or rewrite anything — keep Captik's words exactly; checking comes later.
@@ -357,7 +385,8 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         if captic_file:
             segs, lang = parse_captic(captic_file)
         else:
-            r = captic_transcribe(audio, src, work, server, log)
+            link = public_audio_link(audio, total, work, log) if cli_ai.captic_remote() else ""
+            r = captic_transcribe(audio, src, work, server, log, link)
             segs, lang = r["segments"], r["language"]
         if not segs:
             raise TranscribeError("Captik heard no speech in this file.")
