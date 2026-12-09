@@ -1248,6 +1248,10 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .cmp-drop:hover,.cmp-drop.over{border-color:var(--neon);background:rgba(136,86,235,.06)}
 .cmp-drop svg{width:26px;height:26px;color:var(--neon)}
 .cmp-drop b{color:var(--text);font-size:14px}.cmp-drop small{font-size:12px}
+/* the drop box is a <label> inside .field: undo the field-label look so its text wraps inside the box */
+.field > label.cmp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:normal;text-transform:none;
+  letter-spacing:normal!important;font-family:inherit;margin-bottom:0;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.cmp-drop b,.cmp-drop small{display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.45}
 .cmp-picked{display:grid;gap:6px;margin-top:8px}.cmp-picked:empty{display:none}
 .cmp-file{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);font-size:13px;min-width:0}
 .cmp-file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp-file small{color:var(--muted);flex:none}
