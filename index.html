@@ -1584,6 +1584,8 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .sl-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .share{margin:6px 0 16px;padding:14px 16px;border-radius:18px;border:.5px solid var(--line-2);background:var(--fill)}
 .share[hidden]{display:none}
+.share.blocked .switch{opacity:.4;pointer-events:none}.share.blocked .field{opacity:.55}
+.share-state .why{display:block;margin-top:2px;color:var(--text);line-height:1.5}
 .sd-card{display:grid;gap:4px;padding:12px 14px;border-radius:16px;margin:6px 0 4px;border:.5px solid var(--line-2);background:var(--fill)}
 .sd-card.on{border-color:color-mix(in srgb,var(--neon) 45%,transparent)}
 .sd-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sd-h b{font-size:14.5px}.sd-h small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -2341,12 +2343,12 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
     <div class="field"><label>Model</label><select id="cModel"></select></div>
     <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
       <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
-    <div class="share" id="shareBox" hidden>
+    <div class="share" id="shareBox">
       <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. The runner works in the background — keep the laptop on and plugged in.</small></div>
         <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
       <div class="field"><label>Laptop name <em>what teammates see</em></label><input class="input" id="shareName" maxlength="40" placeholder="Arman’s MacBook"></div>
       <div class="share-state" id="shareState"></div>
-      <div class="share-h share-primary" id="primaryRow" hidden><div><b>Team Studio device</b><small>Make this the office machine: every teammate’s Thumbnails, B-roll and Script runs come here, one at a time, in the order they were sent. The Compressor stays in the cloud. Keep it on, awake and plugged in.</small></div>
+      <div class="share-h share-primary" id="primaryRow" hidden><div><b>Team Studio device</b><small>Make this the office machine: every teammate’s Thumbnails, B-roll and Script runs come here, one at a time, in the order they were sent. The Compressor stays in the cloud. Keep it on, awake and plugged in. Turn on “Share this laptop” first.</small></div>
         <label class="switch"><input type="checkbox" id="primaryOn"><span></span></label></div>
     </div>
     <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
@@ -2785,7 +2787,7 @@ function fillDrawer(){
   $('#removeDrive').style.display = localDrive ? '' : 'none';
   setSeg('setMode', runOn()); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(runOn()); fillModels($('#cModel'), cfg.provider, cfg.model);
 }
-function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
+function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); if (m === 'local' && window.__studioReady) renderShareCard(); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
@@ -5495,16 +5497,27 @@ function renderStudioBlock(){
       + others.map(w => opt(w.id, w.name, sub(w))).join('');
 }
 document.addEventListener('change', e => { const r = e.target.closest('input[name="slw"]'); if (r){ cfg.worker = r.value; store.set('fsa_cfg', cfg); renderMode(); } });
+/* "Share this laptop" + "Team Studio device" always show under This computer. When they can't be used yet,
+   the switches are greyed out and one line says exactly what's missing. */
 async function renderShareCard(){
   const box = $('#shareBox'); if (!box) return;
-  if (!(cfg.runnerToken && localOnline)){ box.hidden = true; return; }
   box.hidden = false;
-  let h; try{ h = await runnerHealth(); }catch(_){ h = null; }
-  const ws = (h && h.worker) || null;
-  if (!ws){ box.innerHTML = `<div class="cloud-state">Run setup again once to turn on sharing — it updates this computer’s runner.</div>`; return; }
+  let block = '', ws = null;
+  if (!cfg.runnerToken) block = 'Set up this computer first — <b>Start setup</b> above. When the card says <b>Connected</b>, these switches turn on.';
+  else {
+    const h = await runnerHealth();
+    if (!h) block = `This computer’s runner isn’t running. Double-click <b>${startFileName()}</b> in the “FlexiFunnels Studio” folder (or press <b>Start setup</b> above and paste the command again), then wait a few seconds.`;
+    else if (!h.paired) block = 'This browser isn’t paired with this computer’s runner. Press <b>Start setup</b> above and paste the command again — it pairs them.';
+    else if (!(ws = h.worker)) block = 'This computer’s runner is too old for sharing. Press <b>Start setup</b> above and paste the command again once — it updates everything.';
+    else if (!TEAM.ch) block = 'Enter the access code first — sharing uses the team’s private channel.';
+  }
+  box.classList.toggle('blocked', !!block);
+  $('#shareOn').disabled = !!block; $('#shareName').disabled = !!block;
+  if (block){ $('#shareOn').checked = false; $('#primaryRow').hidden = false; $('#primaryOn').checked = false; $('#primaryOn').disabled = true;
+    $('#shareState').innerHTML = `<span class="bad">● Not available yet</span><span class="why">${block}</span>`; return; }
   $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
   $('#shareOn').checked = !!ws.enabled;
-  const pr = $('#primaryRow'); pr.hidden = !ws.enabled; $('#primaryOn').checked = !!ws.primary; $('#primaryOn').disabled = ws.primary === undefined;
+  $('#primaryRow').hidden = false; $('#primaryOn').checked = !!(ws.enabled && ws.primary); $('#primaryOn').disabled = !ws.enabled || ws.primary === undefined;
   $('#shareState').innerHTML = ws.enabled ? (ws.connected ? `<span class="ok">● ${ws.primary ? 'Team Studio device' : 'Shared with the team'}</span>${ws.primary && ws.queue ? ` · ${ws.queue} waiting` : ''}${ws.primary === undefined ? ' · restart the runner to use “Team Studio device”' : ''}${ws.running ? ` · running a ${esc(ws.running.tool)} job for ${esc(ws.running.from || 'a teammate')}` : ` · free · ${ws.served || 0} job${ws.served === 1 ? '' : 's'} done`}` : '<span class="bad">● Connecting…</span>') : 'Not shared — only you can use this laptop.';
 }
 document.addEventListener('change', async e => {
@@ -5527,6 +5540,7 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('change', e => { if (e.target.closest('#shareName') && $('#shareOn').checked) $('#shareOn').dispatchEvent(new Event('change', {bubbles: true})); });
 setInterval(() => { if ($('#drawer').classList.contains('open')){ renderStudioBlock(); renderShareCard(); } }, 8000);
+renderShareCard();
 window.__studioReady = true;
 
 /* =========================================================
