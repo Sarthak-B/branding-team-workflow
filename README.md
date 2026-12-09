@@ -77,16 +77,16 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 
 **Uploading from your device needs nothing set up** (no runner, no Drive): Compressor → Videos from → **This computer**. The browser sends each video (up to 4 GB) to this repository's git object store in 40 MB pieces, the cloud run joins and compresses it (any mode, AiSensy included), stores the result the same way, and the dashboard shows a **Download** button that rebuilds the MP4. The pieces are only reachable by their random ids and are never listed. If you also paste a Drive folder under "Save results to", the result is saved there too. The GitHub key needs **Contents: Read and write** for uploads.
 
-## Caption Transcriber (Captic + Claude → transcript, SRT, TXT, VTT)
+## Caption Transcriber (Captik + Claude → transcript, SRT, TXT, VTT)
 
-Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captic — as a runner job (`agent/transcribe.py`):
+Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captik — as a runner job (`agent/transcribe.py`):
 
 1. **Get the file** — uploads come as git blob pieces (no Drive needed); Drive links use that computer's Drive connection. FFmpeg makes a small MP3 of the speech.
-2. **Captic transcribes** — Claude Code on that computer calls the **Captic** connector (found by name in `claude mcp list`; set `FLEXI_CAPTIC_SERVER` if it's named differently) and saves Captic's timed transcript untouched.
-3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context and the FlexiFunnels brand facts, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captic's timing; any batch it can't return cleanly keeps Captic's words.
+2. **Captik transcribes** — Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `FLEXI_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
+3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context and the FlexiFunnels brand facts, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captik's timing; any batch it can't return cleanly keeps Captik's words.
 4. **Captions** — Subtitles (up to two 42-character lines) or Reel captions (2–4 words), returned to the dashboard with the full transcript, the list of fixes, and **Copy / SRT / TXT / VTT**.
 
-The computer needs runner 1.9+ (it updates itself), Claude Code with Captic connected, and FFmpeg. The dashboard says which of these is missing.
+The computer needs runner 1.9+ (it updates itself), Claude Code with Captik connected, and FFmpeg. The dashboard says which of these is missing.
 
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 

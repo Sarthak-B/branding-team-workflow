@@ -496,8 +496,8 @@ def broll_fn(body):
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
-CAPTION_STEPS = ["Get the file", "Captic transcribes", "Claude checks", "Captions"]
-CAPTIC = {"server": ""}   # Claude Code's Captic connector on this computer, refreshed in the background
+CAPTION_STEPS = ["Get the file", "Captik transcribes", "Claude checks", "Captions"]
+CAPTIC = {"server": ""}   # Claude Code's Captik connector on this computer, refreshed in the background
 
 
 def _captic_watch():
@@ -746,7 +746,7 @@ def start_tool(path: str, body: dict):
             cli_ai.mcp_servers(max_age=30)
             CAPTIC["server"] = cli_ai.captic_server()
         if not CAPTIC["server"]:
-            return 400, {"error": "Captic isn't connected in Claude Code on this computer (`claude mcp list` shows no Captic)."}
+            return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})

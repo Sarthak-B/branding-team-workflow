@@ -1929,7 +1929,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></div>
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
-          <p>Captic transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
+          <p>Captik transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -2276,7 +2276,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Captions">Caption <em>Transcriber</em></div>
-          <div class="sub">Any video or audio → Captic transcribes it, Claude checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
+          <div class="sub">Any video or audio → Captik transcribes it, Claude checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
         </div>
       </div>
       <div class="split">
@@ -2306,9 +2306,9 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
           <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
             <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the FlexiFunnels checkout. Guest: Rahul Mehta."></textarea>
-            <div class="tr-hint">Claude checks Captic’s transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
+            <div class="tr-hint">Claude checks Captik’s transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
           <button class="btn full" id="trGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="lbl">Transcribe</span></button>
-          <div class="tr-hint">Runs on the Studio device (office Mac) with its Claude Code + Captic. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
+          <div class="tr-hint">Runs on the Studio device (office Mac) with its Claude Code + Captik. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
@@ -5008,30 +5008,30 @@ cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)).forEach(j => {
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
 
 /* =========================================================
-   CAPTIONS — Captic transcribes, Claude checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
-   Runs on the Studio device (office Mac) — or on this computer when its runner has Claude Code + Captic — as a
+   CAPTIONS — Captik transcribes, Claude checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
+   Runs on the Studio device (office Mac) — or on this computer when its runner has Claude Code + Captik — as a
    "captions" job of the local runner (agent/transcribe.py). Uploads travel as git blob pieces (no Drive needed);
    Drive links are read with that computer's Drive connection.
    ========================================================= */
 const TR_ACTIVE = ['uploading', 'starting', 'queued', 'running'];
 const TR_ST = {uploading: 'Uploading', starting: 'Sending', queued: 'Waiting in line', running: 'Working', done: 'Done', partial: 'Partly done', error: 'Failed', cancelled: 'Cancelled'};
-const TR_STEPS = ['Get the file', 'Captic transcribes', 'Claude checks', 'Captions'];
+const TR_STEPS = ['Get the file', 'Captik transcribes', 'Claude checks', 'Captions'];
 const TR_ICON = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>';
 let trJobs = store.get('fsa_tr2', []), trPicked = [];
 const trRes = {}, trPolling = new Set();
 const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr2', JSON.stringify(trJobs)); }catch(_){} };
 const trJr = job => journal.find(x => x.id === job.jr) || null;
 const trSetLabel = st => st ? [st.output === 'english' ? 'English' : 'Hinglish', st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
-/* where caption jobs run: this computer if its own runner has Captic, otherwise the team's Studio device */
-let trLocalCaptic = null;
-async function trCheckLocal(){ if (!cfg.runnerToken){ trLocalCaptic = false; return; } const h = await runnerHealth(); trLocalCaptic = !!(h && h.paired && h.captic); renderTrForm(); }
+/* where caption jobs run: this computer if its own runner has Captik, otherwise the team's Studio device */
+let trLocalCaptik = null;
+async function trCheckLocal(){ if (!cfg.runnerToken){ trLocalCaptik = false; return; } const h = await runnerHealth(); trLocalCaptik = !!(h && h.paired && h.captic); renderTrForm(); }
 function trTarget(){
-  if (cfg.mode === 'local' && cfg.via !== 'studio' && trLocalCaptic) return {via: 'this', name: 'this computer', ok: true, online: true};
+  if (cfg.mode === 'local' && cfg.via !== 'studio' && trLocalCaptik) return {via: 'this', name: 'this computer', ok: true, online: true};
   const t = window.__studioReady ? studioTarget() : null;
   if (!t) return {via: 'studio', name: 'the Studio device', ok: false, online: false, why: 'No Studio device is online — on the office Mac turn on “Team Studio device” in Settings.'};
   const w = t.w || {};
   return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy),
-          noCaptic: t.online && w.version && !w.captic, old: t.online && w.version && verLess(w.version, '1.9')};
+          noCaptik: t.online && w.version && !w.captic, old: t.online && w.version && verLess(w.version, '1.9')};
 }
 function renderTrForm(){
   const up = segVal('trSource') === 'upload';
@@ -5042,8 +5042,8 @@ function renderTrForm(){
   $('#trWhere').innerHTML = !cfg.token ? '<span class="bad">Enter the access code on this device</span> to use the transcriber.'
     : !t.ok ? `<span class="bad">${esc(t.why)}</span>`
     : t.old ? `<b>${esc(t.name)}</b> needs a runner update for captions — restart its runner (it updates itself within 3 hours).`
-    : t.noCaptic ? `<span class="bad"><b>${esc(t.name)}</b> has no Captic in Claude Code.</span> Connect Captic there (\`claude mcp list\` should show it), then try again.`
-    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — <b>Captic</b> transcribes, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`;
+    : t.noCaptik ? `<span class="bad"><b>${esc(t.name)}</b> has no Captik in Claude Code.</span> Connect Captik there (\`claude mcp list\` should show it), then try again.`
+    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — <b>Captik</b> transcribes, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
 ['trSource', 'trStyle', 'trOutput'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
@@ -5131,7 +5131,7 @@ function renderTrOut(){
   const box = $('#trOut'); if (!box) return;
   const keep = {}; box.querySelectorAll('[data-tr-scroll]').forEach(el => { keep[el.dataset.trScroll] = el.scrollTop; });
   if (!trJobs.length){
-    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>Captic transcribes, Claude fixes the mistakes — then the whole text shows here with SRT, TXT and VTT downloads.</div>`;
+    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>Captik transcribes, Claude fixes the mistakes — then the whole text shows here with SRT, TXT and VTT downloads.</div>`;
     $('#trStatus').textContent = 'IDLE'; return;
   }
   const act = trJobs.find(j => TR_ACTIVE.includes(j.status));
@@ -5164,13 +5164,13 @@ $('#trGo').addEventListener('click', async () => {
   if (big){ toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
   const t = trTarget();
   if (!t.ok){ toast(esc(t.why), 'err'); return; }
-  if (t.noCaptic){ toast(`${esc(t.name)} has no Captic in Claude Code — connect it there first.`, 'err'); return; }
+  if (t.noCaptik){ toast(`${esc(t.name)} has no Captik in Claude Code — connect it there first.`, 'err'); return; }
   const settings = {output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
   const items = up ? trPicked.map(f => ({name: f.name, file: f})) : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = {key, via: t.via, on: t.name, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
                title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, status: up ? 'uploading' : 'starting'}))};
-  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `Captic + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
+  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `Captik + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
   const btn = $('#trGo'); busy(btn, true);
@@ -5742,7 +5742,7 @@ async function studioFetch(path, opts = {}){
     if (!t) return fakeResp(409, {error: studioPick() === 'studio' ? 'No Studio device is set up and no Studio laptop is online. On the office Mac: Settings → This computer → turn on “Team Studio device”.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
     const body = JSON.parse(opts.body || '{}');
-    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Captic transcribes', 'Claude checks', 'Captions']}[m[1]] || [];
+    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Captik transcribes', 'Claude checks', 'Captions']}[m[1]] || [];
     const ahead = t.to === 'any' ? 0 : queueFor(t.to).length;
     const first = !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`

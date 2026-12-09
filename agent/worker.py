@@ -291,7 +291,7 @@ def _maybe_claim():
 def _can_do(j: dict, h: dict) -> bool:
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
-    if j["tool"] == "captions":   # needs Claude Code with the Captic connector
+    if j["tool"] == "captions":   # needs Claude Code with the Captik connector
         return bool(h.get("captic") and (h.get("providers") or {}).get("claude"))
     prov = (j.get("body") or {}).get("provider") or "claude"
     return bool((h.get("providers") or {}).get(prov))

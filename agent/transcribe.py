@@ -1,9 +1,9 @@
 """Caption transcriber — video or audio → full transcript + SRT / VTT / TXT, on the Studio device (office Mac).
 
-Runs inside the local runner, on a computer whose Claude Code has the **Captic** transcription connector (MCP):
+Runs inside the local runner, on a computer whose Claude Code has the **Captik** transcription connector (MCP):
   1. get the file   — an upload from the dashboard (git blob pieces) or a Google Drive link (this computer's Drive)
-  2. FFmpeg         — a small mono MP3 of the speech (what Captic listens to)
-  3. Captic         — Claude Code calls Captic and saves its timed transcript exactly as Captic returned it
+  2. FFmpeg         — a small mono MP3 of the speech (what Captik listens to)
+  3. Captik         — Claude Code calls Captik and saves its timed transcript exactly as Captik returned it
   4. Claude checks  — fixes misheard / misspelled words, names and product terms using the context from the
                       dashboard and the FlexiFunnels brand tone; writes it in English or Hinglish. Line by line, so
                       every caption keeps its timing.
@@ -11,7 +11,7 @@ Runs inside the local runner, on a computer whose Claude Code has the **Captic**
 
 The result (text, srt, vtt, list of fixes) goes back to the dashboard as the job's result.
 
-Local test with a stand-in Captic file:
+Local test with a stand-in Captik file:
   python -m agent.transcribe --file talk.mp4 --captic-json captic.json --settings '{"output":"hinglish","style":"reels"}'
 """
 from __future__ import annotations
@@ -128,33 +128,33 @@ def extract_audio(src: Path, dst: Path):
         raise TranscribeError("Couldn't read the sound: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
 
 
-# ---------------------------------------------------------------- step 1: Captic (through Claude Code)
+# ---------------------------------------------------------------- step 1: Captik (through Claude Code)
 
 def captic_transcribe(audio: Path, original: Path, work: Path, server: str, log) -> dict:
-    """Claude Code calls the Captic connector and saves its timed transcript, untouched, for us to read."""
-    prompt = f"""Use the **Captic** transcription tools (the `{server}` MCP server) to transcribe this recording:
-  - speech audio (small MP3, use this one if Captic takes a file): {audio}
+    """Claude Code calls the Captik connector and saves its timed transcript, untouched, for us to read."""
+    prompt = f"""Use the **Captik** transcription tools (the `{server}` MCP server) to transcribe this recording:
+  - speech audio (small MP3, use this one if Captik takes a file): {audio}
   - original file: {original}
 
-Ask Captic for timestamps on every segment (and on every word if it offers word timings). Do NOT correct, translate
-or rewrite anything — keep Captic's words exactly; checking comes later.
+Ask Captik for timestamps on every segment (and on every word if it offers word timings). Do NOT correct, translate
+or rewrite anything — keep Captik's words exactly; checking comes later.
 
 Save the result in this folder ({work}):
-  - if Captic gives timed text/JSON: write `captic.json` as
+  - if Captik gives timed text/JSON: write `captic.json` as
     {{"language": "<code or name>", "segments": [{{"start": <seconds>, "end": <seconds>, "text": "..."}}, ...]}}
-  - if Captic gives SRT or WebVTT: write it unchanged to `captic.srt` or `captic.vtt`.
-Then reply with one line: DONE, or the error Captic gave."""
+  - if Captik gives SRT or WebVTT: write it unchanged to `captic.srt` or `captic.vtt`.
+Then reply with one line: DONE, or the error Captik gave."""
     t0 = time.time()
     reply = cli_ai.claude_tools(prompt, work, allowed=f"mcp__{server},Read,Write", max_turns=40, timeout=CAPTIC_TIMEOUT,
-                                purpose="transcribing with Captic")
+                                purpose="transcribing with Captik")
     for name in ("captic.json", "captic.srt", "captic.vtt"):
         f = work / name
         if f.exists() and f.stat().st_size:
             segs, lang = parse_captic(f)
             if segs:
-                log(f"Captic: {len(segs)} lines in {fmt_dur(time.time() - t0)}")
+                log(f"Captik: {len(segs)} lines in {fmt_dur(time.time() - t0)}")
                 return {"segments": segs, "language": lang}
-    raise TranscribeError("Captic didn't return a transcript" + (f": {reply.strip()[:200]}" if reply.strip() else "."))
+    raise TranscribeError("Captik didn't return a transcript" + (f": {reply.strip()[:200]}" if reply.strip() else "."))
 
 
 TS = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
@@ -219,7 +219,7 @@ def fix_lines(lines: list[str], s: dict, log) -> tuple[list[str], list[str]]:
            "same meaning and tone. Never use Devanagari.")
     for b in range(0, len(lines), FIX_BATCH):
         part = {str(i): lines[i] for i in range(b, min(len(lines), b + FIX_BATCH))}
-        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (from Captic), one numbered
+        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (from Captik), one numbered
 line per caption. Check it and fix the mistakes:
 - misheard or misspelled words, wrong names, brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM)
 - punctuation and capitalisation; keep it readable on screen
@@ -249,7 +249,7 @@ Reply with JSON only: {{"lines": {{"<number>": "<fixed line>", ... every number 
         except cli_ai.Cancelled:
             raise
         except Exception as e:
-            log(f"⚠ Claude couldn't check lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept Captic's words there")
+            log(f"⚠ Claude couldn't check lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept Captik's words there")
         log(f"checked {min(len(lines), b + FIX_BATCH)} of {len(lines)} lines")
     return out, changes
 
@@ -360,7 +360,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
             r = captic_transcribe(audio, src, work, server, log)
             segs, lang = r["segments"], r["language"]
         if not segs:
-            raise TranscribeError("Captic heard no speech in this file.")
+            raise TranscribeError("Captik heard no speech in this file.")
 
         set_step(2)
         log(f"Claude is checking {len(segs)} lines for mistakes ({'Hinglish' if s['output'] == 'hinglish' else 'English'})")
@@ -383,7 +383,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
-    ap.add_argument("--captic-json", help="use this Captic result instead of calling Captic (testing)")
+    ap.add_argument("--captic-json", help="use this Captik result instead of calling Captik (testing)")
     ap.add_argument("--settings", default="")
     ap.add_argument("--out-dir", default="/tmp/captions")
     a = ap.parse_args()

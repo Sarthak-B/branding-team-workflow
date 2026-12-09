@@ -364,7 +364,7 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
         report_call({**info, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})
 
 
-# ---------------------------------------------------------------- MCP connectors (Captic for captions)
+# ---------------------------------------------------------------- MCP connectors (Captik for captions)
 _MCP = {"t": 0.0, "list": []}
 
 
@@ -393,11 +393,12 @@ def mcp_servers(max_age: float = 600) -> list[dict]:
 
 
 def captic_server() -> str:
-    """The Captic connector's tool prefix in Claude Code ('' if Claude Code here doesn't have it).
+    """The Captik connector's tool prefix in Claude Code ('' if Claude Code here doesn't have it).
     FLEXI_CAPTIC_SERVER overrides the name when it's called something else."""
+    import re
     want = os.environ.get("FLEXI_CAPTIC_SERVER", "").strip()
     for s in mcp_servers():
-        if (want and s["name"] == want) or (not want and "captic" in s["name"].lower()):
+        if (want and s["name"] == want) or (not want and re.search(r"capti[kc]", s["name"], re.I)):
             return s["tool"]
     return want
 
