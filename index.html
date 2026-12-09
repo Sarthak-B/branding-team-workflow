@@ -5044,16 +5044,19 @@ function trLocalProblem(l){
   return null;
 }
 function trTarget(){
-  const l = cfg.runnerToken && cfg.via !== 'studio' ? trLocal : null;
+  // 1) this computer's own runner, whenever it is connected and has everything (any run mode)
+  const l = cfg.runnerToken ? trLocal : null;
   const lp = l ? trLocalProblem(l) : null;
   if (l && !lp) return {via: 'this', name: 'this computer', ok: true, online: true};
-  if (cfg.runnerToken && cfg.via !== 'studio' && !l) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
+  if (cfg.runnerToken && !l) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
+  // 2) otherwise the team's Studio device
   const t = window.__studioReady ? studioTarget() : null, w = (t && t.w) || {};
   const studioOk = !!t && (!t.online || !w.version || (!!w.captic && !verLess(w.version, '1.9')));
-  if (studioOk && !lp) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy)};
-  if (lp) return {via: 'this', name: 'this computer', ok: false, why: lp.why, fix: lp.fix, wait: lp.wait, alt: studioOk ? t : null};
+  if (studioOk) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy), local: lp};
+  // 3) nothing can run it yet: say what to fix
+  if (lp) return {via: 'this', name: 'this computer', ok: false, why: lp.why, fix: lp.fix, wait: lp.wait};
   if (!window.__studioReady) return {ok: false, wait: true, why: 'Connecting to the team…'};
-  if (!t) return {via: 'studio', ok: false, why: 'No computer can make captions yet. On the office Mac (or this computer, if it has Claude Code + Captik): Settings → This computer → set it up, then open Captions there.'};
+  if (!t) return {ok: false, why: 'No computer can make captions yet. Set up this computer (Settings → This computer → Start setup), with Claude Code and Captik, or turn on a Studio device.'};
   return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', '1.9') ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : `<b>${esc(t.name)}</b> has no Captik in Claude Code — connect it there.`};
 }
 async function trFix(kind){
@@ -5078,10 +5081,12 @@ function renderTrForm(){
   $('#trStyleHint').textContent = segVal('trStyle') === 'reels' ? '2–4 words at a time · for reels and shorts' : 'full lines · for YouTube and long videos';
   $('#trOutHint').textContent = segVal('trOutput') === 'english' ? 'Clean English — Hindi parts are translated into simple English.' : 'As spoken — Hindi words in English letters, English stays English.';
   const t = trTarget();
+  const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
   $('#trWhere').innerHTML = !cfg.token ? '<span class="bad">Enter the access code on this device</span> to use the transcriber.'
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
-    : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${t.fix ? ` <button type="button" class="linkish" data-tr-fix="${t.fix}">${t.fix === 'update' ? 'Update now' : 'Check again'}</button>` : ''}${t.alt ? `<br>Or send it to the Studio device instead: Settings → <b>Studio device</b> (${esc(t.alt.name)}).` : ''}`
-    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — <b>Captik</b> transcribes, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`;
+    : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
+    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — <b>Captik</b> transcribes, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
+      + (t.local ? `<br><small>To run it on this computer instead: ${t.local.why}${fixBtn(t.local)}</small>` : '');
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
 ['trSource', 'trStyle', 'trOutput'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
