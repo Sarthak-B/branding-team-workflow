@@ -24,6 +24,7 @@ function Say([string]$msg) {
   if ($ChanOk) { try { Invoke-RestMethod -Method Post -Uri "https://ntfy.sh/$Chan" -Body ([Text.Encoding]::UTF8.GetBytes($msg)) -ContentType "text/plain; charset=utf-8" -TimeoutSec 6 | Out-Null } catch {} }
 }
 function Fail([string]$msg) { Say "$BAD $msg"; exit 1 }
+trap { Say ("$WARN " + $_.Exception.Message); continue }
 function Tail([string]$f, [int]$n = 2) { if (Test-Path $f) { ((Get-Content $f -Tail $n) -join " ") } else { "" } }
 
 # ---- uv ------------------------------------------------------------------------------------------
@@ -37,25 +38,37 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 
 # ---- project files -------------------------------------------------------------------------------
 if ($env:FLEXI_SKIP_CODE -ne "1") {
+  # newest commit id (plain JSON call; anything that isn't a 40-character id is ignored)
   $sha = ""
-  try { $sha = ((Invoke-WebRequest -UseBasicParsing -TimeoutSec 15 -Headers @{ Accept = "application/vnd.github.sha" } -Uri "https://api.github.com/repos/$Repo/commits/main").Content -replace '[^a-f0-9]', '') } catch {}
-  if ($sha.Length -gt 40) { $sha = $sha.Substring(0, 40) }
-  $have = if (Test-Path (Join-Path $State "version")) { (Get-Content (Join-Path $State "version") -Raw).Trim() } else { "" }
+  try {
+    $c = Invoke-RestMethod -UseBasicParsing -ErrorAction Stop -TimeoutSec 15 -Uri "https://api.github.com/repos/$Repo/commits/main" -Headers @{ "User-Agent" = "flexi-studio-setup" }
+    $sha = [string]($c.sha)
+  } catch {}
+  if ($sha -notmatch '^[0-9a-f]{40}$') { $sha = "" }
+  $have = ""
+  if (Test-Path (Join-Path $State "version")) { $have = ([string](Get-Content (Join-Path $State "version") -Raw)).Trim() }
   if (($sha -and $sha -ne $have) -or -not (Test-Path (Join-Path $Dir "agent\local_server.py"))) {
-    $ref = if ($sha) { $sha } else { "main" }
-    Say ("Downloading the newest project files (" + $ref.Substring(0, [Math]::Min(7, $ref.Length)) + ")...")
-    $tmp = Join-Path $env:TEMP ("flexi-" + [Guid]::NewGuid().ToString("N"))
-    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-    try {
-      Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -TimeoutSec 300 -Uri "https://codeload.github.com/$Repo/zip/$ref" -OutFile (Join-Path $tmp "p.zip")
-      Expand-Archive -ErrorAction Stop -Force -Path (Join-Path $tmp "p.zip") -DestinationPath $tmp
-      $src = Get-ChildItem -Path $tmp -Directory | Select-Object -First 1
-      & robocopy $src.FullName $Dir /E /NFL /NDL /NJH /NJS /NP /R:2 /W:2 | Out-Null   # merges over the old files; .venv is left alone
-      if ($LASTEXITCODE -ge 8) { throw "copy failed (robocopy $LASTEXITCODE)" }
-      if ($sha) { [IO.File]::WriteAllText((Join-Path $State "version"), $sha) }
-      Say "$OK Project files up to date"
-    } catch { Say "$WARN Couldn't download updates - keeping the files already here ($($_.Exception.Message))" }
-    Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+    $label = if ($sha) { $sha.Substring(0, 7) } else { "latest" }
+    Say "Downloading the newest project files ($label)..."
+    $got = $false
+    foreach ($ref in @($sha, "main") | Where-Object { $_ }) {
+      $tmp = Join-Path $env:TEMP ("flexi-" + [Guid]::NewGuid().ToString("N"))
+      New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+      try {
+        Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -TimeoutSec 300 -Uri "https://codeload.github.com/$Repo/zip/$ref" -OutFile (Join-Path $tmp "p.zip")
+        Expand-Archive -ErrorAction Stop -Force -Path (Join-Path $tmp "p.zip") -DestinationPath $tmp
+        $src = Get-ChildItem -Path $tmp -Directory | Select-Object -First 1
+        & robocopy $src.FullName $Dir /E /NFL /NDL /NJH /NJS /NP /R:2 /W:2 | Out-Null   # merges over the old files; .venv is left alone
+        if ($LASTEXITCODE -ge 8) { throw "copy failed (robocopy $LASTEXITCODE)" }
+        if ($sha) { [IO.File]::WriteAllText((Join-Path $State "version"), $sha) }
+        $got = $true
+      } catch { $err = $_.Exception.Message }
+      Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+      if ($got) { break }
+    }
+    if ($got) { Say "$OK Project files up to date" }
+    elseif (Test-Path (Join-Path $Dir "agent\local_server.py")) { Say "$WARN Couldn't download updates - keeping the files already here ($err)" }
+    else { Fail "Couldn't download the project files ($err). Check the internet connection and paste the command again." }
   }
 }
 Set-Location $Dir

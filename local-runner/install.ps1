@@ -34,6 +34,7 @@ function Fail([string]$msg) {
   Write-Host "Setup stopped. Fix the problem above and paste the same command again." -ForegroundColor Yellow
   exit 1
 }
+trap { Say ("$WARN " + $_.Exception.Message); continue }
 function Tail([string]$f, [int]$n = 2) { if (Test-Path $f) { ((Get-Content $f -Tail $n) -join " ") } else { "" } }
 function Health { try { Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 2 | Out-Null; $true } catch { $false } }
 

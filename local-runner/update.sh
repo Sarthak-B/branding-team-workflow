@@ -33,20 +33,23 @@ fi
 
 # ---- project files ---------------------------------------------------------------------
 if [ "${FLEXI_SKIP_CODE:-0}" != 1 ]; then
-  SHA="$(curl -fsS -m 15 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main" 2>/dev/null | tr -cd 'a-f0-9' | cut -c1-40)"
+  SHA="$(curl -fsS -m 15 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main" 2>/dev/null)"
+  [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || SHA=""      # rate-limited or offline → just use main
   HAVE="$(cat "$STATE/version" 2>/dev/null)"
   if [ -n "$SHA" ] && [ "$SHA" != "$HAVE" ] || [ ! -f "$DIR/agent/local_server.py" ]; then
     REF="${SHA:-main}"
     say "Downloading the newest project files (${REF:0:7})…"
     TMP="$(mktemp -d)"
-    if curl -fsSL -m 180 "https://codeload.github.com/$REPO/zip/$REF" -o "$TMP/p.zip" && unzip -q "$TMP/p.zip" -d "$TMP"; then
+    if { curl -fsSL -m 180 "https://codeload.github.com/$REPO/zip/$REF" -o "$TMP/p.zip" || curl -fsSL -m 180 "https://codeload.github.com/$REPO/zip/main" -o "$TMP/p.zip"; } && unzip -q "$TMP/p.zip" -d "$TMP"; then
       SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
       # copy over the old files; .venv and anything the runner made are left alone
       (cd "$SRC" && tar cf - .) | (cd "$DIR" && tar xf -) && [ -n "$SHA" ] && printf '%s' "$SHA" > "$STATE/version"
       chmod +x "$DIR"/local-runner/*.sh "$DIR"/local-runner/*.command 2>/dev/null
       say "✓ Project files up to date"
-    else
+    elif [ -f "$DIR/agent/local_server.py" ]; then
       say "⚠ Couldn't download updates — keeping the files already here"
+    else
+      fail "Couldn't download the project files. Check the internet connection and paste the command again."
     fi
     rm -rf "$TMP"
   fi
