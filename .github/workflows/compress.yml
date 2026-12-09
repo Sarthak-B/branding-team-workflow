@@ -3,6 +3,8 @@ run-name: "Compress · ${{ inputs.job_key }}"
 
 # Started from the dashboard's Compress page. Everything is encoded here, in the cloud — never on the user's computer.
 # Google Drive in → FFmpeg (two-pass for a target size, or constant quality) → Google Drive out.
+# Or, with no Drive at all: videos uploaded from the dashboard arrive as GitHub blobs (ghup: lines) and the results are
+# stored the same way for the dashboard's Download button.
 # Long videos are split into ~25-minute parts that encode at the same time on separate machines, then joined.
 # A batch runs every part of every video in parallel (up to 20 machines). File names and links are sent only to the dashboard's private
 # progress channel; this public log shows numbers only.
@@ -36,7 +38,7 @@ on:
         default: "batch"
 
 permissions:
-  contents: read
+  contents: write   # uploaded videos and their results travel as git blobs
 
 concurrency:
   group: compress-${{ inputs.job_key }}
@@ -55,8 +57,10 @@ jobs:
       - name: Check setup
         env:
           HAS_DRIVE: ${{ secrets.GDRIVE_OAUTH_JSON != '' || secrets.GDRIVE_SA_JSON != '' }}
+          SRC: ${{ inputs.source }}
         run: |
-          if [ "$HAS_DRIVE" != "true" ]; then
+          # uploaded videos (ghup: lines) need no Drive; Drive links do
+          if [ "$HAS_DRIVE" != "true" ] && printf '%s\n' "$SRC" | tr ' ,' '\n\n' | grep -v '^ghup:' | grep -q '[^[:space:]]'; then
             echo "::error::Add a GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON repository secret (see README → Drive access)"; exit 1
           fi
       - uses: actions/setup-python@v5
@@ -68,6 +72,7 @@ jobs:
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python -m agent.compress --from-event --list
 
   compress:
@@ -104,6 +109,7 @@ jobs:
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GITHUB_TOKEN: ${{ github.token }}
           FLEXI_WORK: /mnt/flexi
         run: python -m agent.compress --from-event --unit "${{ matrix.unit }}"
 
@@ -134,6 +140,7 @@ jobs:
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GITHUB_TOKEN: ${{ github.token }}
           FLEXI_WORK: /mnt/flexi
         run: python -m agent.compress --from-event --merge
 

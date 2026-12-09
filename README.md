@@ -75,6 +75,8 @@ Under the hood: laptops say hello on the team's private live channel every 40 s.
 
 The Compressor always runs on GitHub's cloud machines: long videos are split into parts, each part is compressed on its own machine at the same time, then joined into one file in Drive. Nothing to install on anyone's computer.
 
+**Uploading from your device needs nothing set up** (no runner, no Drive): Compressor → Videos from → **This computer**. The browser sends each video (up to 4 GB) to this repository's git object store in 40 MB pieces, the cloud run joins and compresses it (any mode, AiSensy included), stores the result the same way, and the dashboard shows a **Download** button that rebuilds the MP4. The pieces are only reachable by their random ids and are never listed. If you also paste a Drive folder under "Save results to", the result is saved there too. The GitHub key needs **Contents: Read and write** for uploads.
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

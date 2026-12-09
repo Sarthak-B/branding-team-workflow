@@ -16,6 +16,11 @@ Jobs: `--list` plans units "video.part.parts" → `--unit` per machine → `--me
 
 File names and links only go to the private progress channel, never to the public GitHub log.
 
+Uploads (no Drive needed): the dashboard sends a video from the person's device to this repository's private-ish
+git object store in 40 MB pieces ("git blobs", reachable only by their random ids, never listed), and passes
+`ghup:<base64 JSON {n: name, s: size, c: [blob ids]}>` as a source line. The cloud machine joins the pieces,
+compresses, and stores the result the same way; the dashboard's Download button puts it back together.
+
 Local test (no Drive):  python -m agent.compress --file in.mp4 --out-dir /tmp/out --settings '{"mode":"size","target":20,"unit":"MB"}'
 """
 from __future__ import annotations
@@ -346,6 +351,108 @@ def work_dir() -> Path:
     return best or Path("/tmp")
 
 
+# ---------------------------------------------------------------- uploads: GitHub blob store (no Drive)
+
+GH_PIECE = 40 * 1024 * 1024   # the GitHub API takes blobs up to 100 MB; 40 MB pieces keep each request quick
+
+
+def _gh():
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        raise CompressError("This cloud run can't reach the uploaded videos (no GitHub token).")
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+    return f"{api}/repos/{repo}", {"Authorization": f"Bearer {tok}", "X-GitHub-Api-Version": "2022-11-28"}
+
+
+def parse_upload(line: str) -> dict | None:
+    """A `ghup:` source line from the dashboard → a file dict, or None for anything else."""
+    line = line.strip()
+    if not line.startswith("ghup:"):
+        return None
+    import base64
+    raw = line[5:]
+    try:
+        d = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)).decode())
+        pieces = [c for c in d["c"] if re.fullmatch(r"[0-9a-f]{40}", c)]
+    except Exception as e:
+        raise CompressError("One uploaded video's details were damaged — upload it again.") from e
+    if not pieces or len(pieces) != len(d["c"]):
+        raise CompressError("One uploaded video's details were damaged — upload it again.")
+    name = re.sub(r"[\\/\x00-\x1f]", "_", str(d.get("n") or "video.mp4"))[:180] or "video.mp4"
+    return {"id": "up" + pieces[0][:12], "name": name, "size": int(d.get("s") or 0), "blobs": pieces, "upload": True}
+
+
+def split_sources(source: str) -> tuple[list[dict], str]:
+    """Uploaded videos (ghup: lines) and the remaining Drive links."""
+    ups, rest = [], []
+    for x in re.split(r"[\s,]+", source or ""):
+        if not x.strip():
+            continue
+        u = parse_upload(x)
+        (ups.append(u) if u else rest.append(x))
+    return ups, "\n".join(rest)
+
+
+def gh_download(f: dict, dest: Path, on_frac):
+    import requests
+    base, hdr = _gh()
+    total = max(1, int(f.get("size") or 0))
+    with open(dest, "wb") as fh:
+        for sha in f["blobs"]:
+            start = fh.tell()
+            for k in range(5):
+                try:
+                    with requests.get(f"{base}/git/blobs/{sha}", headers={**hdr, "Accept": "application/vnd.github.raw+json"},
+                                      stream=True, timeout=(15, 120)) as r:
+                        if r.status_code == 404:
+                            raise CompressError("A piece of the uploaded video is missing — upload it again.")
+                        r.raise_for_status()
+                        for chunk in r.iter_content(1024 * 1024):
+                            fh.write(chunk)
+                            on_frac(min(1.0, fh.tell() / total))
+                    break
+                except CompressError:
+                    raise
+                except Exception:
+                    fh.seek(start)            # throw away the half piece and fetch it again
+                    fh.truncate()
+                    if k == 4:
+                        raise CompressError("Couldn't download the uploaded video from GitHub — try again.")
+                    time.sleep(3 * (k + 1))
+
+
+def gh_store(path: Path, on_frac) -> list[str]:
+    """Store a file as 40 MB blobs; returns their ids (the dashboard downloads and joins them)."""
+    import base64
+    import requests
+    base, hdr = _gh()
+    size, shas, sent = path.stat().st_size, [], 0
+    with open(path, "rb") as fh:
+        while True:
+            piece = fh.read(GH_PIECE)
+            if not piece:
+                break
+            body = {"content": base64.b64encode(piece).decode(), "encoding": "base64"}
+            for k in range(5):
+                try:
+                    r = requests.post(f"{base}/git/blobs", json=body, headers={**hdr, "Accept": "application/vnd.github+json"}, timeout=(15, 300))
+                    if r.status_code == 201:
+                        shas.append(r.json()["sha"])
+                        break
+                    if r.status_code in (401, 403, 404):
+                        raise CompressError(f"GitHub refused to store the result ({r.status_code}) — the workflow needs 'contents: write'.")
+                except CompressError:
+                    raise
+                except Exception:
+                    pass
+                if k == 4:
+                    raise CompressError("Couldn't save the compressed video to GitHub — try again.")
+                time.sleep(5 * (k + 1))
+            sent += len(piece)
+            on_frac(sent / max(1, size))
+    return shas
+
+
 # ---------------------------------------------------------------- Drive
 
 def _drive():
@@ -427,6 +534,8 @@ def find_in(drive, folder: str, name: str):
 
 
 def download(drive, f: dict, dest: Path, on_frac):
+    if f.get("blobs"):
+        return gh_download(f, dest, on_frac)
     from googleapiclient.http import MediaIoBaseDownload
     import io
     req = drive.svc.files().get_media(fileId=f["id"], supportsAllDrives=True)
@@ -492,7 +601,7 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
             free = shutil.disk_usage(work).free
             if size and free < size * 2.1 + 2 * 1024 ** 3:
                 raise CompressError(f"This video ({fmt_size(size)}) is too big for the cloud machine's free disk ({fmt_size(free)}). Max is about {fmt_size(free / 2.1)}.")
-            relay.log(f"[{i + 1}] downloading from Drive", public=True)
+            relay.log(f"[{i + 1}] downloading the {'upload' if f.get('upload') else 'video from Drive'}", public=True)
             relay.log(f"Downloading {name} ({fmt_size(size)})", public=False)
             prog("download", 0)
             download(drive, f, src, lambda fr: prog("download", fr * 10))
@@ -541,12 +650,16 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
         saved = 100 - out_size * 100 / info["size"] if info["size"] else 0
         relay.log(f"[{i + 1}] encoded: {fmt_size(info['size'])} → {fmt_size(out_size)} ({saved:.0f}% smaller) in {fmt_dur(time.time() - enc_t0)}")
         out_name = f"{Path(name).stem} (compressed).mp4"
-        link = dl = None
+        link = dl = folder = gh = None
         if local_out:
             local_out.mkdir(parents=True, exist_ok=True)
             final = local_out / out_name
             shutil.move(str(dst), final)
             link = str(final)
+        elif f.get("upload") and not (out_link.strip() and drive):
+            prog("upload", 90)            # uploaded video, no Drive folder: keep the result on GitHub for the Download button
+            gh = gh_store(dst, lambda fr: prog("upload", 90 + fr * 10))
+            relay.log(f"[{i + 1}] ready to download")
         else:
             if keep_dir:   # compressing on a laptop: keep a copy there too
                 keep_dir.mkdir(parents=True, exist_ok=True)
@@ -560,8 +673,8 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
                 share_link(drive, res["id"])
             relay.log(f"[{i + 1}] uploaded to Drive")
         result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
-                  "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if not local_out else None,
-                  "name": out_name, "target": p.get("target_bytes")}
+                  "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if folder else None,
+                  "name": out_name, "target": p.get("target_bytes"), **({"gh": gh} if gh else {})}
         relay.event({"t": "cmp", "k": "file_done", **result})
         return result
     except Exception as e:
@@ -784,6 +897,10 @@ def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link
 
 # ---------------------------------------------------------------- entry points
 
+def _has_drive_secret() -> bool:
+    return bool(os.environ.get("GDRIVE_OAUTH_JSON") or os.environ.get("GDRIVE_SA_JSON"))
+
+
 def _event_inputs() -> dict:
     path = os.environ.get("GITHUB_EVENT_PATH")
     return (json.load(open(path)).get("inputs") or {}) if path else {}
@@ -819,8 +936,11 @@ def main():
                     compress_part(0, k, a.parts, f, settings, relay, store)
                 print(json.dumps(merge_one(0, f, a.parts, relay, store, local_out=Path(a.out_dir)), indent=1))
             return
-        drive = _drive()
-        files = list_sources(drive, inp.get("source", ""))
+        ups, drive_src = split_sources(inp.get("source", ""))
+        drive = _drive() if drive_src or (out_link.strip() and _has_drive_secret()) else None   # uploads alone need no Drive
+        files = ups + (list_sources(drive, drive_src) if drive_src else [])
+        if not files:
+            raise CompressError("Add a Google Drive link or upload a video.")
         raw = inp.get("settings") or a.settings
         try:
             browse = bool(json.loads(raw).get("browse")) if raw else False
@@ -837,7 +957,7 @@ def main():
                 with open(out, "a") as fh:
                     fh.write("matrix=[]\ncount=0\nmerge=false\n")
             return
-        plan_n = [1 if settings.get("profile") == "aisensy" else parts_for(f) for f in files]
+        plan_n = [1 if settings.get("profile") == "aisensy" or f.get("upload") else parts_for(f) for f in files]
         if a.list:
             for f, n in zip(files, plan_n):
                 if n > 1:

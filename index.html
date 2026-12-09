@@ -2178,10 +2178,10 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <div class="dv" id="cBrowse" hidden></div>
           </div>
           <div class="field" id="cUpBlock" hidden>
-            <label>Pick videos <em id="cPickHint">sent straight to your Drive — never encoded here</em></label>
+            <label>Pick videos <em id="cPickHint">sent to the cloud machines — no Drive or setup needed</em></label>
             <label class="cmp-drop" id="cDrop"><input type="file" id="cFiles" accept="video/*,.mkv,.mov,.mts,.m2ts" multiple hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
-              <b>Choose videos</b><small>or drop them here · up to 20 GB each</small></label>
+              <b>Choose videos</b><small>or drop them here · up to 4 GB each</small></label>
             <div class="cmp-picked" id="cPicked"></div>
           </div>
           <div class="field">
@@ -4388,16 +4388,15 @@ let cmpPicked = [];
 function renderCmpForm(){
   const st = cmpSettings(), up = segVal('cSource') === 'upload';
   $('#cDriveBlock').hidden = up; $('#cUpBlock').hidden = !up;
+  $('#cPickHint').textContent = 'sent to the cloud machines — no Drive or setup needed';
+  $('#cOut').closest('.field').hidden = false;
+  $('#cOutHint').textContent = up ? 'optional · leave empty to download the results right here' : 'optional · default: a “Compressed” folder next to the videos';
   if (window.__browseReady){ renderLock(); }
   if (st.profile === 'aisensy'){
     const n = up ? cmpPicked.length : 0, total = cmpPicked.reduce((a, f) => a + f.size, 0);
     $('#cEst').innerHTML = `<div class="cmp-est-row"><span>Size</span><p>Every video comes out <b>under 15 MB</b>${n ? ` — ${fmtBytes(total)} → <b>≤ ${fmtBytes(Math.min(total, 15 * 1048576 * n))}</b>` : ''}. Short clips stay sharp at 720p–1080p; longer ones step down to 480p–360p so they still fit. Videos already under 15 MB in a WhatsApp format are kept as they are. Max length about 27 minutes.</p></div><div class="cmp-est-row"><span>Time</span><p>About 1–3 minutes per video on the cloud (two passes for an exact size).</p></div>`;
     renderCmpWhere(); return;
   }
-  const here = up && segVal('cEngine') === 'local';
-  $('#cPickHint').textContent = here ? 'handed to this computer’s runner — never uploaded anywhere' : 'sent straight to your Drive — never encoded here';
-  $('#cOut').closest('.field').hidden = here;
-  $('#cOutHint').textContent = up ? 'required · originals and results go into this Drive folder' : 'optional · default: a “Compressed” folder next to the videos';
   $('#cSizeBlock').hidden = st.mode !== 'size'; $('#cQualBlock').hidden = st.mode === 'size';
   $('#cQualVal').textContent = `${st.quality} · ${QLBL(st.quality)}`;
   $('#cCodecHint').textContent = {h264: 'plays everywhere', h265: '~40% smaller at the same look · slower', av1: 'smallest files · newer players only'}[st.codec];
@@ -4441,8 +4440,8 @@ function renderCmpWhere(){
   else if (!cfg.token && CMP_GATEWAY) h = `Open to everyone — runs on <b>cloud machines</b>, nothing to install. Share your Drive videos as <b>“Anyone with the link”</b>; you get a link to each compressed video.`;
   else if (!cfg.token) h = `<span class="bad">Cloud isn’t connected on this browser.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-unlock>enter the access code once on this device</button> (or the admin opens it to everyone).`;
   else h = `Runs on <b>cloud machines</b> (FFmpeg · 4 CPU cores each, several videos at once). Your computer does no encoding.`;
-  if (up && cfg.mode !== 'demo') h += localOnline && localDrive ? ` <span class="ok">Uploads go from this computer straight to your Drive.</span>`
-    : ` <span class="bad">Uploading needs this computer set up for Local run with Drive connected</span> — or put the videos in Drive and use “Google Drive”.`;
+  if (up && cfg.mode !== 'demo') h += cfg.token ? ` <span class="ok">Your videos upload straight to the cloud machines — no Drive needed. Each result gets a Download button here.</span>`
+    : ` <span class="bad">Uploading needs the access code on this device</span> — or put the videos in Drive and use “Google Drive”.`;
   el.innerHTML = h;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud]')){ openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); } });
@@ -4481,7 +4480,7 @@ function cmpFileHTML(job, f){
   const pp = f.pp || [], pdone = pp.filter(x => x && x.done).length;
   const plabel = st === 'parts' ? `${pp.length} machines · ${pdone} of ${pp.length} parts done` : PHASE[st];
   const stats = live ? [plabel, f.fps ? `${f.fps} fps` : '', f.speed ? `${f.speed}× real time` : '', f.eta ? `${fmtDur(f.eta)} left` : ''].filter(Boolean).join(' · ') : st === 'done' ? `Done in ${fmtDur(f.secs)}` : PHASE[st];
-  const acts = f.out && !f.skipped && (f.link || f.dl || f.local) ? `<div class="cf-acts">${f.dl ? `<a class="small-btn" href="${esc(f.dl)}" target="_blank" rel="noopener" download>${ICON_DOWN}Download</a>` : ''}${f.link ? `<a class="small-btn" href="${esc(f.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${f.local ? `<span class="cf-local" title="${esc(f.local)}">Saved on ${esc(job.on || 'the laptop')} · ${esc(job.via === 'this' ? 'Movies / Videos → FlexiFunnels Compressed' : 'FlexiFunnels Compressed folder')}</span>` : ''}</div>` : '';
+  const acts = f.out && !f.skipped && (f.link || f.dl || f.local || f.gh) ? `<div class="cf-acts">${f.gh && f.gh.length ? `<button type="button" class="small-btn" data-ghdl="${esc(job.key)}:${f.i}">${ICON_DOWN}Download</button>` : ''}${f.dl ? `<a class="small-btn" href="${esc(f.dl)}" target="_blank" rel="noopener" download>${ICON_DOWN}Download</a>` : ''}${f.link ? `<a class="small-btn" href="${esc(f.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${f.local ? `<span class="cf-local" title="${esc(f.local)}">Saved on ${esc(job.on || 'the laptop')} · ${esc(job.via === 'this' ? 'Movies / Videos → FlexiFunnels Compressed' : 'FlexiFunnels Compressed folder')}</span>` : ''}</div>` : '';
   return `<div class="cf cf-${st}">
     <div class="cf-top"><b title="${esc(f.name || '')}">${esc(f.name || `Video ${f.i + 1}`)}</b><span class="cf-pct">${st === 'error' ? '✗' : Math.round(pct) + '%'}</span></div>
     <div class="cf-sizes">${sizes}</div>${info ? `<div class="cf-info">${esc(info)}</div>` : ''}
@@ -4639,6 +4638,65 @@ function cmpUploadOne(job, file, folder){
     x.send(file);
   });
 }
+/* Uploads with nothing set up: the video goes to the repo's git object store in 40 MB pieces (blobs are only
+   reachable by their random ids, never listed). The cloud run joins them; results come back the same way. */
+const UP_PIECE = 40 * 1024 * 1024, UP_MAX = 4 * 1024 ** 3;
+const pieceB64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).slice(String(r.result).indexOf(',') + 1)); r.onerror = () => bad(new Error('Couldn’t read the video file.')); r.readAsDataURL(blob); });
+async function ghUpload(job, file){
+  const shas = [], t0 = Date.now(), n = Math.max(1, Math.ceil(file.size / UP_PIECE));
+  for (let k = 0; k < n; k++){
+    const body = JSON.stringify({content: await pieceB64(file.slice(k * UP_PIECE, (k + 1) * UP_PIECE)), encoding: 'base64'});
+    const done0 = k * UP_PIECE, len = Math.min(UP_PIECE, file.size - done0);
+    let sha = null, last = '';
+    for (let tries = 0; tries < 4 && !sha; tries++){
+      if (job.status === 'cancelled') throw new Error('Upload stopped.');
+      if (tries) await sleep(3000 * tries);
+      sha = await new Promise(resolve => {
+        const x = new XMLHttpRequest();
+        x.open('POST', `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs`);
+        x.setRequestHeader('Authorization', `Bearer ${cfg.token}`); x.setRequestHeader('Accept', 'application/vnd.github+json');
+        x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-GitHub-Api-Version', '2022-11-28');
+        x.upload.onprogress = e => { if (!e.lengthComputable) return; const sent = done0 + len * e.loaded / e.total, sp = sent / Math.max(1, (Date.now() - t0) / 1000);
+          job.upPct = sent / file.size * 100; job.upNote = `${fmtBytes(sent)} of ${fmtBytes(file.size)} · ${fmtBytes(sp)}/s · ${fmtDur((file.size - sent) / Math.max(1, sp))} left`; renderCmpOut(); };
+        x.onload = () => { let j = {}; try{ j = JSON.parse(x.responseText); }catch(_){}
+          if (x.status === 201 && /^[0-9a-f]{40}$/.test(j.sha || '')) return resolve(j.sha);
+          last = x.status === 401 || x.status === 403 || x.status === 404 ? `GitHub refused the upload (${x.status}) — the GitHub key needs “Contents: Read and write”. Ask your admin.` : `Upload failed (${x.status}).`;
+          resolve(x.status === 401 || x.status === 403 || x.status === 404 ? 'stop' : null); };
+        x.onerror = () => { last = 'Lost the internet connection during the upload.'; resolve(null); };
+        x.onabort = () => { last = 'Upload stopped.'; resolve('stop'); };
+        job.abort = () => x.abort();
+        x.send(body);
+      });
+      if (sha === 'stop') throw new Error(last);
+    }
+    if (!sha) throw new Error(last || 'Upload failed.');
+    shas.push(sha);
+  }
+  return shas;
+}
+/* Download button for results kept on GitHub: fetch the pieces, join them, save as one MP4 */
+async function ghDownload(btn, f){
+  if (btn.dataset.busy) return; btn.dataset.busy = 1;
+  const label = btn.innerHTML, parts = [], total = f.out || 1; let got = 0;
+  try{
+    for (const sha of f.gh){
+      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {headers: {'Accept': 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28', ...(cfg.token ? {'Authorization': `Bearer ${cfg.token}`} : {})}});
+      if (!r.ok) throw new Error(r.status === 404 ? 'This result isn’t on GitHub any more — compress it again.' : `Download failed (${r.status}).`);
+      const rd = r.body.getReader();
+      for (;;){ const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; btn.textContent = `Downloading ${Math.min(99, Math.round(got / total * 100))}%`; }
+    }
+    const url = URL.createObjectURL(new Blob(parts, {type: 'video/mp4'}));
+    const a = document.createElement('a'); a.href = url; a.download = f.name || 'compressed.mp4'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    btn.innerHTML = label; toast('Saved to your Downloads.', 'ok');
+  }catch(err){ btn.innerHTML = label; toast(esc(err.message), 'err'); }
+  delete btn.dataset.busy;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ghdl]'); if (!b) return;
+  const [key, i] = b.dataset.ghdl.split(':'), job = cmpJobs.find(j => j.key === key), f = job && job.files.find(x => x.i === +i);
+  if (f && f.gh) ghDownload(b, f);
+});
 function demoCompress(job){
   const names = ['Webinar recording.mp4', 'Product demo.mov'];
   const sizes = [8 * 1024 ** 3, 1.2 * 1024 ** 3];
@@ -4801,8 +4859,10 @@ $('#cGo').addEventListener('click', async () => {
   if (up && eng === 'local') { if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; } }
   else if (!demo && up){
     if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; }
-    if (!localOnline || !localDrive) { toast('Uploading needs this computer set up for Local run with Drive connected (Settings → Local run).', 'err'); return; }
-    if (!/\/folders\/[\w-]{10,}/.test(out)) { toast('Paste the Drive folder to save into (…/drive/folders/…).', 'err'); $('#cOut').focus(); return; }
+    if (!hasKey()) { toast('Uploading needs the access code on this device — or use Google Drive links.', 'err'); gateOpen(); return; }
+    const big = cmpPicked.find(f => f.size > UP_MAX);
+    if (big) { toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
+    if (out && !/\/folders\/[\w-]{10,}/.test(out)) { toast('That isn’t a Drive folder link (…/drive/folders/…). Leave it empty to download the results here.', 'err'); $('#cOut').focus(); return; }
   }
   if (cmpJobs.some(j => CMP_ACTIVE.includes(j.status) && j.mode !== 'demo' && !j.remote) && !confirm('A batch is still compressing. Start another one at the same time?')) return;
   const preset = chipVal('cPreset'), label = st.profile === 'aisensy' ? 'AiSensy · under 15 MB' : `${$(`.chips[data-chips="cPreset"] .ch[data-v="${preset}"]`).textContent} · ${st.codec.toUpperCase().replace('H2', 'H.2')}${st.mode === 'size' ? ` · ${st.target} ${st.unit}` : ''}`;
@@ -4827,15 +4887,16 @@ $('#cGo').addEventListener('click', async () => {
       }
       job.status = 'starting'; cmpPicked = []; renderPicked(); cmpSave(); renderCmpOut();
     } else if (up){
-      const ids = [];
-      cmpLog(job, `Uploading ${cmpPicked.length} video${cmpPicked.length > 1 ? 's' : ''} from this computer to Drive`);
+      // straight to the cloud: the video goes to GitHub in 40 MB pieces, the cloud machine joins and compresses it
+      const lines = [];
+      cmpLog(job, `Uploading ${cmpPicked.length} video${cmpPicked.length > 1 ? 's' : ''} to the cloud`);
       for (const [n, f] of cmpPicked.entries()){
         if (job.status === 'cancelled') return;
         job.upName = `${f.name} (${n + 1} of ${cmpPicked.length})`; job.upPct = 0; renderCmpOut();
-        const r = await cmpUploadOne(job, f, out);
-        ids.push(`https://drive.google.com/file/d/${r.id}/view`); cmpLog(job, `✓ Uploaded ${f.name}`);
+        const shas = await ghUpload(job, f);
+        lines.push('ghup:' + b64u(te.encode(JSON.stringify({n: f.name, s: f.size, c: shas})))); cmpLog(job, `✓ Uploaded ${f.name}`);
       }
-      source = ids.join('\n'); job.status = 'starting'; cmpPicked = []; renderPicked(); cmpSave(); renderCmpOut();
+      source = lines.join('\n'); job.status = 'starting'; job.upName = ''; cmpPicked = []; renderPicked(); cmpSave(); renderCmpOut();
     }
     if (eng !== 'cloud'){
       const r = await runner('/run/compress', {method: 'POST', body: JSON.stringify(local ? {local, settings: st, title: label} : {source, output: out, settings: st, title: label})}, job.via);
