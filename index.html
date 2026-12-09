@@ -322,10 +322,16 @@ input[type=range]{accent-color:var(--neon);width:100%}
 .step .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--cy);box-shadow:0 0 10px var(--cy)}
 .step.run{border-color:var(--cy);box-shadow:inset 0 0 22px -8px var(--cy)}
 .step.run .t{color:#fff}
-.step.run .bar{animation:fill var(--d,900ms) linear forwards}
+.step .bar{transition:background .4s,box-shadow .4s}
+.step.run .bar{animation:creep var(--d,45s) cubic-bezier(.12,.62,.25,1) forwards}
+.step.run .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:barSheen 1.6s linear infinite}
+@keyframes creep{from{width:2%}to{width:88%}}
+@keyframes barSheen{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
+@keyframes finishBar{from{width:var(--from,0px)}to{width:100%}}
+@media (prefers-reduced-motion:reduce){.step.run .bar{animation:none;width:50%}.step.run .bar::after{animation:none}}
 .step.done{border-color:rgba(136,86,235,.5)}
 .step.done .t{color:#d9ffe3}
-.step.done .bar{width:100%;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.step.done .bar{width:100%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:finishBar .55s cubic-bezier(.2,.8,.2,1) both}
 .step.done .n::after{content:" ✓";color:var(--neon)}
 @keyframes fill{to{width:100%}}
 .console{font-family:var(--mono);font-size:12px;background:rgba(1,1,5,.92);border:1px solid rgba(136,86,235,.22);padding:12px 14px;height:128px;overflow-y:auto;color:#9fe8b4;line-height:1.75;margin-bottom:18px;
@@ -1291,6 +1297,9 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .cf-bar{height:6px;background:var(--field);border:1px solid var(--line);border-radius:6px;margin:10px 0 6px;overflow:hidden}
 .cf-done .cf-bar i{background:var(--ok)}.cf-skipped .cf-bar i{background:var(--dim)}.cf-error .cf-bar i{background:var(--red)}
 .cf-bar.ind i{width:35%!important;animation:cfInd 1.4s ease-in-out infinite}
+.cf-bar.live i{position:relative;overflow:hidden;min-width:6px}
+.cf-bar.live i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);background-size:80px 100%;background-repeat:no-repeat;animation:barSheen 1.8s linear infinite}
+@media (prefers-reduced-motion:reduce){.cf-bar.live i::after{animation:none}}
 @keyframes cfInd{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .cf-stats{font-size:12.5px;color:var(--muted)}.cf-stats .bad,.cf-note.bad{color:var(--red)}
 .cf-note{font-size:12px;color:var(--acid);margin-top:6px}
@@ -2539,6 +2548,34 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
    ========================================================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+/* Update an element to new HTML by changing only what differs — cards stay in place, so their entrance animations,
+   running loaders and scroll positions aren't restarted on every progress tick, and bar widths glide (CSS transitions).
+   Children with data-key keep their identity when lists reorder. */
+function morph(el, html){
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  morphKids(el, tpl.content);
+}
+function morphKids(a, b){
+  const want = [...b.childNodes], keyed = new Map();
+  for (const c of a.children){ const k = c.getAttribute('data-key'); if (k) keyed.set(k, c); }
+  want.forEach((nb, i) => {
+    let cur = a.childNodes[i];
+    const k = nb.nodeType === 1 ? nb.getAttribute('data-key') : null;
+    if (k){
+      const m = keyed.get(k);
+      if (!m){ a.insertBefore(nb, cur || null); return; }
+      if (m !== cur){ a.insertBefore(m, cur || null); cur = m; }
+    }
+    if (!cur){ a.appendChild(nb); return; }
+    if (cur.nodeType !== nb.nodeType || cur.nodeName !== nb.nodeName || (cur.nodeType === 1 && (cur.getAttribute('data-key') || null) !== k)){ a.replaceChild(nb, cur); return; }
+    if (cur.nodeType !== 1){ if (cur.nodeValue !== nb.nodeValue) cur.nodeValue = nb.nodeValue; return; }
+    for (const at of [...cur.attributes]) if (!nb.hasAttribute(at.name)) cur.removeAttribute(at.name);
+    for (const at of [...nb.attributes]) if (cur.getAttribute(at.name) !== at.value) cur.setAttribute(at.name, at.value);
+    if (/^(VIDEO|AUDIO|IFRAME|CANVAS)$/.test(cur.nodeName) || cur.isEqualNode(nb)) return;
+    morphKids(cur, nb);
+  });
+  while (a.childNodes.length > want.length) a.removeChild(a.lastChild);
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3074,11 +3111,13 @@ function stageTimer(pipeEl){
       if (i === cur || i < 0) return;
       const now = Date.now(); close(now);
       for (let k = Math.max(cur + 1, 0); k < i; k++) if (tm(k) && !tm(k).textContent) tm(k).textContent = '<1s';
+      // the bar that was running glides from where it is to full, instead of jumping
+      steps.forEach((x, k) => { if (k < i && !x.classList.contains('done')){ const b = x.querySelector('.bar'); if (b) b.style.setProperty('--from', getComputedStyle(b).width); } });
       cur = i; start[i] = now;
-      steps.forEach((x,k) => { x.style.setProperty('--d','25s'); x.classList.toggle('done', k < i); x.classList.toggle('run', k === i); });
+      steps.forEach((x,k) => { x.style.setProperty('--d','45s'); x.classList.toggle('done', k < i); x.classList.toggle('run', k === i); });
       clearInterval(iv); iv = setInterval(() => { if (tm(cur) && start[cur]) tm(cur).textContent = lbl((Date.now() - start[cur]) / 1000); }, 500);
     },
-    finish(){ close(Date.now()); clearInterval(iv); steps.forEach((x,k) => { x.classList.remove('run'); x.classList.add('done'); if (tm(k) && !tm(k).textContent) tm(k).textContent = '<1s'; }); cur = steps.length; },
+    finish(){ close(Date.now()); clearInterval(iv); steps.forEach(x => { if (!x.classList.contains('done')){ const b = x.querySelector('.bar'); if (b) b.style.setProperty('--from', getComputedStyle(b).width); } }); steps.forEach((x,k) => { x.classList.remove('run'); x.classList.add('done'); if (tm(k) && !tm(k).textContent) tm(k).textContent = '<1s'; }); cur = steps.length; },
     stop(){ close(Date.now()); clearInterval(iv); steps.forEach(x => x.classList.remove('run')); }
   };
 }
@@ -4040,7 +4079,7 @@ function renderJournal(){
   list.forEach(r => {
     const slot = box.querySelector(`.jr-slot[data-id="${r.id}"]`); if (!slot) return;
     const sig = [r.status, r.events.length, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(',')].join('#');
-    if (slot.dataset.sig !== sig){ slot.dataset.sig = sig; slot.innerHTML = cardHTML(r); }
+    if (slot.dataset.sig !== sig){ slot.dataset.sig = sig; morph(slot, cardHTML(r)); }
   });
 }
 document.addEventListener('click', e => {
@@ -4125,7 +4164,7 @@ function renderGallery(){
   if (active) top = `<div class="g-top"><span>Making your 4 covers…</span><span class="g-acts"><button class="linkish" type="button" data-go="runs">Progress in Runs →</button><button class="small-btn lv-cancel" type="button" data-live-cancel>Cancel</button></span></div>`;
   else if (L.status === 'done') top = `<div class="g-top"><span>${r.demo ? 'Demo previews' : r.local ? 'Saved on this computer' : 'Saved in Drive → Output'}</span><span class="g-acts">${r.local ? '<button class="small-btn" type="button" data-live-reveal>Open folder</button>' : r.folder_link ? `<a class="small-btn" href="${esc(r.folder_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}</span></div>`;
   else top = `<div class="g-top bad"><span>${L.status === 'cancelled' ? 'Stopped — no more covers will be made.' : "Couldn't finish: " + esc(L.error || 'run failed')}</span><span class="g-acts"><button class="linkish" type="button" data-go="runs">See what happened →</button>${/Settings/.test(L.error || '') ? '<button class="small-btn" type="button" data-open-settings>Open Settings</button>' : ''}</span></div>`;
-  root.innerHTML = top + `<div class="g-grid">${slots}</div>`;
+  morph(root, top + `<div class="g-grid">${slots}</div>`);
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('.g-card.got'); if (!g || !L) return;
@@ -4573,7 +4612,8 @@ function renderCmpOut(){
   }
   const act = cmpJobs.find(j => CMP_ACTIVE.includes(j.status));
   $('#cStatus').textContent = act ? CJ_ST[act.status].toUpperCase() : (CJ_ST[cmpJobs[0].status] || 'DONE').toUpperCase();
-  box.innerHTML = cmpJobs.map(job => {
+  if (box.querySelector('.empty')) box.innerHTML = '';
+  morph(box, cmpJobs.map(job => {
     const files = job.files || [], live = CMP_ACTIVE.includes(job.status);
     const tot = files.reduce((a, f) => a + ((f.info && f.info.size) || f.size || 0), 0), out = files.reduce((a, f) => a + (f.skipped ? 0 : f.out || 0), 0);
     const pct = files.length ? files.reduce((a, f) => a + (f.out || f.skipped ? 100 : f.pct || 0), 0) / files.length : job.status === 'uploading' ? (job.upPct || 0) : 0;
@@ -4585,13 +4625,13 @@ function renderCmpOut(){
       : job.status === 'uploading' ? `<div class="cf"><div class="cf-top"><b>${esc(job.upName || 'Uploading')}</b><span class="cf-pct">${Math.round(job.upPct || 0)}%</span></div><div class="cf-sizes">${esc(job.upNote || '')}</div><div class="cf-bar"><i style="width:${job.upPct || 0}%"></i></div><div class="cf-stats">Sending to your Drive · the cloud takes it from there</div></div>`
       : live ? `<div class="cf cf-waiting"><div class="cf-stats">${job.status === 'running' ? 'Finding your videos in Drive…' : 'Waiting for a cloud machine…'}</div><div class="cf-bar ind"><i></i></div></div>`
       : `<div class="cf"><div class="cf-stats bad">${esc(job.error || 'Nothing was compressed.')}</div></div>`;
-    return `<div class="cj" data-status="${job.status}">
+    return `<div class="cj" data-key="${esc(job.key)}" data-status="${job.status}">
       <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${CJ_ST[job.status] || job.status} · ${fmtDur(el)}${summary}${job.mode === 'demo' ? ' · demo' : job.mode === 'laptop' ? ` · on ${esc(job.on || 'a laptop')}` : ''}</small></div>
         <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-cmp-cancel="${job.key}">Cancel</button>` : ''}${folder ? `<a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Drive folder</a>` : ''}${job.runUrl ? `<a class="linkish" href="${esc(job.runUrl)}" target="_blank" rel="noopener">Cloud run ↗</a>` : ''}</div></div>
       ${files.length > 1 || live ? `<div class="cj-bar"><i style="width:${pct}%"></i></div>` : ''}
       ${job.error && files.length ? `<div class="cf-note bad">${esc(job.error)}</div>` : ''}
       <div class="cj-files">${body}</div></div>`;
-  }).join('');
+  }).join(''));
 }
 
 /* ---------- run engine ---------- */
@@ -5174,11 +5214,12 @@ function trDownload(res, ext){
 function trFileHTML(job, f){
   if (f.status === 'error' || f.status === 'cancelled') return `<div class="cf cf-error"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✗</span></div><div class="cf-stats bad">${esc(f.err || 'Stopped.')}</div></div>`;
   if (f.status !== 'done'){
-    const k = f.step ?? -1, pct = f.status === 'running' && k >= 0 ? Math.round((k + 0.5) / TR_STEPS.length * 100) : 0;
+    // one bar for the whole job, only ever moving forward: upload (if any) is the first 20%, then the four steps
+    const k = f.step ?? -1, base = job.up ? 20 : 3;
+    const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
     const what = f.status === 'uploading' ? (job.upNote || 'Uploading') : f.status === 'queued' ? 'Waiting in line on ' + (job.on || 'the Studio device') : f.status === 'running' && k >= 0 ? `Step ${k + 1} of 4 · ${TR_STEPS[k]}` : f.status === 'starting' ? 'Sending to ' + (job.on || 'the Studio device') : 'Waiting its turn';
-    const upPct = f.status === 'uploading' ? Math.round(job.upPct || 0) : pct;
-    return `<div class="cf"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">${upPct ? upPct + '%' : ''}</span></div><div class="cf-stats">${esc(what)}</div>
-      <div class="cf-bar${upPct ? '' : ' ind'}"><i style="width:${upPct}%"></i></div>${(f.log || []).length ? `<div class="tr-log">${f.log.slice(-2).map(esc).join('<br>')}</div>` : ''}</div>`;
+    return `<div class="cf"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">${pct}%</span></div><div class="cf-stats">${esc(what)}</div>
+      <div class="cf-bar live"><i style="width:${pct}%"></i></div>${(f.log || []).length ? `<div class="tr-log">${f.log.slice(-2).map(esc).join('<br>')}</div>` : ''}</div>`;
   }
   const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled';
   return `<div class="cf cf-done"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✓</span></div>
@@ -5197,13 +5238,14 @@ function renderTrOut(){
   }
   const act = trJobs.find(j => TR_ACTIVE.includes(j.status));
   $('#trStatus').textContent = (TR_ST[(act || trJobs[0]).status] || 'Done').toUpperCase();
-  box.innerHTML = trJobs.map(job => {
+  if (box.querySelector(':scope > .empty')) box.innerHTML = '';
+  morph(box, trJobs.map(job => {
     const live = TR_ACTIVE.includes(job.status), el = ((job.ended || Date.now()) - job.started) / 1000;
-    return `<div class="cj" data-status="${job.status}">
+    return `<div class="cj" data-key="${esc(job.key)}" data-status="${job.status}">
       <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${TR_ST[job.status] || job.status} · ${fmtDur(el)} · ${esc(trSetLabel(job.settings))}${job.on ? ' · on ' + esc(job.on) : ''}</small></div>
         <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : ''}</div></div>
       <div class="cj-files">${job.files.map(f => trFileHTML(job, f)).join('')}</div></div>`;
-  }).join('');
+  }).join(''));
   box.querySelectorAll('[data-tr-scroll]').forEach(el => { if (keep[el.dataset.trScroll]) el.scrollTop = keep[el.dataset.trScroll]; });
 }
 const trPickFile = id => { const [key, i] = id.split(':'), job = trJobs.find(j => j.key === key), f = job && job.files.find(x => x.i === +i); return {job, f, res: job && f ? trResult(job, f) : null}; };
@@ -5223,12 +5265,13 @@ $('#trGo').addEventListener('click', async () => {
   if (up && !trPicked.length){ toast('Choose the files to transcribe.', 'err'); return; }
   const big = up && trPicked.find(f => f.size > UP_MAX);
   if (big){ toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
+  if (cfg.runnerToken){ await trCheckLocal(); if (trLocal && !trLocal.online){ await sleep(1500); await trCheckLocal(); } }   // fresh, not a stale check
   const t = trTarget();
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
   const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
   const items = up ? trPicked.map(f => ({name: f.name, file: f})) : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const job = {key, via: t.via, on: t.name, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
+  const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
                title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, status: up ? 'uploading' : 'starting'}))};
   const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
@@ -5672,9 +5715,9 @@ function renderLiveDock(){
   if (!d){ d = document.createElement('div'); d.id = 'liveDock'; d.className = 'live-dock'; document.body.appendChild(d); }
   d.hidden = false;
   const open = d.classList.contains('open');
-  d.innerHTML = `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
+  morph(d, `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
     ${open ? `<div class="ld-list">${list.map(r => { const last = (r.events || []).slice(-1)[0];
-      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`;
+      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-ld-toggle]')){ $('#liveDock').classList.toggle('open'); renderLiveDock(); return; }
