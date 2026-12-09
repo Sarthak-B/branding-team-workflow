@@ -1,19 +1,18 @@
-"""Caption transcriber — video or audio → full transcript + SRT / VTT / TXT, on GitHub's cloud machines.
+"""Caption transcriber — video or audio → full transcript + SRT / VTT / TXT, on the Studio device (office Mac).
 
-The dashboard starts the `transcribe.yml` workflow with:
-  source    Google Drive link(s) to videos/audio or a folder, and/or `ghup:` lines for files uploaded from the
-            dashboard (same no-setup upload path as the Compressor), one per line
-  settings  JSON: {language: auto|hi|en|…, style: subtitles|reels, hindi: native|roman, model: accurate|fast}
-  progress_channel  private ntfy.sh topic for live progress
+Runs inside the local runner, on a computer whose Claude Code has the **Captic** transcription connector (MCP):
+  1. get the file   — an upload from the dashboard (git blob pieces) or a Google Drive link (this computer's Drive)
+  2. FFmpeg         — a small mono MP3 of the speech (what Captic listens to)
+  3. Captic         — Claude Code calls Captic and saves its timed transcript exactly as Captic returned it
+  4. Claude checks  — fixes misheard / misspelled words, names and product terms using the context from the
+                      dashboard and the FlexiFunnels brand tone; writes it in English or Hinglish. Line by line, so
+                      every caption keeps its timing.
+  5. captions       — Subtitles (up to two 42-character lines) or Reel captions (2–4 words at a time)
 
-Per file: download → FFmpeg pulls a small mono MP3 of the speech → cut into ~20-minute pieces at pauses (no word is
-split) → Groq Whisper (word + segment timestamps) → pieces stitched back on one timeline → captions built →
-optional Hinglish pass (Hindi written in English letters, timings unchanged) → the result JSON is stored as a git
-blob and the dashboard builds the downloads from it.
+The result (text, srt, vtt, list of fixes) goes back to the dashboard as the job's result.
 
-File names and text only go to the private progress channel, never to the public GitHub log.
-
-Local test:  python -m agent.transcribe --file talk.mp4 --settings '{"style":"reels"}'
+Local test with a stand-in Captic file:
+  python -m agent.transcribe --file talk.mp4 --captic-json captic.json --settings '{"output":"hinglish","style":"reels"}'
 """
 from __future__ import annotations
 
@@ -23,27 +22,20 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
 
 import requests
 
-from .compress import (CompressError, download, gh_store, list_sources, split_sources, work_dir, fmt_dur, fmt_size, _drive,
-                       _event_inputs)
-from .progress import Relay
+from . import cli_ai
 
-AUDIO_URL = os.environ.get("GROQ_AUDIO_URL", "https://api.groq.com/openai/v1/audio/transcriptions")
-CHAT_URL = os.environ.get("GROQ_CHAT_URL", "https://api.groq.com/openai/v1/chat/completions")
-MODELS = {"accurate": "whisper-large-v3", "fast": "whisper-large-v3-turbo"}
-PIECE_S = 20 * 60          # aim for ~20-minute audio pieces (about 7 MB each — under Groq's 25 MB upload limit)
-SEARCH_S = 90              # look this far either side of a cut for a pause
-MP3_KBPS = 48              # mono speech: small and still clear for Whisper
-LANGS = {"auto", "hi", "en", "ur", "pa", "bn", "mr", "gu", "ta", "te", "kn", "ml", "es", "fr", "de", "ar", "pt", "ru", "ja", "zh"}
+OUTPUTS = ("english", "hinglish")
+CAPTIC_TIMEOUT = 45 * 60      # transcribing a long recording can take a while
+FIX_BATCH = 120               # lines per Claude check call — big enough to see the context, small enough to stay quick
 
 
-class TranscribeError(CompressError):
+class TranscribeError(RuntimeError):
     pass
 
 
@@ -52,17 +44,68 @@ def norm_settings(raw) -> dict:
         s = json.loads(raw) if isinstance(raw, str) and raw.strip() else dict(raw or {})
     except Exception:
         s = {}
-    lang = str(s.get("language") or "auto").lower()
-    return {"language": lang if lang in LANGS else "auto",
+    return {"output": s.get("output") if s.get("output") in OUTPUTS else "hinglish",
             "style": "reels" if s.get("style") == "reels" else "subtitles",
-            "hindi": "roman" if s.get("hindi") == "roman" else "native",
-            "model": "fast" if s.get("model") == "fast" else "accurate",
-            "prompt": str(s.get("prompt") or "")[:400]}
+            "context": str(s.get("context") or "")[:2000]}
 
 
-# ---------------------------------------------------------------- audio
+def fmt_dur(s: float) -> str:
+    s = int(round(s or 0)); h, m = divmod(s, 3600); m, s = divmod(m, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
-def run(cmd: list[str]) -> subprocess.CompletedProcess:
+
+# ---------------------------------------------------------------- the file
+
+def fetch_upload(blobs: list[str], repo: str, dest: Path, log):
+    """Join the pieces the dashboard uploaded (public repo: readable without a key)."""
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo or ""):
+        raise TranscribeError("The upload's repository is missing.")
+    hdr = {"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if os.environ.get("GITHUB_TOKEN"):
+        hdr["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+    with open(dest, "wb") as fh:
+        for k, sha in enumerate(blobs):
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                raise TranscribeError("The upload's details were damaged — upload it again.")
+            start = fh.tell()
+            for attempt in range(5):
+                try:
+                    with requests.get(f"{api}/repos/{repo}/git/blobs/{sha}", headers=hdr, stream=True, timeout=(15, 120)) as r:
+                        if r.status_code == 404:
+                            raise TranscribeError("A piece of the upload is missing — upload it again.")
+                        r.raise_for_status()
+                        for chunk in r.iter_content(1024 * 1024):
+                            fh.write(chunk)
+                    break
+                except TranscribeError:
+                    raise
+                except Exception:
+                    fh.seek(start); fh.truncate()
+                    if attempt == 4:
+                        raise TranscribeError("Couldn't download the upload from GitHub — check this computer's internet.")
+                    time.sleep(3 * (attempt + 1))
+            log(f"downloaded piece {k + 1} of {len(blobs)}")
+
+
+def fetch_drive(link: str, dest: Path, log) -> str:
+    from .compress import drive_id
+    from .drive import Drive
+    try:
+        d = Drive()
+    except Exception:
+        raise TranscribeError("Google Drive isn't connected on this computer — upload the file instead, or connect Drive in Settings.")
+    fid = drive_id(link)
+    meta = d.svc.files().get(fileId=fid, fields="id, name, mimeType, size", supportsAllDrives=True).execute()
+    if meta["mimeType"] == "application/vnd.google-apps.folder":
+        raise TranscribeError("That's a folder — paste the link to one video (or upload it).")
+    from .compress import download
+    download(d, meta, dest, lambda fr: None)
+    log("downloaded from Drive")
+    return meta["name"]
+
+
+def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -75,167 +118,145 @@ def duration_of(path: Path) -> float:
 
 
 def extract_audio(src: Path, dst: Path):
+    if not shutil.which("ffmpeg"):
+        raise TranscribeError("FFmpeg isn't installed on this computer (Mac: brew install ffmpeg).")
     r = run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(src), "-vn", "-map", "0:a:0",
-             "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", f"{MP3_KBPS}k", str(dst)])
+             "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "48k", str(dst)])
     if r.returncode != 0:
         if "matches no streams" in r.stderr or "Stream map" in r.stderr:
             raise TranscribeError("This file has no sound track, so there's nothing to transcribe.")
         raise TranscribeError("Couldn't read the sound: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
 
 
-def silences(path: Path) -> list[tuple[float, float]]:
-    r = run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-af", "silencedetect=noise=-32dB:d=0.35", "-f", "null", "-"])
-    out, start = [], None
-    for line in r.stderr.splitlines():
-        m = re.search(r"silence_start: ([\d.]+)", line)
-        if m:
-            start = float(m.group(1))
-        m = re.search(r"silence_end: ([\d.]+)", line)
-        if m and start is not None:
-            out.append((start, float(m.group(1))))
-            start = None
-    return out
+# ---------------------------------------------------------------- step 1: Captic (through Claude Code)
+
+def captic_transcribe(audio: Path, original: Path, work: Path, server: str, log) -> dict:
+    """Claude Code calls the Captic connector and saves its timed transcript, untouched, for us to read."""
+    prompt = f"""Use the **Captic** transcription tools (the `{server}` MCP server) to transcribe this recording:
+  - speech audio (small MP3, use this one if Captic takes a file): {audio}
+  - original file: {original}
+
+Ask Captic for timestamps on every segment (and on every word if it offers word timings). Do NOT correct, translate
+or rewrite anything — keep Captic's words exactly; checking comes later.
+
+Save the result in this folder ({work}):
+  - if Captic gives timed text/JSON: write `captic.json` as
+    {{"language": "<code or name>", "segments": [{{"start": <seconds>, "end": <seconds>, "text": "..."}}, ...]}}
+  - if Captic gives SRT or WebVTT: write it unchanged to `captic.srt` or `captic.vtt`.
+Then reply with one line: DONE, or the error Captic gave."""
+    t0 = time.time()
+    reply = cli_ai.claude_tools(prompt, work, allowed=f"mcp__{server},Read,Write", max_turns=40, timeout=CAPTIC_TIMEOUT,
+                                purpose="transcribing with Captic")
+    for name in ("captic.json", "captic.srt", "captic.vtt"):
+        f = work / name
+        if f.exists() and f.stat().st_size:
+            segs, lang = parse_captic(f)
+            if segs:
+                log(f"Captic: {len(segs)} lines in {fmt_dur(time.time() - t0)}")
+                return {"segments": segs, "language": lang}
+    raise TranscribeError("Captic didn't return a transcript" + (f": {reply.strip()[:200]}" if reply.strip() else "."))
 
 
-def cut_points(total: float, quiet: list[tuple[float, float]]) -> list[float]:
-    """Where to split the audio: every ~20 minutes, moved to the middle of the nearest pause."""
-    cuts, t = [], PIECE_S
-    while t < total - 60:
-        near = [(a + b) / 2 for a, b in quiet if abs((a + b) / 2 - t) <= SEARCH_S]
-        c = min(near, key=lambda x: abs(x - t)) if near else t
-        if not cuts or c > cuts[-1] + 60:
-            cuts.append(c)
-        t = c + PIECE_S
-    return cuts
+TS = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
 
 
-def split_audio(path: Path, cuts: list[float], work: Path) -> list[tuple[Path, float]]:
-    bounds = [0.0] + cuts + [None]
-    pieces = []
-    for k in range(len(bounds) - 1):
-        a, b = bounds[k], bounds[k + 1]
-        dst = work / f"piece-{k:03d}.mp3"
-        cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-i", str(path)]
-        if b is not None:
-            cmd += ["-t", f"{b - a:.3f}"]
-        r = run(cmd + ["-c:a", "libmp3lame", "-b:a", f"{MP3_KBPS}k", str(dst)])
-        if r.returncode != 0:
-            raise TranscribeError("Couldn't cut the sound into pieces.")
-        pieces.append((dst, a))
-    return pieces
+def _secs(t: str) -> float:
+    m = TS.search(t)
+    if not m:
+        raise ValueError(t)
+    h, mi, s, ms = m.group(1), m.group(2), m.group(3), m.group(4)
+    return int(h or 0) * 3600 + int(mi) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
 
 
-# ---------------------------------------------------------------- Groq Whisper
+def parse_captic(path: Path) -> tuple[list[dict], str]:
+    raw = path.read_text(encoding="utf-8", errors="replace").lstrip("﻿")
+    if path.suffix == ".json":
+        d = json.loads(raw)
+        items = d.get("segments") if isinstance(d, dict) else d
+        lang = str(d.get("language") or "") if isinstance(d, dict) else ""
+        segs = []
+        for x in items or []:
+            if not isinstance(x, dict):
+                continue
+            t = str(x.get("text") or x.get("transcript") or "").strip()
+            a, b = x.get("start", x.get("start_time")), x.get("end", x.get("end_time"))
+            if t and a is not None and b is not None:
+                a = _secs(a) if isinstance(a, str) and ":" in a else float(a)
+                b = _secs(b) if isinstance(b, str) and ":" in b else float(b)
+                segs.append({"start": round(a, 3), "end": round(max(b, a + 0.2), 3), "text": " ".join(t.split())})
+        return sorted(segs, key=lambda s: s["start"]), lang
+    segs = []   # SRT / VTT
+    for block in re.split(r"\n\s*\n", raw.replace("\r", "")):
+        lines = [l for l in block.strip().splitlines() if l.strip()]
+        arrow = next((i for i, l in enumerate(lines) if "-->" in l), None)
+        if arrow is None:
+            continue
+        a, b = lines[arrow].split("-->")[:2]
+        t = " ".join(" ".join(lines[arrow + 1:]).split())
+        t = re.sub(r"<[^>]+>", "", t)
+        if t:
+            segs.append({"start": round(_secs(a), 3), "end": round(_secs(b), 3), "text": t})
+    return segs, ""
 
-def groq_key() -> str:
-    k = os.environ.get("GROQ_API_KEY", "")
-    if not k:
-        raise TranscribeError("The cloud has no Groq key — add the GROQ_API_KEY repository secret (README → Groq).")
-    return k
+
+# ---------------------------------------------------------------- step 2: Claude checks and fixes
+
+def brand_context() -> str:
+    try:
+        from .script_style import PRODUCT
+        return PRODUCT
+    except Exception:
+        return "FlexiFunnels — an AI platform that builds complete online sales systems (funnels, pages, checkout, CRM, automation)."
 
 
-def whisper(piece: Path, s: dict, log) -> dict:
-    data = [("model", MODELS[s["model"]]), ("response_format", "verbose_json"), ("temperature", "0"),
-            ("timestamp_granularities[]", "word"), ("timestamp_granularities[]", "segment")]
-    if s["language"] != "auto":
-        data.append(("language", s["language"]))
-    if s["prompt"]:
-        data.append(("prompt", s["prompt"]))
-    waited = 0
-    for attempt in range(12):
+def fix_lines(lines: list[str], s: dict, log) -> tuple[list[str], list[str]]:
+    """Claude corrects the transcript line by line (same number of lines → timings stay exactly right)."""
+    out, changes = list(lines), []
+    how = ("HINGLISH: write it the way it was spoken — Hindi words in English letters as people type on WhatsApp "
+           "(\"main aapko batata hoon\"), English words as normal English. Never use Devanagari."
+           if s["output"] == "hinglish" else
+           "ENGLISH: write natural, correct English. Where the speaker uses Hindi, translate it into simple English with the "
+           "same meaning and tone. Never use Devanagari.")
+    for b in range(0, len(lines), FIX_BATCH):
+        part = {str(i): lines[i] for i in range(b, min(len(lines), b + FIX_BATCH))}
+        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (from Captic), one numbered
+line per caption. Check it and fix the mistakes:
+- misheard or misspelled words, wrong names, brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM)
+- punctuation and capitalisation; keep it readable on screen
+- keep the speaker's meaning, words and energy — do not summarise, add, remove or reorder anything
+- {how}
+
+Brand and product facts (use them to spell terms right and to keep the brand tone — confident, simple, friendly, Indian creator voice):
+{brand_context()[:1800]}
+
+Context about this video from the team (trust it for names and terms):
+{s['context'] or '(none given)'}
+
+Reply with JSON only: {{"lines": {{"<number>": "<fixed line>", ... every number below, exactly once}},
+"changes": ["<wrong> → <right>", ... up to 12 notable fixes]}}
+
+{json.dumps(part, ensure_ascii=False)}"""
         try:
-            with open(piece, "rb") as fh:
-                r = requests.post(AUDIO_URL, headers={"Authorization": f"Bearer {groq_key()}"}, data=data,
-                                  files={"file": (piece.name, fh, "audio/mpeg")}, timeout=(20, 600))
-        except requests.RequestException:
-            time.sleep(5 * (attempt + 1))
-            continue
-        if r.status_code == 200:
-            return r.json()
-        if r.status_code == 429:      # free plan: about 2 hours of audio per hour — wait it out
-            wait = min(600.0, float(r.headers.get("retry-after") or 30) + 2)
-            if waited + wait > 3 * 3600:
-                break
-            log(f"Groq's speech limit reached — waiting {fmt_dur(wait)} and going on")
-            time.sleep(wait)
-            waited += wait
-            continue
-        if r.status_code in (401, 403):
-            raise TranscribeError("Groq refused the key (check the GROQ_API_KEY secret).")
-        if r.status_code == 413:
-            raise TranscribeError("A sound piece was too big for Groq.")
-        if r.status_code >= 500:
-            time.sleep(8 * (attempt + 1))
-            continue
-        try:
-            msg = r.json().get("error", {}).get("message", "")
-        except Exception:
-            msg = r.text[:200]
-        raise TranscribeError(f"Groq couldn't transcribe this ({r.status_code}): {msg[:200]}")
-    raise TranscribeError("Groq kept refusing (busy or over the free limit). Try again in an hour.")
-
-
-def merge(results: list[tuple[dict, float]]) -> dict:
-    """Pieces → one timeline (each piece's times shifted by where it starts)."""
-    segs, words, langs = [], [], []
-    for res, off in results:
-        if res.get("language"):
-            langs.append(str(res["language"]).lower())
-        for sg in res.get("segments") or []:
-            t = str(sg.get("text") or "").strip()
-            if t:
-                segs.append({"start": round(float(sg["start"]) + off, 3), "end": round(float(sg["end"]) + off, 3), "text": t})
-        for w in res.get("words") or []:
-            t = str(w.get("word") or "").strip()
-            if t:
-                words.append({"start": round(float(w["start"]) + off, 3), "end": round(float(w["end"]) + off, 3), "w": t})
-    lang = max(set(langs), key=langs.count) if langs else ""
-    return {"segments": segs, "words": words, "language": lang}
+            got = cli_ai.chat_json(prompt, provider="claude")
+            fixed = got.get("lines") if isinstance(got, dict) else None
+            if not isinstance(fixed, dict) or set(fixed) != set(part):
+                raise ValueError("lines didn't come back one for one")
+            for k, v in fixed.items():
+                v = " ".join(str(v).split())
+                if v:
+                    out[int(k)] = v
+            changes += [str(c)[:120] for c in (got.get("changes") or []) if str(c).strip()][:12]
+        except cli_ai.Cancelled:
+            raise
+        except Exception as e:
+            log(f"⚠ Claude couldn't check lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept Captic's words there")
+        log(f"checked {min(len(lines), b + FIX_BATCH)} of {len(lines)} lines")
+    return out, changes
 
 
 # ---------------------------------------------------------------- captions
 
-END_P = re.compile(r"[.!?।॥…]$")
-SOFT_P = re.compile(r"[,;:—–]$")
-
-
-def cues_from_words(words: list[dict], max_chars: int, max_secs: float, max_words: int) -> list[dict]:
-    cues, cur = [], []
-
-    def flush():
-        if cur:
-            cues.append({"start": cur[0]["start"], "end": cur[-1]["end"], "text": " ".join(x["w"] for x in cur)})
-            cur.clear()
-    for w in words:
-        if cur:
-            text = " ".join(x["w"] for x in cur) + " " + w["w"]
-            gap = w["start"] - cur[-1]["end"]
-            if len(text) > max_chars or w["end"] - cur[0]["start"] > max_secs or len(cur) >= max_words or gap > 0.8:
-                flush()
-        cur.append(w)
-        if END_P.search(w["w"]) or (SOFT_P.search(w["w"]) and len(cur) >= max(2, max_words // 2)):
-            flush()
-    flush()
-    return cues
-
-
-def build_cues(m: dict, style: str) -> list[dict]:
-    if m["words"]:
-        if style == "reels":
-            cues = cues_from_words(m["words"], 24, 2.2, 4)       # 2–4 punchy words on screen at a time
-        else:
-            cues = cues_from_words(m["words"], 84, 6.0, 16)      # up to two 42-character lines
-            for c in cues:
-                c["text"] = wrap2(c["text"], 42)
-    else:  # Whisper gave no word times: fall back to its sentences
-        cues = [{"start": s["start"], "end": s["end"], "text": wrap2(s["text"], 42)} for s in m["segments"]]
-    for a, b in zip(cues, cues[1:]):   # never overlap; stay up a moment longer when there's room
-        a["end"] = min(max(a["end"], a["start"] + 0.5), b["start"]) if b["start"] > a["start"] else a["end"]
-    return [c for c in cues if c["text"].strip()]
-
-
-def wrap2(text: str, width: int) -> str:
-    """At most two lines, split near the middle at a space."""
+def wrap2(text: str, width: int = 42) -> str:
     text = " ".join(text.split())
     if len(text) <= width:
         return text
@@ -246,11 +267,46 @@ def wrap2(text: str, width: int) -> str:
     return text if best is None else text[:best] + "\n" + text[best + 1:]
 
 
+def split_timed(seg: dict, max_chars: int, max_words: int) -> list[dict]:
+    """Split one timed line into smaller captions; time is shared out by the length of each piece."""
+    words = seg["text"].split()
+    chunks, cur = [], []
+    for w in words:
+        if cur and (len(" ".join(cur + [w])) > max_chars or len(cur) >= max_words):
+            chunks.append(cur); cur = []
+        cur.append(w)
+        if re.search(r"[.!?…]$", w) and len(cur) >= 2:
+            chunks.append(cur); cur = []
+    if cur:
+        chunks.append(cur)
+    total = sum(len(" ".join(c)) + 1 for c in chunks) or 1
+    t, dur, out = seg["start"], max(0.2, seg["end"] - seg["start"]), []
+    for c in chunks:
+        txt = " ".join(c)
+        d = dur * (len(txt) + 1) / total
+        out.append({"start": round(t, 3), "end": round(t + d, 3), "text": txt})
+        t += d
+    return out
+
+
+def build_cues(segs: list[dict], style: str) -> list[dict]:
+    cues = []
+    for s in segs:
+        if style == "reels":
+            cues += split_timed(s, 24, 4)
+        elif len(s["text"]) > 84:
+            cues += [{**c, "text": wrap2(c["text"])} for c in split_timed(s, 84, 16)]
+        else:
+            cues.append({**s, "text": wrap2(s["text"])})
+    for a, b in zip(cues, cues[1:]):        # never overlap
+        if b["start"] > a["start"]:
+            a["end"] = min(a["end"], b["start"])
+    return [c for c in cues if c["text"].strip()]
+
+
 def ts(t: float, sep: str = ",") -> str:
     ms = int(round(max(0.0, t) * 1000))
-    h, ms = divmod(ms, 3600000)
-    m, ms = divmod(ms, 60000)
-    s, ms = divmod(ms, 1000)
+    h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
     return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
 
 
@@ -262,10 +318,10 @@ def to_vtt(cues) -> str:
     return "WEBVTT\n\n" + "\n".join(f"{ts(c['start'], '.')} --> {ts(c['end'], '.')}\n{c['text']}\n" for c in cues)
 
 
-def to_text(m: dict) -> str:
+def to_text(segs) -> str:
     """Readable paragraphs: a new paragraph after a pause of 1.5 s or more."""
     paras, cur, last = [], [], None
-    for s in m["segments"]:
+    for s in segs:
         if last is not None and s["start"] - last > 1.5 and cur:
             paras.append(" ".join(cur)); cur = []
         cur.append(s["text"]); last = s["end"]
@@ -274,165 +330,70 @@ def to_text(m: dict) -> str:
     return "\n\n".join(" ".join(p.split()) for p in paras).strip() + "\n"
 
 
-# ---------------------------------------------------------------- Hinglish (Hindi in English letters)
+# ---------------------------------------------------------------- the whole job (called by the local runner)
 
-DEVANAGARI = re.compile(r"[ऀ-ॿ]")
-
-
-def romanize(lines: list[str], log) -> list[str]:
-    """Hindi written in Devanagari → Hinglish in English letters, line for line (timings stay exactly the same).
-    Lines without Devanagari are left alone; any batch the AI gets wrong keeps the original."""
-    key = os.environ.get("GROQ_API_KEY", "")
-    model = os.environ.get("GROQ_TEXT_MODEL") or "llama-3.3-70b-versatile"
-    idx = [i for i, l in enumerate(lines) if DEVANAGARI.search(l)]
-    if not idx or not key:
-        return lines
-    out = list(lines)
-    for b in range(0, len(idx), 60):
-        batch = idx[b:b + 60]
-        ask = {str(k): lines[i] for k, i in enumerate(batch)}
-        prompt = ("Rewrite each Hindi line in Hinglish: the same words written in English letters the way Indians type on "
-                  "WhatsApp (e.g. 'मैं आपको बताता हूँ' → 'main aapko batata hoon'). Keep English words as they are, do not "
-                  "translate, keep line breaks (\\n) where they are. Reply with JSON only: an object with the same keys.\n\n"
-                  + json.dumps(ask, ensure_ascii=False))
-        try:
-            r = requests.post(CHAT_URL, headers={"Authorization": f"Bearer {key}"}, timeout=120,
-                              json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
-                                    "messages": [{"role": "user", "content": prompt}]})
-            r.raise_for_status()
-            got = json.loads(r.json()["choices"][0]["message"]["content"])
-            if not isinstance(got, dict) or set(got) != set(ask):
-                raise ValueError("lines don't match")
-            for k, i in enumerate(batch):
-                v = str(got[str(k)]).strip()
-                if v and not DEVANAGARI.search(v):
-                    out[i] = v
-        except Exception as e:
-            log(f"Hinglish pass skipped for {len(batch)} lines ({type(e).__name__}) — kept the Hindi letters")
-    return out
-
-
-# ---------------------------------------------------------------- one file
-
-def transcribe_one(i: int, f: dict, s: dict, relay: Relay, drive=None, keep: Path | None = None) -> dict:
-    t0, name = time.time(), f["name"]
-    work = Path(tempfile.mkdtemp(prefix=f"tr{i}-", dir=work_dir()))
-
-    def prog(phase, pct, **kw):
-        relay.event({"t": "tr", "k": "prog", "i": i, "phase": phase, "pct": round(pct, 1), **kw})
-
-    def log(msg):
-        relay.log(f"[{i + 1}] {msg}")
-
+def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None = None) -> dict:
+    s = norm_settings(body.get("settings"))
+    work = Path(tempfile.mkdtemp(prefix="flexi_captions_"))
     try:
-        src = Path(f["local"]) if f.get("local") else work / ("src" + (Path(name).suffix.lower() or ".mp4"))
-        if not f.get("local"):
-            relay.log(f"[{i + 1}] downloading the {'upload' if f.get('upload') else 'file from Drive'}", public=True)
-            prog("download", 0)
-            download(drive, f, src, lambda fr: prog("download", fr * 15))
-        prog("audio", 15)
-        aud = work / "speech.mp3"
-        extract_audio(src, aud)
-        if not f.get("local"):
-            src.unlink(missing_ok=True)          # the video isn't needed any more — free the disk
-        total = duration_of(aud)
-        cuts = cut_points(total, silences(aud)) if total > PIECE_S + 60 else []
-        pieces = split_audio(aud, cuts, work) if cuts else [(aud, 0.0)]
-        log(f"{fmt_dur(total)} of sound · {len(pieces)} piece{'s' if len(pieces) > 1 else ''} · Whisper {MODELS[s['model']]}"
-            + ("" if s["language"] == "auto" else f" · language {s['language']}"))
-        results = []
-        for k, (pc, off) in enumerate(pieces):
-            prog("transcribe", 20 + 70 * k / len(pieces), piece=k + 1, pieces=len(pieces))
-            results.append((whisper(pc, s, log), off))
-        m = merge(results)
-        if not m["segments"] and not m["words"]:
-            raise TranscribeError("No speech was heard in this file.")
-        prog("captions", 92)
-        cues = build_cues(m, s["style"])
-        lang = m["language"]
-        if s["hindi"] == "roman" and (lang.startswith("hi") or any(DEVANAGARI.search(c["text"]) for c in cues[:50])):
-            log("writing the Hindi in English letters (Hinglish)")
-            for c, t in zip(cues, romanize([c["text"] for c in cues], log)):
-                c["text"] = t
-            for sg, t in zip(m["segments"], romanize([x["text"] for x in m["segments"]], log)):
-                sg["text"] = t
-        text = to_text(m)
-        stem = Path(name).stem
-        result = {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "style": s["style"],
-                  "text": text, "srt": to_srt(cues), "vtt": to_vtt(cues), "cues": len(cues),
-                  "words": len(text.split()), "secs": round(time.time() - t0)}
-        prog("save", 96)
-        if keep:   # local test: write the files next to each other
-            keep.mkdir(parents=True, exist_ok=True)
-            for ext in ("srt", "vtt"):
-                (keep / f"{stem}.{ext}").write_text(result[ext], encoding="utf-8")
-            (keep / f"{stem}.txt").write_text(text, encoding="utf-8")
-            ref = None
+        set_step(0)
+        name = str(body.get("name") or "video.mp4")[:180]
+        src = work / ("source" + (Path(name).suffix.lower() or ".mp4"))
+        if body.get("file"):                       # local test
+            shutil.copy(body["file"], src)
+        elif body.get("blobs"):
+            log(f"getting the upload ({len(body['blobs'])} piece{'s' if len(body['blobs']) > 1 else ''})")
+            fetch_upload(list(body["blobs"]), str(body.get("repo") or ""), src, log)
+        elif body.get("drive"):
+            name = fetch_drive(str(body["drive"]), src, log)
         else:
-            blob = work / "result.json"
-            blob.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
-            ref = gh_store(blob, lambda fr: None)
-        relay.event({"t": "tr", "k": "file_done", "i": i, "gh": ref, "name": name, "duration": result["duration"],
-                     "language": lang, "cues": result["cues"], "words": result["words"], "secs": result["secs"],
-                     "preview": text[:600]})
-        relay.log(f"[{i + 1}] ✓ {result['words']} words · {result['cues']} captions · {lang or 'language ?'} · done in {fmt_dur(result['secs'])}")
-        return result
-    except Exception as e:
-        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
-        relay.event({"t": "tr", "k": "file_err", "i": i, "msg": msg[:300]})
-        relay.log(f"[{i + 1}] ✗ {msg[:200]}")
-        raise
+            raise TranscribeError("Add a video: upload it or paste a Google Drive link.")
+        audio = work / "speech.mp3"
+        extract_audio(src, audio)
+        total = duration_of(audio)
+        log(f"{fmt_dur(total)} of sound")
+
+        set_step(1)
+        if captic_file:
+            segs, lang = parse_captic(captic_file)
+        else:
+            r = captic_transcribe(audio, src, work, server, log)
+            segs, lang = r["segments"], r["language"]
+        if not segs:
+            raise TranscribeError("Captic heard no speech in this file.")
+
+        set_step(2)
+        log(f"Claude is checking {len(segs)} lines for mistakes ({'Hinglish' if s['output'] == 'hinglish' else 'English'})")
+        fixed, changes = fix_lines([x["text"] for x in segs], s, log)
+        n_fixed = sum(1 for a, b in zip(segs, fixed) if a["text"] != b)
+        segs = [{**x, "text": t} for x, t in zip(segs, fixed)]
+        log(f"✓ Claude fixed {n_fixed} line{'s' if n_fixed != 1 else ''}" + (f" — e.g. {changes[0]}" if changes else ""))
+
+        set_step(3)
+        cues = build_cues(segs, s["style"])
+        text = to_text(segs)
+        stem = Path(name).stem
+        return {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "output": s["output"],
+                "style": s["style"], "text": text, "srt": to_srt(cues), "vtt": to_vtt(cues), "cues": len(cues),
+                "words": len(text.split()), "fixed": n_fixed, "changes": changes[:20]}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-# ---------------------------------------------------------------- entry point
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from-event", action="store_true")
-    ap.add_argument("--file", help="local test: transcribe this file")
-    ap.add_argument("--out-dir", default="/tmp/captions")
+    ap.add_argument("--file", required=True)
+    ap.add_argument("--captic-json", help="use this Captic result instead of calling Captic (testing)")
     ap.add_argument("--settings", default="")
+    ap.add_argument("--out-dir", default="/tmp/captions")
     a = ap.parse_args()
-    inp = _event_inputs() if a.from_event else {}
-    relay = Relay(inp.get("progress_channel"))
-    s = norm_settings(inp.get("settings") or a.settings)
-    code = 0
-    try:
-        if a.file:
-            f = {"id": "local", "name": Path(a.file).name, "local": a.file, "size": Path(a.file).stat().st_size}
-            r = transcribe_one(0, f, s, relay, keep=Path(a.out_dir))
-            print(json.dumps({k: v for k, v in r.items() if k not in ("srt", "vtt")}, ensure_ascii=False, indent=1)[:2000])
-            return
-        groq_key()
-        ups, drive_src = split_sources(inp.get("source", ""))
-        drive = _drive() if drive_src else None
-        files = ups + (list_sources(drive, drive_src, audio=True) if drive_src else [])
-        if not files:
-            raise TranscribeError("Add a Google Drive link or upload a video.")
-        if len(files) > 25:
-            raise TranscribeError("That's more than 25 files — split it into smaller batches.")
-        relay.event({"t": "tr", "k": "files", "files": [{"i": i, "name": f["name"], "size": int(f.get("size") or 0)} for i, f in enumerate(files)]})
-        relay.log(f"Found {len(files)} file{'s' if len(files) != 1 else ''} to transcribe")
-        failed = 0
-        for i, f in enumerate(files):
-            try:
-                transcribe_one(i, f, s, relay, drive)
-            except Exception:
-                failed += 1
-        relay.done(count=len(files), failed=failed)
-        if failed:
-            print(f"::error::{failed} file(s) couldn't be transcribed — see the dashboard for details")
-            code = 1
-    except Exception as e:
-        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
-        print(f"::error::{msg[:300] if isinstance(e, CompressError) else 'Transcription failed — see the dashboard for details'}")
-        relay.error(msg)
-        code = 1
-    finally:
-        relay.close()
-    sys.exit(code)
+    r = transcribe({"file": a.file, "name": Path(a.file).name, "settings": a.settings}, print, lambda i: None,
+                   cli_ai.captic_server() or "captic", Path(a.captic_json) if a.captic_json else None)
+    out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
+    for ext in ("srt", "vtt"):
+        (out / f"{r['stem']}.{ext}").write_text(r[ext], encoding="utf-8")
+    (out / f"{r['stem']}.txt").write_text(r["text"], encoding="utf-8")
+    print(json.dumps({k: v for k, v in r.items() if k not in ("srt", "vtt", "text")}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

@@ -1929,7 +1929,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></div>
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
-          <p>Any video or audio → the full transcript plus SRT and TXT files, in Hindi, Hinglish or English.</p>
+          <p>Captic transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -2276,7 +2276,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Captions">Caption <em>Transcriber</em></div>
-          <div class="sub">Any video or audio → the full transcript, an SRT caption file and a TXT file. Runs on cloud machines with Whisper — nothing to install.</div>
+          <div class="sub">Any video or audio → Captic transcribes it, Claude checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
         </div>
       </div>
       <div class="split">
@@ -2288,31 +2288,27 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <div class="seg" data-seg="trSource"><div class="seg-pill"></div><button type="button" data-v="drive" class="on">Google Drive</button><button type="button" data-v="upload">This computer</button></div>
           </div>
           <div class="field" id="trDriveBlock">
-            <label>Drive links <em>a video, several, or a folder · one per line</em></label>
+            <label>Drive links <em>one video per line</em></label>
             <textarea id="trSrc" style="min-height:84px" spellcheck="false" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/drive/folders/…"></textarea>
           </div>
           <div class="field" id="trUpBlock" hidden>
-            <label>Pick files <em>sent to the cloud machines — no Drive or setup needed</em></label>
+            <label>Pick files <em>sent to the Studio device — no Drive needed</em></label>
             <label class="cmp-drop" id="trDrop"><input type="file" id="trFiles" accept="video/*,audio/*,.mkv,.mov,.mts,.m4a,.mp3,.wav" multiple hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
               <b>Choose files</b><small>or drop them here · video or audio · up to 4 GB each</small></label>
             <div class="cmp-picked" id="trPicked"></div>
           </div>
           <div class="form-sep"></div>
-          <div class="row2">
-            <div class="field"><label>Language <em>what’s spoken</em></label>
-              <select id="trLang"><option value="auto" selected>Auto-detect</option><option value="hi">Hindi / Hinglish</option><option value="en">English</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="bn">Bengali</option><option value="pa">Punjabi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="ur">Urdu</option></select></div>
-            <div class="field"><label>Accuracy</label>
-              <div class="seg" data-seg="trModel"><div class="seg-pill"></div><button type="button" data-v="accurate" class="on">Best</button><button type="button" data-v="fast">Faster</button></div></div>
-          </div>
+          <div class="field"><label>Transcript in</label>
+            <div class="seg" data-seg="trOutput"><div class="seg-pill"></div><button type="button" data-v="hinglish" class="on">Hinglish</button><button type="button" data-v="english">English</button></div>
+            <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div></div>
           <div class="field"><label>Caption style <em id="trStyleHint">full lines · for YouTube and long videos</em></label>
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
-          <div class="field"><label>Hindi written as <em>only changes Hindi words</em></label>
-            <div class="seg" data-seg="trHindi"><div class="seg-pill"></div><button type="button" data-v="roman" class="on">Hinglish · English letters</button><button type="button" data-v="native">हिंदी · Devanagari</button></div></div>
-          <div class="field"><label>Names &amp; words to spell right <em>optional · helps Whisper</em></label>
-            <input class="input" id="trPrompt" maxlength="300" spellcheck="false" placeholder="FlexiFunnels, AiSensy, funnel, webinar"></div>
+          <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
+            <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the FlexiFunnels checkout. Guest: Rahul Mehta."></textarea>
+            <div class="tr-hint">Claude checks Captic’s transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
           <button class="btn full" id="trGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="lbl">Transcribe</span></button>
-          <div class="tr-hint">You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files to download. A 1-hour video takes about 2–5 minutes.</div>
+          <div class="tr-hint">Runs on the Studio device (office Mac) with its Claude Code + Captic. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
@@ -5012,31 +5008,45 @@ cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)).forEach(j => {
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
 
 /* =========================================================
-   CAPTIONS — video or audio → full transcript + SRT / TXT / VTT, on cloud machines (transcribe.yml · Groq Whisper).
-   Files come from Drive links or are uploaded straight to the cloud (same no-setup path as the Compressor).
-   Live progress arrives on a private relay channel; the finished result is a git blob this page reads and
-   turns into the downloads.
+   CAPTIONS — Captic transcribes, Claude checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
+   Runs on the Studio device (office Mac) — or on this computer when its runner has Claude Code + Captic — as a
+   "captions" job of the local runner (agent/transcribe.py). Uploads travel as git blob pieces (no Drive needed);
+   Drive links are read with that computer's Drive connection.
    ========================================================= */
 const TR_ACTIVE = ['uploading', 'starting', 'queued', 'running'];
-const TR_ST = {uploading: 'Uploading', starting: 'Starting', queued: 'Waiting for a machine', running: 'Transcribing', done: 'Done', partial: 'Partly done', error: 'Failed', cancelled: 'Cancelled'};
-const TR_PH = {download: 'Getting the file', audio: 'Pulling out the sound', transcribe: 'Listening with Whisper', captions: 'Building the captions', save: 'Saving'};
+const TR_ST = {uploading: 'Uploading', starting: 'Sending', queued: 'Waiting in line', running: 'Working', done: 'Done', partial: 'Partly done', error: 'Failed', cancelled: 'Cancelled'};
+const TR_STEPS = ['Get the file', 'Captic transcribes', 'Claude checks', 'Captions'];
 const TR_ICON = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>';
-let trJobs = store.get('fsa_tr', []), trPicked = [];
-const trES = new Map(), trPoll = new Map(), trRes = {};
-const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr', JSON.stringify(trJobs)); }catch(_){} };
+let trJobs = store.get('fsa_tr2', []), trPicked = [];
+const trRes = {}, trPolling = new Set();
+const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr2', JSON.stringify(trJobs)); }catch(_){} };
 const trJr = job => journal.find(x => x.id === job.jr) || null;
-const langName = l => { l = String(l || '').trim(); return !l ? 'language not detected' : l.length <= 3 ? ({hi: 'Hindi', en: 'English', mr: 'Marathi', gu: 'Gujarati', bn: 'Bengali', pa: 'Punjabi', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ml: 'Malayalam', ur: 'Urdu'}[l] || l.toUpperCase()) : l[0].toUpperCase() + l.slice(1); };
-const trSetLabel = st => st ? [st.style === 'reels' ? 'Reel captions' : 'Subtitles', st.model === 'fast' ? 'Faster' : 'Best accuracy', st.hindi === 'roman' ? 'Hinglish' : 'हिंदी'].join(' · ') : '';
-
+const trSetLabel = st => st ? [st.output === 'english' ? 'English' : 'Hinglish', st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
+/* where caption jobs run: this computer if its own runner has Captic, otherwise the team's Studio device */
+let trLocalCaptic = null;
+async function trCheckLocal(){ if (!cfg.runnerToken){ trLocalCaptic = false; return; } const h = await runnerHealth(); trLocalCaptic = !!(h && h.paired && h.captic); renderTrForm(); }
+function trTarget(){
+  if (cfg.mode === 'local' && cfg.via !== 'studio' && trLocalCaptic) return {via: 'this', name: 'this computer', ok: true, online: true};
+  const t = window.__studioReady ? studioTarget() : null;
+  if (!t) return {via: 'studio', name: 'the Studio device', ok: false, online: false, why: 'No Studio device is online — on the office Mac turn on “Team Studio device” in Settings.'};
+  const w = t.w || {};
+  return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy),
+          noCaptic: t.online && w.version && !w.captic, old: t.online && w.version && verLess(w.version, '1.9')};
+}
 function renderTrForm(){
   const up = segVal('trSource') === 'upload';
   $('#trDriveBlock').hidden = up; $('#trUpBlock').hidden = !up;
   $('#trStyleHint').textContent = segVal('trStyle') === 'reels' ? '2–4 words at a time · for reels and shorts' : 'full lines · for YouTube and long videos';
+  $('#trOutHint').textContent = segVal('trOutput') === 'english' ? 'Clean English — Hindi parts are translated into simple English.' : 'As spoken — Hindi words in English letters, English stays English.';
+  const t = trTarget();
   $('#trWhere').innerHTML = !cfg.token ? '<span class="bad">Enter the access code on this device</span> to use the transcriber.'
-    : `Runs on <b>cloud machines</b> with <b>Whisper</b> — your computer does nothing. ${up ? '<span class="ok">Files upload straight to the cloud — no Drive needed.</span>' : 'Private Drive files must be shared with the Google account connected to the cloud.'}`;
+    : !t.ok ? `<span class="bad">${esc(t.why)}</span>`
+    : t.old ? `<b>${esc(t.name)}</b> needs a runner update for captions — restart its runner (it updates itself within 3 hours).`
+    : t.noCaptic ? `<span class="bad"><b>${esc(t.name)}</b> has no Captic in Claude Code.</span> Connect Captic there (\`claude mcp list\` should show it), then try again.`
+    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — <b>Captic</b> transcribes, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
-['trSource', 'trStyle', 'trModel', 'trHindi'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
+['trSource', 'trStyle', 'trOutput'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
 function trPick(files){
   const ok = files.filter(f => /^(video|audio)\//.test(f.type) || /\.(mp4|mov|mkv|avi|m4v|webm|wmv|mts|m2ts|ts|mpg|mpeg|3gp|flv|mp3|m4a|wav|aac|ogg|opus|flac)$/i.test(f.name));
   if (ok.length < files.length) toast('Some files were skipped — only video and audio files can be transcribed.', 'err');
@@ -5049,83 +5059,49 @@ $('#trFiles').addEventListener('change', e => { trPick([...e.target.files]); e.t
   ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
   d.addEventListener('drop', e => trPick([...e.dataTransfer.files])); })();
 
-function trFile(job, i){ let f = job.files.find(x => x.i === i); if (!f){ f = {i, name: `File ${i + 1}`}; job.files.push(f); job.files.sort((a, b) => a.i - b.i); } return f; }
-function trLog(job, line){ const l = String(line).replace(/^\[\d+\]\s*/, '').trim(); if (!l) return; job.log = (job.log || []).concat(l).slice(-30); const jr = trJr(job); if (jr){ jEvent(jr, l); jSave(); } }
-function trHandle(job, ev){
-  if (ev.t === 'log') (ev.lines || []).forEach(l => trLog(job, l));
-  else if (ev.t === 'tr'){
-    if (['starting', 'queued'].includes(job.status)) job.status = 'running';
-    if (ev.k === 'files') (ev.files || []).forEach(f => Object.assign(trFile(job, f.i), {name: f.name, size: f.size}));
-    else if (ev.k === 'prog') Object.assign(trFile(job, ev.i), {phase: ev.phase, pct: ev.pct, piece: ev.piece, pieces: ev.pieces});
-    else if (ev.k === 'file_done'){ const f = Object.assign(trFile(job, ev.i), ev, {pct: 100, done: true}); delete f.t; delete f.k; trFetch(f); }
-    else if (ev.k === 'file_err') trFile(job, ev.i).err = ev.msg;
-  }
-  else if (ev.t === 'done') trFinish(job, ev.failed ? (ev.failed >= (ev.count || 1) ? 'error' : 'partial') : 'done');
-  else if (ev.t === 'error'){ job.error = ev.msg; trFinish(job, 'error'); }
-}
-function trFinish(job, status){
-  if (!TR_ACTIVE.includes(job.status)) return;
-  job.status = status; job.ended = Date.now();
-  const es = trES.get(job.key); if (es){ trES.delete(job.key); setTimeout(() => es.close(), 3000); }
-  clearInterval(trPoll.get(job.key)); trPoll.delete(job.key);
-  const done = job.files.filter(f => f.done), jr = trJr(job);
-  if (jr){ jEnd(jr, done.length ? 'done' : status === 'cancelled' ? 'cancelled' : 'error', done.length ? [{kind: 'text', label: 'Transcript', text: String(done[0].preview || '').slice(0, 300)}] : null, job.error); }
-  record('captions', job.title, done.length ? 'success' : status === 'cancelled' ? 'cancelled' : 'failure', done.length);
+function trLog(job, f, line){ const l = String(line).trim(); if (!l) return; f.log = (f.log || []).concat(l).slice(-6); const jr = trJr(job); if (jr){ jEvent(jr, (job.files.length > 1 ? f.name + ': ' : '') + l); jSave(); } }
+function trFinish(job){
+  if (job.files.some(f => TR_ACTIVE.includes(f.status))) return;
+  const done = job.files.filter(f => f.status === 'done');
+  job.status = done.length === job.files.length ? 'done' : done.length ? 'partial' : job.files.every(f => f.status === 'cancelled') ? 'cancelled' : 'error';
+  job.ended = Date.now();
+  const jr = trJr(job);
+  if (jr) jEnd(jr, done.length ? 'done' : job.status === 'cancelled' ? 'cancelled' : 'error', done.length ? [{kind: 'text', label: 'Transcript', text: String((trResult(job, done[0]) || {}).text || '').slice(0, 300)}] : null, job.files.map(f => f.err).filter(Boolean)[0] || '');
+  record('captions', job.title, done.length ? 'success' : job.status === 'cancelled' ? 'cancelled' : 'failure', done.length);
   trSave(); renderTrOut();
 }
-async function trFindRun(job){
-  const j = await ghJson(`/actions/workflows/transcribe.yml/runs?event=workflow_dispatch&per_page=10&created=>=${new Date(job.started - 120000).toISOString()}`);
-  return (j.workflow_runs || []).find(x => String(x.name || x.display_title || '').includes(job.key)) || null;
-}
-function trWatch(job){
-  if (trES.has(job.key) || !TR_ACTIVE.includes(job.status)) return;
-  try{
-    const es = new EventSource(`${NTFY}/${job.ch}/sse?since=${job.lastId || Math.floor(job.started / 1000) - 10}`);
-    es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; if (m.id) job.lastId = m.id;
-      trHandle(job, JSON.parse(m.message || '{}')); trSave(); renderTrOut(); }catch(_){} };
-    trES.set(job.key, es);
-  }catch(_){}
-  const poll = async () => {
+const trKey = (job, f) => `fsa_trr2_${job.key}_${f.i}`;
+function trResult(job, f){ const k = trKey(job, f); if (trRes[k]) return trRes[k]; try{ const r = JSON.parse(localStorage.getItem(k) || 'null'); if (r) trRes[k] = r; return r; }catch(_){ return null; } }
+/* follow one file's runner job until it's done */
+async function trFollow(job, f){
+  const id = job.key + ':' + f.i; if (trPolling.has(id) || !f.rjob) return; trPolling.add(id);
+  let since = f.since || 0, misses = 0;
+  while (TR_ACTIVE.includes(f.status)){
     try{
-      if (!job.runId){ const run = await trFindRun(job); if (run){ job.runId = run.id; job.runUrl = run.html_url; if (job.wantCancel) trCancel(job); } }
-      if (job.runId){
-        const run = await ghJson(`/actions/runs/${job.runId}`);
-        if (run.status === 'queued' && job.status === 'starting') job.status = 'queued';
-        if (run.status === 'in_progress' && ['starting', 'queued'].includes(job.status)) job.status = 'running';
-        if (run.status === 'completed') setTimeout(() => {   // let the last relay messages land first
-          if (!TR_ACTIVE.includes(job.status)) return;
-          if (run.conclusion !== 'success' && !job.error) job.error = run.conclusion === 'cancelled' ? 'Stopped.' : 'The cloud run stopped before finishing — open the cloud log for details (a missing GROQ_API_KEY secret is the usual cause).';
-          trFinish(job, run.conclusion === 'cancelled' ? 'cancelled' : job.files.some(f => f.done) ? (job.files.every(f => f.done) ? 'done' : 'partial') : 'error');
-        }, 8000);
-      } else if (Date.now() - job.started > 10 * 60 * 1000 && job.status === 'starting'){ job.error = "The cloud run didn't start. Ask your admin to check the cloud connection."; trFinish(job, 'error'); }
-      trSave(); renderTrOut();
-    }catch(_){}
-  };
-  poll(); trPoll.set(job.key, setInterval(poll, 15000));
+      const r = await runner(`/jobs/${f.rjob}?since=${since}`, {}, job.via);
+      if (r.status === 404){ f.status = 'error'; f.err = job.via === 'studio' ? 'The Studio device lost this job (its runner restarted). Run it again.' : 'This computer’s runner restarted and lost this job.'; break; }
+      const st = await r.json(); misses = 0;
+      (st.log || []).forEach(l => trLog(job, f, l)); since = f.since = st.log_total ?? since;
+      if (st.step >= 0) f.step = st.step;
+      if (st.status === 'running') f.status = 'running'; else if (st.status === 'queued') f.status = 'queued';
+      if (st.status === 'done' && st.result){ try{ localStorage.setItem(trKey(job, f), JSON.stringify(st.result)); }catch(_){} trRes[trKey(job, f)] = st.result;
+        Object.assign(f, {status: 'done', words: st.result.words, cues: st.result.cues, duration: st.result.duration, fixed: st.result.fixed, changes: st.result.changes || []}); }
+      else if (st.status === 'error'){ f.status = 'error'; f.err = st.error || 'It stopped.'; }
+      else if (st.status === 'cancelled'){ f.status = 'cancelled'; f.err = 'Stopped.'; }
+    }catch(_){ if (++misses > 30){ f.status = 'error'; f.err = 'Lost contact with ' + (job.via === 'studio' ? 'the Studio device.' : 'this computer’s runner.'); } }
+    trSave(); renderTrOut();
+    if (TR_ACTIVE.includes(f.status)) await sleep(2500);
+  }
+  trPolling.delete(id); trFinish(job);
 }
 async function trCancel(job){
-  if (job.status === 'uploading'){ job.error = 'Upload stopped.'; trFinish(job, 'cancelled'); job.abort && job.abort(); return; }
-  job.wantCancel = true;
-  if (job.runId){ const r = await gh(`/actions/runs/${job.runId}/cancel`, {method: 'POST'}).catch(() => ({status: 0}));
-    if (r.status !== 202 && r.status !== 409){ toast("Couldn't stop the cloud run — try again.", 'err'); return; } }
-  job.error = 'Stopped by you.'; trFinish(job, 'cancelled');
-}
-/* the finished result: a small JSON (text, srt, vtt …) kept as git blob pieces */
-async function trFetch(f){
-  const id = f.gh && f.gh[0]; if (!id || trRes[id] || f.loading) return;
-  try{ const c = JSON.parse(localStorage.getItem('fsa_trr_' + id) || 'null'); if (c){ trRes[id] = c; renderTrOut(); return; } }catch(_){}
-  f.loading = true; f.fetchErr = '';
-  try{
-    const parts = [];
-    for (const sha of f.gh){
-      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {headers: {'Accept': 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28', ...(cfg.token ? {'Authorization': `Bearer ${cfg.token}`} : {})}});
-      if (!r.ok) throw new Error(`Couldn’t load the transcript (${r.status}).`);
-      parts.push(await r.arrayBuffer());
-    }
-    const res = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
-    trRes[id] = res; try{ localStorage.setItem('fsa_trr_' + id, JSON.stringify(res)); }catch(_){}
-  }catch(err){ f.fetchErr = err.message; }
-  f.loading = false; renderTrOut();
+  if (job.status === 'uploading'){ job.files.forEach(f => { if (TR_ACTIVE.includes(f.status)){ f.status = 'cancelled'; f.err = 'Upload stopped.'; } }); job.abort && job.abort(); trFinish(job); return; }
+  for (const f of job.files){
+    if (!TR_ACTIVE.includes(f.status)) continue;
+    if (f.rjob) await runner(`/jobs/${f.rjob}/cancel`, {method: 'POST'}, job.via).catch(() => {});
+    f.status = 'cancelled'; f.err = 'Stopped by you.';
+  }
+  trSave(); trFinish(job);
 }
 function trDownload(res, ext){
   const body = ext === 'txt' ? res.text : res[ext];
@@ -5135,95 +5111,95 @@ function trDownload(res, ext){
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 function trFileHTML(job, f){
-  if (f.err) return `<div class="cf cf-error"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✗</span></div><div class="cf-stats bad">${esc(f.err)}</div></div>`;
-  if (!f.done){
-    const live = TR_ACTIVE.includes(job.status), pct = f.pct || 0;
-    return `<div class="cf"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">${live ? Math.round(pct) + '%' : ''}</span></div>
-      <div class="cf-stats">${live ? (TR_PH[f.phase] || 'Waiting its turn') : 'Not transcribed'}${live && f.phase === 'transcribe' && f.pieces > 1 ? ` · part ${f.piece} of ${f.pieces}` : ''}${f.size ? ` · ${fmtBytes(f.size)}` : ''}</div>
-      ${live ? `<div class="cf-bar${pct ? '' : ' ind'}"><i style="width:${pct}%"></i></div>` : ''}</div>`;
+  if (f.status === 'error' || f.status === 'cancelled') return `<div class="cf cf-error"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✗</span></div><div class="cf-stats bad">${esc(f.err || 'Stopped.')}</div></div>`;
+  if (f.status !== 'done'){
+    const k = f.step ?? -1, pct = f.status === 'running' && k >= 0 ? Math.round((k + 0.5) / TR_STEPS.length * 100) : 0;
+    const what = f.status === 'uploading' ? (job.upNote || 'Uploading') : f.status === 'queued' ? 'Waiting in line on ' + (job.on || 'the Studio device') : f.status === 'running' && k >= 0 ? `Step ${k + 1} of 4 · ${TR_STEPS[k]}` : f.status === 'starting' ? 'Sending to ' + (job.on || 'the Studio device') : 'Waiting its turn';
+    const upPct = f.status === 'uploading' ? Math.round(job.upPct || 0) : pct;
+    return `<div class="cf"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">${upPct ? upPct + '%' : ''}</span></div><div class="cf-stats">${esc(what)}</div>
+      <div class="cf-bar${upPct ? '' : ' ind'}"><i style="width:${upPct}%"></i></div>${(f.log || []).length ? `<div class="tr-log">${f.log.slice(-2).map(esc).join('<br>')}</div>` : ''}</div>`;
   }
-  const res = f.gh && trRes[f.gh[0]], id = `${job.key}:${f.i}`, view = f.view || 'text';
-  if (!res && !f.loading && !f.fetchErr) setTimeout(() => trFetch(f));
-  const content = res ? esc(view === 'srt' ? res.srt : res.text)
-    : f.fetchErr ? `<span class="bad">${esc(f.fetchErr)}</span> <button class="linkish" type="button" data-tr-refetch="${id}">Try again</button>` : esc(f.preview || '') + '…';
-  const dis = res ? '' : 'disabled';
+  const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled';
   return `<div class="cf cf-done"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✓</span></div>
-    <div class="tr-meta"><b>${f.words || 0}</b> words · <b>${f.cues || 0}</b> captions · ${fmtDur(f.duration)} · ${esc(langName(f.language))}</div>
+    <div class="tr-meta"><b>${f.words || 0}</b> words · <b>${f.cues || 0}</b> captions · ${fmtDur(f.duration)} · Claude fixed <b>${f.fixed || 0}</b> line${f.fixed === 1 ? '' : 's'}</div>
+    ${(f.changes || []).length ? `<div class="tr-log" title="What Claude corrected">${f.changes.slice(0, 4).map(esc).join(' · ')}</div>` : ''}
     <div class="tr-tabs"><button type="button" class="${view === 'text' ? 'on' : ''}" data-tr-view="${id}:text">Transcript</button><button type="button" class="${view === 'srt' ? 'on' : ''}" data-tr-view="${id}:srt">SRT captions</button></div>
-    <div class="tr-text${view === 'srt' ? ' tr-srt' : ''}" data-tr-scroll="${id}">${content}</div>
+    <div class="tr-text${view === 'srt' ? ' tr-srt' : ''}" data-tr-scroll="${id}">${res ? esc(view === 'srt' ? res.srt : res.text) : 'This transcript was made on another device.'}</div>
     <div class="cf-acts"><button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button><button class="small-btn" type="button" data-tr-dl="${id}:srt" ${dis}>${ICON_DOWN}SRT</button><button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button></div></div>`;
 }
 function renderTrOut(){
   const box = $('#trOut'); if (!box) return;
   const keep = {}; box.querySelectorAll('[data-tr-scroll]').forEach(el => { keep[el.dataset.trScroll] = el.scrollTop; });
   if (!trJobs.length){
-    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>The whole text on screen, with SRT, TXT and VTT downloads. Progress shows live while the cloud listens.</div>`;
+    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>Captic transcribes, Claude fixes the mistakes — then the whole text shows here with SRT, TXT and VTT downloads.</div>`;
     $('#trStatus').textContent = 'IDLE'; return;
   }
   const act = trJobs.find(j => TR_ACTIVE.includes(j.status));
   $('#trStatus').textContent = (TR_ST[(act || trJobs[0]).status] || 'Done').toUpperCase();
   box.innerHTML = trJobs.map(job => {
     const live = TR_ACTIVE.includes(job.status), el = ((job.ended || Date.now()) - job.started) / 1000;
-    const body = job.files.length ? job.files.map(f => trFileHTML(job, f)).join('')
-      : job.status === 'uploading' ? `<div class="cf"><div class="cf-top"><b>${esc(job.upName || 'Uploading')}</b><span class="cf-pct">${Math.round(job.upPct || 0)}%</span></div><div class="cf-sizes">${esc(job.upNote || '')}</div><div class="cf-bar"><i style="width:${job.upPct || 0}%"></i></div></div>`
-      : live ? `<div class="cf cf-waiting"><div class="cf-stats">${job.status === 'running' ? 'Finding your files…' : 'Waiting for a cloud machine…'}</div><div class="cf-bar ind"><i></i></div></div>`
-      : `<div class="cf"><div class="cf-stats bad">${esc(job.error || 'Nothing was transcribed.')}</div></div>`;
     return `<div class="cj" data-status="${job.status}">
-      <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${TR_ST[job.status] || job.status} · ${fmtDur(el)} · ${esc(trSetLabel(job.settings))}</small></div>
-        <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : ''}${job.runUrl ? `<a class="linkish" href="${esc(job.runUrl)}" target="_blank" rel="noopener">Cloud log</a>` : ''}</div></div>
-      ${live && job.log && job.log.length ? `<div class="tr-log" style="padding:0 16px 8px">${job.log.slice(-3).map(esc).join('<br>')}</div>` : ''}
-      ${job.error && job.files.length ? `<div class="cf-note bad" style="padding:0 16px 8px">${esc(job.error)}</div>` : ''}
-      <div class="cj-files">${body}</div></div>`;
+      <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${TR_ST[job.status] || job.status} · ${fmtDur(el)} · ${esc(trSetLabel(job.settings))}${job.on ? ' · on ' + esc(job.on) : ''}</small></div>
+        <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : ''}</div></div>
+      <div class="cj-files">${job.files.map(f => trFileHTML(job, f)).join('')}</div></div>`;
   }).join('');
   box.querySelectorAll('[data-tr-scroll]').forEach(el => { if (keep[el.dataset.trScroll]) el.scrollTop = keep[el.dataset.trScroll]; });
 }
-const trPickFile = id => { const [key, i] = id.split(':'), job = trJobs.find(j => j.key === key), f = job && job.files.find(x => x.i === +i); return {job, f, res: f && f.gh && trRes[f.gh[0]]}; };
+const trPickFile = id => { const [key, i] = id.split(':'), job = trJobs.find(j => j.key === key), f = job && job.files.find(x => x.i === +i); return {job, f, res: job && f ? trResult(job, f) : null}; };
 document.addEventListener('click', e => {
   let b;
   if ((b = e.target.closest('[data-tr-unpick]'))){ trPicked.splice(+b.dataset.trUnpick, 1); renderTrForm(); }
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {res} = trPickFile(v[0] + ':' + v[1]); if (res) trDownload(res, v[2]); }
-  else if ((b = e.target.closest('[data-tr-refetch]'))){ const {f} = trPickFile(b.dataset.trRefetch); if (f){ f.fetchErr = ''; trFetch(f); } }
   else if ((b = e.target.closest('[data-tr-cancel]'))){ const job = trJobs.find(j => j.key === b.dataset.trCancel); if (job) trCancel(job); }
-  else if (e.target.closest('[data-tr-clear]')){ trJobs = trJobs.filter(j => TR_ACTIVE.includes(j.status)); trSave(); renderTrOut(); }
+  else if (e.target.closest('[data-tr-clear]')){ trJobs.filter(j => !TR_ACTIVE.includes(j.status)).forEach(j => j.files.forEach(f => { try{ localStorage.removeItem(trKey(j, f)); }catch(_){} })); trJobs = trJobs.filter(j => TR_ACTIVE.includes(j.status)); trSave(); renderTrOut(); }
 });
 $('#trGo').addEventListener('click', async () => {
   if (!teamOK()){ gateOpen(); return; }
-  const up = segVal('trSource') === 'upload', src = $('#trSrc').value.trim();
-  if (!up && !/drive\.google\.com|docs\.google\.com|^[\w-]{25,}$/m.test(src)){ toast('Paste a Google Drive link to a video, an audio file or a folder.', 'err'); $('#trSrc').focus(); return; }
+  const up = segVal('trSource') === 'upload', links = brLinks($('#trSrc').value);
+  if (!up && !links.length){ toast('Paste a Google Drive link to a video or audio file.', 'err'); $('#trSrc').focus(); return; }
   if (up && !trPicked.length){ toast('Choose the files to transcribe.', 'err'); return; }
   const big = up && trPicked.find(f => f.size > UP_MAX);
   if (big){ toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
-  const settings = {language: $('#trLang').value, model: segVal('trModel'), style: segVal('trStyle'), hindi: segVal('trHindi'), prompt: $('#trPrompt').value.trim()};
+  const t = trTarget();
+  if (!t.ok){ toast(esc(t.why), 'err'); return; }
+  if (t.noCaptic){ toast(`${esc(t.name)} has no Captic in Claude Code — connect it there first.`, 'err'); return; }
+  const settings = {output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
+  const items = up ? trPicked.map(f => ({name: f.name, file: f})) : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const title = up ? (trPicked.length === 1 ? trPicked[0].name : `${trPicked.length} files`) : (brLinks(src).length > 1 ? `${brLinks(src).length} Drive links` : 'From Google Drive');
-  const job = {key, ch: 'fft' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), status: up ? 'uploading' : 'starting', settings, title, files: [], log: []};
-  const jr = jStart('captions', 'Captions · ' + title); if (jr){ jr.ai = `Whisper ${settings.model === 'fast' ? 'Turbo' : 'Large v3'} · cloud`; job.jr = jr.id; jSave(); }
+  const job = {key, via: t.via, on: t.name, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
+               title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, status: up ? 'uploading' : 'starting'}))};
+  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `Captic + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
   const btn = $('#trGo'); busy(btn, true);
   try{
-    let source = src;
-    if (up){
-      const lines = [];
-      for (const [n, f] of trPicked.entries()){
-        if (job.status !== 'uploading') return;
-        job.upName = `${f.name}${trPicked.length > 1 ? ` (${n + 1} of ${trPicked.length})` : ''}`; job.upPct = 0; renderTrOut();
-        const shas = await ghUpload(job, f, renderTrOut);
-        lines.push('ghup:' + b64u(te.encode(JSON.stringify({n: f.name, s: f.size, c: shas}))));
-      }
-      source = lines.join('\n'); job.status = 'starting'; job.upName = ''; trPicked = []; renderTrForm();
+    for (const [n, x] of items.entries()){
+      const f = job.files[n];
+      if (f.status === 'cancelled') continue;
+      const body = {name: x.name, settings, provider: 'claude', model: cfg.model || ''};
+      if (x.file){
+        job.status = 'uploading'; job.upPct = 0; renderTrOut();
+        body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
+        trLog(job, f, '✓ uploaded');
+      } else body.drive = x.drive;
+      job.status = 'starting'; f.status = 'starting'; renderTrOut();
+      const r = await runner('/run/captions', {method: 'POST', body: JSON.stringify(body)}, job.via);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.job){ f.status = 'error'; f.err = j.error || `Couldn't start (${r.status})`; continue; }
+      f.rjob = j.job; f.status = 'queued'; job.status = 'running'; trSave();
+      trFollow(job, f);
     }
-    const r = await gh('/actions/workflows/transcribe.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {source: source.slice(0, 60000), settings: JSON.stringify(settings), progress_channel: job.ch, job_key: key}})});
-    if (r.status !== 204) throw new Error(r.status === 404 ? 'The Captions workflow isn’t on GitHub yet, or the GitHub key can’t start it (404).' : r.status === 401 || r.status === 403 ? `The GitHub key can’t start cloud runs (${r.status}). Ask your admin.` : `Couldn't start the cloud run (${r.status}). Try again in a minute.`);
-    trLog(job, 'Sent to the cloud — waiting for a machine'); trSave(); trWatch(job);
-  }catch(err){ if (TR_ACTIVE.includes(job.status)){ job.error = err.message; trFinish(job, 'error'); } }
-  finally{ busy(btn, false); renderTrOut(); }
+    if (up){ trPicked = []; renderTrForm(); }
+  }catch(err){ job.files.forEach(f => { if (TR_ACTIVE.includes(f.status) && !f.rjob){ f.status = job.status === 'cancelled' ? 'cancelled' : 'error'; f.err = f.err || err.message; } }); }
+  finally{ busy(btn, false); if (!job.files.some(f => f.rjob && TR_ACTIVE.includes(f.status))) trFinish(job); renderTrOut(); }
 });
-renderTrForm(); renderTrOut();
-trJobs.forEach(j => { if (j.status === 'uploading'){ j.error = 'Upload stopped when the page closed.'; trFinish(j, 'cancelled'); } else if (TR_ACTIVE.includes(j.status)) trWatch(j); });
-setInterval(() => { if (document.visibilityState === 'visible' && trJobs.some(j => TR_ACTIVE.includes(j.status)) && $('#page-captions').classList.contains('active')) renderTrOut(); }, 1000);
+renderTrForm(); renderTrOut(); trCheckLocal();
+trJobs.forEach(j => { if (!TR_ACTIVE.includes(j.status)) return;
+  j.files.forEach(f => { if (TR_ACTIVE.includes(f.status) && !f.rjob){ f.status = 'cancelled'; f.err = 'The page closed before it was sent.'; } });
+  if (j.files.some(f => f.rjob && TR_ACTIVE.includes(f.status))) j.files.forEach(f => f.rjob && TR_ACTIVE.includes(f.status) && trFollow(j, f)); else trFinish(j); });
+setInterval(() => { if (document.visibilityState === 'visible' && $('#page-captions').classList.contains('active')){ renderTrForm(); if (trJobs.some(j => TR_ACTIVE.includes(j.status))) renderTrOut(); } }, 3000);
 window.__trReady = true;
 
 /* =========================================================
@@ -5761,12 +5737,12 @@ async function studioFetch(path, opts = {}){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
   if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the access code — enter it first.'});
   let m;
-  if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress)$/))){
+  if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
     const t = studioTarget();
     if (!t) return fakeResp(409, {error: studioPick() === 'studio' ? 'No Studio device is set up and no Studio laptop is online. On the office Mac: Settings → This computer → turn on “Team Studio device”.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
     const body = JSON.parse(opts.body || '{}');
-    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save']}[m[1]] || [];
+    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Captic transcribes', 'Claude checks', 'Captions']}[m[1]] || [];
     const ahead = t.to === 'any' ? 0 : queueFor(t.to).length;
     const first = !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`

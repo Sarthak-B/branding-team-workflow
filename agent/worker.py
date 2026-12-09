@@ -33,7 +33,7 @@ HOME = Path.home() / ".flexi-studio"
 CONF = HOME / "worker.json"
 CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
 JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
-TOOLS = {"thumbnail", "broll", "script", "compress"}
+TOOLS = {"thumbnail", "broll", "script", "compress", "captions"}
 ATTACH_MAX = 14 * 1024 * 1024
 ANY_WINDOW = 30 * 60          # jobs for "any free laptop" go stale after 30 min
 DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h (Studio device queue)
@@ -291,6 +291,8 @@ def _maybe_claim():
 def _can_do(j: dict, h: dict) -> bool:
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
+    if j["tool"] == "captions":   # needs Claude Code with the Captic connector
+        return bool(h.get("captic") and (h.get("providers") or {}).get("claude"))
     prov = (j.get("body") or {}).get("provider") or "claude"
     return bool((h.get("providers") or {}).get(prov))
 

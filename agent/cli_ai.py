@@ -76,8 +76,9 @@ def _kill(p):
             pass
 
 
-def _run(cmd, cwd, stdin=None):
+def _run(cmd, cwd, stdin=None, timeout=None):
     """Run a CLI with a timeout, but stop it at once when CANCEL is set."""
+    limit = timeout or TIMEOUT
     check_cancel()
     text_in = None
     if WINDOWS:
@@ -93,12 +94,12 @@ def _run(cmd, cwd, stdin=None):
             return _Result(p.returncode, out, err)
         except subprocess.TimeoutExpired:
             first = False
-            if CANCEL.is_set() or time.time() - t0 > TIMEOUT:
+            if CANCEL.is_set() or time.time() - t0 > limit:
                 _kill(p)
                 p.communicate()
                 if CANCEL.is_set():
                     raise Cancelled("Stopped by you")
-                raise subprocess.TimeoutExpired(cmd, TIMEOUT)
+                raise subprocess.TimeoutExpired(cmd, limit)
 
 
 LOCAL_PROVIDERS = ("claude", "codex", "antigravity")
@@ -361,3 +362,72 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
         return text
     finally:
         report_call({**info, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})
+
+
+# ---------------------------------------------------------------- MCP connectors (Captic for captions)
+_MCP = {"t": 0.0, "list": []}
+
+
+def mcp_servers(max_age: float = 600) -> list[dict]:
+    """The MCP servers Claude Code has on this computer (`claude mcp list`), cached for 10 minutes.
+    [{"name": "captic", "tool": "captic", "ok": True}] — "tool" is the name Claude Code uses in mcp__<tool>__… ."""
+    if time.time() - _MCP["t"] < max_age:
+        return _MCP["list"]
+    out = []
+    if shutil.which("claude"):
+        try:
+            r = subprocess.run(["claude", "mcp", "list"], capture_output=True, text=True, timeout=60, cwd=str(Path.home()),
+                               encoding="utf-8", errors="replace")
+            import re as _re
+            for line in (r.stdout or "").splitlines():
+                m = _re.match(r"^\s*(.+?):\s+\S.*\s-\s*(✓|✗|!|⚠)?\s*(.*)$", line)
+                if not m or line.lower().startswith("checking"):
+                    continue
+                name = m.group(1).strip()
+                out.append({"name": name, "tool": _re.sub(r"[^A-Za-z0-9_-]", "_", name),
+                            "ok": (m.group(2) == "✓") or "connected" in (m.group(3) or "").lower() and "fail" not in (m.group(3) or "").lower()})
+        except Exception:
+            pass
+    _MCP.update(t=time.time(), list=out)
+    return out
+
+
+def captic_server() -> str:
+    """The Captic connector's tool prefix in Claude Code ('' if Claude Code here doesn't have it).
+    FLEXI_CAPTIC_SERVER overrides the name when it's called something else."""
+    want = os.environ.get("FLEXI_CAPTIC_SERVER", "").strip()
+    for s in mcp_servers():
+        if (want and s["name"] == want) or (not want and "captic" in s["name"].lower()):
+            return s["tool"]
+    return want
+
+
+def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
+    """Claude Code with specific tools allowed (e.g. an MCP connector) and a longer time limit. Returns its reply."""
+    if not installed().get("claude"):
+        raise LocalAIError("Claude Code isn't installed on this computer")
+    from .groq_ai import report_call
+    model = os.environ.get(model_env("claude")) or None
+    t0, ok = time.time(), False
+    try:
+        cmd = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", allowed, "--max-turns", str(max_turns)]
+        if model:
+            cmd += ["--model", model]
+        try:
+            r = _run(cmd, cwd, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise LocalAIError(f"Claude Code took longer than {timeout // 60} minutes")
+        try:
+            out = json.loads(r.stdout)
+        except Exception:
+            raise LocalAIError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+        used = list((out.get("modelUsage") or {}).keys())
+        LAST_MODEL["name"] = ", ".join(used) if used else (model or "")
+        _record_claude(out, model)
+        if out.get("is_error") and out.get("subtype") not in ("error_max_turns",):
+            raise LocalAIError(f"claude -p: {str(out.get('result') or out.get('subtype'))[:300]}")
+        ok = True
+        return out.get("result", "") or ""
+    finally:
+        report_call({"provider": "claude", "model": model or "default", "effort": "default", "purpose": purpose or "working",
+                     "images": 0, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})

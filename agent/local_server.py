@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake
 
-VERSION = "1.8"
+VERSION = "1.9"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -496,6 +496,25 @@ def broll_fn(body):
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
+CAPTION_STEPS = ["Get the file", "Captic transcribes", "Claude checks", "Captions"]
+CAPTIC = {"server": ""}   # Claude Code's Captic connector on this computer, refreshed in the background
+
+
+def _captic_watch():
+    while True:
+        try:
+            CAPTIC["server"] = cli_ai.captic_server()
+        except Exception:
+            pass
+        time.sleep(600)
+
+
+def captions_fn(body):
+    body = {k: v for k, v in body.items() if k != "file"}   # the local-test path option is never taken from a request
+    def fn(job):
+        from agent import transcribe
+        return transcribe.transcribe(body, logger(job), lambda i: set_step(job, i), CAPTIC["server"])
+    return fn
 
 
 # ------------------------------------------------------------------ http
@@ -553,7 +572,7 @@ class Handler(BaseHTTPRequestHandler):
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
-                            worker=worker.public_state())
+                            worker=worker.public_state(), captic=bool(CAPTIC["server"]))
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -678,6 +697,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def worker_health() -> dict:
     return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "version": VERSION,
+            "captic": bool(CAPTIC["server"]),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
@@ -718,6 +738,19 @@ def start_tool(path: str, body: dict):
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg · Windows: winget install Gyan.FFmpeg — then restart the runner."}
         job = new_job("compress", ["Find videos", "Compress", "Save"], {"brief": {"title": str(body.get("title") or "")[:80]}})
         run_job(job, "none", compress_fn(body))
+        return 202, {"job": job["id"]}
+    if path == "/run/captions":
+        if not cli_ai.installed().get("claude"):
+            return 400, {"error": "Claude Code isn't installed on this computer."}
+        if not CAPTIC["server"]:          # just connected? look again now instead of waiting for the next check
+            cli_ai.mcp_servers(max_age=30)
+            CAPTIC["server"] = cli_ai.captic_server()
+        if not CAPTIC["server"]:
+            return 400, {"error": "Captic isn't connected in Claude Code on this computer (`claude mcp list` shows no Captic)."}
+        if not compress_tools():
+            return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
+        job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
+        run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "")
         return 202, {"job": job["id"]}
     provider = (body.get("provider") or "claude").lower()
     if provider not in cli_ai.LOCAL_PROVIDERS:
@@ -895,6 +928,7 @@ def main():
                     shared=lambda: bool(worker.public_state().get("enabled")))
     if os.environ.get("FLEXI_SERVICE") == "1":
         threading.Thread(target=_auto_update, daemon=True, name="autoupdate").start()
+    threading.Thread(target=_captic_watch, daemon=True, name="captic").start()
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58
