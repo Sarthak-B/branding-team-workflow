@@ -77,6 +77,18 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 
 **Uploading from your device needs nothing set up** (no runner, no Drive): Compressor → Videos from → **This computer**. The browser sends each video (up to 4 GB) to this repository's git object store in 40 MB pieces, the cloud run joins and compresses it (any mode, AiSensy included), stores the result the same way, and the dashboard shows a **Download** button that rebuilds the MP4. The pieces are only reachable by their random ids and are never listed. If you also paste a Drive folder under "Save results to", the result is saved there too. The GitHub key needs **Contents: Read and write** for uploads.
 
+## Caption Transcriber (video or audio → transcript + SRT / TXT / VTT)
+
+Dashboard → **Captions**. Paste Google Drive links (a video, several, or a folder; audio files work too) or upload from your device with nothing set up, pick the options and press **Transcribe**. It runs on GitHub's cloud machines (`.github/workflows/transcribe.yml` → `agent/transcribe.py`):
+
+1. FFmpeg pulls a small mono MP3 of the speech from the video (the video itself is then deleted from the machine).
+2. Long recordings are cut into ~20-minute pieces at pauses, so no word is split, and each piece goes to **Groq Whisper** (`whisper-large-v3`, or `whisper-large-v3-turbo` for "Faster") with word timings.
+3. The pieces are put back on one timeline and turned into captions: **Subtitles** (up to two 42-character lines) or **Reel captions** (2–4 words at a time).
+4. **Hinglish** (default) rewrites Hindi in English letters with the Groq text model, caption by caption, so timings don't change; **हिंदी** keeps Devanagari.
+5. The dashboard shows the full transcript and the SRT, with **Copy text** and **SRT / TXT / VTT** downloads. Results stay on that device and can be reopened any time.
+
+Needs the `GROQ_API_KEY` repository secret (already used by Script Studio) — Drive links also need the Drive secret, uploads don't. Groq's free plan transcribes about 2 hours of audio per hour; longer batches wait automatically and carry on. "Names & words to spell right" is passed to Whisper as a hint (e.g. FlexiFunnels, AiSensy).
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

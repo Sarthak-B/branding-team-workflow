@@ -38,6 +38,7 @@ from pathlib import Path
 
 from .progress import Relay
 
+AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac", ".wma"}
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm", ".wmv", ".flv", ".mts", ".m2ts", ".ts", ".3gp", ".mpg", ".mpeg"}
 FOLDER_MIME = "application/vnd.google-apps.folder"
 CHUNK = 64 * 1024 * 1024
@@ -469,8 +470,12 @@ def drive_id(link: str) -> str:
     raise CompressError("Couldn't read a Google Drive file or folder link. Paste links like https://drive.google.com/file/d/… or …/drive/folders/…")
 
 
-def list_sources(drive, source: str) -> list[dict]:
-    """Every video the links point at, in a stable order (parallel jobs pick theirs by index)."""
+def list_sources(drive, source: str, audio: bool = False) -> list[dict]:
+    """Every video the links point at, in a stable order (parallel jobs pick theirs by index).
+    audio=True also accepts audio files (the caption transcriber)."""
+    def media(name, mime):
+        ext = Path(name).suffix.lower()
+        return ext in VIDEO_EXT or mime.startswith("video/") or (audio and (ext in AUDIO_EXT or mime.startswith("audio/")))
     from googleapiclient.errors import HttpError
     links = [x for x in re.split(r"[\s,]+", source or "") if x.strip()]
     if not links:
@@ -485,8 +490,7 @@ def list_sources(drive, source: str) -> list[dict]:
                                 "connected to the cloud (the Drive key), or check the link.") from e
         if meta["mimeType"] == FOLDER_MIME:
             items = [i for i in drive._list(fid) if i["mimeType"] != FOLDER_MIME]
-            vids = [dict(i, parents=[fid], from_folder=True) for i in items
-                    if Path(i["name"]).suffix.lower() in VIDEO_EXT or i["mimeType"].startswith("video/")]
+            vids = [dict(i, parents=[fid], from_folder=True) for i in items if media(i["name"], i["mimeType"])]
             for v in vids:
                 try:
                     extra = drive.svc.files().get(fileId=v["id"], fields="videoMediaMetadata, thumbnailLink", supportsAllDrives=True).execute()
@@ -497,7 +501,7 @@ def list_sources(drive, source: str) -> list[dict]:
             for v in sorted(vids, key=lambda x: x["name"].lower()):
                 if v["id"] not in seen:
                     seen.add(v["id"]); out.append(v)
-        elif meta["mimeType"].startswith("video/") or Path(meta["name"]).suffix.lower() in VIDEO_EXT:
+        elif media(meta["name"], meta["mimeType"]):
             if meta["id"] not in seen:
                 seen.add(meta["id"]); out.append(meta)
         else:
