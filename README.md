@@ -194,3 +194,9 @@ Each tool shows what the current AI is burning: this run (live), today, and what
 Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude Code / Antigravity token use
 (plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value), and your Flow credit
 balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
+
+## Access code
+
+Thumbnails, B-roll Lab and Script Studio need the team's short **access code** (6 characters). Anyone opening the dashboard is asked for it once; it unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**
+
+Admin: type the secret word → Admin settings → **Access code → Make a new access code**. The GitHub key is AES-encrypted with the code into `config/access.json`; a new code turns the old one off. (If the key can't write files, the panel shows the file to add to the repo once.)
