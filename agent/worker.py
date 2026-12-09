@@ -291,8 +291,10 @@ def _maybe_claim():
 def _can_do(j: dict, h: dict) -> bool:
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
-    if j["tool"] == "captions":   # needs Claude Code with the Captik connector
-        return bool(h.get("captic") and (h.get("providers") or {}).get("claude"))
+    if j["tool"] == "captions":   # needs Claude Code, plus Captik or the on-device speech model
+        st = (j.get("body") or {}).get("settings") or {}
+        engine = st.get("engine", "captik") if isinstance(st, dict) else "captik"
+        return bool((h.get("providers") or {}).get("claude") and (h.get("asr") if engine == "claude" else h.get("captic")))
     prov = (j.get("body") or {}).get("provider") or "claude"
     return bool((h.get("providers") or {}).get(prov))
 

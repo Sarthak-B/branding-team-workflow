@@ -82,11 +82,11 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captik — as a runner job (`agent/transcribe.py`):
 
 1. **Get the file** — uploads come as git blob pieces (no Drive needed); Drive links use that computer's Drive connection. FFmpeg makes a small MP3 of the speech.
-2. **Captik transcribes** — Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `FLEXI_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
+2. **Transcribe** — choose **Transcribe with**: **Claude Code** (Claude can't hear audio, so a free Whisper model — `faster-whisper`, model `large-v3-turbo`, override with `FLEXI_ASR_MODEL` — runs offline on that computer; the first run downloads about 1.6 GB) or **Captik**: Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `FLEXI_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
 3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context and the FlexiFunnels brand facts, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captik's timing; any batch it can't return cleanly keeps Captik's words.
 4. **Captions** — Subtitles (up to two 42-character lines) or Reel captions (2–4 words), returned to the dashboard with the full transcript, the list of fixes, and **Copy / SRT / TXT / VTT**.
 
-The computer needs runner 1.9+ (it updates itself), Claude Code with Captik connected, and FFmpeg. The dashboard says which of these is missing.
+Any line still in Devanagari after the check goes back to Claude once more, so the files are English or Hinglish only. The computer needs runner 1.10+ for the Claude Code option (1.9+ for Captik) (it updates itself), Claude Code with Captik connected, and FFmpeg. The dashboard says which of these is missing.
 
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 

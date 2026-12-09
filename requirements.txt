@@ -6,3 +6,4 @@ google-api-python-client>=2.130
 google-auth>=2.30
 requests>=2.31
 playwright>=1.47
+faster-whisper>=1.1

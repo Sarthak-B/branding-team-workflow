@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake
 
-VERSION = "1.9"
+VERSION = "1.10"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -496,8 +496,13 @@ def broll_fn(body):
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
-CAPTION_STEPS = ["Get the file", "Captik transcribes", "Claude checks", "Captions"]
+CAPTION_STEPS = ["Get the file", "Transcribe", "Claude checks", "Captions"]
 CAPTIC = {"server": "", "checked": False, "checking": False, "names": []}   # Claude Code's Captik connector here
+
+
+def _asr_ok() -> bool:
+    from agent.transcribe import asr_available
+    return asr_available()
 
 
 def captic_check():
@@ -585,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
-                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"])
+                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok())
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -713,7 +718,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def worker_health() -> dict:
     return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "version": VERSION,
-            "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"],
+            "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"], "asr": _asr_ok(),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
@@ -758,10 +763,15 @@ def start_tool(path: str, body: dict):
     if path == "/run/captions":
         if not cli_ai.installed().get("claude"):
             return 400, {"error": "Claude Code isn't installed on this computer."}
-        if not CAPTIC["server"]:          # just connected? look again now instead of waiting for the next check
-            captic_check()
-        if not CAPTIC["server"]:
-            return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
+        engine = ((body.get("settings") or {}) if isinstance(body.get("settings"), dict) else {}).get("engine", "captik")
+        if engine == "claude":
+            if not _asr_ok():
+                return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
+        else:
+            if not CAPTIC["server"]:          # just connected? look again now instead of waiting for the next check
+                captic_check()
+            if not CAPTIC["server"]:
+                return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})

@@ -31,6 +31,9 @@ import requests
 from . import cli_ai
 
 OUTPUTS = ("english", "hinglish")
+ENGINES = ("captik", "claude")     # who listens: the Captik connector, or a speech model on this computer (then Claude checks)
+ASR_MODEL = os.environ.get("FLEXI_ASR_MODEL", "large-v3-turbo")
+_ASR: dict = {}
 CAPTIC_TIMEOUT = 45 * 60      # transcribing a long recording can take a while
 FIX_BATCH = 120               # lines per Claude check call — big enough to see the context, small enough to stay quick
 
@@ -45,6 +48,7 @@ def norm_settings(raw) -> dict:
     except Exception:
         s = {}
     return {"output": s.get("output") if s.get("output") in OUTPUTS else "hinglish",
+            "engine": s.get("engine") if s.get("engine") in ENGINES else "captik",
             "style": "reels" if s.get("style") == "reels" else "subtitles",
             "context": str(s.get("context") or "")[:2000]}
 
@@ -126,6 +130,39 @@ def extract_audio(src: Path, dst: Path):
         if "matches no streams" in r.stderr or "Stream map" in r.stderr:
             raise TranscribeError("This file has no sound track, so there's nothing to transcribe.")
         raise TranscribeError("Couldn't read the sound: " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+
+
+# ---------------------------------------------------------------- step 1 (Claude Code option): speech model on this computer
+
+def asr_available() -> bool:
+    import importlib.util
+    return importlib.util.find_spec("faster_whisper") is not None
+
+
+def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
+    """Claude can't hear audio, so a free Whisper model runs right here (offline, nothing uploaded); Claude checks next."""
+    if not asr_available():
+        raise TranscribeError("The on-device speech model isn't installed yet — restart the runner once so it updates.")
+    from faster_whisper import WhisperModel
+    if ASR_MODEL not in _ASR:
+        log(f"loading the speech model ({ASR_MODEL}) — the very first time it downloads about 1.6 GB")
+        try:
+            _ASR[ASR_MODEL] = WhisperModel(ASR_MODEL, device="cpu", compute_type="int8")
+        except Exception as e:
+            raise TranscribeError(f"Couldn't load the speech model ({str(e)[:160]}) — check this computer's internet for the first download.")
+    t0, last, segs = time.time(), 0.0, []
+    it, info = _ASR[ASR_MODEL].transcribe(str(audio), beam_size=5, vad_filter=True,
+                                          initial_prompt=(s["context"][:220] or None))   # language: detected; Claude writes Hinglish/English
+    for sg in it:
+        cli_ai.check_cancel()
+        t = " ".join(str(sg.text).split())
+        if t:
+            segs.append({"start": round(float(sg.start), 3), "end": round(float(sg.end), 3), "text": t})
+        if sg.end - last >= 60 or sg.end >= total - 1:
+            last = sg.end
+            log(f"listened to {fmt_dur(sg.end)} of {fmt_dur(total)}")
+    log(f"speech model: {len(segs)} lines in {fmt_dur(time.time() - t0)} · language {getattr(info, 'language', '?')}")
+    return {"segments": segs, "language": getattr(info, "language", "") or ""}
 
 
 # ---------------------------------------------------------------- step 1: Captik (through Claude Code)
@@ -237,7 +274,10 @@ def brand_context() -> str:
         return "FlexiFunnels — an AI platform that builds complete online sales systems (funnels, pages, checkout, CRM, automation)."
 
 
-def fix_lines(lines: list[str], s: dict, log) -> tuple[list[str], list[str]]:
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+
+def fix_lines(lines: list[str], s: dict, log, strict: bool = False) -> tuple[list[str], list[str]]:
     """Claude corrects the transcript line by line (same number of lines → timings stay exactly right)."""
     out, changes = list(lines), []
     how = ("HINGLISH: write it the way it was spoken — Hindi words in English letters as people type on WhatsApp "
@@ -247,12 +287,12 @@ def fix_lines(lines: list[str], s: dict, log) -> tuple[list[str], list[str]]:
            "same meaning and tone. Never use Devanagari.")
     for b in range(0, len(lines), FIX_BATCH):
         part = {str(i): lines[i] for i in range(b, min(len(lines), b + FIX_BATCH))}
-        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (from Captik), one numbered
+        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (speech-to-text), one numbered
 line per caption. Check it and fix the mistakes:
 - misheard or misspelled words, wrong names, brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM)
 - punctuation and capitalisation; keep it readable on screen
 - keep the speaker's meaning, words and energy — do not summarise, add, remove or reorder anything
-- {how}
+- {how}{chr(10) + "- THESE LINES STILL CONTAIN DEVANAGARI: rewrite every Hindi word in English letters (Hinglish) or English. No Devanagari characters may remain." if strict else ""}
 
 Brand and product facts (use them to spell terms right and to keep the brand tone — confident, simple, friendly, Indian creator voice):
 {brand_context()[:1800]}
@@ -277,7 +317,7 @@ Reply with JSON only: {{"lines": {{"<number>": "<fixed line>", ... every number 
         except cli_ai.Cancelled:
             raise
         except Exception as e:
-            log(f"⚠ Claude couldn't check lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept Captik's words there")
+            log(f"⚠ Claude couldn't check lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept the original words there")
         log(f"checked {min(len(lines), b + FIX_BATCH)} of {len(lines)} lines")
     return out, changes
 
@@ -384,16 +424,26 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         set_step(1)
         if captic_file:
             segs, lang = parse_captic(captic_file)
+        elif s["engine"] == "claude":
+            r = local_transcribe(audio, total, s, log)
+            segs, lang = r["segments"], r["language"]
         else:
             link = public_audio_link(audio, total, work, log) if cli_ai.captic_remote() else ""
             r = captic_transcribe(audio, src, work, server, log, link)
             segs, lang = r["segments"], r["language"]
         if not segs:
-            raise TranscribeError("Captik heard no speech in this file.")
+            raise TranscribeError("No speech was heard in this file.")
 
         set_step(2)
         log(f"Claude is checking {len(segs)} lines for mistakes ({'Hinglish' if s['output'] == 'hinglish' else 'English'})")
         fixed, changes = fix_lines([x["text"] for x in segs], s, log)
+        left = [i for i, t in enumerate(fixed) if DEVANAGARI.search(t)]
+        if left:   # English or Hinglish only: one stricter pass for lines still in Hindi letters
+            log(f"{len(left)} line{'s' if len(left) != 1 else ''} still had Hindi letters — asking Claude again")
+            again, more = fix_lines([fixed[i] for i in left], s, log, strict=True)
+            for i, t in zip(left, again):
+                fixed[i] = t
+            changes += more
         n_fixed = sum(1 for a, b in zip(segs, fixed) if a["text"] != b)
         segs = [{**x, "text": t} for x, t in zip(segs, fixed)]
         log(f"✓ Claude fixed {n_fixed} line{'s' if n_fixed != 1 else ''}" + (f" — e.g. {changes[0]}" if changes else ""))
@@ -402,7 +452,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         cues = build_cues(segs, s["style"])
         text = to_text(segs)
         stem = Path(name).stem
-        return {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "output": s["output"],
+        return {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "output": s["output"], "engine": s["engine"],
                 "style": s["style"], "text": text, "srt": to_srt(cues), "vtt": to_vtt(cues), "cues": len(cues),
                 "words": len(text.split()), "fixed": n_fixed, "changes": changes[:20]}
     finally:
