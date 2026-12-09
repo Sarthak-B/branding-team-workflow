@@ -2305,7 +2305,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <textarea id="trSrc" style="min-height:84px" spellcheck="false" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/drive/folders/…"></textarea>
           </div>
           <div class="field" id="trUpBlock" hidden>
-            <label>Pick files <em>sent to the Studio device — no Drive needed</em></label>
+            <label>Pick files <em>no Drive needed</em></label>
             <label class="cmp-drop" id="trDrop"><input type="file" id="trFiles" accept="video/*,audio/*,.mkv,.mov,.mts,.m4a,.mp3,.wav" multiple hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
               <b>Choose files</b><small>or drop them here · video or audio · up to 4 GB each</small></label>
@@ -2324,7 +2324,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the FlexiFunnels checkout. Guest: Rahul Mehta."></textarea>
             <div class="tr-hint">Claude checks the transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
           <button class="btn full" id="trGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="lbl">Transcribe</span></button>
-          <div class="tr-hint">Runs on this computer when it’s set up, otherwise on the Studio device (office Mac). You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
+          <div class="tr-hint">Runs on this computer — or on the Studio device (office Mac) when you choose <b>Studio device</b> in Settings. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
@@ -2351,6 +2351,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <button class="ch" data-v="broll">B-roll</button>
             <button class="ch" data-v="script">Script</button>
             <button class="ch" data-v="compress">Compressor</button>
+            <button class="ch" data-v="captions">Captions</button>
           </div>
           <span class="j-clear"><select class="input" id="jClearWhat" aria-label="What to clear"><option value="shown">This list</option><option value="old">Older than 7 days</option><option value="all">Everything (all sections)</option></select><button class="small-btn" id="jClear" type="button">Clear</button></span>
         </div>
@@ -5098,21 +5099,21 @@ function trLocalProblem(l){
   return null;
 }
 function trTarget(){
-  // 1) this computer's own runner, whenever it is connected and has everything (any run mode)
-  const l = cfg.runnerToken ? trLocal : null;
-  const lp = l ? trLocalProblem(l) : null;
-  if (l && !lp) return {via: 'this', name: 'this computer', ok: true, online: true};
-  if (cfg.runnerToken && !l) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
-  // 2) otherwise the team's Studio device
-  const t = window.__studioReady ? studioTarget() : null, w = (t && t.w) || {};
-  const eng = trEngine();
-  const studioOk = !!t && (!t.online || !w.version || (!!(eng === 'claude' ? w.asr : w.captic) && !verLess(w.version, TR_MIN(eng))));
-  if (studioOk) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy), local: lp};
-  // 3) nothing can run it yet: say what to fix
+  // The Studio device gets caption jobs ONLY when "Studio device" is chosen in Settings.
+  // In every other mode they run on this computer's own runner — never sent anywhere else.
+  if (runOn() === 'studio'){
+    const t = window.__studioReady ? studioTarget() : null, w = (t && t.w) || {}, eng = trEngine();
+    if (!window.__studioReady) return {ok: false, wait: true, why: 'Connecting to the team…'};
+    if (!t) return {ok: false, why: 'No Studio device is online. Turn on “Team Studio device” on the office Mac — or switch Settings to <b>This computer</b> to run it here.'};
+    const can = !t.online || !w.version || (!!(eng === 'claude' ? w.asr : w.captic) && !verLess(w.version, TR_MIN(eng)));
+    if (can) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy)};
+    return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : eng === 'claude' ? `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.` : `<b>${esc(t.name)}</b> has no Captik in Claude Code — connect it there, or choose <b>Claude Code</b> above.`};
+  }
+  if (!cfg.runnerToken) return {ok: false, why: 'This device has no runner. Set it up in Settings → <b>This computer</b> → Start setup — or choose <b>Studio device</b> in Settings to send captions to the office Mac.'};
+  if (!trLocal) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
+  const lp = trLocalProblem(trLocal);
   if (lp) return {via: 'this', name: 'this computer', ok: false, why: lp.why, fix: lp.fix, wait: lp.wait};
-  if (!window.__studioReady) return {ok: false, wait: true, why: 'Connecting to the team…'};
-  if (!t) return {ok: false, why: 'No computer can make captions yet. Set up this computer (Settings → This computer → Start setup), with Claude Code and Captik, or turn on a Studio device.'};
-  return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : eng === 'claude' ? `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.` : `<b>${esc(t.name)}</b> has no Captik in Claude Code — connect it there, or choose <b>Claude Code</b> above.`};
+  return {via: 'this', name: 'this computer', ok: true, online: true};
 }
 async function trFix(kind){
   if (kind === 'update'){
@@ -5144,7 +5145,7 @@ function renderTrForm(){
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
     : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
     : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
-      + (t.local ? `<br><small>To run it on this computer instead: ${t.local.why}${fixBtn(t.local)}</small>` : '');
+      ;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
 ['trSource', 'trStyle', 'trOutput', 'trEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
