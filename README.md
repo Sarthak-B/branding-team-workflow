@@ -92,6 +92,13 @@ Any line still in Devanagari after the check goes back to Claude once more, so t
 
 When the dashboard has a runner with Google Drive connected, Drive links never wait for a cloud machine: the runner lists a folder in about a second (`/drive/list`), serves the thumbnails (`/drive/thumb`, so private files work) and streams videos with seeking (`/drive/stream`) for the caption editor's preview. Caption jobs pull only the sound straight from Drive into FFmpeg instead of downloading the whole video first (falls back to a full download if streaming fails). Without a runner (phones), the cloud reads the folder as before; its Python libraries are now cached between runs.
 
+**Transcript language — hard rule: word for word.** Every option writes the speaker's exact words. Nothing is grammar-corrected, reworded or summarised, and there is no punctuation.
+- **Auto:** detects the language and writes what is said. English stays English, Hindi is written in English letters, and nothing is corrected.
+- **Hinglish:** the same, but Claude also fixes clearly misheard words and the spelling of names and brand terms.
+- **English:** English words stay exactly as spoken; only the Hindi parts are translated into plain English, word for word.
+- A guard keeps the original line whenever Claude tries to reword one (in Auto, any change at all).
+- Needs runner 1.11.
+
 ### Caption editor
 
 Every finished transcript has **Edit captions**: a Captik-style editor with a font library (Coolvetica, Satoshi Bold / Black, The Bold Font, Komika Axis, Clash Display, Cabinet Grotesk, General Sans, Montserrat, Poppins, Bebas Neue, Anton, Inter), size, colours (text, spoken-word highlight, emphasis, outline), shadow, background box, position, ALL CAPS, animation (highlight as spoken / pop / none) and words per caption. Each block's start and end can be typed or nudged ±0.1 s; blocks can be joined or deleted; each word can be edited, coloured, emphasised, split onto a new line or have its style copied. Undo / redo, a live preview over the video (uploads play straight away; add the file for Drive videos) and autosave. Downloads: SRT, VTT, TXT and **ASS** (keeps the font, colours, highlight and position — the font must be installed where the ASS is played or burnt in). House rule: captions and transcripts never contain punctuation (digit separators like 8:30 stay). Fonts load from Fontshare, Google Fonts and CDNFonts — Coolvetica, The Bold Font and Komika Axis are free for personal use only; check their licences before commercial use.

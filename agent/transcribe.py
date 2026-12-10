@@ -30,7 +30,7 @@ import requests
 
 from . import cli_ai
 
-OUTPUTS = ("english", "hinglish")
+OUTPUTS = ("auto", "hinglish", "english")   # auto: the exact words in the language spoken (Hindi in English letters)
 ENGINES = ("captik", "claude")     # who listens: the Captik connector, or a speech model on this computer (then Claude checks)
 ASR_MODEL = os.environ.get("FLEXI_ASR_MODEL", "large-v3-turbo")
 _ASR: dict = {}
@@ -310,31 +310,59 @@ def brand_context() -> str:
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 
+VERBATIM = """HARD RULE — WORD FOR WORD: write exactly what the speaker says, nothing else.
+- Do NOT correct grammar, tense, word order or sentence structure — keep the speaker's own words even when they are "wrong".
+- Do NOT add, remove, reorder, summarise, polish or rephrase anything. Keep repeats and filler words that were spoken.
+- NO punctuation at all: no full stops, commas, question or exclamation marks, quotes, dashes or apostrophes
+  (digits like 8:30 or 2.5 stay as they are). Normal capitalisation of names is fine."""
+OUT_HOW = {
+    "auto": ("AUTO (exact words in the language spoken): fix nothing — only write each word the way it was said. English stays "
+             "English, Hindi stays Hindi written in English letters as people type on WhatsApp (\"main aapko batata hoon\"). "
+             "Never translate. Never use Devanagari."),
+    "hinglish": ("HINGLISH: Hindi words in English letters as people type on WhatsApp (\"main aapko batata hoon\"), English words "
+                 "as English. Never use Devanagari. Never translate."),
+    "english": ("ENGLISH: English words stay exactly as spoken (no grammar fixes). Only where the speaker uses Hindi, translate "
+                "those Hindi words into plain English, word for word as closely as possible, keeping the speaker's order and tone. "
+                "Never use Devanagari."),
+}
+
+
+def _same_words(a: str, b: str) -> float:
+    import difflib
+    wa, wb = [x for x in map(_norm, a.split()) if x], [x for x in map(_norm, b.split()) if x]
+    return difflib.SequenceMatcher(None, wa, wb).ratio() if wa and wb else (1.0 if wa == wb else 0.0)
+
+
 def fix_lines(lines: list[str], s: dict, log, strict: bool = False) -> tuple[list[str], list[str]]:
-    """Claude corrects the transcript line by line (same number of lines → timings stay exactly right)."""
+    """Claude checks the transcript line by line (same number of lines → timings stay exactly right).
+    Every option is word for word: no grammar fixes, no rephrasing, no punctuation. Auto fixes nothing at all —
+    it only writes Hindi in English letters; Hinglish and English may also fix misheard words and brand names."""
     out, changes = list(lines), []
-    how = ("HINGLISH: write it the way it was spoken — Hindi words in English letters as people type on WhatsApp "
-           "(\"main aapko batata hoon\"), English words as normal English. Never use Devanagari."
-           if s["output"] == "hinglish" else
-           "ENGLISH: write natural, correct English. Where the speaker uses Hindi, translate it into simple English with the "
-           "same meaning and tone. Never use Devanagari.")
+    mode = s["output"]
+    if mode == "auto":
+        task = ("Your ONLY job: lines written in Devanagari (Hindi letters) must be rewritten in English letters, sound for sound. "
+                "Lines already in English letters must come back EXACTLY unchanged, character for character, except removing punctuation.")
+    else:
+        task = ("Fix ONLY words the speech-to-text clearly misheard (a different word that sounds alike) and the spelling of names, "
+                "brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM). Everything else stays exactly as spoken.")
     for b in range(0, len(lines), FIX_BATCH):
         part = {str(i): lines[i] for i in range(b, min(len(lines), b + FIX_BATCH))}
-        prompt = f"""You are the caption editor for FlexiFunnels' videos. Below is a machine transcript (speech-to-text), one numbered
-line per caption. Check it and fix the mistakes:
-- misheard or misspelled words, wrong names, brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM)
-- punctuation and capitalisation; keep it readable on screen
-- keep the speaker's meaning, words and energy — do not summarise, add, remove or reorder anything
-- {how}{chr(10) + "- THESE LINES STILL CONTAIN DEVANAGARI: rewrite every Hindi word in English letters (Hinglish) or English. No Devanagari characters may remain." if strict else ""}
+        prompt = f"""You are the transcript checker for FlexiFunnels' videos. Below is a machine transcript (speech-to-text), one numbered
+line per caption.
 
-Brand and product facts (use them to spell terms right and to keep the brand tone — confident, simple, friendly, Indian creator voice):
-{brand_context()[:1800]}
+{VERBATIM}
+
+- {task}
+- {OUT_HOW[mode]}{chr(10) + "- THESE LINES STILL CONTAIN DEVANAGARI: write every Hindi word in English letters" + (" (or plain English for the English option)" if mode == "english" else "") + ". No Devanagari characters may remain." if strict else ""}
+
+Brand and product names (only to spell them right — do not change the speaker's words to sound more on-brand):
+{brand_context()[:1200]}
 
 Context about this video from the team (trust it for names and terms):
 {s['context'] or '(none given)'}
 
-Reply with JSON only: {{"lines": {{"<number>": "<fixed line>", ... every number below, exactly once}},
-"changes": ["<wrong> → <right>", ... up to 12 notable fixes]}}
+Reply with JSON only: {{"lines": {{"<number>": "<line>", ... every number below, exactly once}},
+"changes": ["<heard> → <written>", ... up to 12 notable fixes, or none]}}
 
 {json.dumps(part, ensure_ascii=False)}"""
         try:
@@ -342,11 +370,21 @@ Reply with JSON only: {{"lines": {{"<number>": "<fixed line>", ... every number 
             fixed = got.get("lines") if isinstance(got, dict) else None
             if not isinstance(fixed, dict) or set(fixed) != set(part):
                 raise ValueError("lines didn't come back one for one")
+            kept = 0
             for k, v in fixed.items():
                 v = " ".join(str(v).split())
-                if v:
-                    out[int(k)] = v
-            changes += [str(c)[:120] for c in (got.get("changes") or []) if str(c).strip()][:12]
+                if not v:
+                    continue
+                orig = lines[int(k)]
+                # guard the hard rule: a line already in English letters may only change a word or two — never be rewritten
+                if not DEVANAGARI.search(orig) and mode in ("auto", "hinglish") and _same_words(orig, v) < (0.999 if mode == "auto" else 0.7):
+                    kept += 1
+                    continue
+                out[int(k)] = v
+            if kept:
+                log(f"kept the speaker's own words on {kept} line{'s' if kept != 1 else ''} Claude tried to reword")
+            if mode != "auto":
+                changes += [str(c)[:120] for c in (got.get("changes") or []) if str(c).strip()][:12]
         except cli_ai.Cancelled:
             raise
         except Exception as e:
@@ -541,8 +579,14 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
             raise TranscribeError("No speech was heard in this file.")
 
         set_step(2)
-        log(f"Claude is checking {len(segs)} lines for mistakes ({'Hinglish' if s['output'] == 'hinglish' else 'English'})")
-        fixed, changes = fix_lines([x["text"] for x in segs], s, log)
+        label = {"auto": "Auto · exact words", "hinglish": "Hinglish", "english": "English"}[s["output"]]
+        raw = [x["text"] for x in segs]
+        if s["output"] == "auto" and not any(DEVANAGARI.search(t) for t in raw):
+            log(f"Auto · exact words: kept every word as spoken ({lang or 'language detected'}) — no corrections")
+            fixed, changes = list(raw), []
+        else:
+            log(f"Claude is checking {len(segs)} lines word for word ({label})")
+            fixed, changes = fix_lines(raw, s, log)
         left = [i for i, t in enumerate(fixed) if DEVANAGARI.search(t)]
         if left:   # English or Hinglish only: one stricter pass for lines still in Hindi letters
             log(f"{len(left)} line{'s' if len(left) != 1 else ''} still had Hindi letters — asking Claude again")

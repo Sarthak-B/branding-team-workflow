@@ -2527,8 +2527,9 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
             <div class="seg" data-seg="trEngine"><div class="seg-pill"></div><button type="button" data-v="captik" class="on">Captik</button><button type="button" data-v="claude">Claude Code</button></div>
             <div class="tr-hint" id="trEngineHint"></div></div>
           <div class="field"><label>Transcript in</label>
-            <div class="seg" data-seg="trOutput"><div class="seg-pill"></div><button type="button" data-v="hinglish" class="on">Hinglish</button><button type="button" data-v="english">English</button></div>
-            <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div></div>
+            <div class="seg" data-seg="trOutput"><div class="seg-pill"></div><button type="button" data-v="auto" title="Exact words in the language spoken">Auto</button><button type="button" data-v="hinglish" class="on">Hinglish</button><button type="button" data-v="english">English</button></div>
+            <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div>
+            <div class="tr-hint">Hard rule for every option: the speaker’s exact words — no grammar fixes, no rewording, no punctuation.</div></div>
           <div class="field"><label>Caption style <em id="trStyleHint">full lines · for YouTube and long videos</em></label>
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
           <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
@@ -5341,9 +5342,9 @@ let trJobs = store.get('fsa_tr2', []), trPicked = [];
 const trRes = {}, trPolling = new Set();
 const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr2', JSON.stringify(trJobs)); }catch(_){} };
 const trJr = job => journal.find(x => x.id === job.jr) || null;
-const trSetLabel = st => st ? [st.engine === 'claude' ? 'Claude Code' : 'Captik', st.output === 'english' ? 'English' : 'Hinglish', st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
+const trSetLabel = st => st ? [st.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[st.output] || 'Hinglish'), st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
 const trEngine = () => segVal('trEngine') || 'captik';
-const TR_MIN = e => e === 'claude' ? '1.10' : '1.9';
+const TR_MIN = () => '1.11';   // 1.11: word-for-word transcripts + the Auto option
 /* where caption jobs run: this computer when it has its own runner (and it can do captions); otherwise the team's
    Studio device. The panel always says exactly what's missing and offers the one-click fix. */
 let trLocal = null, trLocalAt = 0;
@@ -5411,7 +5412,7 @@ function renderTrForm(){
   $('#trEngineHint').textContent = trEngine() === 'claude'
     ? 'Claude can’t hear audio, so a free speech model on the computer listens (offline — first run downloads ~1.6 GB), then Claude checks and fixes it.'
     : 'Captik (in Claude Code) transcribes, then Claude checks and fixes it.';
-  $('#trOutHint').textContent = segVal('trOutput') === 'english' ? 'Clean English — Hindi parts are translated into simple English.' : 'As spoken — Hindi words in English letters, English stays English.';
+  $('#trOutHint').textContent = {auto: 'Detects the language and writes exactly what is said — English as English, Hindi in English letters. Nothing is corrected.', english: 'English words exactly as spoken; only the Hindi parts are translated into plain English, word for word.'}[segVal('trOutput')] || 'As spoken — Hindi words in English letters, English stays English. Only misheard words and brand names are fixed.';
   const t = trTarget();
   const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
   $('#trWhere').innerHTML = !cfg.token ? '<span class="bad">Enter the access code on this device</span> to use the transcriber.'
@@ -5502,7 +5503,7 @@ function trFileCard(job, f, single){
   const st = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : f.status === 'cancelled' ? 'cancelled' : 'live';
   const icon = f.audio ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>';
-  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', s.output === 'english' ? 'English' : 'Hinglish', s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on] : [];
+  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on] : [];
   const k = f.step ?? -1, base = job.up ? 20 : 3;
   const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
   const badge = st === 'done' ? '✓ Done' : st === 'error' ? 'Failed' : st === 'cancelled' ? 'Stopped' : pct + '%';
