@@ -88,6 +88,10 @@ Dashboard → **Captions**. Paste Google Drive links (one video per line) or upl
 
 Any line still in Devanagari after the check goes back to Claude once more, so the files are English or Hinglish only. The computer needs runner 1.10+ for the Claude Code option (1.9+ for Captik) (it updates itself), Claude Code with Captik connected, and FFmpeg. The dashboard says which of these is missing.
 
+### Caption editor
+
+Every finished transcript has **Edit captions**: a Captik-style editor with a font library (Coolvetica, Satoshi Bold / Black, The Bold Font, Komika Axis, Clash Display, Cabinet Grotesk, General Sans, Montserrat, Poppins, Bebas Neue, Anton, Inter), size, colours (text, spoken-word highlight, emphasis, outline), shadow, background box, position, ALL CAPS, animation (highlight as spoken / pop / none) and words per caption. Each block's start and end can be typed or nudged ±0.1 s; blocks can be joined or deleted; each word can be edited, coloured, emphasised, split onto a new line or have its style copied. Undo / redo, a live preview over the video (uploads play straight away; add the file for Drive videos) and autosave. Downloads: SRT, VTT, TXT and **ASS** (keeps the font, colours, highlight and position — the font must be installed where the ASS is played or burnt in). House rule: captions and transcripts never contain punctuation (digit separators like 8:30 stay). Fonts load from Fontshare, Google Fonts and CDNFonts — Coolvetica, The Bold Font and Komika Axis are free for personal use only; check their licences before commercial use.
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

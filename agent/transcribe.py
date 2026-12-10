@@ -413,7 +413,18 @@ def chunk_words(tw, max_chars: int, max_words: int, max_secs: float) -> list[dic
         prev, last = cues[-2], cues[-1]
         if len(" ".join(x[2] for x in prev["words"] + last["words"])) <= max_chars + 8:
             prev["words"] += last["words"]; prev["end"] = last["end"]; cues.pop()
-    return [{"start": c["start"], "end": c["end"], "text": " ".join(x[2] for x in c["words"])} for c in cues]
+    return [{"start": c["start"], "end": c["end"], "text": " ".join(x[2] for x in c["words"]),
+             "w": [[round(a, 3), round(b, 3), w] for a, b, w in c["words"]]} for c in cues]
+
+
+PUNCT = re.compile(r"(?<!\d)[.:,](?!\d)|[!?;\"“”‘’'`…¿¡()\[\]{}«»|*~^]|[—–-](?=\s|$)|(?<=\s)[—–-]")
+
+
+def no_punct(text: str) -> str:
+    """No punctuation in anything we hand out (house rule). Digit separators stay (8:30, 2.5, 1,000)."""
+    t = PUNCT.sub("", text)
+    t = re.sub(r"(?<=\w)[—–-](?=\w)", " ", t)          # five-day → five day
+    return "\n".join(" ".join(l.split()) for l in t.split("\n")).strip()
 
 
 def build_cues(segs: list[dict], style: str) -> list[dict]:
@@ -424,6 +435,9 @@ def build_cues(segs: list[dict], style: str) -> list[dict]:
             cues += chunk_words(tw, 24, 4, 2.5)            # 2–4 punchy words on screen at a time
         else:
             cues += [{**c, "text": wrap2(c["text"])} for c in chunk_words(tw, 84, 16, 6.0)]   # up to two 42-char lines
+    for c in cues:                                     # punctuation helped find the breaks; now it goes (house rule)
+        c["text"] = no_punct(c["text"])
+        c["w"] = [[a, b, no_punct(w)] for a, b, w in c.get("w", []) if no_punct(w)]
     cues = sorted((c for c in cues if c["text"].strip()), key=lambda c: c["start"])
     for i, c in enumerate(cues):                       # readable timing: linger a moment, at least ~0.7 s, never overlap
         nxt = cues[i + 1]["start"] if i + 1 < len(cues) else c["end"] + 2.0
@@ -456,7 +470,7 @@ def to_text(segs) -> str:
         cur.append(s["text"]); last = s["end"]
     if cur:
         paras.append(" ".join(cur))
-    return "\n\n".join(" ".join(p.split()) for p in paras).strip() + "\n"
+    return "\n\n".join(no_punct(" ".join(p.split())) for p in paras).strip() + "\n"
 
 
 # ---------------------------------------------------------------- the whole job (called by the local runner)
@@ -515,6 +529,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         stem = Path(name).stem
         return {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "output": s["output"], "engine": s["engine"],
                 "style": s["style"], "text": text, "srt": to_srt(cues), "vtt": to_vtt(cues), "cues": len(cues),
+                "cue_data": [{"a": c["start"], "b": c["end"], "w": c.get("w") or []} for c in cues],
                 "words": len(text.split()), "fixed": n_fixed, "changes": changes[:20]}
     finally:
         shutil.rmtree(work, ignore_errors=True)

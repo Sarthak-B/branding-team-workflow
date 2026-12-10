@@ -72,6 +72,18 @@ a{color:inherit}
 
 /* =============== LAYOUT =============== */
 .app{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr;height:100vh}
+/* cursor trail: a dark "nothingness" carved through the background glow, brand colour blooming from its edges */
+#fxTrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;filter:blur(14px) saturate(1.3);opacity:.95}
+#fxRing{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  transition:width .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1),margin .25s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0}
+#fxRing i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--neon) 80%,#fff);animation:fxSpin 6s linear infinite,fxBreathe 2.4s ease-in-out infinite;
+  box-shadow:0 0 14px color-mix(in srgb,var(--neon) 45%,transparent)}
+#fxRing.hot{width:54px;height:54px;margin:-27px 0 0 -27px}#fxRing.hot i{border-style:solid;border-color:var(--cy,#9fd8ff)}
+#fxRing.down{width:24px;height:24px;margin:-12px 0 0 -12px}
+@keyframes fxSpin{to{transform:rotate(360deg)}}@keyframes fxBreathe{50%{opacity:.55}}
+body.fx-off #fxTrail,body.fx-off #fxRing{display:none}
+@media (pointer:coarse),(prefers-reduced-motion:reduce){#fxTrail,#fxRing{display:none}}
+.fx-toggle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:10px;cursor:pointer}
 aside{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(6,5,16,.9),rgba(8,6,22,.82));backdrop-filter:blur(14px);
   display:flex;flex-direction:column;padding:22px 14px 18px;position:relative}
 aside::after{content:"";position:absolute;top:0;bottom:0;right:-1px;width:1px;background:linear-gradient(180deg,transparent,var(--neon),transparent);opacity:.5}
@@ -1305,6 +1317,55 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .cf-note{font-size:12px;color:var(--acid);margin-top:6px}
 .cf-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cf-acts .small-btn svg{width:13px;height:13px}
+
+/* caption editor */
+.ced{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:rgba(8,7,16,.97);backdrop-filter:blur(10px);opacity:0;transform:scale(.985);transition:opacity .25s,transform .25s;color:var(--text)}
+.ced.in{opacity:1;transform:none}
+.ced-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line-2)}
+.ced-title{font-size:15px;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ced-sub{font-size:12px;color:var(--muted)}.ced-sp{flex:1}
+.ced-ib,.ced-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-2);font-size:16px}
+.ced-ib:hover,.ced-x:hover{background:var(--field)}
+.ced-dl{display:flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--neon)}.ced-dl span{font-size:12px;font-weight:700;color:#fff;padding:0 8px}
+.ced-dl button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.16);color:#fff}.ced-dl button:hover{background:rgba(255,255,255,.3)}
+.ced-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,440px) 1fr}
+.ced-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line-2)}
+.ced-set{border-bottom:1px solid var(--line-2)}
+.ced-set-h{all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%;box-sizing:border-box;padding:13px 16px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.ced-set-b{display:none;padding:0 16px 14px;max-height:46vh;overflow:auto}.ced-set.open .ced-set-b{display:block}
+.ced-lbl{font-size:11px;letter-spacing:.1em;color:var(--dim);margin:10px 0 6px;text-transform:uppercase}
+.ced-fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ced-fonts button{all:unset;cursor:pointer;padding:9px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ced-fonts button.on{border-color:var(--neon);box-shadow:0 0 0 2px color-mix(in srgb,var(--neon) 35%,transparent)}
+.ced-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.ced-rng{flex:1;min-width:140px;font-size:12px;color:var(--muted);display:grid;gap:4px}.ced-rng b{color:var(--text)}
+.ced-col{display:grid;gap:4px;font-size:11px;color:var(--muted)}.ced-col input{width:54px;height:30px;border:1px solid var(--line-2);border-radius:8px;background:none;padding:0}
+.ced-tg label{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.ced-seg{display:flex;gap:6px;flex-wrap:wrap}.ced-seg button{all:unset;cursor:pointer;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);font-size:12px}.ced-seg button.on{background:var(--neon);border-color:var(--neon);color:#fff}
+.ced-list-h{display:flex;justify-content:space-between;padding:12px 16px 6px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}.ced-list-h small{letter-spacing:0;font-weight:500}
+.ced-list{flex:1;overflow:auto;padding:4px 12px 16px;display:grid;gap:8px;align-content:start}
+.ced-blk{border:1px solid var(--line-2);border-radius:14px;padding:10px 12px;background:var(--glass);cursor:pointer;transition:border-color .2s,background .2s}
+.ced-blk.now{border-color:color-mix(in srgb,var(--acid) 70%,transparent);background:color-mix(in srgb,var(--acid) 7%,var(--glass))}
+.ced-blk-h{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.ced-blk-h b{color:var(--acid);margin-right:4px}
+.ced-mini{all:unset;cursor:pointer;min-width:20px;height:22px;display:grid;place-items:center;border-radius:6px;color:var(--muted);font-size:13px}.ced-mini:hover{background:var(--field);color:var(--text)}.ced-mini[disabled]{opacity:.25;cursor:default}.ced-mini.del:hover{color:var(--red)}
+.ced-ts{display:flex;align-items:center;gap:2px;font-family:var(--code)}.ced-ts i{font-style:normal;margin:0 2px}
+.ced-tin{width:58px;background:var(--field);border:1px solid var(--line-2);border-radius:6px;color:var(--text);font:12px var(--code);padding:3px 4px;text-align:center}
+.ced-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ced-w{all:unset;cursor:pointer;padding:4px 9px;border-radius:8px;font-size:15px;font-weight:700;border:1px solid transparent}
+.ced-w:hover{background:var(--field)}.ced-w.em{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}.ced-w.sel{border-color:var(--acid);box-shadow:0 0 0 2px color-mix(in srgb,var(--acid) 30%,transparent)}
+.ced-menu{margin-top:10px;padding:10px;border-radius:12px;background:var(--field);border:1px solid var(--line-2);cursor:default}
+.ced-mi{all:unset;cursor:pointer;display:grid;padding:8px 10px;border-radius:10px}.ced-mi:hover{background:var(--glass)}.ced-mi b{font-size:13px}.ced-mi small{font-size:11.5px;color:var(--muted)}.ced-mi[disabled]{opacity:.4;cursor:default}.ced-mi.del b{color:var(--red)}
+.ced-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:6px}.ced-mlbl{font-size:11px;color:var(--dim);margin:8px 2px 6px;letter-spacing:.08em;text-transform:uppercase}
+.ced-sw{display:flex;flex-wrap:wrap;gap:6px}.ced-sw button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.ced-sw .none{display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.ced-mrow{display:flex;gap:6px}.ced-mrow .input{flex:1}
+.ced-right{display:flex;flex-direction:column;min-width:0;min-height:0;padding:18px}
+.ced-stage{flex:1;min-height:0;display:grid;place-items:center}
+.ced-frame{position:relative;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ced-frame video,.ced-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.ced-ph img{object-fit:cover;opacity:.45;filter:blur(1px)}
+.ced-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#141226,#07060d)}.ced-addv{position:relative;z-index:2}
+.ced-cap{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:88%;text-align:center;line-height:1.15;pointer-events:none;z-index:3}
+.ced-ctl{display:flex;align-items:center;gap:12px;padding-top:14px}.ced-ctl input[type=range]{flex:1}
+.ced-play{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#fff;font-size:15px}
+.ced-time{font:12.5px var(--code);color:var(--muted);min-width:52px}
+@media (max-width:860px){.ced-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ced-right{order:-1;height:44vh;padding:10px}.ced-left{border-right:0}.ced-sub{display:none}.ced-dl span{display:none}}
 /* captions */
 .trc{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);overflow:hidden;animation:rise .4s var(--ease) both;margin-bottom:12px}
 .trc .trc{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;margin:0;animation:none}
@@ -1332,7 +1393,7 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .trc-cue:first-child{border-top:0}.trc-cue time{font:12px/1.6 var(--code);color:var(--neon-2,var(--neon))}.trc-cue span{white-space:pre-line}
 .trc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .trc-acts .btn-dl{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--neon);color:#fff;font-weight:700;font-size:13.5px}
-.trc-acts .btn-dl svg{width:15px;height:15px}.trc-acts .btn-dl[disabled]{opacity:.5;cursor:default}
+.trc-acts .btn-dl svg{width:15px;height:15px}.trc-acts .btn-dl.alt{background:var(--field);color:var(--text);border:1px solid var(--line-2)}.trc-acts .btn-dl[disabled]{opacity:.5;cursor:default}
 .trc-group-h{display:flex;gap:10px;align-items:center;padding:12px 16px;font-size:13px;color:var(--muted)}.trc-group-h b{color:var(--text);font-size:14px}
 @media (max-width:560px){.trc-stats{grid-template-columns:repeat(2,1fr)}.trc-cue{grid-template-columns:1fr;gap:2px}.trc-th{width:52px;height:34px}}
 .tr-text{margin-top:10px;max-height:260px;overflow:auto;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);
@@ -1851,7 +1912,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
 </head>
 <body>
 <script>try{ if (/light/.test(localStorage.getItem('fsa_theme') || '')) document.body.classList.add('light'); }catch(e){}</script>
-<div class="sky"></div><div class="horizon"></div><div class="floor"></div><div class="scan"></div>
+<div class="sky"></div><div class="horizon"></div><div class="floor"></div><div class="scan"></div><canvas id="fxTrail" aria-hidden="true"></canvas><div id="fxRing" aria-hidden="true"><i></i></div>
 
 <!-- ================= BOOT ================= -->
 <div id="boot" aria-hidden="true">
@@ -2484,6 +2545,7 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
     </div>
   </div>
   <button type="button" class="linkish tour-replay" data-tour>▶ Replay the setup tour</button>
+  <label class="fx-toggle"><input type="checkbox" id="fxOn"> Cursor trail effect</label>
  </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -5252,18 +5314,22 @@ async function trCancel(job){
   trSave(); trFinish(job);
 }
 function trDownload(res, ext){
-  const body = ext === 'txt' ? res.text : res[ext];
+  const body = trClean(ext === 'txt' ? res.text : res[ext], ext);
   const blob = new Blob([ext === 'vtt' ? body : '﻿' + body], {type: (ext === 'vtt' ? 'text/vtt' : ext === 'srt' ? 'application/x-subrip' : 'text/plain') + ';charset=utf-8'});
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = `${res.stem || 'transcript'}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+/* house rule: no punctuation — results made before the rule are cleaned on the way out */
+function trClean(text, ext){ const np = t => t.replace(/(?<!\d)[.:,](?!\d)|[!?;"“”‘’'`…¿¡()\[\]{}«»|*~^]/g, '').replace(/(?<=\w)[—–-](?=\w)/g, ' ').replace(/(^|\s)[—–-]+(?=\s|$)/g, '$1');
+  if (ext === 'txt') return String(text || '').split('\n').map(l => np(l).replace(/[ \t]+/g, ' ').trim()).join('\n');
+  return String(text || '').split('\n').map(l => /-->|^\d+$|^WEBVTT/.test(l.trim()) ? l : np(l).replace(/[ \t]+/g, ' ').trim()).join('\n'); }
 const TR_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
 const trClock = t => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = (t % 60).toFixed(1).padStart(4, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };
 function trCues(srt){
   return String(srt || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => { const l = b.trim().split('\n'), k = l.findIndex(x => x.includes('-->')); if (k < 0) return null;
     const [a, z] = l[k].split('-->').map(x => { const m = x.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; });
-    return {a, z, text: l.slice(k + 1).join('\n')}; }).filter(Boolean);
+    return {a, z, text: trClean(l.slice(k + 1).join('\n'), 'txt')}; }).filter(Boolean);
 }
 function trFixHTML(c){ const m = String(c).split(/\s*→\s*/); return m.length === 2 ? `<span><s>${esc(m[0])}</s> → <em>${esc(m[1])}</em></span>` : `<span>${esc(c)}</span>`; }
 function trFileCard(job, f, single){
@@ -5290,8 +5356,8 @@ function trFileCard(job, f, single){
       <div class="tr-tabs"><button type="button" class="${view === 'text' ? 'on' : ''}" data-tr-view="${id}:text">Transcript</button><button type="button" class="${view === 'srt' ? 'on' : ''}" data-tr-view="${id}:srt">Captions with times</button></div>
       ${!res ? '<div class="tr-text">This transcript was made on another device.</div>'
         : view === 'srt' ? `<div class="trc-cues" data-tr-scroll="${id}">${cues.map(c => `<div class="trc-cue"><time>${trClock(c.a)} → ${trClock(c.z)}</time><span>${esc(c.text)}</span></div>`).join('')}</div>`
-        : `<div class="tr-text" data-tr-scroll="${id}">${esc(res.text)}</div>`}
-      <div class="trc-acts"><button class="btn-dl" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
+        : `<div class="tr-text" data-tr-scroll="${id}">${esc(trClean(res.text, 'txt'))}</div>`}
+      <div class="trc-acts"><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>✎ Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
         <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
         <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
   }
@@ -5329,7 +5395,10 @@ document.addEventListener('click', e => {
   else if ((b = e.target.closest('[data-tr-fixes]'))){ const {f} = trPickFile(b.dataset.trFixes); if (f){ f.showFixes = !f.showFixes; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
-  else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {res} = trPickFile(v[0] + ':' + v[1]); if (res) trDownload(res, v[2]); }
+  else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {job, f, res} = trPickFile(v[0] + ':' + v[1]);
+    let edited = null; try{ edited = JSON.parse(localStorage.getItem(`fsa_ced_${job.key}_${f.i}`) || 'null'); }catch(_){}
+    if (edited && edited.cues){ cedDownload({...edited, style: {...CED_DEF, ...edited.style}, name: res ? res.stem : f.name}, v[2]); toast('Downloaded your edited captions.', 'ok'); }
+    else if (res) trDownload(res, v[2]); }
   else if ((b = e.target.closest('[data-tr-cancel]'))){ const job = trJobs.find(j => j.key === b.dataset.trCancel); if (job) trCancel(job); }
   else if (e.target.closest('[data-tr-clear]')){ trJobs.filter(j => !TR_ACTIVE.includes(j.status)).forEach(j => j.files.forEach(f => { try{ localStorage.removeItem(trKey(j, f)); }catch(_){} })); trJobs = trJobs.filter(j => TR_ACTIVE.includes(j.status)); trSave(); renderTrOut(); }
 });
@@ -5362,6 +5431,7 @@ $('#trGo').addEventListener('click', async () => {
       const body = {name: x.name, settings, provider: 'claude', model: cfg.model || ''};
       if (x.file){
         job.status = 'uploading'; job.upPct = 0; renderTrOut();
+        TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file);
         body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
         trLog(job, f, '✓ uploaded');
       } else body.drive = x.drive;
@@ -5386,6 +5456,322 @@ setInterval(() => { if (document.visibilityState === 'visible' && $('#page-capti
   if (Date.now() - trLocalAt > 12000 && !(trLocal && trLocal.updating)) trCheckLocal(); else renderTrForm();
   if (trJobs.some(j => TR_ACTIVE.includes(j.status))) renderTrOut(); } }, 3000);
 window.__trReady = true;
+
+/* =========================================================
+   CAPTION EDITOR — Captik-style: style the captions (fonts, colours, outline, box, position, animation),
+   edit every word and every timestamp, split / merge / nudge, preview over the video, then download
+   SRT · VTT · TXT · ASS (ASS keeps the look). House rule: no punctuation anywhere.
+   ========================================================= */
+const CED_FONTS = [
+  {n: 'Coolvetica', fam: "'Coolvetica'", w: 400, css: 'https://fonts.cdnfonts.com/css/coolvetica'},
+  {n: 'Satoshi Bold', fam: "'Satoshi'", w: 700, css: 'https://api.fontshare.com/v2/css?f[]=satoshi@700,900&display=swap'},
+  {n: 'Satoshi Black', fam: "'Satoshi'", w: 900, css: 'https://api.fontshare.com/v2/css?f[]=satoshi@700,900&display=swap'},
+  {n: 'The Bold Font', fam: "'THE BOLD FONT'", w: 700, css: 'https://fonts.cdnfonts.com/css/the-bold-font'},
+  {n: 'Komika Axis', fam: "'Komika Axis'", w: 400, css: 'https://fonts.cdnfonts.com/css/komika-axis'},
+  {n: 'Clash Display', fam: "'Clash Display'", w: 700, css: 'https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap'},
+  {n: 'Cabinet Grotesk', fam: "'Cabinet Grotesk'", w: 800, css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap'},
+  {n: 'General Sans', fam: "'General Sans'", w: 700, css: 'https://api.fontshare.com/v2/css?f[]=general-sans@700&display=swap'},
+  {n: 'Montserrat Black', fam: "'Montserrat'", w: 900, css: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap'},
+  {n: 'Poppins Bold', fam: "'Poppins'", w: 700, css: 'https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap'},
+  {n: 'Bebas Neue', fam: "'Bebas Neue'", w: 400, css: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap'},
+  {n: 'Anton', fam: "'Anton'", w: 400, css: 'https://fonts.googleapis.com/css2?family=Anton&display=swap'},
+  {n: 'Inter Black', fam: "'Inter'", w: 900, css: 'https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap'}
+];
+const cedFont = n => CED_FONTS.find(f => f.n === n) || CED_FONTS[1];
+const cedCss = new Set();
+function cedLoadFont(f){ if (!f || !f.css || cedCss.has(f.css)) return; cedCss.add(f.css); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; document.head.appendChild(l); }
+const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', hl: '#ffd400', emph: '#3ccf5c', stroke: '#000000', strokeW: 7, shadow: true, box: false, boxColor: '#000000', pos: 72, upper: false, anim: 'karaoke', maxWords: 3};
+const CED_SWATCH = ['#ffd400', '#ff5a5a', '#3ccf5c', '#a98bff', '#ff8a1d', '#2fb6ff', '#ff6ec7', '#ffffff', '#d9d9d9', '#7b7f8a'];
+const CED_CACHE = {};
+/* house rule: no punctuation (digit separators like 8:30 / 2.5 stay) */
+const noPunct = t => String(t || '').replace(/(?<!\d)[.:,](?!\d)|[!?;"“”‘’'`…¿¡()\[\]{}«»|*~^]/g, '').replace(/(?<=\w)[—–-](?=\w)/g, ' ').replace(/(^|\s)[—–-]+(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
+const cedKey = (job, f) => `fsa_ced_${job.key}_${f.i}`;
+function cedProject(job, f, res){
+  const k = cedKey(job, f);
+  if (CED_CACHE[k]) return CED_CACHE[k];
+  try{ const p = JSON.parse(localStorage.getItem(k) || 'null'); if (p && p.cues){ p.style = {...CED_DEF, ...p.style}; return (CED_CACHE[k] = p); } }catch(_){}
+  if (!res) return null;
+  const cues = (res.cue_data && res.cue_data.length)
+    ? res.cue_data.map(c => ({a: c.a, b: c.b, words: c.w.map(([a, b, t]) => ({t: noPunct(t), a, b})).filter(w => w.t)}))
+    : trCues(res.srt).map(c => { const ws = noPunct(c.text.replace(/\n/g, ' ')).split(' ').filter(Boolean), d = (c.z - c.a) / Math.max(1, ws.length);
+        return {a: c.a, b: c.z, words: ws.map((t, i) => ({t, a: c.a + i * d, b: c.a + (i + 1) * d}))}; });
+  return (CED_CACHE[k] = {cues: cues.filter(c => c.words.length), style: {...CED_DEF, maxWords: (res.style === 'reels' ? 3 : 8)}, name: res.stem || f.name});
+}
+function cedSave(){ const C = CED; if (!C) return; try{ localStorage.setItem(cedKey(C.job, C.f), JSON.stringify({cues: C.p.cues, style: C.p.style, name: C.p.name})); }catch(_){} }
+/* ---------- exports ---------- */
+const cedTxt = c => c.words.map(w => w.t).join(' ');
+const cedUp = (p, t) => p.style.upper ? t.toUpperCase() : t;
+function cedWrap(t){ if (t.length <= 42) return t; const mid = t.length / 2; let best = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; return best < 0 ? t : t.slice(0, best) + '\n' + t.slice(best + 1); }
+const tsS = (t, sep) => { const ms = Math.round(Math.max(0, t) * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms % 1000).padStart(3, '0')}`; };
+function cedExport(p, ext){
+  const cues = p.cues.filter(c => c.words.length);
+  if (ext === 'srt') return cues.map((c, i) => `${i + 1}\n${tsS(c.a, ',')} --> ${tsS(c.b, ',')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
+  if (ext === 'vtt') return 'WEBVTT\n\n' + cues.map(c => `${tsS(c.a, '.')} --> ${tsS(c.b, '.')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
+  if (ext === 'txt'){ let out = '', last = null; cues.forEach(c => { out += (last !== null && c.a - last > 1.5 ? '\n\n' : out ? ' ' : '') + cedTxt(c); last = c.b; }); return out.trim() + '\n'; }
+  if (ext === 'ass') return cedASS(p, cues);
+  return '';
+}
+function assCol(hex, alpha = 0){ const h = (hex || '#ffffff').replace('#', ''); return `&H${alpha.toString(16).padStart(2, '0').toUpperCase()}${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`.toUpperCase(); }
+function cedASS(p, cues){
+  const s = p.style, W = (CED && CED.vw) || 1080, H = (CED && CED.vh) || 1920, f = cedFont(s.font), k = Math.min(W, H) / 1080;
+  const fam = f.fam.replace(/'/g, ''), size = Math.round(s.size * k);
+  const at = t => { const cs = Math.round(Math.max(0, t) * 100), h = Math.floor(cs / 360000), m = Math.floor(cs % 360000 / 6000), sec = Math.floor(cs % 6000 / 100); return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
+  const kara = s.anim === 'karaoke';
+  const primary = kara ? s.hl : s.color, secondary = s.color;
+  let out = `[Script Info]\nTitle: ${p.name || 'Captions'}\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\n`
+    + 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
+    + `Style: Default,${fam},${size},${assCol(primary)},${assCol(secondary)},${assCol(s.box ? s.boxColor : s.stroke)},${assCol(s.box ? s.boxColor : '#000000', s.shadow || s.box ? 0x40 : 0xFF)},${f.w >= 600 ? -1 : 0},0,0,0,100,100,0,0,${s.box ? 3 : 1},${s.box ? Math.round(12 * k) : Math.round(s.strokeW * k)},${s.shadow ? Math.round(4 * k) : 0},5,40,40,0,1\n\n`
+    + '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
+  cues.forEach(c => {
+    const words = c.words.map(w => {
+      let t = cedUp(p, w.t), tag = '';
+      if (kara) tag += `\\kf${Math.max(1, Math.round((w.b - w.a) * 100))}`;
+      if (w.c) tag += `\\1c${assCol(w.c).replace(/^&H00/, '&H')}&`;
+      else if (w.e) tag += `\\1c${assCol(s.emph).replace(/^&H00/, '&H')}&`;
+      if (w.e) tag += '\\fscx112\\fscy112';
+      return (tag ? `{${tag}}` : '') + t + (w.e ? '{\\fscx100\\fscy100}' : '');
+    }).join(' ');
+    out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{\\an5\\pos(${Math.round(W / 2)},${Math.round(H * s.pos / 100)})}${words}\n`;
+  });
+  return out;
+}
+function cedDownload(p, ext){
+  const body = cedExport(p, ext);
+  const blob = new Blob([ext === 'vtt' || ext === 'ass' ? body : '﻿' + body], {type: ({srt: 'application/x-subrip', vtt: 'text/vtt', txt: 'text/plain', ass: 'text/x-ssa'}[ext]) + ';charset=utf-8'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `${p.name || 'captions'}.${ext}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+/* ---------- editor ---------- */
+let CED = null;
+const TR_VIDEO = {};      // uploaded files stay previewable for this session (object URLs)
+const cedClock = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); return `${m}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
+const cedParse = v => { const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + +m[2] : null; };
+function cedSnap(){ CED.undo.push(JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style)); if (CED.undo.length > 120) CED.undo.shift(); CED.redo = []; }
+function cedApply(fn){ cedSnap(); fn(); cedFix(); cedSave(); cedRenderList(); cedRenderSettings(); cedPaint(); }
+function cedRestore(from, to){ if (!from.length) return; to.push(JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style)); const [c, s] = from.pop().split('\u0000'); CED.p.cues = JSON.parse(c); CED.p.style = JSON.parse(s); cedSave(); cedRenderList(); cedRenderSettings(); cedPaint(); }
+function cedFix(){   // keep blocks in order, never overlapping, each a little readable
+  const cs = CED.p.cues = CED.p.cues.filter(c => c.words.length).sort((x, y) => x.a - y.a);
+  cs.forEach((c, i) => { c.a = Math.max(0, c.a); c.b = Math.max(c.b, c.a + 0.2); const n = cs[i + 1]; if (n && c.b > n.a) c.b = Math.max(c.a + 0.1, n.a); });
+}
+function cedRetime(c, a, b){   // move / stretch a block: its words keep their places inside it
+  const oa = c.a, ob = c.b, k = (b - a) / Math.max(0.001, ob - oa);
+  c.words.forEach(w => { w.a = a + (w.a - oa) * k; w.b = a + (w.b - oa) * k; }); c.a = a; c.b = b;
+}
+function cedRechunk(n){
+  const words = CED.p.cues.flatMap(c => c.words.map(w => ({...w})));
+  const out = []; let cur = [];
+  words.forEach(w => { if (cur.length && (cur.length >= n || w.a - cur[cur.length - 1].b > 0.7)){ out.push(cur); cur = []; } cur.push(w); });
+  if (cur.length) out.push(cur);
+  CED.p.cues = out.map(ws => ({a: ws[0].a, b: ws[ws.length - 1].b, words: ws}));
+}
+function openCaptionEditor(job, f){
+  const res = trResult(job, f), p = cedProject(job, f, res);
+  if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
+  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: 1080, vh: 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || ''};
+  CED_FONTS.forEach(cedLoadFont);
+  let el = $('#ced'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
+  el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Caption editor · saves as you go</span>
+      <span class="ced-sp"></span>
+      <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)">↶</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)">↷</button>
+      <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
+      <button class="ced-x" type="button" data-ced="close" aria-label="Close">✕</button></div>
+    <div class="ced-main">
+      <div class="ced-left"><div class="ced-set" id="cedSet"></div><div class="ced-list-h"><span>CAPTIONS</span><small id="cedCount"></small></div><div class="ced-list" id="cedList"></div></div>
+      <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
+          ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to preview<input type="file" accept="video/*" hidden id="cedAddV"></label></div>`}
+          <div class="ced-cap" id="cedCap"></div></div></div>
+        <div class="ced-ctl"><button class="ced-play" type="button" data-ced="play" aria-label="Play">▶</button><span class="ced-time" id="cedTime">0:00.0</span>
+          <input type="range" id="cedSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="cedDur"></span></div></div>
+    </div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  const v = $('#cedVid');
+  if (v){ v.addEventListener('loadedmetadata', () => { CED.vw = v.videoWidth || 1080; CED.vh = v.videoHeight || 1920; cedSizeFrame(); cedPaint(); });
+    v.addEventListener('play', () => { CED.playing = true; cedTick(); $('[data-ced="play"]').textContent = '❚❚'; });
+    v.addEventListener('pause', () => { CED.playing = false; $('[data-ced="play"]').textContent = '▶'; }); }
+  const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
+  $('#cedSeek').addEventListener('input', e => cedSeek(cedDur() * e.target.value / 1000));
+  addEventListener('resize', cedSizeFrame);
+  cedSizeFrame(); cedRenderSettings(); cedRenderList(); cedPaint();
+}
+const cedDur = () => { const v = $('#cedVid'); return (v && isFinite(v.duration) && v.duration) || (CED.p.cues.length ? CED.p.cues[CED.p.cues.length - 1].b + 0.5 : 1); };
+function cedSizeFrame(){
+  const st = $('#cedStage'), fr = $('#cedFrame'); if (!st || !fr) return;
+  const ar = CED.vw / CED.vh, W = st.clientWidth, H = st.clientHeight, w = Math.min(W, H * ar);
+  // caption sizes are in pixels of a 1080-wide (short side) video, so they look the same on reels and on 16:9
+  fr.style.width = w + 'px'; fr.style.height = (w / ar) + 'px'; CED.scale = (w / CED.vw) * (Math.min(CED.vw, CED.vh) / 1080); cedPaint();
+}
+function cedSeek(t){ CED.t = Math.max(0, Math.min(cedDur(), t)); const v = $('#cedVid'); if (v) v.currentTime = CED.t; cedPaint(); }
+function cedTick(){
+  if (!CED || !CED.playing) return;
+  const v = $('#cedVid');
+  if (v) CED.t = v.currentTime; else { const now = performance.now(); CED.t += (now - (CED.last || now)) / 1000; CED.last = now; if (CED.t >= cedDur()){ CED.playing = false; CED.t = 0; $('[data-ced="play"]').textContent = '▶'; } }
+  cedPaint(); requestAnimationFrame(cedTick);
+}
+function cedPaint(){
+  if (!CED) return;
+  const s = CED.p.style, f = cedFont(s.font), k = CED.scale || 0.3, t = CED.t, cap = $('#cedCap'); if (!cap) return;
+  const ci = CED.p.cues.findIndex(c => t >= c.a && t < c.b), c = CED.p.cues[ci];
+  cap.style.cssText = `top:${s.pos}%;font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;color:${s.color};`
+    + `${s.strokeW && !s.box ? `-webkit-text-stroke:${s.strokeW * k}px ${s.stroke};paint-order:stroke fill;` : ''}${s.shadow ? `text-shadow:0 ${4 * k}px ${10 * k}px rgba(0,0,0,.55);` : ''}`
+    + `${s.box ? `background:${s.boxColor};padding:${10 * k}px ${18 * k}px;border-radius:${12 * k}px;` : ''}${s.upper ? 'text-transform:uppercase;' : ''}`;
+  cap.innerHTML = c ? c.words.map(w => { const on = t >= w.a, now = on && t < w.b;
+    const col = w.c || (w.e ? s.emph : s.anim === 'karaoke' && on ? s.hl : s.color);
+    return `<span style="color:${col};${(w.e || (s.anim === 'pop' && now)) ? 'display:inline-block;transform:scale(1.12)' : ''}">${esc(w.t)}</span>`; }).join(' ') : '';
+  $('#cedTime').textContent = cedClock(t); $('#cedDur').textContent = cedClock(cedDur());
+  const sk = $('#cedSeek'); if (document.activeElement !== sk) sk.value = Math.round(t / cedDur() * 1000);
+  if (ci !== CED.active){ CED.active = ci; $$('#cedList .ced-blk').forEach((b, i) => b.classList.toggle('now', i === ci));
+    const b = $$('#cedList .ced-blk')[ci]; if (b && CED.playing) b.scrollIntoView({block: 'nearest'}); }
+}
+function cedRenderSettings(){
+  const s = CED.p.style, el = $('#cedSet'); if (!el) return;
+  const open = el.classList.contains('open');
+  const col = (k, label) => `<label class="ced-col"><span>${label}</span><input type="color" data-ced-s="${k}" value="${s[k]}"></label>`;
+  el.innerHTML = `<button type="button" class="ced-set-h" data-ced="settings"><span>⚙ CAPTION SETTINGS</span><i>${open ? '▴' : '▾'}</i></button>
+    <div class="ced-set-b">
+      <div class="ced-lbl">Font</div><div class="ced-fonts">${CED_FONTS.map(f => `<button type="button" class="${s.font === f.n ? 'on' : ''}" data-ced-font="${esc(f.n)}" style="font-family:${f.fam},sans-serif;font-weight:${f.w}">${esc(f.n)}</button>`).join('')}</div>
+      <div class="ced-row"><label class="ced-rng"><span>Size <b>${s.size}</b></span><input type="range" min="28" max="140" value="${s.size}" data-ced-s="size"></label>
+        <label class="ced-rng"><span>Position <b>${s.pos}%</b></span><input type="range" min="8" max="92" value="${s.pos}" data-ced-s="pos"></label></div>
+      <div class="ced-row">${col('color', 'Text')}${col('hl', 'Highlight')}${col('emph', 'Emphasis')}${col('stroke', 'Outline')}</div>
+      <div class="ced-row"><label class="ced-rng"><span>Outline <b>${s.strokeW}</b></span><input type="range" min="0" max="16" value="${s.strokeW}" data-ced-s="strokeW"></label>
+        <label class="ced-rng"><span>Words per caption <b>${s.maxWords}</b></span><input type="range" min="1" max="12" value="${s.maxWords}" data-ced-s="maxWords"></label></div>
+      <div class="ced-row ced-tg"><label><input type="checkbox" data-ced-s="upper" ${s.upper ? 'checked' : ''}> ALL CAPS</label><label><input type="checkbox" data-ced-s="shadow" ${s.shadow ? 'checked' : ''}> Shadow</label>
+        <label><input type="checkbox" data-ced-s="box" ${s.box ? 'checked' : ''}> Background box</label>${s.box ? col('boxColor', 'Box') : ''}</div>
+      <div class="ced-lbl">Animation</div><div class="ced-seg">${[['karaoke', 'Highlight as spoken'], ['pop', 'Pop the spoken word'], ['none', 'None']].map(([v, l]) => `<button type="button" class="${s.anim === v ? 'on' : ''}" data-ced-anim="${v}">${l}</button>`).join('')}</div>
+    </div>`;
+}
+function cedRenderList(){
+  const el = $('#cedList'); if (!el) return;
+  const cs = CED.p.cues, sel = CED.sel;
+  $('#cedCount').textContent = `${cs.length} blocks`;
+  el.innerHTML = cs.map((c, i) => `<div class="ced-blk${i === CED.active ? ' now' : ''}" data-ci="${i}">
+      <div class="ced-blk-h"><b>${i + 1}</b><button type="button" class="ced-mini" data-ced-merge="${i}:-1" title="Join with the block above" ${i ? '' : 'disabled'}>⌃</button><button type="button" class="ced-mini" data-ced-merge="${i}:1" title="Join with the block below" ${i < cs.length - 1 ? '' : 'disabled'}>⌄</button>
+        <span class="ced-sp"></span>
+        <span class="ced-ts"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:a" value="${cedClock(c.a)}" aria-label="Start"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:0.1">+</button>
+          <i>→</i><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1">+</button></span>
+        <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block">✕</button></div>
+      <div class="ced-words">${c.words.map((w, j) => `<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}" data-ced-w="${i}:${j}" style="${w.c ? `color:${w.c};border-color:${w.c}66` : ''}">${esc(w.t)}</button>`).join('')}</div>
+      ${sel && sel[0] === i ? cedMenu(c, sel[1]) : ''}</div>`).join('');
+  const inp = el.querySelector('.ced-edit-in'); if (inp){ inp.focus(); inp.select(); }
+}
+function cedMenu(c, j){
+  const w = c.words[j], editing = CED.editing;
+  return `<div class="ced-menu">
+    ${editing ? `<div class="ced-mrow"><input class="ced-edit-in input" value="${esc(w.t)}" data-ced-editin="1" spellcheck="true"><button type="button" class="small-btn" data-ced="saveword">Save</button></div>`
+      : `<button type="button" class="ced-mi" data-ced="editword"><b>✎ Edit word</b><small>Change the text of this word</small></button>`}
+    <div class="ced-mlbl">Colour</div><div class="ced-sw">${CED_SWATCH.map(x => `<button type="button" style="background:${x}" data-ced-color="${x}" aria-label="${x}"></button>`).join('')}<button type="button" class="none" data-ced-color="" title="Back to normal">⊘</button></div>
+    <div class="ced-mgrid"><button type="button" class="ced-mi" data-ced="emph"><b>B ${w.e ? 'Remove emphasis' : 'Emphasize'}</b><small>Make this word stand out</small></button>
+      <button type="button" class="ced-mi" data-ced="split" ${j ? '' : 'disabled'}><b>↵ Next line</b><small>This word starts a new block</small></button>
+      <button type="button" class="ced-mi" data-ced="copystyle"><b>⧉ Copy style</b><small>Its colour and emphasis</small></button>
+      <button type="button" class="ced-mi" data-ced="pastestyle" ${CED.clip ? '' : 'disabled'}><b>⎘ Paste style</b><small>${CED.clip ? 'Onto this word' : 'Copy a style first'}</small></button>
+      <button type="button" class="ced-mi del" data-ced="delword"><b>✕ Delete word</b><small>Remove it from the captions</small></button></div></div>`;
+}
+document.addEventListener('click', e => {
+  if (!CED || !e.target.closest('#ced')) return;
+  const C = CED; let b;
+  if ((b = e.target.closest('[data-ced-dl]'))){ cedDownload(C.p, b.dataset.cedDl); toast(`${b.dataset.cedDl.toUpperCase()} downloaded.`, 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-font]'))){ const n = b.dataset.cedFont; cedLoadFont(cedFont(n)); cedApply(() => { C.p.style.font = n; }); return; }
+  if ((b = e.target.closest('[data-ced-anim]'))){ const v = b.dataset.cedAnim; cedApply(() => { C.p.style.anim = v; }); return; }
+  if ((b = e.target.closest('[data-ced-w]'))){ const [i, j] = b.dataset.cedW.split(':').map(Number); C.sel = C.sel && C.sel[0] === i && C.sel[1] === j ? null : [i, j]; C.editing = false; cedRenderList(); cedSeek(C.p.cues[i].words[j].a + 0.01); return; }
+  if ((b = e.target.closest('[data-ced-color]'))){ const [i, j] = C.sel; const v = b.dataset.cedColor; cedApply(() => { const w = C.p.cues[i].words[j]; if (v) w.c = v; else delete w.c; }); return; }
+  if ((b = e.target.closest('[data-ced-merge]'))){ const [i, d] = b.dataset.cedMerge.split(':').map(Number); C.sel = null; cedApply(() => { const cs = C.p.cues, x = cs[Math.min(i, i + d)], y = cs[Math.max(i, i + d)]; x.words = x.words.concat(y.words); x.b = Math.max(x.b, y.b); cs.splice(cs.indexOf(y), 1); }); return; }
+  if ((b = e.target.closest('[data-ced-nudge]'))){ const [i, k, d] = b.dataset.cedNudge.split(':'); cedApply(() => { const c = C.p.cues[+i]; k === 'a' ? cedRetime(c, Math.max(0, Math.min(c.b - 0.1, c.a + +d)), c.b) : cedRetime(c, c.a, Math.max(c.a + 0.1, c.b + +d)); }); return; }
+  if ((b = e.target.closest('[data-ced-delblk]'))){ const i = +b.dataset.cedDelblk; C.sel = null; cedApply(() => { C.p.cues.splice(i, 1); }); return; }
+  if ((b = e.target.closest('[data-ced-time]'))) return;
+  if ((b = e.target.closest('.ced-blk')) && !e.target.closest('button, input')){ cedSeek(C.p.cues[+b.dataset.ci].a + 0.01); return; }
+  b = e.target.closest('[data-ced]'); if (!b) return;
+  const act = b.dataset.ced, sel = C.sel, c = sel && C.p.cues[sel[0]], w = c && c.words[sel[1]];
+  if (act === 'close'){ $('#ced').classList.remove('in'); setTimeout(() => { const x = $('#ced'); if (x) x.remove(); }, 250); const v = $('#cedVid'); if (v) v.pause(); C.playing = false; CED = null; renderTrOut(); }
+  else if (act === 'undo') cedRestore(C.undo, C.redo);
+  else if (act === 'redo') cedRestore(C.redo, C.undo);
+  else if (act === 'settings'){ $('#cedSet').classList.toggle('open'); cedRenderSettings(); }
+  else if (act === 'play'){ const v = $('#cedVid'); if (v){ v.paused ? v.play() : v.pause(); } else { C.playing = !C.playing; C.last = performance.now(); b.textContent = C.playing ? '❚❚' : '▶'; cedTick(); } }
+  else if (act === 'editword'){ C.editing = true; cedRenderList(); }
+  else if (act === 'saveword'){ const v = noPunct($('.ced-edit-in').value); C.editing = false; cedApply(() => { if (v){ const parts = v.split(' '); if (parts.length === 1) w.t = v; else { const d = (w.b - w.a) / parts.length; c.words.splice(sel[1], 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * d, b: w.a + (k + 1) * d}))); } } else { c.words.splice(sel[1], 1); C.sel = null; } }); }
+  else if (act === 'emph') cedApply(() => { w.e = !w.e; });
+  else if (act === 'split'){ const j = sel[1]; C.sel = null; cedApply(() => { const rest = c.words.splice(j); const nb = {a: rest[0].a, b: c.b, words: rest}; c.b = c.words[c.words.length - 1].b; C.p.cues.splice(sel[0] + 1, 0, nb); }); }
+  else if (act === 'copystyle'){ C.clip = {c: w.c, e: w.e}; cedRenderList(); toast('Style copied — pick a word and Paste style.', 'ok'); }
+  else if (act === 'pastestyle' && C.clip) cedApply(() => { if (C.clip.c) w.c = C.clip.c; else delete w.c; w.e = !!C.clip.e; });
+  else if (act === 'delword'){ C.sel = null; cedApply(() => { c.words.splice(sel[1], 1); if (c.words.length){ c.a = c.words[0].a; } }); }
+});
+document.addEventListener('input', e => {
+  if (!CED) return;
+  const k = e.target.dataset && e.target.dataset.cedS; if (!k) return;
+  const s = CED.p.style, v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
+  if (k === 'maxWords'){ s.maxWords = v; e.target.previousElementSibling.querySelector('b').textContent = v; return; }
+  s[k] = v; const lb = e.target.closest('.ced-rng'); if (lb) lb.querySelector('b').textContent = v + (k === 'pos' ? '%' : '');
+  cedPaint();
+});
+document.addEventListener('change', e => {
+  if (!CED) return;
+  const k = e.target.dataset && e.target.dataset.cedS;
+  if (k){ const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
+    cedApply(() => { CED.p.style[k] = v; if (k === 'maxWords') cedRechunk(v); }); return; }
+  const tm = e.target.dataset && e.target.dataset.cedTime;
+  if (tm){ const [i, which] = tm.split(':'), v = cedParse(e.target.value), c = CED.p.cues[+i];
+    if (v === null){ e.target.value = cedClock(c[which]); toast('Type a time like 1:04.5', 'err'); return; }
+    cedApply(() => { which === 'a' ? cedRetime(c, Math.min(v, c.b - 0.1), c.b) : cedRetime(c, c.a, Math.max(v, c.a + 0.1)); }); }
+});
+document.addEventListener('keydown', e => {
+  if (!CED) return;
+  if (e.target.matches && e.target.matches('.ced-edit-in') && e.key === 'Enter'){ e.preventDefault(); $('[data-ced="saveword"]').click(); return; }
+  if (e.target.matches && e.target.matches('input, textarea')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? cedRestore(CED.redo, CED.undo) : cedRestore(CED.undo, CED.redo); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); cedRestore(CED.redo, CED.undo); }
+  else if (e.key === ' '){ e.preventDefault(); $('[data-ced="play"]').click(); }
+  else if (e.key === 'Escape'){ if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else $('[data-ced="close"]').click(); }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-tr-edit]'); if (!b) return; const {job, f} = trPickFile(b.dataset.trEdit); if (job && f) openCaptionEditor(job, f); });
+window.__cedReady = true;
+
+
+/* ---------- cursor trail + animated ring (off on touch screens, with reduced motion, or in Settings) ---------- */
+(() => {
+  const cv = document.getElementById('fxTrail'), ring = document.getElementById('fxRing');
+  if (!cv || !ring || matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const tg = document.getElementById('fxOn'), on = () => localStorage.getItem('fsa_fx') !== 'off';
+  const apply = () => { document.body.classList.toggle('fx-off', !on()); if (tg) tg.checked = on(); };
+  apply(); if (tg) tg.addEventListener('change', () => { localStorage.setItem('fsa_fx', tg.checked ? 'on' : 'off'); apply(); });
+  const ctx = cv.getContext('2d'), S = 0.5;   // half resolution: it is blurred anyway
+  let W = 0, H = 0;
+  const size = () => { W = cv.width = Math.ceil(innerWidth * S); H = cv.height = Math.ceil(innerHeight * S); };
+  size(); addEventListener('resize', size);
+  const cols = ['136,86,235', '169,139,255', '159,216,255', '255,43,214'];
+  const pts = []; let mx = -999, my = -999, rx = -999, ry = -999, lx = null, ly = null, hue = 0, seen = false, raf = 0;
+  addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!seen){ seen = true; rx = mx; ry = my; ring.style.opacity = 1; }
+    if (lx !== null){ const d = Math.hypot(mx - lx, my - ly), n = Math.min(8, Math.ceil(d / 14));
+      for (let k = 1; k <= n; k++){ const x = lx + (mx - lx) * k / n, y = ly + (my - ly) * k / n; pts.push({x, y, r: 10 + Math.min(26, d * 0.25), life: 1, c: cols[(hue++ >> 3) % cols.length]}); } }
+    lx = mx; ly = my;
+    const hot = e.target.closest && e.target.closest('a, button, [role=button], input, select, textarea, label, .dv-card, .nav-btn, .ch');
+    ring.classList.toggle('hot', !!hot);
+    if (pts.length > 420) pts.splice(0, pts.length - 420);
+    if (!raf) raf = requestAnimationFrame(frame);
+  }, {passive: true});
+  addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
+  document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; lx = null; });
+  function frame(){
+    raf = 0;
+    if (document.hidden || !on()) return;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = pts.length - 1; i >= 0; i--){
+      const p = pts[i]; p.life -= 0.012; p.r += 0.9;          // spreads out while it fades
+      if (p.life <= 0){ pts.splice(i, 1); continue; }
+      const x = p.x * S, y = p.y * S, r = p.r * S * 2.2;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(4,3,10,${0.85 * p.life})`);     // the "nothingness" core
+      g.addColorStop(0.45, `rgba(4,3,10,${0.35 * p.life})`);
+      g.addColorStop(0.7, `rgba(${p.c},${0.42 * p.life})`);   // colour blooming at the edge
+      g.addColorStop(1, `rgba(${p.c},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;              // the ring trails the pointer a little
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    if (pts.length || Math.abs(mx - rx) + Math.abs(my - ry) > 0.5) raf = requestAnimationFrame(frame);
+  }
+})();
 
 /* =========================================================
    ADMIN — hidden settings opened by a secret word typed anywhere (or 5 taps on the logo on phones).
