@@ -594,7 +594,7 @@ main::-webkit-scrollbar-track{background:transparent}
   --neon:#8856eb; --neon-2:#a98bff; --mag:#a74bff; --cy:#9fd8ff; --acid:#ffc145; --red:#ff4d5e; --ok:#3fe08f;
   --text:#f4efff; --muted:#a49cbf; --dim:#6c6488;
   --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.13);
-  --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.07); --field:rgba(10,6,22,.55); --panel:rgba(22,12,40,.55);
+  --glass:rgba(255,255,255,.035); --glass-2:rgba(255,255,255,.06); --field:rgba(10,6,22,.45); --panel:rgba(22,12,40,.38);
   --glow:0 0 14px rgba(136,86,235,.55),0 0 40px rgba(136,86,235,.22);
   --glow-m:0 0 14px rgba(167,75,255,.5),0 0 40px rgba(167,75,255,.2);
   --hero:"Michroma","Outfit",system-ui,sans-serif;
@@ -608,7 +608,7 @@ body.light{
   --bg:#f5f1fb; --bg-2:#ece5f7;
   --text:#1b1230; --muted:#675d82; --dim:#9a91b3;
   --line:rgba(40,16,80,.1); --line-2:rgba(40,16,80,.14);
-  --glass:rgba(255,255,255,.72); --glass-2:rgba(255,255,255,.9); --field:rgba(255,255,255,.85); --panel:rgba(255,255,255,.7);
+  --glass:rgba(255,255,255,.52); --glass-2:rgba(255,255,255,.7); --field:rgba(255,255,255,.75); --panel:rgba(255,255,255,.5);
   --cy:#3d7fd6; --acid:#c98400; --ok:#12a865;
   --glow:0 0 12px rgba(136,86,235,.35),0 0 30px rgba(136,86,235,.14);
   --shadow:0 24px 50px -30px rgba(60,20,110,.35);
@@ -639,8 +639,8 @@ body.light .sky::after{opacity:.5}
 .boot-bar i{border-radius:99px;background:linear-gradient(90deg,var(--mag),var(--neon),var(--cy))}
 
 /* ---- sidebar ---- */
-aside{background:linear-gradient(180deg,rgba(14,8,28,.72),rgba(10,6,22,.62));border-right:1px solid var(--line);backdrop-filter:blur(18px)}
-body.light aside{background:rgba(255,255,255,.66)}
+aside{background:linear-gradient(180deg,rgba(14,8,28,.5),rgba(10,6,22,.4));border-right:1px solid var(--line);backdrop-filter:blur(14px)}
+body.light aside{background:rgba(255,255,255,.48)}
 aside::after{background:linear-gradient(180deg,transparent,rgba(136,86,235,.6),transparent);opacity:.35}
 .brand img{filter:drop-shadow(0 0 12px rgba(136,86,235,.18))}
 .brand small{font-family:var(--hero);font-size:9px;letter-spacing:.32em;color:var(--neon);text-shadow:0 0 10px rgba(136,86,235,.55)}
@@ -670,7 +670,7 @@ body.light .hud{background:rgba(255,255,255,.6)}
 .live-chip i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 
 /* ---- panels & cards: rounded glass ---- */
-.panel{border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(20px);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);padding:24px}
+.panel{border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(12px);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);padding:24px}
 .panel::before,.panel::after{display:none}
 .panel-h h3{font-family:var(--hero);font-weight:400;font-size:14px;letter-spacing:.16em}
 .panel-h h3 i{font-family:var(--display);color:var(--neon)}
