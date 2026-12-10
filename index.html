@@ -2086,6 +2086,130 @@ input,textarea,select,button{font-family:inherit}
 .cap-bar span{padding:0 8px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .cap-bar button{all:unset;cursor:pointer;padding:5px 9px;border-radius:7px;font-weight:600}.cap-bar button:hover{background:rgba(255,255,255,.08)}
 .cap-bar button[disabled]{opacity:.35;cursor:default}.cap-bar button[hidden]{display:none}
+
+/* ===================== Caption editor · neo-tactile glass =====================
+   Raised glossy surfaces with soft depth, inset "wells" for icons and fields, a violet accent that glows when
+   something is on, and spring transitions. Shared by the editor (#ced) and the caption player (#pv). */
+.ced{--acc:#8b6cff;--acc2:#5aa2ff;--accg:rgba(139,108,255,.42);--surf:rgba(255,255,255,.045);--surf2:rgba(255,255,255,.075);
+  --rim:rgba(255,255,255,.10);--rim2:rgba(255,255,255,.16);--lift:0 1px 0 rgba(255,255,255,.10) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 10px 26px -14px rgba(0,0,0,.85),0 2px 6px -2px rgba(0,0,0,.5);
+  --well:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06);--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1);
+  background:radial-gradient(70% 60% at 85% -10%,rgba(124,92,255,.22),transparent 60%),radial-gradient(50% 50% at -10% 110%,rgba(90,162,255,.12),transparent 60%),linear-gradient(180deg,#0d0b18,#08070f)!important}
+.ced.in{animation:cedShell .45s var(--out) both}@keyframes cedShell{from{opacity:0;transform:scale(.985) translateY(8px)}}
+.ced-bar{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-bottom:1px solid var(--rim)!important;box-shadow:0 10px 30px -20px rgba(0,0,0,.9);padding:12px 18px!important}
+.ced-title{font-weight:650;letter-spacing:-.015em;font-size:16px!important}
+.ced-ib,.ced-x{width:38px!important;height:38px!important;border-radius:12px!important;border:1px solid var(--rim)!important;background:linear-gradient(180deg,var(--surf2),var(--surf));box-shadow:var(--lift);transition:transform .2s var(--spring),background .2s,box-shadow .2s!important}
+.ced-ib:hover,.ced-x:hover{transform:translateY(-1px);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05))}
+.ced-ib:active,.ced-x:active{transform:scale(.94)}
+.ced-expbtn{border-radius:12px!important;padding:10px 16px!important;background:linear-gradient(180deg,#2ecf7f,#16a865)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 24px -10px rgba(31,184,107,.8)!important;transition:transform .2s var(--spring),box-shadow .2s!important}
+.ced-expbtn:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 14px 30px -10px rgba(31,184,107,.95)!important}
+.ced-dl{border-radius:14px!important;background:linear-gradient(180deg,#9b80ff,#6d4ff0)!important;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 10px 26px -12px var(--accg)!important;padding:4px!important}
+.ced-dl button{border-radius:10px!important;background:rgba(255,255,255,.14)!important;transition:background .2s,transform .2s var(--spring)!important}.ced-dl button:hover{background:rgba(255,255,255,.28)!important;transform:translateY(-1px)}
+.ced-left{border-right:1px solid var(--rim)!important;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
+.ced-tabs{border-radius:16px!important;background:rgba(0,0,0,.28)!important;border:1px solid var(--rim)!important;box-shadow:var(--well)}
+.ced-tabpill{border-radius:12px!important;background:linear-gradient(180deg,rgba(139,108,255,.55),rgba(109,79,240,.45))!important;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 20px -8px var(--accg)!important;transition:transform .45s var(--spring)!important}
+.ced-tabs button.on{color:#fff!important}
+.ced-tools .small-btn{display:inline-flex;align-items:center;gap:6px;border-radius:12px;background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--rim);box-shadow:var(--lift);transition:transform .2s var(--spring)}
+.ced-tools .small-btn:hover{transform:translateY(-1px)}.ced-tools .small-btn .ic{width:15px;height:15px}
+/* caption cards */
+.ced-list{gap:10px!important;padding:6px 14px 24px!important}
+.ced .ced-blk{border-radius:18px!important;padding:12px 14px!important;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;border:1px solid var(--rim)!important;
+  box-shadow:var(--lift)!important;position:relative;transition:transform .3s var(--out),border-color .3s,box-shadow .3s,background .3s!important;animation:cedCard .4s var(--out) both}
+@keyframes cedCard{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.ced .ced-blk:hover{border-color:var(--rim2)!important;transform:translateY(-1px)}
+.ced .ced-blk.now{border-color:rgba(139,108,255,.55)!important;background:linear-gradient(180deg,rgba(139,108,255,.14),rgba(139,108,255,.04))!important;box-shadow:var(--lift),0 0 0 1px rgba(139,108,255,.25),0 14px 34px -18px var(--accg)!important}
+.ced .ced-blk.now::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--accg)}
+.ced .ced-blk.open{border-color:rgba(255,212,0,.35)!important}
+.ced-blk-h{gap:6px!important}.blk-n{min-width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:rgba(0,0,0,.3);box-shadow:var(--well);color:#cbbcff!important;font:600 12px var(--code);margin-right:2px!important}
+.ced-mini{width:26px!important;min-width:26px!important;height:26px!important;border-radius:9px!important;color:#b9b4cc!important;transition:background .2s,color .2s,transform .2s var(--spring)!important}
+.ced-mini .ic{width:15px;height:15px}.ced-mini:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}.ced-mini:active{transform:scale(.9)}
+.ced-mini.del:hover{background:rgba(255,77,94,.14)!important;color:#ff6b7a!important}
+.ts-pill{display:inline-flex;align-items:center;gap:0;padding:2px;border-radius:11px;background:rgba(0,0,0,.3);box-shadow:var(--well)}
+.ts-pill .ced-mini{width:22px!important;min-width:22px!important;height:22px!important}.ts-pill .ced-mini .ic{width:12px;height:12px}
+.ced .ced-tin{width:56px!important;border:0!important;background:transparent!important;font:600 12px var(--code)!important;color:#e9e5ff!important}
+.ts-arrow{display:grid;place-items:center;color:var(--muted);margin:0 3px}.ts-arrow .ic{width:13px;height:13px}
+/* word chips */
+.ced-words{gap:7px!important;margin-top:10px!important}
+.ced .ced-w{padding:6px 12px!important;border-radius:11px!important;font-size:15px!important;font-weight:650!important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  border:1px solid var(--rim)!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 10px -6px rgba(0,0,0,.8);transition:transform .25s var(--spring),box-shadow .25s,border-color .25s,background .25s!important;
+  animation:cedChip .35s var(--spring) both;animation-delay:calc(var(--wi,0) * 18ms)}
+@keyframes cedChip{from{opacity:0;transform:translateY(4px) scale(.92)}}
+.ced .ced-w:hover{transform:translateY(-2px);border-color:var(--rim2)!important;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 10px 18px -10px rgba(0,0,0,.9)}
+.ced .ced-w.em{background:linear-gradient(180deg,rgba(63,224,143,.22),rgba(63,224,143,.08))!important;border-color:rgba(63,224,143,.45)!important}
+.ced .ced-w.sel{border-color:#ffd400!important;background:linear-gradient(180deg,rgba(255,212,0,.18),rgba(255,212,0,.06))!important;box-shadow:0 0 0 3px rgba(255,212,0,.16),0 10px 22px -10px rgba(255,212,0,.45)!important;transform:translateY(-1px)}
+.ced .ced-w.moved::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:middle;box-shadow:0 0 6px var(--accg)}
+/* the word menu: tactile tiles */
+.ced .ced-menu{margin-top:12px!important;padding:14px!important;border-radius:18px!important;background:linear-gradient(180deg,rgba(28,24,46,.92),rgba(18,15,32,.92))!important;border:1px solid var(--rim2)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 24px 50px -24px rgba(0,0,0,.95)!important;transform-origin:top center;animation:cmIn .38s var(--spring) both!important}
+@keyframes cmIn{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+.cm-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.cm-word{font-size:22px;font-weight:700;letter-spacing:-.02em}.cm-time{font:500 11.5px var(--code);color:var(--muted);padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3);box-shadow:var(--well)}
+.cm-lbl{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 4px 8px}
+.cm-edit,.cm-tile,.cm-del{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--rim);box-shadow:var(--lift);
+  transition:transform .25s var(--spring),box-shadow .25s,border-color .25s,background .25s;animation:cmTile .4s var(--spring) both}
+.cm-edit{width:100%}.cm-edit span,.cm-tile span,.cm-del span{display:grid;gap:1px;min-width:0}
+.cm-edit b,.cm-tile b,.cm-del b{font-size:13.5px;font-weight:620}.cm-edit small,.cm-tile small,.cm-del small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-edit:hover,.cm-tile:hover:not([disabled]),.cm-del:hover{transform:translateY(-2px);border-color:var(--rim2);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 16px 30px -16px rgba(0,0,0,.95),0 0 0 1px rgba(139,108,255,.18)}
+.cm-edit:active,.cm-tile:active:not([disabled]),.cm-del:active{transform:scale(.97)}
+.cm-tile[disabled]{opacity:.38;cursor:default}
+.cm-well{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(0,0,0,.32);box-shadow:var(--well);color:#cbbcff;transition:color .25s,background .25s,box-shadow .25s}
+.cm-well .ic{width:17px;height:17px}
+.cm-tile:hover:not([disabled]) .cm-well,.cm-edit:hover .cm-well{color:#fff;background:linear-gradient(180deg,rgba(139,108,255,.55),rgba(109,79,240,.4));box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px -6px var(--accg)}
+.cm-tile.on{border-color:rgba(63,224,143,.5)}.cm-tile.on .cm-well{color:#3fe08f}
+.cm-go{margin-left:auto;color:var(--muted);display:grid;place-items:center}.cm-go .ic{width:16px;height:16px;transition:transform .25s var(--spring)}.cm-edit:hover .cm-go .ic{transform:translateX(3px)}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cm-grid .cm-tile:nth-child(1){animation-delay:.03s}.cm-grid .cm-tile:nth-child(2){animation-delay:.06s}.cm-grid .cm-tile:nth-child(3){animation-delay:.09s}.cm-grid .cm-tile:nth-child(4){animation-delay:.12s}
+@keyframes cmTile{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.cm-del{width:100%;margin-top:12px;border-color:rgba(255,77,94,.22)}.cm-del .cm-well{color:#ff6b7a}.cm-del b{color:#ff7a88}
+.cm-del:hover{border-color:rgba(255,77,94,.5);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 14px 28px -16px rgba(255,77,94,.55)}
+.cm-del:hover .cm-well{background:linear-gradient(180deg,#ff5d6e,#e03b52);color:#fff}
+.cm-editrow{display:flex;gap:8px}.cm-editrow .input{flex:1;border-radius:12px;box-shadow:var(--well)}
+.cm-save{all:unset;cursor:pointer;padding:0 16px;border-radius:12px;font-weight:650;color:#fff;background:linear-gradient(180deg,#9b80ff,#6d4ff0);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 20px -10px var(--accg)}
+.ced .ced-sw{gap:9px!important;padding:2px}
+.cm-orb{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65),transparent 34%),radial-gradient(circle at 50% 120%,rgba(0,0,0,.35),transparent 60%),var(--o);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 14px -6px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12);transition:transform .3s var(--spring),box-shadow .3s;animation:cmOrb .45s var(--spring) both;animation-delay:calc(var(--k) * 22ms)}
+@keyframes cmOrb{from{opacity:0;transform:scale(.4)}}
+.cm-orb:hover{transform:translateY(-2px) scale(1.12)}.cm-orb.on{box-shadow:0 0 0 2px #0d0b18,0 0 0 4px #fff,0 8px 18px -6px var(--o)}
+.cm-orb.none{display:grid;place-items:center;background:rgba(0,0,0,.35);color:var(--muted);box-shadow:var(--well)}.cm-orb.none .ic{width:16px;height:16px}.cm-orb.none.on{color:#fff;box-shadow:0 0 0 2px #0d0b18,0 0 0 4px rgba(255,255,255,.6)}
+/* style panel: tactile controls */
+.ced .cs-sec{border-bottom:1px solid var(--rim)!important}
+.ced .cs-tog{background:rgba(0,0,0,.4)!important;box-shadow:var(--well);width:48px!important;height:28px!important}
+.ced .cs-tog i{top:4px!important;left:4px!important;background:linear-gradient(180deg,#fff,#d9d4ee)!important;box-shadow:0 2px 6px rgba(0,0,0,.5),0 1px 0 #fff inset!important;transition:transform .4s var(--spring)!important}
+.ced .cs-tog.on{background:linear-gradient(90deg,#6d4ff0,#9b80ff)!important;box-shadow:0 0 14px -2px var(--accg),inset 0 1px 2px rgba(0,0,0,.3)!important}.ced .cs-tog.on i{transform:translateX(20px)!important}
+.ced .cs-rng input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:var(--well);accent-color:var(--acc)}
+.ced .cs-rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ddd6ff 70%);box-shadow:0 0 0 4px rgba(139,108,255,.28),0 4px 10px rgba(0,0,0,.55);cursor:grab;transition:transform .2s var(--spring)}
+.ced .cs-rng input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.ced .cs-rng input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(139,108,255,.28),0 4px 10px rgba(0,0,0,.55)}
+.ced .cs-num,.ced .cs-col{background:rgba(0,0,0,.3)!important;border:1px solid var(--rim)!important;box-shadow:var(--well);border-radius:12px!important}
+.ced .cs-seg button,.ced .cs-al button,.ced .cs-fonts button{border-radius:12px!important;border:1px solid var(--rim)!important;background:linear-gradient(180deg,var(--surf2),var(--surf))!important;box-shadow:var(--lift);transition:transform .25s var(--spring),background .25s,box-shadow .25s,border-color .25s!important}
+.ced .cs-seg button:hover,.ced .cs-al button:hover,.ced .cs-fonts button:hover{transform:translateY(-1px);border-color:var(--rim2)!important}
+.ced .cs-seg button.on,.ced .cs-al button.on,.ced .cs-fonts button.on{color:#fff;background:linear-gradient(180deg,rgba(139,108,255,.6),rgba(109,79,240,.45))!important;border-color:rgba(160,135,255,.7)!important;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 22px -12px var(--accg)!important}
+.ced .cs-tpl{border-radius:14px!important;background:linear-gradient(180deg,var(--surf2),var(--surf))!important;border:1px solid var(--rim)!important;box-shadow:var(--lift)}
+.ced .cs-tpl.on{border-color:rgba(160,135,255,.7)!important;box-shadow:0 0 0 3px rgba(139,108,255,.18),var(--lift)!important}
+/* stage + transport */
+.ced-frame{border-radius:20px!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px -20px rgba(0,0,0,.9),0 0 60px -20px rgba(124,92,255,.35)!important}
+.ced-ctl{padding:16px 6px 4px!important;gap:14px!important}
+.ced-play{width:52px!important;height:52px!important;background:radial-gradient(circle at 35% 30%,#b39cff,#6d4ff0 70%)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 0 0 6px rgba(139,108,255,.14),0 12px 28px -8px var(--accg)!important;transition:transform .25s var(--spring),box-shadow .3s!important}
+.ced-play:hover{transform:scale(1.06);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 0 0 9px rgba(139,108,255,.18),0 16px 34px -8px var(--accg)!important}.ced-play:active{transform:scale(.94)}
+.ced-ctl input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:rgba(0,0,0,.4);box-shadow:var(--well)}
+.ced-ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(139,108,255,.3),0 0 16px var(--accg);cursor:pointer}
+.ced-time{padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:var(--well);color:#d9d4ee!important}
+.cap-grip{background:radial-gradient(circle at 35% 30%,#b39cff,#6d4ff0 70%)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 0 0 4px rgba(139,108,255,.2),0 8px 18px rgba(0,0,0,.5)!important}
+.cap-bar{border-radius:14px!important;background:linear-gradient(180deg,rgba(32,27,54,.95),rgba(18,15,32,.95))!important;border:1px solid var(--rim2)!important;animation:cmIn .3s var(--spring) both}
+.cexp-card{background:linear-gradient(180deg,rgba(30,26,50,.97),rgba(16,13,28,.97))!important;border:1px solid var(--rim2)!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 90px -30px rgba(0,0,0,.95),0 0 80px -30px rgba(124,92,255,.4)!important;border-radius:24px!important}
+/* the player shares the look */
+.pv .pv-blk{border-radius:14px!important}.pv .pv-blk.now{background:linear-gradient(90deg,rgba(139,108,255,.18),rgba(139,108,255,.05))!important;box-shadow:inset 3px 0 0 var(--acc)}
+.ced .ced-sw{display:grid!important;grid-template-columns:repeat(auto-fill,30px);gap:9px!important}
+.ced .ced-sw .cm-orb{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;position:relative;border:0;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65),transparent 34%),radial-gradient(circle at 50% 120%,rgba(0,0,0,.35),transparent 60%),var(--o);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 14px -6px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12);transition:transform .3s var(--spring),box-shadow .3s;animation:cmOrb .45s var(--spring) both;animation-delay:calc(var(--k) * 22ms)}
+.ced .ced-sw .cm-orb:hover{transform:translateY(-2px) scale(1.12)}
+.ced .ced-sw .cm-orb.on{box-shadow:0 0 0 2px #15121f,0 0 0 4px #fff,0 8px 18px -6px var(--o)}
+.ced .ced-sw .cm-orb.none{display:grid;place-items:center;background:rgba(0,0,0,.35);color:var(--muted);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06)}
+.ced .ced-sw .cm-orb.none.on{color:#fff;box-shadow:0 0 0 2px #15121f,0 0 0 4px rgba(255,255,255,.6)}
+.ced .ced-ctl input[type=range]{background:linear-gradient(90deg,rgba(139,108,255,.85),rgba(90,162,255,.75))!important;opacity:.95}
+@media (prefers-reduced-motion:reduce){.ced *,.ced{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -2900,7 +3024,7 @@ function morphKids(a, b){
   while (a.childNodes.length > want.length) a.removeChild(a.lastChild);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const IC = {"play": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z\"/></svg>", "pause": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/></svg>", "undo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>", "redo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5a5.5 5.5 0 0 0 0 11H13\"/></svg>", "edit": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>", "film": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4\"/></svg>", "chat": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8 11h8M8 14.5h5\"/></svg>", "export": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12m0-12-4.5 4.5M12 3l4.5 4.5\"/><path d=\"M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4\"/></svg>", "wave": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 11V6.5a1.5 1.5 0 0 1 3 0V11\"/><path d=\"M10 10V4.5a1.5 1.5 0 0 1 3 0V10\"/><path d=\"M13 10V5.5a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a7 7 0 0 1-5-2.1L3.8 16a1.6 1.6 0 0 1 2.3-2.2L7 14.6V11\"/></svg>", "spark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/></svg>"};   // one line-icon set for the whole dashboard (no emoji in the interface)
+const IC = Object.assign({"star": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z\"/></svg>", "nextline": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 5v6a4 4 0 0 1-4 4H5\"/><path d=\"m9 11-4 4 4 4\"/></svg>", "up": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg>", "down": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg>", "wrap": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h12a3 3 0 0 1 0 6h-4\"/><path d=\"m14 16-2 2 2 2\"/><path d=\"M4 18h4\"/></svg>", "copy": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h8\"/></svg>", "paste": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"12\" height=\"16\" rx=\"2.5\"/><path d=\"M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1\"/><path d=\"M9.5 12.5h5M9.5 16h3\"/></svg>", "trash": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16M10 11v6M14 11v6\"/><path d=\"M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3\"/></svg>", "reset": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4h4\"/></svg>", "chevU": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 15 6-6 6 6\"/></svg>", "chevD": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>", "minus": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 12h12\"/></svg>", "plus": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6v12M6 12h12\"/></svg>", "x": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>", "arrow": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>", "none": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M6.5 17.5l11-11\"/></svg>"}, {"play": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z\"/></svg>", "pause": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/></svg>", "undo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>", "redo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5a5.5 5.5 0 0 0 0 11H13\"/></svg>", "edit": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>", "film": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4\"/></svg>", "chat": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8 11h8M8 14.5h5\"/></svg>", "export": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12m0-12-4.5 4.5M12 3l4.5 4.5\"/><path d=\"M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4\"/></svg>", "wave": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 11V6.5a1.5 1.5 0 0 1 3 0V11\"/><path d=\"M10 10V4.5a1.5 1.5 0 0 1 3 0V10\"/><path d=\"M13 10V5.5a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a7 7 0 0 1-5-2.1L3.8 16a1.6 1.6 0 0 1 2.3-2.2L7 14.6V11\"/></svg>", "spark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/></svg>"});   // one line-icon set for the whole dashboard (no emoji in the interface)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
@@ -5978,12 +6102,12 @@ function openCaptionEditor(job, f){
       <button class="ced-expbtn" type="button" data-ced="export" title="Burn the captions into the video, with their look and animation">${IC.export}Export video</button>
       <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${IC.undo}</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${IC.redo}</button>
       <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, outline, shadow, background, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
-      <button class="ced-x" type="button" data-ced="close" aria-label="Close">✕</button></div>
+      <button class="ced-x" type="button" data-ced="close" aria-label="Close">${IC.x}</button></div>
     <div class="ced-main">
       <div class="ced-left">
         <div class="ced-tabs" role="tablist"><button type="button" role="tab" data-ced-tab="style">Style &amp; templates</button><button type="button" role="tab" data-ced-tab="caps">Captions <small id="cedCount"></small></button><i class="ced-tabpill"></i></div>
         <div class="ced-panes"><div class="ced-pane" data-pane="style"><div class="ced-set" id="cedSet"></div></div>
-          <div class="ced-pane" data-pane="caps"><div class="ced-tools"><button type="button" class="small-btn" data-ced="addcap" title="Adds a caption at the playhead">+ Add caption</button>
+          <div class="ced-pane" data-pane="caps"><div class="ced-tools"><button type="button" class="small-btn" data-ced="addcap" title="Adds a caption at the playhead">${IC.plus}Add caption</button>
             <label class="small-btn" title="Replace the captions with an SRT or VTT file (Undo brings them back)">Import SRT / VTT<input type="file" id="cedImport" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label></div>
             <div class="ced-list" id="cedList"></div></div></div></div>
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
@@ -6251,31 +6375,41 @@ function cedRenderList(){
   const cnt = $('#cedCount'); if (cnt) cnt.textContent = cs.length;
   if (!cs.length){ morph(el, `<div class="ced-empty" data-key="empty"><b>No captions yet</b>Play or scrub to a moment and press <b>+ Add caption</b> to write one there, or import an SRT / VTT file.</div>`); return; }
   morph(el, cs.map((c, i) => `<div class="ced-blk${i === CED.active ? ' now' : ''}${sel && sel[0] === i ? ' open' : ''}" data-ci="${i}" data-key="b${i}">
-      <div class="ced-blk-h"><b>${i + 1}</b><button type="button" class="ced-mini" data-ced-merge="${i}:-1" title="Join with the block above" ${i ? '' : 'disabled'}>⌃</button><button type="button" class="ced-mini" data-ced-merge="${i}:1" title="Join with the block below" ${i < cs.length - 1 ? '' : 'disabled'}>⌄</button>
+      <div class="ced-blk-h"><b class="blk-n">${i + 1}</b><button type="button" class="ced-mini" data-ced-merge="${i}:-1" title="Join with the block above" aria-label="Join with the block above" ${i ? '' : 'disabled'}>${IC.chevU}</button><button type="button" class="ced-mini" data-ced-merge="${i}:1" title="Join with the block below" aria-label="Join with the block below" ${i < cs.length - 1 ? '' : 'disabled'}>${IC.chevD}</button>
         <span class="ced-sp"></span>
-        <span class="ced-ts"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:a" value="${cedClock(c.a)}" aria-label="Start"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:0.1">+</button>
-          <i>→</i><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1">+</button></span>
-        <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block">✕</button></div>
-      <div class="ced-words">${c.words.map((w, j) => `${j && w.br ? '<i class="ced-br" title="Line break">⤶</i>' : ''}<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}" data-ced-w="${i}:${j}" style="${w.c ? `color:${w.c};border-color:${w.c}66` : ''}">${esc(w.t)}</button>`).join('')}</div>
+        <span class="ced-ts"><span class="ts-pill"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:-0.1" aria-label="Start earlier">${IC.minus}</button><input class="ced-tin" data-ced-time="${i}:a" value="${cedClock(c.a)}" aria-label="Start"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:0.1" aria-label="Start later">${IC.plus}</button></span>
+          <i class="ts-arrow">${IC.arrow}</i><span class="ts-pill"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1" aria-label="End earlier">${IC.minus}</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1" aria-label="End later">${IC.plus}</button></span></span>
+        <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block" aria-label="Delete this block">${IC.x}</button></div>
+      <div class="ced-words">${c.words.map((w, j) => `${j && w.br ? '<i class="ced-br" title="Line break">⤶</i>' : ''}<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}${w.dx || w.dy ? ' moved' : ''}" data-ced-w="${i}:${j}" style="--wi:${j};${w.c ? `--wc:${w.c};color:${w.c}` : ''}">${esc(w.t)}</button>`).join('')}</div>
       ${sel && sel[0] === i && c.words[sel[1]] ? cedMenu(c, sel[1]) : ''}</div>`).join(''));
   el.querySelectorAll('.ced-tin').forEach(x => { if (x !== document.activeElement){ const [i, w] = x.dataset.cedTime.split(':'); const c = cs[+i]; if (c) x.value = cedClock(c[w]); } });
   const inp = el.querySelector('.ced-edit-in'); if (inp && CED.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
 }
 function cedMenu(c, j){
-  const w = c.words[j], editing = CED.editing;
+  const w = c.words[j], editing = CED.editing, i = CED.sel[0];
+  const tile = (act, ic, title, sub, on = true, extra = '') => `<button type="button" class="cm-tile${extra}" data-ced="${act}" ${on ? '' : 'disabled'}><i class="cm-well">${ic}</i><span><b>${title}</b><small>${sub}</small></span></button>`;
   return `<div class="ced-menu" data-key="m">
-    ${editing ? `<div class="ced-mrow" data-key="e"><input class="ced-edit-in input" value="${esc(w.t)}" data-ced-editin="1" spellcheck="true"><button type="button" class="small-btn" data-ced="saveword">Save</button></div>`
-      : `<button type="button" class="ced-mi" data-ced="editword" data-key="e"><b>${IC.edit}Edit word</b><small>Change the text of this word</small></button>`}
-    <div class="ced-mlbl">Colour</div><div class="ced-sw">${CED_SWATCH.map(x => `<button type="button" style="background:${x}" data-ced-color="${x}" aria-label="${x}"></button>`).join('')}<button type="button" class="none" data-ced-color="" title="Back to normal">⊘</button></div>
-    <div class="ced-mgrid"><button type="button" class="ced-mi" data-ced="emph"><b>B ${w.e ? 'Remove emphasis' : 'Emphasize'}</b><small>Make this word stand out</small></button>
-      <button type="button" class="ced-mi" data-ced="split" ${j ? '' : 'disabled'}><b>↵ Next line</b><small>This word starts a new caption</small></button>
-      <button type="button" class="ced-mi" data-ced="toprev" ${CED.sel[0] > 0 ? '' : 'disabled'}><b>↑ Previous line</b><small>${j ? 'This word and the ones before it join' : 'This word joins'} the caption before</small></button>
-      <button type="button" class="ced-mi" data-ced="tonext" ${CED.sel[0] < CED.p.cues.length - 1 ? '' : 'disabled'}><b>↓ Into next caption</b><small>This word and the ones after it move down</small></button>
-      <button type="button" class="ced-mi" data-ced="br" ${j ? '' : 'disabled'}><b>⤶ ${c.words[j].br ? 'Remove line break' : 'Line break here'}</b><small>Two lines inside one caption</small></button>
-      <button type="button" class="ced-mi" data-ced="copystyle"><b>⧉ Copy style</b><small>Its colour and emphasis</small></button>
-      <button type="button" class="ced-mi" data-ced="pastestyle" ${CED.clip ? '' : 'disabled'}><b>⎘ Paste style</b><small>${CED.clip ? 'Onto this word' : 'Copy a style first'}</small></button>
-      ${w.dx || w.dy ? '<button type="button" class="ced-mi" data-ced="capreset"><b>⟲ Reset position</b><small>Put the word back in its line</small></button>' : ''}
-      <button type="button" class="ced-mi del" data-ced="delword"><b>✕ Delete word</b><small>Remove it from the captions</small></button></div></div>`;
+    <div class="cm-head"><div class="cm-word" style="${w.c ? `color:${w.c}` : ''}">${esc(w.t)}</div><div class="cm-time">${cedClock(w.a)} – ${cedClock(w.b)}</div></div>
+    ${editing ? `<div class="cm-editrow" data-key="e"><input class="ced-edit-in input" value="${esc(w.t)}" data-ced-editin="1" spellcheck="true"><button type="button" class="cm-save" data-ced="saveword">Save</button></div>`
+      : `<button type="button" class="cm-edit" data-ced="editword" data-key="e"><i class="cm-well">${IC.edit}</i><span><b>Edit word</b><small>Change the text — or double-click it on the video</small></span><i class="cm-go">${IC.arrow}</i></button>`}
+    <div class="cm-lbl">Colour</div>
+    <div class="ced-sw">${CED_SWATCH.map((x, k) => `<button type="button" class="cm-orb${w.c === x ? ' on' : ''}" style="--o:${x};--k:${k}" data-ced-color="${x}" aria-label="${x}"></button>`).join('')}<button type="button" class="cm-orb none${w.c ? '' : ' on'}" style="--k:${CED_SWATCH.length}" data-ced-color="" title="Back to normal" aria-label="No colour">${IC.none}</button></div>
+    <div class="cm-lbl">Word</div>
+    <div class="cm-grid">
+      ${tile('emph', IC.star, w.e ? 'Remove emphasis' : 'Emphasize', 'Make it stand out', true, w.e ? ' on' : '')}
+      ${tile('copystyle', IC.copy, 'Copy style', 'Colour + emphasis')}
+      ${tile('pastestyle', IC.paste, 'Paste style', CED.clip ? 'Onto this word' : 'Copy a style first', !!CED.clip)}
+      ${w.dx || w.dy ? tile('capreset', IC.reset, 'Reset position', 'Back into its line') : ''}
+    </div>
+    <div class="cm-lbl">Lines</div>
+    <div class="cm-grid">
+      ${tile('split', IC.nextline, 'Next line', 'Starts a new caption', !!j)}
+      ${tile('br', IC.wrap, w.br ? 'Remove break' : 'Line break', 'Two lines in one caption', !!j)}
+      ${tile('toprev', IC.up, 'Previous line', j ? 'With the words before' : 'Joins the caption above', i > 0)}
+      ${tile('tonext', IC.down, 'Into next caption', 'With the words after', i < CED.p.cues.length - 1)}
+    </div>
+    <button type="button" class="cm-del" data-ced="delword"><i class="cm-well">${IC.trash}</i><span><b>Delete word</b><small>Remove it from the captions</small></span></button>
+  </div>`;
 }
 function cedClose(){
   const C = CED; if (!C) return; cedCommit();
@@ -6527,7 +6661,7 @@ function openPlayer(job, f){
   let el = $('#pv'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'pv'; el.className = 'ced pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Play with captions');
   el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Captions in sync with the video · click any word to jump there</span><span class="ced-sp"></span>
-      <button class="btn-dl" type="button" data-pv="edit">${IC.edit}Edit captions</button><button class="ced-x" type="button" data-pv="close" aria-label="Close">✕</button></div>
+      <button class="btn-dl" type="button" data-pv="edit">${IC.edit}Edit captions</button><button class="ced-x" type="button" data-pv="close" aria-label="Close">${IC.x}</button></div>
     <div class="pv-main">
       <div class="ced-right"><div class="ced-stage" id="pvStage"><div class="ced-frame" id="pvFrame">
           ${url ? `<video id="pvVid" src="${url}" playsinline preload="auto"></video>` : vidPlaceholder(f, 'pvAddV', 'data-pv="cloudvid"')}
@@ -6633,7 +6767,7 @@ function expOpen(){
   const src = expSource(C), q0 = store.get('fsa_exp_q', 'original'), q = ['original', 'max', 'prores'].includes(q0) ? q0 : 'original', fps = String(store.get('fsa_exp_fps', '0'));
   const mine = Object.values(EXPORTS).filter(x => x.ck === `${C.job.key}:${C.f.i}`).sort((a, b) => b.at - a.at)[0];
   el.innerHTML = `<div class="cexp-card" role="dialog" aria-label="Export video">
-      <div class="cexp-h"><b>${IC.export}Export video</b><button type="button" class="ced-x" data-exp="close" aria-label="Close">✕</button></div>
+      <div class="cexp-h"><b>${IC.export}Export video</b><button type="button" class="ced-x" data-exp="close" aria-label="Close">${IC.x}</button></div>
       <p class="cexp-p">Burns these captions into the video — same font, colours, background and animation as the preview. Made on a cloud machine at full quality; you can keep editing or close the editor.</p>
       <div class="cexp-row"><span>Video</span><div>${src ? `<b>${esc(src.label)}</b>` : `<span class="bad">Add the original video first</span> — <label class="linkish">choose the file<input type="file" accept="video/*" hidden id="expAddV"></label>`}</div></div>
       <div class="cexp-row"><span>Quality</span><div><div class="cs-seg">${[['original', 'Original · no compression'], ['max', 'Maximum'], ['prores', 'ProRes 422 HQ']].map(([v, l]) => `<button type="button" data-expq="${v}" class="${q === v ? 'on' : ''}">${l}</button>`).join('')}</div>
