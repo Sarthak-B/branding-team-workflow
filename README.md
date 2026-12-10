@@ -108,6 +108,28 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 
 **Templates** live in the editor. Style the captions, then type a name and press **Save as template**. Click a template on any later edit to put that look on all its captions. Your templates can be renamed (✎), deleted (✕), and updated with **Update "name"** after you tweak them. Five built-in looks are included. A template stores the look, not the words per caption, and lives in this browser. Transcription itself never applies a template.
 
+**Play with captions.** Every finished transcript has a **▶ Play with captions** button. It opens the video and its captions side by side:
+- The captions are drawn on the video with their real look and animation.
+- The caption list follows along, lighting up each word as it is spoken, so you can check the timing before editing.
+- Click any word to jump to it; Space plays and pauses, and ← / → skip 5 s.
+- **Edit captions** opens the editor at the same moment.
+- Uploads play straight away. Drive videos stream through the runner; otherwise add the file.
+
+**Layout & timing** (in the editor's Style tab):
+- **Single line**, **Double line** or **Single word**, plus **max characters** per line. These regroup the captions from the spoken words; Undo brings your blocks back.
+- **Min duration** and **gap between captions** (in frames, at 30 fps).
+
+**Alignment:**
+- One-press **Left / Centre / Right** and **Top / Middle / Bottom**, ▲▼◀▶ nudges and **Centre both**.
+- Exports use the matching ASS alignment.
+
+**Extra bold:** stacks more weight on any font. In ASS it widens the outline.
+
+**Word menu:**
+- **↑ Previous line:** this word and the ones before it join the previous caption.
+- **↓ Into next caption:** this word and the ones after it move down.
+- **⤶ Line break here:** two lines inside one caption. SRT, VTT and ASS keep the line breaks.
+
 ### Caption Editor page (no transcription needed)
 
 **Caption Editor** in the sidebar opens the same editor without a transcript:

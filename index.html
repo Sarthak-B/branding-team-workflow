@@ -1413,10 +1413,10 @@ body.light .cs-tog{background:rgba(40,16,80,.18)}body.light .cs-tog.on{backgroun
 .ced-frame{position:relative;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .ced-frame video,.ced-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.ced-ph img{object-fit:cover;opacity:.45;filter:blur(1px)}
 .ced-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#141226,#07060d)}.ced-addv{position:relative;z-index:2}
-.ced-cap{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:88%;text-align:center;line-height:1.15;pointer-events:none;z-index:3}
+.ced-cap{position:absolute;left:50%;transform:translate(var(--tx,-50%),var(--ty,-50%));max-width:88%;text-align:center;line-height:1.15;pointer-events:none;z-index:3}
 .ced-cap.empty{visibility:hidden}
 .ced-cap.enter{animation:capIn var(--tt,180ms) cubic-bezier(.2,.9,.3,1.15) both}
-@keyframes capIn{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes capIn{from{opacity:0;transform:translate(var(--tx,-50%),var(--ty,-50%)) scale(.92)}to{opacity:1;transform:translate(var(--tx,-50%),var(--ty,-50%))}}
 .ced-cap span{display:inline-block;border-radius:.18em;padding:0 .1em;margin:0 -.04em;transition:color var(--tt,180ms) ease,background-color var(--tt,180ms) ease,opacity var(--tt,180ms) ease,transform var(--tt,180ms) cubic-bezier(.34,1.56,.64,1)}
 .ced-cap span.em{transform:scale(1.12)}
 .ced-cap[data-anim=pop] span.now{transform:scale(1.16)}
@@ -1453,7 +1453,7 @@ body.light .cs-tog{background:rgba(40,16,80,.18)}body.light .cs-tog.on{backgroun
 .trc-cue{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45}
 .trc-cue:first-child{border-top:0}.trc-cue time{font:12px/1.6 var(--code);color:var(--neon-2,var(--neon))}.trc-cue span{white-space:pre-line}
 .trc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.trc-acts .btn-dl{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--neon);color:#fff;font-weight:700;font-size:13.5px}
+.trc-acts .btn-dl,.pv .btn-dl{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--neon);color:#fff;font-weight:700;font-size:13.5px}
 .trc-acts .btn-dl svg{width:15px;height:15px}.trc-acts .btn-dl.alt{background:var(--field);color:var(--text);border:1px solid var(--line-2)}.trc-acts .btn-dl[disabled]{opacity:.5;cursor:default}
 .trc-group-h{display:flex;gap:10px;align-items:center;padding:12px 16px;font-size:13px;color:var(--muted)}.trc-group-h b{color:var(--text);font-size:14px}
 @media (max-width:560px){.trc-stats{grid-template-columns:repeat(2,1fr)}.trc-cue{grid-template-columns:1fr;gap:2px}.trc-th{width:52px;height:34px}}
@@ -1999,6 +1999,26 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .ed-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);margin-bottom:8px;animation:cedIn .3s var(--ease) both}
 .ed-ic{font-size:20px}.ed-m{flex:1;min-width:0;display:grid;gap:2px}.ed-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ed-m small{color:var(--muted);font-size:12px}
 .ced-mini.armed{color:var(--red);font-weight:700;padding:0 6px}
+.cs-al{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.cs-al button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);font-size:15px;transition:background .25s,border-color .25s,color .25s,transform .15s}
+.cs-al button small{font-size:12px}.cs-al button:hover{border-color:color-mix(in srgb,var(--neon) 55%,transparent)}.cs-al button:active{transform:scale(.94)}
+.cs-al button.on{background:var(--neon);border-color:var(--neon);color:#fff}.cs-nudge button{min-width:16px;justify-content:center}
+.ced-br{align-self:center;font-style:normal;color:var(--acid);font-size:13px;margin:0 -2px}
+.pv-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(320px,420px)}
+.pv-side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line-2)}
+.pv-side-h{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}.pv-side-h small{letter-spacing:0;font-weight:500}
+.pv-list{flex:1;overflow:auto;padding:4px 14px 40px;position:relative;scroll-behavior:smooth}
+.pv-blk{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;opacity:.55;transition:opacity .3s,background .3s,transform .3s var(--ease)}
+.pv-blk:hover{opacity:.85;background:var(--field)}
+.pv-blk.now{opacity:1;background:color-mix(in srgb,var(--neon) 12%,var(--field));transform:scale(1.015)}
+.pv-blk time{font:12px var(--code);color:var(--muted);padding-top:4px}
+.pv-blk p{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+.pv-blk span{border-radius:6px;padding:1px 3px;margin:0 -1px;transition:color .18s,background .18s}
+.pv-blk span:hover{background:rgba(255,255,255,.08)}
+.pv-blk.now span{color:var(--muted)}.pv-blk.now span.said{color:var(--text)}
+.pv-blk.now span.now{color:#111;background:#ffd400;box-shadow:0 0 18px rgba(255,212,0,.35)}
+.trc-acts .btn-dl.play{background:linear-gradient(135deg,#1fb86b,#12a865)}
+@media (max-width:860px){.pv-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.pv .ced-right{height:46vh;padding:10px}.pv-side{border-left:0;border-top:1px solid var(--line-2)}.pv .ced-sub{display:none}}
 </style>
 </head>
 <body>
@@ -5503,7 +5523,7 @@ function trFileCard(job, f, single){
       ${!res ? '<div class="tr-text">This transcript was made on another device.</div>'
         : view === 'srt' ? `<div class="trc-cues" data-tr-scroll="${id}">${cues.map(c => `<div class="trc-cue"><time>${trClock(c.a)} → ${trClock(c.z)}</time><span>${esc(c.text)}</span></div>`).join('')}</div>`
         : `<div class="tr-text" data-tr-scroll="${id}">${esc(trClean(res.text, 'txt'))}</div>`}
-      <div class="trc-acts"><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>✎ Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
+      <div class="trc-acts"><button class="btn-dl play" type="button" data-tr-play="${id}" ${dis}>▶ Play with captions</button><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>✎ Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
         <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
         <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
   }
@@ -5628,7 +5648,8 @@ const CED_FONTS = [
 const cedFont = n => CED_FONTS.find(f => f.n === n) || CED_FONTS[1];
 const cedCss = new Set();
 function cedLoadFont(f){ if (!f || !f.css || cedCss.has(f.css)) return; cedCss.add(f.css); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; document.head.appendChild(l); }
-const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', letter: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
+const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', boldX: 0, letter: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
+  hAlign: 'center', vAlign: 'middle', layout: 'double', maxChars: 32, minDur: 0, gapF: 0,
   anim: 'karaoke', hlMode: 'text', hl: '#ffd400', hlBox: '#7b5cff', emph: '#3ccf5c', speed: 180,
   outline: true, stroke: '#000000', strokeW: 7,
   shadow: true, shadowColor: '#000000', shadowOp: 55, shadowBlur: 10, shadowX: 0, shadowY: 4,
@@ -5694,13 +5715,14 @@ function cedSave(){ const C = CED; if (!C) return;
   catch(_){ if (!C.saveErr){ C.saveErr = true; toast('This browser’s storage is full — your edits stay open here but won’t be kept after you close.', 'err'); } } }
 /* ---------- exports ---------- */
 const cedTxt = c => c.words.map(w => w.t).join(' ');
+const cedLines = (p, c) => c.words.some((w, j) => j && w.br) ? cedUp(p, c.words.map((w, j) => (j && w.br ? '\n' : j ? ' ' : '') + w.t).join('')) : cedWrap(cedUp(p, cedTxt(c)));
 const cedUp = (p, t) => p.style.upper ? t.toUpperCase() : t;
 function cedWrap(t){ if (t.length <= 42) return t; const mid = t.length / 2; let best = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; return best < 0 ? t : t.slice(0, best) + '\n' + t.slice(best + 1); }
 const tsS = (t, sep) => { const ms = Math.round(Math.max(0, t) * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms % 1000).padStart(3, '0')}`; };
 function cedExport(p, ext){
   const cues = (p.cues || []).filter(c => c.words && c.words.length);
-  if (ext === 'srt') return cues.map((c, i) => `${i + 1}\n${tsS(c.a, ',')} --> ${tsS(c.b, ',')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
-  if (ext === 'vtt') return 'WEBVTT\n\n' + cues.map(c => `${tsS(c.a, '.')} --> ${tsS(c.b, '.')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
+  if (ext === 'srt') return cues.map((c, i) => `${i + 1}\n${tsS(c.a, ',')} --> ${tsS(c.b, ',')}\n${cedLines(p, c)}\n`).join('\n');
+  if (ext === 'vtt') return 'WEBVTT\n\n' + cues.map(c => `${tsS(c.a, '.')} --> ${tsS(c.b, '.')}\n${cedLines(p, c)}\n`).join('\n');
   if (ext === 'txt'){ let out = '', last = null; cues.forEach(c => { out += (last !== null && c.a - last > 1.5 ? '\n\n' : out ? ' ' : '') + cedTxt(c); last = c.b; }); return out.trim() + '\n'; }
   if (ext === 'ass') return cedASS(p, cues);
   return '';
@@ -5714,13 +5736,14 @@ function cedASS(p, cues){
   const kara = s.anim === 'karaoke', perWord = ['word', 'pop', 'bounce'].includes(s.anim);
   const outlineCol = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.stroke);
   const back = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.shadowColor, s.shadow ? assA(s.shadowOp) : 255);
-  const outlineW = s.box ? Math.round(Math.max(s.boxW, s.boxH) * k) : (s.outline ? Math.round(s.strokeW * k) : 0);
+  const outlineW = s.box ? Math.round(Math.max(s.boxW, s.boxH) * k) : (s.outline ? Math.round((s.strokeW + s.boldX * 0.5) * k) : 0);
   const shadowD = s.shadow ? Math.max(1, Math.round(Math.hypot(s.shadowX, s.shadowY) * k)) : 0;
   let out = `[Script Info]\nTitle: ${p.name || 'Captions'}\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\n`
     + 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
     + `Style: Default,${fam},${size},${assCol(kara ? s.hl : s.color)},${assCol(s.color)},${outlineCol},${back},${f.w >= 600 ? -1 : 0},0,0,0,100,100,${Math.round(s.letter / 100 * size)},0,${s.box ? 3 : 1},${outlineW},${shadowD},5,40,40,0,1\n\n`
     + '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
-  const pos = `\\an5\\pos(${Math.round(W * s.posX / 100)},${Math.round(H * s.pos / 100)})`;
+  const an = ({top: 7, middle: 4, bottom: 1}[s.vAlign] || 4) + ({left: 0, center: 1, right: 2}[s.hAlign] ?? 1);
+  const pos = `\\an${an}\\pos(${Math.round(W * s.posX / 100)},${Math.round(H * s.pos / 100)})`;
   const fade = ['fade', 'rise'].includes(s.anim) && s.speed ? `\\fad(${Math.round(s.speed)},0)` : '';
   const col = c => `\\1c${assCol(c).replace(/^&H00/, '&H')}&`;
   const line = (c, hot) => c.words.map((w, j) => {
@@ -5730,8 +5753,8 @@ function cedASS(p, cues){
     if (w.c) tag += col(w.c); else if (w.e) tag += col(s.emph); else if (isHot) tag += col(s.hl); else if (perWord) tag += col(s.color);
     const big = w.e || (isHot && s.anim !== 'word');
     if (big) tag += `\\fscx${isHot ? 115 : 112}\\fscy${isHot ? 115 : 112}`;
-    return (tag ? `{${tag}}` : '') + cedUp(p, w.t) + (big ? '{\\fscx100\\fscy100}' : '');
-  }).join(' ');
+    return (j && w.br ? '\\N' : j ? ' ' : '') + (tag ? `{${tag}}` : '') + cedUp(p, w.t) + (big ? '{\\fscx100\\fscy100}' : '');
+  }).join('');
   cues.forEach(c => {
     if (!perWord){ out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{${pos}${fade}}${line(c, -1)}\n`; return; }
     /* one event per spoken word, so the active word lights up exactly like the preview */
@@ -5770,13 +5793,32 @@ function cedRetime(c, a, b){   // move / stretch a block: its words keep their p
   const oa = c.a, ob = c.b, k = (b - a) / Math.max(0.001, ob - oa);
   c.words.forEach(w => { w.a = a + (w.a - oa) * k; w.b = a + (w.b - oa) * k; }); c.a = a; c.b = b;
 }
-function cedRechunk(n){
-  n = Math.max(1, Math.min(20, Math.round(n) || 3));
-  const words = CED.p.cues.flatMap(c => c.words.map(w => ({...w})));
-  const out = []; let cur = [];
-  words.forEach(w => { if (cur.length && (cur.length >= n || w.a - cur[cur.length - 1].b > 0.7)){ out.push(cur); cur = []; } cur.push(w); });
-  if (cur.length) out.push(cur);
+/* Layout: single line, double line or single word, up to N characters a line — like a subtitle tool's caption builder.
+   Regroups every word into new blocks (a pause over 0.7 s always starts a new caption). */
+function cedRegroup(){
+  const s = CED.p.style, maxC = Math.max(4, s.maxChars), lines = s.layout === 'double' ? 2 : 1;
+  const words = CED.p.cues.flatMap(c => c.words.map(w => { const o = {...w}; delete o.br; return o; }));
+  const len = ws => ws.reduce((n, w) => n + w.t.length, 0) + Math.max(0, ws.length - 1);
+  const out = []; let cur = null;
+  words.forEach(w => {
+    if (s.layout === 'word'){ out.push([w]); return; }
+    if (cur){
+      const last = cur.lines[cur.lines.length - 1], pause = w.a - cur.end > 0.7;
+      if (!pause && len([...last, w]) <= maxC){ last.push(w); cur.end = w.b; return; }
+      if (!pause && cur.lines.length < lines){ w.br = true; cur.lines.push([w]); cur.end = w.b; return; }
+      out.push(cur.lines.flat());
+    }
+    cur = {lines: [[w]], end: w.b};
+  });
+  if (cur) out.push(cur.lines.flat());
   CED.p.cues = out.map(ws => ({a: ws[0].a, b: ws[ws.length - 1].b, words: ws}));
+  cedTiming();
+}
+/* minimum duration and the gap between captions, worked out from the words' own times */
+function cedTiming(){
+  const s = CED.p.style, cs = CED.p.cues, gap = Math.max(0, s.gapF) / 30;
+  cs.forEach((c, i) => { const n = cs[i + 1], lastB = c.words.length ? c.words[c.words.length - 1].b : c.b;
+    let b = Math.max(lastB, c.a + Math.max(0, s.minDur), c.a + 0.2); if (n) b = Math.min(b, n.a - gap); c.b = Math.max(c.a + 0.1, b); });
 }
 function openCaptionEditor(job, f){
   const res = trResult(job, f); let p = null;
@@ -5843,10 +5885,17 @@ function cedTick(){
   cedPaint(); requestAnimationFrame(cedTick);
 }
 function cedCapCss(s, f, k){
-  let css = `left:${s.posX}%;top:${s.pos}%;max-width:${s.width}%;font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;`
-    + `line-height:${s.lineH / 100};letter-spacing:${s.letter / 100}em;color:${s.color};--tt:${Math.max(0, s.speed)}ms;`;
-  if (s.outline && s.strokeW > 0) css += `-webkit-text-stroke:${s.strokeW * k}px ${s.stroke};paint-order:stroke fill;`;
-  if (s.shadow) css += `text-shadow:${s.shadowX * k}px ${s.shadowY * k}px ${s.shadowBlur * k}px ${cedRgba(s.shadowColor, s.shadowOp)};`;
+  const tx = {left: '0%', center: '-50%', right: '-100%'}[s.hAlign] || '-50%', ty = {top: '0%', middle: '-50%', bottom: '-100%'}[s.vAlign] || '-50%';
+  let css = `left:${s.posX}%;top:${s.pos}%;--tx:${tx};--ty:${ty};text-align:${s.hAlign === 'left' || s.hAlign === 'right' ? s.hAlign : 'center'};width:max-content;max-width:${s.width}%;`
+    + `font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;line-height:${s.lineH / 100};letter-spacing:${s.letter / 100}em;color:${s.color};--tt:${Math.max(0, s.speed)}ms;`;
+  /* extra bold: a stroke in each word's own colour, stacked on top of the font's weight */
+  const bold = s.boldX > 0 ? s.boldX * k * 0.5 : 0;
+  if (bold) css += `-webkit-text-stroke:${bold}px currentColor;`;
+  /* outline: a ring of hard shadows around the (bolded) letters, then the soft drop shadow */
+  const sh = [], R = s.outline && s.strokeW > 0 ? s.strokeW * k / 2 + bold / 2 : 0;
+  if (R > 0){ const n = R > 3 ? 24 : 16; for (const rr of R > 2 ? [R, R * 0.55] : [R]) for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2; sh.push(`${(Math.cos(a) * rr).toFixed(2)}px ${(Math.sin(a) * rr).toFixed(2)}px 0 ${s.stroke}`); } }
+  if (s.shadow) sh.push(`${s.shadowX * k}px ${s.shadowY * k}px ${s.shadowBlur * k}px ${cedRgba(s.shadowColor, s.shadowOp)}`);
+  if (sh.length) css += `text-shadow:${sh.join(',')};`;
   if (s.box){
     const r = s.boxLinked ? [s.boxR, s.boxR, s.boxR, s.boxR] : [s.boxR, s.boxR2, s.boxR3, s.boxR4];
     css += `background:${cedRgba(s.boxColor, s.boxOp)};padding:${s.boxH * k}px ${s.boxW * k}px;border-radius:${r.map(x => Math.max(0, x) * k + 'px').join(' ')};`;
@@ -5856,32 +5905,36 @@ function cedCapCss(s, f, k){
   if (s.upper) css += 'text-transform:uppercase;';
   return css;
 }
-function cedPaint(){
-  if (!CED) return;
-  const s = CED.p.style, f = cedFont(s.font), k = CED.scale || 0.3, t = CED.t, cap = $('#cedCap'); if (!cap) return;
+/* draw the caption at time t into `cap` — shared by the editor and the transcript player.
+   The words are rebuilt only when the caption changes; otherwise each word just moves next → now → past,
+   so the colour / pop / fade transitions run smoothly instead of being redrawn every frame. */
+function capPaint(cap, st, p, t, k){
+  const s = p.style, f = cedFont(s.font);
   const sig = JSON.stringify(s) + '|' + k;
-  if (sig !== CED.capSig){ CED.capSig = sig; cap.style.cssText = cedCapCss(s, f, k); cap.dataset.anim = s.anim; }
-  const ci = CED.p.cues.findIndex(c => t >= c.a && t < c.b), c = CED.p.cues[ci];
-  /* rebuild the words only when the caption changes; otherwise just move each word between next → now → past,
-     so the colour / pop / fade transitions run smoothly instead of being redrawn every frame */
-  const key = c ? ci + '|' + c.words.map(w => w.t + (w.c || '') + (w.e ? '!' : '')).join(' ') : '';
-  if (key !== CED.capKey){
-    CED.capKey = key; cap.innerHTML = c ? c.words.map(w => `<span class="next${w.e ? ' em' : ''}">${esc(w.t)}</span>`).join(' ') : '';
+  if (sig !== st.capSig){ st.capSig = sig; cap.style.cssText = cedCapCss(s, f, k); cap.dataset.anim = s.anim; }
+  const ci = p.cues.findIndex(c => t >= c.a && t < c.b), c = p.cues[ci];
+  const key = c ? ci + '|' + c.words.map(w => (w.br ? '/' : '') + w.t + (w.c || '') + (w.e ? '!' : '')).join(' ') : '';
+  if (key !== st.capKey){
+    st.capKey = key; cap.innerHTML = c ? c.words.map((w, j) => (j && w.br ? '<br>' : j ? ' ' : '') + `<span class="next${w.e ? ' em' : ''}">${esc(w.t)}</span>`).join('') : '';
     cap.classList.remove('enter'); cap.classList.toggle('empty', !c); if (c){ void cap.offsetWidth; cap.classList.add('enter'); }
   }
   if (c){
     const lit = s.anim === 'karaoke' ? (on, now) => on : ['word', 'pop', 'bounce'].includes(s.anim) ? (on, now) => now : () => false;
-    const sp = cap.children;
+    const sp = cap.getElementsByTagName('span');
     c.words.forEach((w, i) => { const el = sp[i]; if (!el) return;
       const on = t >= w.a, now = on && t < w.b, hot = lit(on, now);
       const cls = (now ? 'now' : on ? 'past' : 'next') + (w.e ? ' em' : '');
       if (el.className !== cls) el.className = cls;
-      const col = w.c || (w.e ? s.emph : hot && s.hlMode === 'text' ? s.hl : s.color);
-      const bg = hot && s.hlMode === 'box' ? s.hlBox : '';
-      if (el.style.color !== col) el.style.color = col;
-      el.style.backgroundColor = bg;
+      el.style.color = w.c || (w.e ? s.emph : hot && s.hlMode === 'text' ? s.hl : s.color);
+      el.style.backgroundColor = hot && s.hlMode === 'box' ? s.hlBox : '';
     });
   }
+  return ci;
+}
+function cedPaint(){
+  if (!CED) return;
+  const cap = $('#cedCap'); if (!cap) return;
+  const t = CED.t, ci = capPaint(cap, CED, CED.p, t, CED.scale || 0.3);
   $('#cedTime').textContent = cedClock(t); $('#cedDur').textContent = cedClock(cedDur());
   const sk = $('#cedSeek'); if (sk && document.activeElement !== sk) sk.value = Math.round(t / cedDur() * 1000);
   if (ci !== CED.active){ CED.active = ci; $$('#cedList .ced-blk').forEach((b, i) => b.classList.toggle('now', i === ci));
@@ -5900,13 +5953,20 @@ const CS = {
   dep: (cond, html) => `<div class="cs-dep" data-if="${cond}"><div>${html}</div></div>`
 };
 const CED_SECS = [
-  {id: 'text', t: 'Text', keys: ['font', 'size', 'color', 'letter', 'lineH', 'width', 'upper'], html: () =>
+  {id: 'text', t: 'Text', keys: ['font', 'size', 'boldX', 'color', 'letter', 'lineH', 'width', 'upper'], html: () =>
     `<div class="cs-fonts">${CED_FONTS.map(f => `<button type="button" data-ced-font="${esc(f.n)}" style="font-family:${f.fam},sans-serif;font-weight:${f.w}">${esc(f.n)}</button>`).join('')}</div>
-     ${CS.rng('size', 'Size', 24, 160)}${CS.col('color', 'Colour')}${CS.rng('letter', 'Letter spacing', -10, 40)}${CS.rng('lineH', 'Line height', 80, 180, 1, '%')}
+     ${CS.rng('size', 'Size', 24, 160)}${CS.rng('boldX', 'Extra bold', 0, 12)}${CS.col('color', 'Colour')}${CS.rng('letter', 'Letter spacing', -10, 40)}${CS.rng('lineH', 'Line height', 80, 180, 1, '%')}
      ${CS.rng('width', 'Max width', 30, 100, 1, '%')}${CS.tog('upper', 'ALL CAPS')}`},
-  {id: 'pos', t: 'Position & layout', keys: ['posX', 'pos', 'maxWords'], html: () =>
-    `${CS.rng('posX', 'Horizontal', 5, 95, 1, '%')}${CS.rng('pos', 'Vertical', 5, 95, 1, '%')}${CS.rng('maxWords', 'Words per caption', 1, 12)}
-     <p class="cs-note">Changing words per caption regroups the blocks — Undo brings your blocks back.</p>`},
+  {id: 'layout', t: 'Layout & timing', keys: ['layout', 'maxChars', 'minDur', 'gapF'], html: () =>
+    `${CS.seg('layout', 'Layout', [['single', 'Single line'], ['double', 'Double line'], ['word', 'Single word']])}
+     ${CS.dep('layout~single,double', CS.rng('maxChars', 'Max characters', 8, 80, 1, 'chars'))}
+     ${CS.rng('minDur', 'Min duration', 0, 5, 0.1, 's')}${CS.rng('gapF', 'Gap between', 0, 30, 1, 'frames')}
+     <p class="cs-note">Layout and max characters regroup the captions from the spoken words; Undo brings your blocks back. Timing is worked out from the words (30 frames a second).</p>`},
+  {id: 'pos', t: 'Alignment & position', keys: ['hAlign', 'vAlign', 'posX', 'pos'], html: () =>
+    `<div class="cs-row"><span>Horizontal</span><div class="cs-al">${[['left', '⇤', 'Left'], ['center', '↔', 'Centre'], ['right', '⇥', 'Right']].map(([v, i, l]) => `<button type="button" data-ced-al="h:${v}" title="${l}" aria-label="Align ${l}">${i}<small>${l}</small></button>`).join('')}</div></div>
+     <div class="cs-row"><span>Vertical</span><div class="cs-al">${[['top', '⤒', 'Top'], ['middle', '↕', 'Middle'], ['bottom', '⤓', 'Bottom']].map(([v, i, l]) => `<button type="button" data-ced-al="v:${v}" title="${l}" aria-label="Align ${l}">${i}<small>${l}</small></button>`).join('')}</div></div>
+     <div class="cs-row"><span>Move</span><div class="cs-al cs-nudge"><button type="button" data-ced-move="0:-2" title="Up">▲</button><button type="button" data-ced-move="0:2" title="Down">▼</button><button type="button" data-ced-move="-2:0" title="Left">◀</button><button type="button" data-ced-move="2:0" title="Right">▶</button><button type="button" data-ced-al="c" title="Centre on both axes">⊕ <small>Centre both</small></button></div></div>
+     ${CS.rng('posX', 'Horizontal', 2, 98, 1, '%')}${CS.rng('pos', 'Vertical', 2, 98, 1, '%')}`},
   {id: 'anim', t: 'Highlight & animation', keys: ['anim', 'hlMode', 'hl', 'hlBox', 'emph', 'speed'], html: () =>
     `${CS.seg('anim', '', [['karaoke', 'Fill as spoken'], ['word', 'Current word'], ['pop', 'Pop'], ['bounce', 'Bounce'], ['fade', 'Fade in'], ['rise', 'Slide up'], ['none', 'None']])}
      ${CS.dep('anim~karaoke,word,pop,bounce', `${CS.seg('hlMode', 'Active word', [['text', 'Colour'], ['box', 'Box behind']])}${CS.col('hl', 'Highlight')}${CS.dep('hlMode=box', CS.col('hlBox', 'Word box'))}`)}
@@ -5951,6 +6011,7 @@ function cedSync(except){
   root.querySelectorAll('[data-ced-tog]').forEach(x => { const on = !!s[x.dataset.cedTog]; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
   root.querySelectorAll('[data-ced-pick]').forEach(x => { const [k, v] = x.dataset.cedPick.split(':'); x.classList.toggle('on', String(s[k]) === v); });
   root.querySelectorAll('[data-ced-font]').forEach(x => x.classList.toggle('on', x.dataset.cedFont === s.font));
+  root.querySelectorAll('[data-ced-al]').forEach(x => { const [a, v] = x.dataset.cedAl.split(':'); x.classList.toggle('on', a === 'h' ? s.hAlign === v : a === 'v' ? s.vAlign === v : s.hAlign === 'center' && s.vAlign === 'middle' && s.posX === 50 && s.pos === 50); });
   root.querySelectorAll('.cs-dep').forEach(x => x.classList.toggle('off', !cedIf(s, x.dataset.if)));
   root.classList.toggle('unlinked', !s.boxLinked);
   cedRenderTpls();
@@ -5984,7 +6045,7 @@ function cedVal(x){ const k = x.dataset.cedS, d = CED_DEF[k];
 document.addEventListener('pointerdown', e => { if (CED && e.target.closest && e.target.closest('#cedSet [data-ced-s], #cedSet [data-ced-hex]') && !CED.pend) CED.pend = cedState(); }, true);
 document.addEventListener('focusin', e => { if (CED && e.target.closest && e.target.closest('#cedSet [data-ced-s], #cedSet [data-ced-hex]') && !CED.pend) CED.pend = cedState(); });
 function cedCommit(){ if (!CED || !CED.pend) return; const before = CED.pend; CED.pend = null; if (before !== cedState()){ cedPush(before); cedSave(); } }
-function cedLive(k, v, src){ const s = CED.p.style; if (v === null || v === undefined || s[k] === v) return; s[k] = v; cedSync(src); if (k !== 'maxWords') cedPaint(); }
+function cedLive(k, v, src){ const s = CED.p.style; if (v === null || v === undefined || s[k] === v) return; s[k] = v; cedSync(src); if (!['maxChars', 'minDur', 'gapF'].includes(k)) cedPaint(); }
 document.addEventListener('input', e => {
   if (!CED) return; const x = e.target;
   if (x.dataset && x.dataset.cedS && x.closest('#cedSet')){ if (!CED.pend) CED.pend = cedState(); cedLive(x.dataset.cedS, cedVal(x), x); return; }
@@ -5996,7 +6057,7 @@ document.addEventListener('change', e => {
     const k = x.dataset.cedS || x.dataset.cedHex;
     if (x.dataset.cedHex){ x.classList.remove('bad'); x.value = CED.p.style[k].slice(1).toUpperCase(); }
     else if (x.type === 'number'){ const v = cedVal(x); if (v === null) x.value = CED.p.style[k]; else cedLive(k, v, x); x.value = CED.p.style[k]; }
-    if (k === 'maxWords'){ const before = CED.pend || cedState(); CED.pend = null; cedRechunk(CED.p.style.maxWords); cedFix(); if (before !== cedState()) cedPush(before); CED.sel = null; cedSave(); cedRenderList(); cedPaint(); return; }
+    if (['maxChars', 'minDur', 'gapF'].includes(k)){ const before = CED.pend || cedState(); CED.pend = null; if (k === 'maxChars') cedRegroup(); else cedTiming(); cedFix(); if (before !== cedState()) cedPush(before); if (k === 'maxChars') CED.sel = null; cedSave(); cedRenderList(); cedPaint(); return; }
     cedCommit(); return; }
   const tm = x.dataset && x.dataset.cedTime;
   if (tm){ const [i, which] = tm.split(':'), v = cedParse(x.value), c = CED.p.cues[+i]; if (!c) return;
@@ -6016,7 +6077,7 @@ function cedRenderList(){
         <span class="ced-ts"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:a" value="${cedClock(c.a)}" aria-label="Start"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:0.1">+</button>
           <i>→</i><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1">+</button></span>
         <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block">✕</button></div>
-      <div class="ced-words">${c.words.map((w, j) => `<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}" data-ced-w="${i}:${j}" style="${w.c ? `color:${w.c};border-color:${w.c}66` : ''}">${esc(w.t)}</button>`).join('')}</div>
+      <div class="ced-words">${c.words.map((w, j) => `${j && w.br ? '<i class="ced-br" title="Line break">⤶</i>' : ''}<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}" data-ced-w="${i}:${j}" style="${w.c ? `color:${w.c};border-color:${w.c}66` : ''}">${esc(w.t)}</button>`).join('')}</div>
       ${sel && sel[0] === i && c.words[sel[1]] ? cedMenu(c, sel[1]) : ''}</div>`).join(''));
   el.querySelectorAll('.ced-tin').forEach(x => { if (x !== document.activeElement){ const [i, w] = x.dataset.cedTime.split(':'); const c = cs[+i]; if (c) x.value = cedClock(c[w]); } });
   const inp = el.querySelector('.ced-edit-in'); if (inp && CED.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
@@ -6028,7 +6089,10 @@ function cedMenu(c, j){
       : `<button type="button" class="ced-mi" data-ced="editword" data-key="e"><b>✎ Edit word</b><small>Change the text of this word</small></button>`}
     <div class="ced-mlbl">Colour</div><div class="ced-sw">${CED_SWATCH.map(x => `<button type="button" style="background:${x}" data-ced-color="${x}" aria-label="${x}"></button>`).join('')}<button type="button" class="none" data-ced-color="" title="Back to normal">⊘</button></div>
     <div class="ced-mgrid"><button type="button" class="ced-mi" data-ced="emph"><b>B ${w.e ? 'Remove emphasis' : 'Emphasize'}</b><small>Make this word stand out</small></button>
-      <button type="button" class="ced-mi" data-ced="split" ${j ? '' : 'disabled'}><b>↵ Next line</b><small>This word starts a new block</small></button>
+      <button type="button" class="ced-mi" data-ced="split" ${j ? '' : 'disabled'}><b>↵ Next line</b><small>This word starts a new caption</small></button>
+      <button type="button" class="ced-mi" data-ced="toprev" ${CED.sel[0] > 0 ? '' : 'disabled'}><b>↑ Previous line</b><small>${j ? 'This word and the ones before it join' : 'This word joins'} the caption before</small></button>
+      <button type="button" class="ced-mi" data-ced="tonext" ${CED.sel[0] < CED.p.cues.length - 1 ? '' : 'disabled'}><b>↓ Into next caption</b><small>This word and the ones after it move down</small></button>
+      <button type="button" class="ced-mi" data-ced="br" ${j ? '' : 'disabled'}><b>⤶ ${c.words[j].br ? 'Remove line break' : 'Line break here'}</b><small>Two lines inside one caption</small></button>
       <button type="button" class="ced-mi" data-ced="copystyle"><b>⧉ Copy style</b><small>Its colour and emphasis</small></button>
       <button type="button" class="ced-mi" data-ced="pastestyle" ${CED.clip ? '' : 'disabled'}><b>⎘ Paste style</b><small>${CED.clip ? 'Onto this word' : 'Copy a style first'}</small></button>
       <button type="button" class="ced-mi del" data-ced="delword"><b>✕ Delete word</b><small>Remove it from the captions</small></button></div></div>`;
@@ -6047,13 +6111,19 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-ced-tab]'))){ cedTab(b.dataset.cedTab); return; }
   if ((b = e.target.closest('[data-ced-sec]'))){ const sec = b.closest('.cs-sec'), id = b.dataset.cedSec, on = !sec.classList.contains('open'); sec.classList.toggle('open', on); b.setAttribute('aria-expanded', on);
     const o = cedOpenSecs(); on ? o.add(id) : o.delete(id); try{ localStorage.setItem('fsa_ced_open', JSON.stringify([...o])); }catch(_){} return; }
-  if ((b = e.target.closest('[data-ced-secreset]'))){ const d = CED_SECS.find(x => x.id === b.dataset.cedSecreset); if (!d) return; const mw = d.keys.includes('maxWords');
-    cedStyle(st => { d.keys.forEach(k => { if (k !== 'maxWords') st[k] = CED_DEF[k]; }); }); if (mw) toast('Words per caption kept — change it with its slider.', 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-secreset]'))){ const d = CED_SECS.find(x => x.id === b.dataset.cedSecreset); if (!d) return;
+    if (d.id === 'layout'){ C.sel = null; cedApply(() => { d.keys.forEach(k => { s[k] = CED_DEF[k]; }); cedRegroup(); }); cedSync(); return; }
+    cedStyle(st => { d.keys.forEach(k => { st[k] = CED_DEF[k]; }); }); return; }
   if ((b = e.target.closest('[data-ced-reset]'))){ const k = b.dataset.cedReset;
-    if (k === 'maxWords'){ cedApply(() => { s.maxWords = CED_DEF.maxWords; cedRechunk(s.maxWords); }); cedSync(); return; }
+    if (['maxChars', 'minDur', 'gapF'].includes(k)){ if (k === 'maxChars') C.sel = null; cedApply(() => { s[k] = CED_DEF[k]; k === 'maxChars' ? cedRegroup() : cedTiming(); }); cedSync(); return; }
     cedStyle(st => { st[k] = CED_DEF[k]; }); return; }
   if ((b = e.target.closest('[data-ced-tog]'))){ const k = b.dataset.cedTog; cedStyle(st => { st[k] = !st[k]; }); return; }
-  if ((b = e.target.closest('[data-ced-pick]'))){ const [k, v] = b.dataset.cedPick.split(':'); if (String(s[k]) !== v) cedStyle(st => { st[k] = v; }); return; }
+  if ((b = e.target.closest('[data-ced-pick]'))){ const [k, v] = b.dataset.cedPick.split(':'); if (String(s[k]) === v) return;
+    if (k === 'layout'){ C.sel = null; cedApply(() => { s.layout = v; cedRegroup(); }); cedSync(); toast(`${{single: 'Single line', double: 'Double line', word: 'Single word'}[v]} — captions regrouped. Undo brings your blocks back.`, 'ok'); return; }
+    cedStyle(st => { st[k] = v; }); return; }
+  if ((b = e.target.closest('[data-ced-al]'))){ const [a, v] = b.dataset.cedAl.split(':');
+    cedStyle(st => { if (a === 'h'){ st.hAlign = v; st.posX = {left: 6, center: 50, right: 94}[v]; } else if (a === 'v'){ st.vAlign = v; st.pos = {top: 7, middle: 50, bottom: 93}[v]; } else { st.hAlign = 'center'; st.vAlign = 'middle'; st.posX = 50; st.pos = 50; } }); return; }
+  if ((b = e.target.closest('[data-ced-move]'))){ const [dx, dy] = b.dataset.cedMove.split(':').map(Number); cedStyle(st => { st.posX = Math.max(2, Math.min(98, st.posX + dx)); st.pos = Math.max(2, Math.min(98, st.pos + dy)); }); return; }
   if ((b = e.target.closest('[data-ced-font]'))){ const n = b.dataset.cedFont, f = cedFont(n); cedLoadFont(f);
     if (s.font !== n) cedStyle(st => { st.font = n; });
     if (document.fonts && document.fonts.load) document.fonts.load(`${f.w} 40px ${f.fam}`).then(l => { if (CED){ CED.capSig = null; cedPaint(); } if (!l.length) toast(`${n} couldn’t load right now — the preview uses a fallback font.`, 'err'); }, () => {});
@@ -6098,11 +6168,20 @@ document.addEventListener('click', e => {
     const end = Math.max(a + 0.4, Math.min(a + 1.6, nx ? nx.a : Infinity)), nb = {a, b: end, words: [{t: 'new', a, b: end}]};
     cedTab('caps'); cedApply(() => { C.p.cues.push(nb); });
     const i = C.p.cues.indexOf(nb); if (i >= 0){ C.sel = [i, 0]; C.editing = true; cedRenderList(); cedSeek(a + 0.01); const el = $$('#cedList .ced-blk')[i]; if (el) el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }
-  else if (!w && ['editword', 'saveword', 'emph', 'split', 'copystyle', 'pastestyle', 'delword'].includes(act)) return;
+  else if (!w && ['editword', 'saveword', 'emph', 'split', 'toprev', 'tonext', 'br', 'copystyle', 'pastestyle', 'delword'].includes(act)) return;
+  else if (act === 'toprev'){ const i = sel[0], j = sel[1], pv = C.p.cues[i - 1]; if (!pv) return; let ni = 0;
+    cedApply(() => { const moved = c.words.splice(0, j + 1); moved.forEach(x => delete x.br); ni = pv.words.length + j; pv.words.push(...moved); pv.b = Math.max(pv.b, moved[moved.length - 1].b);
+      if (c.words.length){ delete c.words[0].br; c.a = c.words[0].a; } else C.p.cues.splice(i, 1); });
+    const k = C.p.cues.indexOf(pv); C.sel = k >= 0 ? [k, ni] : null; C.editing = false; cedRenderList(); cedPaint(); }
+  else if (act === 'tonext'){ const i = sel[0], j = sel[1], nx = C.p.cues[i + 1]; if (!nx) return;
+    cedApply(() => { const moved = c.words.splice(j); moved.forEach(x => delete x.br); if (nx.words[0]) delete nx.words[0].br; nx.words.unshift(...moved); nx.a = Math.min(nx.a, moved[0].a);
+      if (c.words.length) c.b = Math.max(c.a + 0.1, c.words[c.words.length - 1].b); else C.p.cues.splice(i, 1); });
+    const k = C.p.cues.indexOf(nx); C.sel = k >= 0 ? [k, 0] : null; C.editing = false; cedRenderList(); cedPaint(); }
+  else if (act === 'br'){ if (!sel[1]) return; cedApply(() => { if (w.br) delete w.br; else w.br = true; }); }
   else if (act === 'editword'){ C.editing = true; cedRenderList(); }
   else if (act === 'saveword'){ const inp = $('.ced-edit-in'); const v = noPunct(inp ? inp.value : w.t); C.editing = false; cedApply(() => { if (v){ const parts = v.split(' '); if (parts.length === 1) w.t = v; else { const d = (w.b - w.a) / parts.length; c.words.splice(sel[1], 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * d, b: w.a + (k + 1) * d}))); } } else { c.words.splice(sel[1], 1); C.sel = null; } }); }
   else if (act === 'emph') cedApply(() => { w.e = !w.e; });
-  else if (act === 'split'){ const j = sel[1]; if (!j) return; C.sel = null; cedApply(() => { const rest = c.words.splice(j); const nb = {a: rest[0].a, b: c.b, words: rest}; c.b = c.words[c.words.length - 1].b; C.p.cues.splice(sel[0] + 1, 0, nb); }); }
+  else if (act === 'split'){ const j = sel[1]; if (!j) return; C.sel = null; cedApply(() => { const rest = c.words.splice(j); delete rest[0].br; const nb = {a: rest[0].a, b: c.b, words: rest}; c.b = c.words[c.words.length - 1].b; C.p.cues.splice(sel[0] + 1, 0, nb); }); }
   else if (act === 'copystyle'){ C.clip = {c: w.c, e: w.e}; cedRenderList(); toast('Style copied — pick a word and Paste style.', 'ok'); }
   else if (act === 'pastestyle' && C.clip) cedApply(() => { if (C.clip.c) w.c = C.clip.c; else delete w.c; w.e = !!C.clip.e; });
   else if (act === 'delword'){ C.sel = null; cedApply(() => { c.words.splice(sel[1], 1); if (c.words.length){ c.a = c.words[0].a; } }); }
@@ -6202,6 +6281,95 @@ document.addEventListener('click', e => {
     edWrite(edList().filter(x => x.id !== id)); edRender(); }
 });
 edRender();
+/* ---------- Transcript player: the video and its captions side by side, in sync ----------
+   Before editing: play the video, watch each word light up as it is spoken (with the caption's real look and
+   animation on the video), and follow along in the caption list. Click any word to jump there. */
+let PV = null;
+function pvUrl(job, f){ return TR_VIDEO[`${job.key}:${f.i}`] || (f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : ''); }
+function openPlayer(job, f){
+  const res = trResult(job, f); let p = null;
+  try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
+  if (!p || !p.cues.length){ toast(p ? 'This transcript has no timed captions.' : 'This transcript was made on another device — open it there.', 'err'); return; }
+  const url = pvUrl(job, f);
+  PV = {job, f, p, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, li: -1};
+  let el = $('#pv'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'pv'; el.className = 'ced pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Play with captions');
+  el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Captions in sync with the video · click any word to jump there</span><span class="ced-sp"></span>
+      <button class="btn-dl" type="button" data-pv="edit">✎ Edit captions</button><button class="ced-x" type="button" data-pv="close" aria-label="Close">✕</button></div>
+    <div class="pv-main">
+      <div class="ced-right"><div class="ced-stage" id="pvStage"><div class="ced-frame" id="pvFrame">
+          ${url ? `<video id="pvVid" src="${url}" playsinline preload="auto"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to watch it with the captions<input type="file" accept="video/*" hidden id="pvAddV"></label></div>`}
+          <div class="ced-cap" id="pvCap"></div></div></div>
+        <div class="ced-ctl"><button class="ced-play" type="button" data-pv="play" aria-label="Play">▶</button><span class="ced-time" id="pvTime">0:00.0</span>
+          <input type="range" id="pvSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="pvDur"></span></div></div>
+      <div class="pv-side"><div class="pv-side-h"><span>CAPTIONS</span><small>${p.cues.length} · ${p.cues.reduce((n, c) => n + c.words.length, 0)} words</small></div>
+        <div class="pv-list" id="pvList">${p.cues.map((c, i) => `<div class="pv-blk" data-pv-i="${i}"><time>${cedClock(c.a)}</time><p>${c.words.map((w, j) => (j && w.br ? '<br>' : '') + `<span data-pv-w="${i}:${j}">${esc(w.t)}</span>`).join(' ')}</p></div>`).join('')}</div></div>
+    </div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  const v = $('#pvVid');
+  if (v){
+    v.addEventListener('error', () => { if (!PV) return; toast('Couldn’t load the video — add the file to watch it with the captions.', 'err'); TR_VIDEO[`${job.key}:${f.i}`] = ''; }, {once: true});
+    v.addEventListener('loadedmetadata', () => { if (!PV) return; PV.vw = v.videoWidth || PV.vw; PV.vh = v.videoHeight || PV.vh; pvSize(); });
+    v.addEventListener('play', () => { if (!PV) return; PV.playing = true; pvTick(); $('[data-pv="play"]').textContent = '❚❚'; });
+    v.addEventListener('pause', () => { if (!PV) return; PV.playing = false; $('[data-pv="play"]').textContent = '▶'; });
+    v.addEventListener('seeked', () => { if (PV && !PV.playing){ PV.t = v.currentTime; pvPaint(); } });
+    v.addEventListener('ended', () => { if (PV){ PV.playing = false; $('[data-pv="play"]').textContent = '▶'; } });
+  }
+  const add = $('#pvAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openPlayer(job, f); });
+  $('#pvSeek').addEventListener('input', e => pvSeek(pvDur() * e.target.value / 1000));
+  if (!window.__pvRz){ window.__pvRz = true; addEventListener('resize', () => { if (PV) pvSize(); }); }
+  CED_FONTS.forEach(cedLoadFont);
+  pvSize();
+}
+const pvDur = () => { const v = $('#pvVid'); return (v && isFinite(v.duration) && v.duration) || (PV.p.cues.length ? PV.p.cues[PV.p.cues.length - 1].b + 0.5 : 1); };
+function pvSize(){
+  const st = $('#pvStage'), fr = $('#pvFrame'); if (!st || !fr || !PV) return;
+  const ar = PV.vw / PV.vh, w = Math.max(10, Math.min(st.clientWidth, st.clientHeight * ar));
+  fr.style.width = w + 'px'; fr.style.height = (w / ar) + 'px'; PV.scale = (w / PV.vw) * (Math.min(PV.vw, PV.vh) / 1080); PV.capSig = null; pvPaint();
+}
+function pvSeek(t){ if (!PV) return; PV.t = Math.max(0, Math.min(pvDur(), t || 0)); const v = $('#pvVid'); if (v){ try{ v.currentTime = PV.t; }catch(_){} } pvPaint(); }
+function pvTick(){
+  if (!PV || !PV.playing) return;
+  const v = $('#pvVid');
+  if (v) PV.t = v.currentTime; else { const now = performance.now(); PV.t += (now - (PV.last || now)) / 1000; PV.last = now; if (PV.t >= pvDur()){ PV.playing = false; PV.t = 0; $('[data-pv="play"]').textContent = '▶'; } }
+  pvPaint(); requestAnimationFrame(pvTick);
+}
+function pvPaint(){
+  if (!PV) return; const cap = $('#pvCap'); if (!cap) return;
+  const t = PV.t, ci = capPaint(cap, PV, PV.p, t, PV.scale || 0.3);
+  $('#pvTime').textContent = cedClock(t); $('#pvDur').textContent = cedClock(pvDur());
+  const sk = $('#pvSeek'); if (sk && document.activeElement !== sk) sk.value = Math.round(t / pvDur() * 1000);
+  /* the list: the caption being spoken stands out, its words light up one by one */
+  const list = $('#pvList'), blks = list.children;
+  if (ci !== PV.li){
+    const old = blks[PV.li]; if (old){ old.classList.remove('now'); old.querySelectorAll('span').forEach(x => x.className = 'said'); }
+    PV.li = ci; const b = blks[ci];
+    if (b){ b.classList.add('now'); const r = b.getBoundingClientRect(), lr = list.getBoundingClientRect(); if (r.top < lr.top + 20 || r.bottom > lr.bottom - 20) list.scrollTo({top: b.offsetTop - list.clientHeight / 3, behavior: PV.playing ? 'smooth' : 'auto'}); }
+  }
+  const c = PV.p.cues[ci], b = blks[ci];
+  if (c && b){ const sp = b.querySelectorAll('span'); c.words.forEach((w, j) => { const el = sp[j]; if (!el) return; const cls = t >= w.b ? 'said' : t >= w.a ? 'now' : ''; if (el.className !== cls) el.className = cls; }); }
+}
+function pvClose(){ const v = $('#pvVid'); if (v){ try{ v.pause(); }catch(_){} } PV = null; const x = $('#pv'); if (x){ x.classList.remove('in'); setTimeout(() => x.remove(), 260); } }
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-tr-play]'))){ const {job, f} = trPickFile(b.dataset.trPlay); if (job && f) openPlayer(job, f); return; }
+  if (!PV || !e.target.closest('#pv')) return;
+  if ((b = e.target.closest('[data-pv-w]'))){ const [i, j] = b.dataset.pvW.split(':').map(Number), w = PV.p.cues[i] && PV.p.cues[i].words[j]; if (w) pvSeek(w.a + 0.01); return; }
+  if ((b = e.target.closest('.pv-blk'))){ const c = PV.p.cues[+b.dataset.pvI]; if (c) pvSeek(c.a + 0.01); return; }
+  b = e.target.closest('[data-pv]'); if (!b) return;
+  const act = b.dataset.pv;
+  if (act === 'close') pvClose();
+  else if (act === 'play'){ const v = $('#pvVid'); if (v){ if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => toast('This video can’t play here — add the file instead.', 'err')); } else v.pause(); } else { PV.playing = !PV.playing; PV.last = performance.now(); b.textContent = PV.playing ? '❚❚' : '▶'; pvTick(); } }
+  else if (act === 'edit'){ const {job, f, t} = PV; pvClose(); openCaptionEditor(job, f); if (CED) cedSeek(t); }
+});
+document.addEventListener('keydown', e => {
+  if (!PV || CED) return;
+  if (e.target.matches && e.target.matches('input, textarea, select')) return;
+  if (e.key === 'Escape'){ e.preventDefault(); pvClose(); }
+  else if (e.key === ' '){ e.preventDefault(); const b = $('[data-pv="play"]'); if (b) b.click(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); pvSeek(PV.t + (e.key === 'ArrowRight' ? 5 : -5)); }
+}, true);
 window.__cedReady = true;
 
 
