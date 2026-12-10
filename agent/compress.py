@@ -576,15 +576,33 @@ def share_link(drive, file_id: str):
 
 
 def upload(drive, folder: str, path: Path, name: str, on_frac) -> dict:
+    """Resumable upload. A dropped connection or a Google hiccup is retried (the upload picks up where it stopped),
+    up to about 10 minutes, before the caller falls back to keeping the result for the Download button."""
+    from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=CHUNK, resumable=True)
     req = drive.svc.files().create(body={"name": name, "parents": [folder]}, media_body=media,
                                    fields="id, webViewLink, size", supportsAllDrives=True)
-    resp = None
+    resp, fails = None, 0
     while resp is None:
-        st, resp = req.next_chunk(num_retries=5)
-        if st:
-            on_frac(st.progress())
+        try:
+            st, resp = req.next_chunk(num_retries=5)
+            fails = 0
+            if st:
+                on_frac(st.progress())
+        except HttpError as e:
+            code = int(getattr(e.resp, "status", 0) or 0)
+            if code < 500 and code not in (408, 429):
+                raise                                    # permission / not found: retrying won't help
+            fails += 1
+            if fails > 8:
+                raise
+            time.sleep(min(90, 5 * 2 ** (fails - 1)))
+        except Exception:   # network dropped (socket, httplib2, SSL): wait and resume the same upload
+            fails += 1
+            if fails > 8:
+                raise
+            time.sleep(min(90, 5 * 2 ** (fails - 1)))
     return resp
 
 

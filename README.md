@@ -77,6 +77,15 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 
 **Uploading from your device needs nothing set up** (no runner, no Drive): Compressor → Videos from → **This computer**. The browser sends each video (up to 4 GB) to this repository's git object store in 40 MB pieces, the cloud run joins and compresses it (any mode, AiSensy included), stores the result the same way, and the dashboard shows a **Download** button that rebuilds the MP4. The pieces are only reachable by their random ids and are never listed. If you also paste a Drive folder under "Save results to", the result is saved there too. The GitHub key needs **Contents: Read and write** for uploads.
 
+### When the connection drops or a computer goes off
+
+- **Uploads** go to the cloud in 16 MB pieces:
+  - A dropped connection never fails the job. Each piece is retried until the internet is back, and the card says it's waiting.
+  - If the page or computer closes mid-upload, the job shows **Upload paused · nothing lost**. **Continue upload** with the same file sends only the missing pieces, then starts the cloud job. This also applies to caption and export uploads.
+- **Laptop / Studio jobs:** if that computer goes offline for about 80 seconds (shut down, asleep, no internet) while compressing Drive videos, the job moves to the cloud automatically and finishes there. Videos that lived only on that laptop can't move, so the card says to run it again.
+- **Saving to Drive:** the cloud and the runners retry a dropped Drive upload for up to about 10 minutes, picking up where it stopped. Only then does the result fall back to the Download button, so it's never lost.
+- **After it starts:** a cloud job keeps running even if your computer shuts down. Reopen the dashboard to see it.
+
 ## Caption Transcriber (Captik + Claude → transcript, SRT, TXT, VTT)
 
 Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captik — as a runner job (`agent/transcribe.py`):
