@@ -66,7 +66,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q google-api-python-client google-auth requests
+          cache: pip                                    # libraries come from the cache, not a fresh install
+          cache-dependency-path: .github/cloud-requirements.txt
+      - run: pip install -q -r .github/cloud-requirements.txt
       - name: Find the videos
         id: list
         env:
@@ -104,7 +106,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q google-api-python-client google-auth requests
+          cache: pip                                    # libraries come from the cache, not a fresh install
+          cache-dependency-path: .github/cloud-requirements.txt
+      - run: pip install -q -r .github/cloud-requirements.txt
       - name: Compress
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
@@ -135,7 +139,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q google-api-python-client google-auth requests
+          cache: pip                                    # libraries come from the cache, not a fresh install
+          cache-dependency-path: .github/cloud-requirements.txt
+      - run: pip install -q -r .github/cloud-requirements.txt
       - name: Join the parts
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}

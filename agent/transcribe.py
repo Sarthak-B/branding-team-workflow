@@ -109,6 +109,26 @@ def fetch_drive(link: str, dest: Path, log) -> str:
     return meta["name"]
 
 
+def drive_audio(link: str, dst: Path, log) -> str:
+    """Pull only the sound of a Drive video, streamed straight into FFmpeg (it reads just what it needs and seeks
+    with HTTP ranges) — no waiting for the whole video to download first. Returns the file's name."""
+    from . import drive_live
+    t0 = time.time()
+    fid = drive_live.file_id(link)
+    meta = drive_live._get(fid)
+    if meta.get("mimeType") == "application/vnd.google-apps.folder":
+        raise TranscribeError("That's a folder — pick the videos from the list instead.")
+    r = run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+             "-headers", f"Authorization: Bearer {drive_live.token()}\r\n", "-reconnect", "1", "-reconnect_streamed", "1",
+             "-i", drive_live.media_url(fid), "-vn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "48k", str(dst)])
+    if r.returncode != 0 or not dst.exists() or dst.stat().st_size < 1000:
+        if "matches no streams" in r.stderr or "Stream map" in r.stderr:
+            raise TranscribeError("This file has no sound track, so there's nothing to transcribe.")
+        raise TranscribeError("stream:" + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+    log(f"pulled the sound from Drive in {fmt_dur(time.time() - t0)} (no full download)")
+    return meta["name"]
+
+
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
@@ -488,11 +508,22 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
             log(f"getting the upload ({len(body['blobs'])} piece{'s' if len(body['blobs']) > 1 else ''})")
             fetch_upload(list(body["blobs"]), str(body.get("repo") or ""), src, log)
         elif body.get("drive"):
-            name = fetch_drive(str(body["drive"]), src, log)
+            pass
         else:
             raise TranscribeError("Add a video: upload it or paste a Google Drive link.")
         audio = work / "speech.mp3"
-        extract_audio(src, audio)
+        if body.get("drive") and not body.get("file"):
+            try:
+                name = drive_audio(str(body["drive"]), audio, log)
+                src = audio                       # the video itself is never downloaded
+            except TranscribeError as e:
+                if not str(e).startswith("stream:"):
+                    raise
+                log("streaming the sound didn't work — downloading the whole video instead")
+                name = fetch_drive(str(body["drive"]), src, log)
+                extract_audio(src, audio)
+        else:
+            extract_audio(src, audio)
         total = duration_of(audio)
         log(f"{fmt_dur(total)} of sound")
 

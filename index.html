@@ -4963,8 +4963,16 @@ function makePicker(opts){
     P.reset(); P.link = link;
     const cached = !force && brCached(cacheKey(link));
     if (cached){ P.setFiles(cached); return; }
+    const me0 = P.key = 'l' + Date.now().toString(36);
+    if (cfg.runnerToken){
+      P.status = 'loading'; P.via = 'this'; P.t0 = Date.now(); P.render();
+      const got = await P.viaRunner(link);
+      if (P.key !== me0) return;
+      if (got && got.files){ brCache(cacheKey(link), got.files); P.setFiles(got.files); return; }
+      if (got && got.error){ P.status = 'error'; P.err = got.error; P.render(); return; }
+    }
     if (!hasKey() && !CMP_GATEWAY){ P.status = 'error'; P.err = 'Enter the access code once on this device to open Drive links.'; P.render(); return; }
-    P.status = 'loading'; P.t0 = Date.now(); P.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); P.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    P.via = 'cloud'; P.status = 'loading'; P.t0 = Date.now(); P.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); P.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
     P.render();
     const me = P.key;
     try{
@@ -4981,6 +4989,17 @@ function makePicker(opts){
       P.timer = setTimeout(() => { if (P.key === me && P.status === 'loading'){ P.status = 'error'; P.err = 'The cloud took too long to open the folder. Try again.'; P.render(); } }, 4 * 60 * 1000);
     }catch(err){ if (P.key === me){ P.status = 'error'; P.err = err.message; P.render(); } }
   };
+  P.viaRunner = async link => {   // this computer's Drive connection: one quick API call, thumbnails served locally
+    try{
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000), tok = encodeURIComponent(cfg.runnerToken);
+      const r = await fetch(`${runnerBase()}/drive/list?link=${encodeURIComponent(link)}&audio=${opts.audio ? 1 : 0}&token=${tok}`, {signal: ctrl.signal, cache: 'no-store'});
+      clearTimeout(t);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && Array.isArray(j.files)) return {files: j.files.map(f => ({...f, thumb: f.thumb ? `${runnerBase()}/drive/thumb?id=${encodeURIComponent(f.id)}&token=${tok}` : ''}))};
+      if (r.status === 400 && j.error) return {error: j.error};
+    }catch(_){}
+    return null;   // no runner, old runner, or no Drive here → the cloud reads it instead
+  };
   P.selected = () => P.files.filter(f => P.sel.has(f.id));
   P.render = animate => {
     const box = $(opts.box); if (!box) return;
@@ -4988,9 +5007,10 @@ function makePicker(opts){
     box.hidden = false;
     if (P.status === 'loading'){
       const s = Math.round((Date.now() - P.t0) / 1000);
-      if (!box.querySelector('.dv-skel')) box.innerHTML = `<div class="dv-head"><span class="dv-spin"></span><b>Opening the Drive link…</b><small></small></div>
+      if (!box.querySelector('.dv-skel')) box.innerHTML = `<div class="dv-head"><span class="dv-spin"></span><b>Opening the Drive link${P.via === 'this' ? ' on this computer' : ''}…</b><small></small></div>
         <div class="dv-grid">${Array.from({length: 6}, (_, i) => `<div class="dv-card dv-skel" style="--d:${i * 70}ms"><div class="dv-th"></div><div class="dv-l1"></div><div class="dv-l2"></div></div>`).join('')}</div>`;
-      box.querySelector('.dv-head small').textContent = `${s < 60 ? 'usually 20–40 s' : 'almost there'} · ${s}s`;
+      box.querySelector('.dv-head b').textContent = `Opening the Drive link${P.via === 'this' ? ' on this computer' : ' on a cloud machine'}…`;
+      box.querySelector('.dv-head small').textContent = P.via === 'this' ? `${s}s` : `${s < 60 ? 'usually 15–30 s' : 'almost there'} · ${s}s`;
       clearTimeout(P.tick); P.tick = setTimeout(() => P.status === 'loading' && P.render(), 1000);
       return;
     }
@@ -5415,11 +5435,11 @@ $('#trGo').addEventListener('click', async () => {
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
   const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
   const items = up ? trPicked.map(f => ({name: f.name, file: f}))
-    : pick.files ? pick.files.map(f => ({name: f.name, drive: `https://drive.google.com/file/d/${f.id}/view`, thumb: f.thumb || '', dur: f.dur || 0, audio: !!f.audio}))
+    : pick.files ? pick.files.map(f => ({name: f.name, drive: `https://drive.google.com/file/d/${f.id}/view`, did: f.id, thumb: f.thumb || '', dur: f.dur || 0, audio: !!f.audio}))
     : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
-               title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
+               title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, did: x.did || ((x.drive || '').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/) || []).slice(1).find(Boolean) || '', thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
   const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
@@ -5567,7 +5587,8 @@ function cedRechunk(n){
 function openCaptionEditor(job, f){
   const res = trResult(job, f), p = cedProject(job, f, res);
   if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
-  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: 1080, vh: 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || ''};
+  const drv = f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : '';
+  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: 1080, vh: 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || drv};
   CED_FONTS.forEach(cedLoadFont);
   let el = $('#ced'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
@@ -5587,9 +5608,11 @@ function openCaptionEditor(job, f){
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
   const v = $('#cedVid');
-  if (v){ v.addEventListener('loadedmetadata', () => { CED.vw = v.videoWidth || 1080; CED.vh = v.videoHeight || 1920; cedSizeFrame(); cedPaint(); });
+  if (v){ v.addEventListener('error', () => { if (!TR_VIDEO[`${job.key}:${f.i}`]){ toast('Couldn’t stream this video from Drive — add the file to preview.', 'err'); CED.url = ''; TR_VIDEO[`${job.key}:${f.i}`] = ''; } }, {once: true});
+    v.addEventListener('loadedmetadata', () => { CED.vw = v.videoWidth || 1080; CED.vh = v.videoHeight || 1920; cedSizeFrame(); cedPaint(); });
     v.addEventListener('play', () => { CED.playing = true; cedTick(); $('[data-ced="play"]').textContent = '❚❚'; });
-    v.addEventListener('pause', () => { CED.playing = false; $('[data-ced="play"]').textContent = '▶'; }); }
+    v.addEventListener('pause', () => { CED.playing = false; $('[data-ced="play"]').textContent = '▶'; });
+    v.addEventListener('seeked', () => { if (CED && !CED.playing){ CED.t = v.currentTime; cedPaint(); } }); }
   const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
   $('#cedSeek').addEventListener('input', e => cedSeek(cedDur() * e.target.value / 1000));
   addEventListener('resize', cedSizeFrame);

@@ -624,6 +624,51 @@ class Handler(BaseHTTPRequestHandler):
             with open(path, "rb") as fh:
                 shutil.copyfileobj(fh, self.wfile, 4 * 1024 * 1024)
             return
+        # ---- fast Drive: list a link in ~1 s, thumbnails, and streaming video (with seeking) for previews
+        if u.path == "/drive/list":
+            from agent import drive_live
+            if not drive_connected():
+                return self._send(409, {"error": "Google Drive isn't connected on this computer."})
+            try:
+                return self._send(200, {"files": drive_live.list_link(q.get("link", [""])[0], q.get("audio", ["0"])[0] == "1")})
+            except drive_live.LiveError as e:
+                return self._send(400, {"error": str(e)})
+            except Exception as e:
+                return self._send(502, {"error": f"Drive didn't answer ({type(e).__name__})"})
+        if u.path in ("/drive/thumb", "/drive/stream"):
+            from agent import drive_live
+            fid = q.get("id", [""])[0]
+            if not re.fullmatch(r"[A-Za-z0-9_-]{10,}", fid) or not drive_connected():
+                return self._send(404, {"error": "No such file"})
+            if u.path == "/drive/thumb":
+                try:
+                    data, ctype = drive_live.thumb(fid)
+                except Exception:
+                    return self._send(404, {"error": "No thumbnail"})
+                self.send_response(200); self._cors()
+                self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "private, max-age=3600"); self.end_headers()
+                self.wfile.write(data)
+                return
+            try:
+                up = drive_live.stream(fid, self.headers.get("Range"))
+            except Exception as e:
+                return self._send(404, {"error": str(e)[:200]})
+            try:
+                self.send_response(up.status_code); self._cors()
+                for h in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
+                    if up.headers.get(h):
+                        self.send_header(h, up.headers[h])
+                if not up.headers.get("Accept-Ranges"):
+                    self.send_header("Accept-Ranges", "bytes")
+                self.end_headers()
+                for chunk in up.iter_content(256 * 1024):
+                    self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass          # the player jumped elsewhere — normal while seeking
+            finally:
+                up.close()
+            return
         return self._send(404, {"error": "Not found"})
 
     def do_POST(self):
