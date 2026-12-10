@@ -280,4 +280,21 @@ balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
 
 Thumbnails, B-roll Lab and Script Studio need the team's short **access code** (6 characters). Anyone opening the dashboard is asked for it once; it unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**
 
-Admin: type the secret word → Admin settings → **Access code → Make a new access code**. The GitHub key is AES-encrypted with the code into `config/access.json`; a new code turns the old one off. (If the key can't write files, the panel shows the file to add to the repo once.)
+Admin: type the secret word → Admin settings → **Access code**.
+- **Team Drive key:** paste it once. It's the same JSON as the `GDRIVE_OAUTH_JSON` secret.
+- **Keep the current code:** type the code everyone already has if you don't want a new one.
+- Press **Save the access code**. The GitHub key and the Drive key are AES-encrypted with the code into `config/access.json`.
+- A new code turns the old one off. If the key can't write files, the panel shows the file to add to the repo once.
+
+**The code is all anyone needs.** Send someone the dashboard link and the code:
+- Every tool opens.
+- Their computer's runner gets Google Drive automatically: no key to paste, no admin step. Settings shows "Connecting Google Drive…" for a moment, then "connected".
+- Studio laptops connect the same way once their dashboard is unlocked.
+
+**Synced vs private.** Only the **run log** is shared. Every run on every device shows in everyone's Runs page and live dock:
+- Live, through the team channel.
+- Lasting, through an encrypted log on the repo's separate `runlog` branch. It's written by the dashboard, can't trigger workflows, and is readable only with the team key.
+
+Everything you do inside a tool (forms, uploads, results, caption edits) stays on your own device.
+
+Keep in mind: anyone with the code gets both the team's GitHub key and its Drive access, and 6 characters can be guessed by a determined attacker, since `config/access.json` is public. Make a new code if it leaks, and prefer a fine-grained GitHub key limited to this repo.

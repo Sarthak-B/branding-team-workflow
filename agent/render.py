@@ -248,7 +248,18 @@ class Renderer:
     def __init__(self):
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch()
+        # its own Chromium first; if that never downloaded (blocked network, failed setup), the Chrome or Edge
+        # already on this computer renders exactly the same
+        err = None
+        for kw in ({}, {"channel": "chrome"}, {"channel": "msedge"}):
+            try:
+                self._browser = self._pw.chromium.launch(**kw)
+                break
+            except Exception as e:
+                err = err or e
+        else:
+            self._pw.stop()
+            raise RuntimeError("No browser to render the covers — run setup again (it installs one), or install Google Chrome.") from err
 
     def render(self, html: str, out: Path) -> dict:
         # A fresh page per variant: reusing one page left later headlines unpainted.

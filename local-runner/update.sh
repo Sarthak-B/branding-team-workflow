@@ -78,7 +78,7 @@ fi
 if [ ! -f "$STATE/chromium.ok" ]; then
   say "Installing the renderer browser (Chromium, one time)…"
   "$PY" -m playwright install chromium >"$STATE/pw.log" 2>&1 && touch "$STATE/chromium.ok" && say "✓ Renderer browser installed" \
-    || say "⚠ Renderer browser didn't install: $(tail -n 1 "$STATE/pw.log") — thumbnails may fail until setup runs again"
+    || say "⚠ Renderer browser didn't download ($(grep -m1 -oE 'Error: .{0,140}' "$STATE/pw.log" || tail -n 1 "$STATE/pw.log")) — thumbnails will use Google Chrome instead; setup retries next time"
 fi
 if [ ! -f "$STATE/cutout.ok" ]; then
   say "Downloading the person-cutout model (≈170 MB, one time)…"

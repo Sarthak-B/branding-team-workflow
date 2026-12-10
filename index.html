@@ -2750,8 +2750,13 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
     <section class="adm-sec" data-adm="team">
       <div class="adm-card">
         <h4>Access code</h4>
-        <p>One short code unlocks Thumbnails, B-roll and Script Studio on any device; it locks again after <b>15 minutes</b> without activity. The Compressor never needs it. Making a new code turns the old one off.</p>
-        <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Make a new access code</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
+        <p>One code is all anyone needs: it unlocks every tool on any device and <b>connects Google Drive on every computer automatically</b> (the Drive key travels inside the code, encrypted). It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
+        <div class="field"><label>Team Drive key <em>the same JSON as the GDRIVE_OAUTH_JSON secret · paste once</em></label>
+          <textarea class="input" id="admTeamDrive" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea>
+          <div class="tr-hint" id="admTeamDriveNote"></div></div>
+        <div class="field"><label>Keep the current code <em>optional · type it to keep sharing the same code, or leave empty for a new one</em></label>
+          <input class="input" id="admKeepCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div>
+        <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Save the access code</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
         <div id="admCodeOut"></div>
       </div>
       <div class="adm-card">
@@ -2941,7 +2946,7 @@ function go(page, opts = {}){
   document.title = (page === 'home' ? 'Studio' : paths[page].split(' / ')[1]) + ' — FlexiFunnels';
   glitch(el.querySelector('.glitch'));
   $$('#page-' + page + ' .seg').forEach(placeSeg);
-  if (page === 'runs') loadRuns();
+  if (page === 'runs'){ loadRuns(); try{ rlLoad(); }catch(_){} }
   if (page === 'editor') edRender();
   if (page === 'home') { renderFeed(); renderBars(); }
   $('#main').scrollTo({top:0, behavior:'auto'});
@@ -3090,7 +3095,7 @@ function renderRunSettings(){
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
       if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
-      h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : '<span class="bad">not connected</span> <button type="button" class="linkish" data-open-settings>connect</button>'}` : ''}</div>`;
+      h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
     } else if (cfg.mode === 'cloud'){
       h += `<div class="rs-note">Groq qwen3.8-27b · works with your computer off${tool === 'thumbnail' ? ' · Drive folder only' : ''}</div>`;
     } else {
@@ -3808,7 +3813,7 @@ $('#tGo').addEventListener('click', async () => {
   if (cfg.mode === 'local' ? drive.length < 2 : cfg.mode === 'cloud' ? !/drive\.google\.com/.test(drive) : false) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (cfg.mode === 'local' && /drive\.google\.com/.test(drive)){
     const h = await runnerHealth();
-    if (h && h.paired && !h.drive){ localDrive = false; renderMode(); toast("Drive isn't connected on this computer yet — ask your admin to connect it (admin settings → Google Drive).", 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return; }
+    if (h && h.paired && !h.drive && !(await driveAuto(true))){ localDrive = false; renderMode(); toast(cfg.teamDrive ? "Couldn't connect Google Drive on this computer — check its internet, then try again." : "Google Drive isn't in the access code yet. Unlock once more after the admin saves the code with the Drive key — or use Cloud in Settings.", 'err'); return; }
   }
   startCovers(cfg.mode, drive, idea);
 });
@@ -6671,7 +6676,7 @@ function renderCloudState(){
     : cfg.token ? `<span class="bad">● Locked</span> — enter the access code to use every tool (the Compressor works anyway).${adm}`
     : `<span class="bad">● Not unlocked yet.</span> Enter the team’s access code below.${adm}`;
   const d = $('#driveState');
-  if (d) d.innerHTML = localDrive ? '<span class="ok">● Google Drive connected on this computer</span>' : localOnline ? `<span class="bad">● Google Drive not connected on this computer</span> — needed for Drive links and uploads. ${admin ? '<button class="linkish" type="button" data-open-admin>Connect in admin settings</button>' : 'Ask your admin to connect it.'}` : '';
+  if (d) d.innerHTML = localDrive ? '<span class="ok">● Google Drive connected on this computer</span>' : localOnline ? (cfg.teamDrive ? '<span class="bad">● Connecting Google Drive on this computer…</span> <button class="linkish" type="button" data-drive-auto>Try again</button>' : `<span class="bad">● Google Drive isn’t in the access code yet</span> — the admin pastes the Drive key once in Admin settings → Access code, then everyone gets it. ${admin ? '<button class="linkish" type="button" data-open-admin>Open admin settings</button>' : ''}`) : '';
 }
 /* change the secret word: saved as config/admin.json in the repo (needs a key that can edit files) */
 $('#admChangeWord').onclick = async () => {
@@ -6715,6 +6720,28 @@ async function accessFile(){
   }
   throw new Error('Couldn’t load the access settings — check the internet and try again.');
 }
+/* Google Drive on every computer: the team's Drive key comes inside the access code, so once a computer is
+   unlocked its runner is handed the key automatically — nobody pastes keys or asks the admin. */
+let driveAutoAt = 0, driveAutoBusy = false;
+async function driveAuto(force){
+  if (!cfg.teamDrive || !cfg.runnerToken || driveAutoBusy) return false;
+  if (!force && Date.now() - driveAutoAt < 120000) return false;
+  driveAutoBusy = true; driveAutoAt = Date.now();
+  try{
+    const h = await runnerHealth();
+    if (!h || !h.paired) return false;
+    if (h.drive){ localDrive = true; return true; }
+    const r = await fetch(runnerBase() + '/drive', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: cfg.teamDrive})});
+    if (!r.ok) return false;
+    localDrive = true; renderMode(); try{ renderCloudState(); }catch(_){}
+    toast('Google Drive is connected on this computer.', 'ok');
+    return true;
+  }catch(_){ return false; }
+  finally{ driveAutoBusy = false; }
+}
+setInterval(() => { if (isUnlocked()) driveAuto(); }, 60000);
+document.addEventListener('click', async e => { if (!e.target.closest('[data-drive-auto]')) return; if (!(await driveAuto(true))) toast('Couldn’t reach this computer’s runner or Google — check the internet and that the runner is running.', 'err'); });
+setTimeout(() => { if (isUnlocked()) driveAuto(true); }, 4000);
 async function unlockWith(code){
   if (normCode(code).length < 6) throw new Error('Type the 6-character code.');
   const a = await accessFile();
@@ -6724,13 +6751,14 @@ async function unlockWith(code){
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(a.iv)}, await codeKey(code, unb64u(a.salt), a.iter || 300000), unb64u(a.ct));
     j = JSON.parse(new TextDecoder().decode(plain));
   }catch(_){ throw new Error('That code isn’t right.'); }
-  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token)});
+  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || ''});
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
   if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
   store.set('fsa_cfg', cfg);
   const now = Date.now(); store.set('fsa_unlock', {at: now, last: now});
   try{ wasOpen = true; }catch(_){}
-  renderMode(); try{ renderCloudState(); }catch(_){}
+  renderMode(); try{ renderCloudState(); }catch(_){} try{ admDriveNote(); }catch(_){}
+  driveAuto(true);
   if (!cfg.runnerToken && !tourPhone() && !localStorage.getItem('fsa_setup_tour')){ try{ localStorage.setItem('fsa_setup_tour', '1'); }catch(_){} setTimeout(() => tourStart(true), 1400); }
 }
 function gateLock(why){
@@ -6812,9 +6840,17 @@ setTimeout(() => {
 async function admMakeAccess(){
   const out = $('#admCodeOut');
   if (!cfg.token || cfg.managed){ out.innerHTML = '<div class="test-out"><span class="bad">Do this from the admin browser that holds the GitHub access key.</span></div>'; return; }
-  const code = rnd(6, CODE_ABC), iter = 300000;
+  const keep = normCode($('#admKeepCode').value);
+  if (keep && (keep.length !== 6 || [...keep].some(ch => !CODE_ABC.includes(ch)))){ out.innerHTML = '<div class="test-out"><span class="bad">The code to keep must be the 6 characters you share now (letters and digits, no 0 / O / 1 / I).</span></div>'; return; }
+  let drive = $('#admTeamDrive').value.trim();
+  if (drive){
+    let dj = null; try{ dj = JSON.parse(drive); }catch(_){}
+    if (!dj || !dj.refresh_token || !dj.client_id){ out.innerHTML = '<div class="test-out"><span class="bad">That Drive key isn’t right — it should be JSON with client_id, client_secret and refresh_token.</span></div>'; return; }
+    drive = JSON.stringify(dj);
+  } else drive = cfg.teamDrive || '';
+  const code = keep || rnd(6, CODE_ABC), iter = 300000;
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = te.encode(JSON.stringify({v: 2, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, at: Date.now()}));
+  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, at: Date.now()}));
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await codeKey(code, salt, iter), body));
   const file = {v: 2, iter, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: new Date().toISOString()};
   const content = JSON.stringify(file, null, 2) + '\n';
@@ -6829,10 +6865,12 @@ async function admMakeAccess(){
   }catch(_){}
   const show = `<div class="adm-code big"><span>Access code</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
   out.innerHTML = saved
-    ? show + '<p class="adm-hint">✓ Live everywhere in a minute. Share it with the team — the old code stops working.</p>'
+    ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ' <span class="bad">No Drive key inside</span> — paste it above and save again so Drive works everywhere.'}</p>`
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
 }
-$('#admMakeAccess').onclick = admMakeAccess;
+$('#admMakeAccess').onclick = async () => { await admMakeAccess(); const d = $('#admTeamDrive').value.trim(); if (d && /✓ Live/.test($('#admCodeOut').innerHTML)){ cfg.teamDrive = JSON.stringify(JSON.parse(d)); store.set('fsa_cfg', cfg); $('#admTeamDrive').value = ''; driveAuto(true); } admDriveNote(); };
+function admDriveNote(){ const n = $('#admTeamDriveNote'); if (n) n.innerHTML = cfg.teamDrive ? '<span class="ok">✓ The current code already carries a Drive key</span> — leave this empty to keep it.' : 'Not in the code yet — paste it once and every computer gets Drive.'; }
+admDriveNote();
 $('#admLockNow') && ($('#admLockNow').onclick = () => { gateLock(); toast('Locked on this device.', 'ok'); });
 window.__gateReady = true;
 
@@ -6894,13 +6932,7 @@ function teamApply(m){
   Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
                     dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
   if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
-  if (m.cmp && m.cmp.key && !cmpJobs.some(j => j.key === m.cmp.key)){
-    // a compress batch started on another device: follow its own live channel here too
-    const job = Object.assign({}, m.cmp, {mode: 'cloud', status: ACTIVE_ST.includes(m.status) ? 'starting' : m.status === 'done' ? 'done' : m.status, files: [], remote: true, dev: m.dev.name});
-    cmpJobs.unshift(job); cmpSave();
-    if (CMP_ACTIVE.includes(job.status)) cmpWatch(job); else job.ended = m.ended || Date.now();
-    renderCmpOut();
-  }
+  // only the run log is shared: another person's work never appears inside my own tool pages
   teamSave(); renderJournal(); renderLiveDock();
 }
 async function teamConnect(){
@@ -6913,7 +6945,77 @@ async function teamConnect(){
     TEAM.es.onmessage = async e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}'); if (!p) return; if (p.t === 'run') teamApply(p); else if (window.__studioReady) studioTeamMessage(p, (m.time || Date.now() / 1000) * 1000); }catch(_){} };
   }catch(_){}
 }
-setInterval(teamTick, 6000);
+setInterval(teamTick, 12000);
+/* The live channel only keeps 12 hours. So every finished run is also saved — encrypted with the team key — on the
+   repo's separate 'runlog' branch, and every dashboard reads the newest ones there: the Runs page is the same on
+   every device, for days. Only the run log is shared; everything inside the tools stays on each device. */
+const RL = {branch: 'runlog', done: new Set(store.get('fsa_rl_done', [])), seen: new Set(), busy: false, loadedAt: 0};
+async function rlKey(){ return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode(`flexi-runlog-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+const rlFile = r => `${Math.round(r.started || r.ended || Date.now()).toString(36)}_${String(r.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)}`;
+const rlTime = f => parseInt(String(f).split('_')[0], 36) || 0;
+const b64big = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function rlBranch(){
+  const r = await gh(`/git/ref/heads/${RL.branch}`, {cache: 'no-store'}); if (r.ok) return true;
+  if (r.status !== 404) return false;
+  // a tiny separate branch with no project files — it never triggers a workflow
+  const t = await gh('/git/trees', {method: 'POST', body: JSON.stringify({tree: [{path: 'README.md', mode: '100644', type: 'blob', content: 'Encrypted run log for the FlexiFunnels Studio dashboard. Written by the dashboard; do not edit.\n'}]})});
+  if (!t.ok) return false; const tree = (await t.json()).sha;
+  const c = await gh('/git/commits', {method: 'POST', body: JSON.stringify({message: 'Start the dashboard run log', tree})});
+  if (!c.ok) return false; const sha = (await c.json()).sha;
+  const f = await gh('/git/refs', {method: 'POST', body: JSON.stringify({ref: `refs/heads/${RL.branch}`, sha})});
+  return f.ok || f.status === 422;
+}
+async function rlSave(){
+  if (RL.busy || !cfg.token || !isUnlocked()) return;
+  const tr = thumbRecord();
+  const mine = journal.filter(r => !r.remote).concat(tr && !journal.some(x => x.id === tr.id) ? [tr] : []);
+  const due = mine.filter(r => r.id && r.ended && !ACTIVE_ST.includes(r.status) && !RL.done.has(r.id) && Date.now() - r.ended < 3 * 86400000 && Date.now() - r.ended > 5000);
+  if (!due.length) return;
+  RL.busy = true;
+  const r = due[0];
+  try{
+    const rec = Object.assign(teamRecord(r), {ev: (r.events || []).slice(-220).map(e => ({t: e.t, text: String(e.text).slice(0, 220), s: e.s, k: e.k}))});
+    delete rec.cmp;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await rlKey(), te.encode(JSON.stringify(rec))));
+    const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)})), path = `runs/${rlFile(r)}.json`;
+    let put = await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: `Run log: ${TOOLN[r.tool] || r.tool}`, content, branch: RL.branch})});
+    if (put.status === 404 || put.status === 422){ if (await rlBranch()) put = await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: `Run log: ${TOOLN[r.tool] || r.tool}`, content, branch: RL.branch})}); }
+    if (put.ok || put.status === 422){ RL.done.add(r.id); store.set('fsa_rl_done', [...RL.done].slice(-300)); }
+    else if (put.status === 403 || put.status === 401){ RL.done.add(r.id); }   // this key can't write files: the live channel still shares it
+  }catch(_){}
+  RL.busy = false;
+}
+async function rlLoad(force){
+  if (!cfg.token || !isUnlocked() || (!force && Date.now() - RL.loadedAt < 120000)) return;
+  RL.loadedAt = Date.now();
+  try{
+    const r = await gh(`/contents/runs?ref=${RL.branch}`, {cache: 'no-store'}); if (!r.ok) return;
+    const mineIds = new Set(journal.map(j => j.id)), have = new Set(Object.values(TEAM.runs).filter(x => x.full).map(x => x.file));
+    const list = (await r.json()).filter(x => /^[0-9a-z]+_[A-Za-z0-9_-]+\.json$/.test(x.name)).map(x => x.name.slice(0, -5))
+      .filter(f => !RL.seen.has(f) && !have.has(f) && !mineIds.has(f.slice(f.indexOf('_') + 1)))
+      .sort((a, b) => rlTime(b) - rlTime(a)).slice(0, 40);
+    const key = await rlKey(); let n = 0;
+    for (const file of list){
+      RL.seen.add(file);
+      try{
+        const f = await gh(`/contents/runs/${file}.json?ref=${RL.branch}`, {headers: {Accept: 'application/vnd.github.raw+json'}});
+        if (!f.ok) continue;
+        const e = await f.json();
+        const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, key, unb64u(e.ct))));
+        if (!m || m.t !== 'run' || !m.dev || m.dev.id === TEAM.me) continue;
+        const cur = TEAM.runs[m.id] || {};
+        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, title: m.title, ai: m.ai, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+          dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || [], events: m.ev && m.ev.length >= (cur.events || []).length ? m.ev : (cur.events || []), remote: true, full: true, file});
+        n++;
+      }catch(_){}
+    }
+    if (n){ teamSave(); renderJournal(); }
+  }catch(_){}
+}
+setInterval(rlSave, 30000);
+setInterval(() => { if (current === 'runs') rlLoad(); }, 60000);
+setTimeout(() => rlLoad(true), 6000);   // one message every 12 s at most — the office shares ntfy.sh's limit
 setInterval(() => { teamConnect(); renderLiveDock(); }, 30000);
 teamConnect();
 
@@ -7006,7 +7108,7 @@ function studioNote(){
   if (!t) return `<span class="bad">No Studio device online</span> — on the office Mac turn on “Team Studio device” in Settings`;
   const q = t.to === 'any' ? 0 : queueFor(t.to).length;
   if (!t.online) return `Runs on <b>${esc(t.name)}</b> · <span class="bad">offline</span> — jobs wait for it (up to 3 h)`;
-  return `Runs on <b>${esc(t.name)}</b>${t.primary ? ' (Studio device)' : ''} · ${busyLine(t.w)}${q ? ` · ${q} waiting` : ''} · Drive ${t.w.drive ? '<b>connected</b>' : '<span class="bad">not connected</span>'}${t.to === 'any' ? ` · ${n} online` : ''}`;
+  return `Runs on <b>${esc(t.name)}</b>${t.primary ? ' (Studio device)' : ''} · ${busyLine(t.w)}${q ? ` · ${q} waiting` : ''} · Drive ${t.w.drive ? '<b>connected</b>' : '<span class="bad">connects when the dashboard there is unlocked</span>'}${t.to === 'any' ? ` · ${n} online` : ''}`;
 }
 async function ntfyJSON(m){
   try{

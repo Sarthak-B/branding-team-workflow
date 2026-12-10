@@ -101,7 +101,10 @@ if (-not (Test-Path (Join-Path $State "chromium.ok"))) {
   Say "Installing the renderer browser (Chromium, one time)..."
   & $Py -m playwright install chromium *> (Join-Path $State "pw.log")
   if ($LASTEXITCODE -eq 0) { New-Item -ItemType File -Force -Path (Join-Path $State "chromium.ok") | Out-Null; Say "$OK Renderer browser installed" }
-  else { Say ("$WARN Renderer browser didn't install: " + (Tail (Join-Path $State "pw.log") 1)) }
+  else {
+    $why = Select-String -Path (Join-Path $State "pw.log") -Pattern 'Error: .{0,140}' -ErrorAction SilentlyContinue | Select-Object -First 1
+    Say ("$WARN Renderer browser didn't download (" + $(if ($why) { $why.Matches[0].Value } else { Tail (Join-Path $State "pw.log") 1 }) + ") - thumbnails will use Google Chrome instead; setup retries next time")
+  }
 }
 if (-not (Test-Path (Join-Path $State "cutout.ok"))) {
   Say "Downloading the person-cutout model (about 170 MB, one time)..."

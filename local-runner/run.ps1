@@ -14,12 +14,13 @@ $mutex = New-Object Threading.Mutex($false, "Local\FlexiFunnelsStudioRunner")
 if (-not $mutex.WaitOne(0)) { exit 0 }
 
 while ($true) {
-  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "update.ps1") *>> (Join-Path $State "update.log")
+  # Windows PowerShell's *>> writes UTF-16, which scrambles the log next to UTF-8 lines: keep every log plain UTF-8
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "update.ps1") 2>&1 | ForEach-Object { "$_" } | Out-File -FilePath (Join-Path $State "update.log") -Append -Encoding utf8
   Set-Location $Dir
   $py = Join-Path $Dir ".venv\Scripts\python.exe"
   if (Test-Path $py) {
-    Add-Content -Path $log -Value ("---- runner start " + (Get-Date -Format s))
-    & $py -m agent.local_server *>> $log
+    Add-Content -Path $log -Encoding utf8 -Value ("---- runner start " + (Get-Date -Format s))
+    & $py -m agent.local_server 2>&1 | ForEach-Object { "$_" } | Out-File -FilePath $log -Append -Encoding utf8
   }
   Start-Sleep -Seconds 8
 }
