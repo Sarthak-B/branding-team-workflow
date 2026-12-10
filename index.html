@@ -1909,6 +1909,29 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
 /* type polish */
 .panel-h h3{letter-spacing:.14em}
 .page-head .sub{color:var(--muted)}
+
+/* ---- Liquid Glass (iOS 26 / macOS Tahoe style): clear panes, heavy blur + saturation, bright specular rims ---- */
+:root{
+  --lg-fill:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045));
+  --lg-rim:rgba(255,255,255,.16);
+  --lg-blur:blur(26px) saturate(190%) brightness(1.05);
+  --lg-shine:inset 0 1px 0 rgba(255,255,255,.32),inset 1px 0 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 22px rgba(255,255,255,.025);
+  --lg-drop:0 18px 44px -22px rgba(0,0,0,.65);
+}
+body.light{
+  --lg-fill:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 45%,rgba(255,255,255,.38));
+  --lg-rim:rgba(255,255,255,.75);
+  --lg-blur:blur(26px) saturate(170%);
+  --lg-shine:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 22px rgba(255,255,255,.25);
+  --lg-drop:0 18px 40px -24px rgba(60,20,110,.28);
+}
+aside,.hud,.panel,.hero,.launch,.stat,.lv-kpi,.sys,.set-block,.runset,.engine,.folder,.shot,.jr,.g-card,.vid-card,.sd-sec,.cj,.ced-blk,.bnode,.bedit,.lv-cov,.thumb-card,.script-out,
+body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.light .script-out,body.light .engine,body.light .launch,body.light .lv-cov,body.light .runset{
+  background:var(--lg-fill);border-color:var(--lg-rim);
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shine),var(--lg-drop)}
+.hero{background:radial-gradient(70% 90% at 85% 40%,rgba(136,86,235,.12),transparent 60%),var(--lg-fill)}
+.launch:hover,.g-card:hover{box-shadow:var(--lg-shine),inset 0 0 0 1px rgba(255,255,255,.12),0 24px 50px -22px rgba(136,86,235,.45)}
+.small-btn,.ghost-btn,.icon-btn,.theme-btn{background:var(--lg-fill);border-color:var(--lg-rim);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shine)}
 </style>
 </head>
 <body>
