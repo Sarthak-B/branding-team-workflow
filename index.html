@@ -5183,7 +5183,7 @@ async function trFollow(job, f){
       const r = await runner(`/jobs/${f.rjob}?since=${since}`, {}, job.via);
       if (r.status === 404){ f.status = 'error'; f.err = job.via === 'studio' ? 'The Studio device lost this job (its runner restarted). Run it again.' : 'This computer’s runner restarted and lost this job.'; break; }
       const st = await r.json(); misses = 0;
-      (st.log || []).forEach(l => trLog(job, f, l)); since = f.since = st.log_total ?? since;
+      (st.log || []).forEach(l => { if (!/^✗ /.test(String(l))) trLog(job, f, l); }); since = f.since = st.log_total ?? since;
       if (st.step >= 0) f.step = st.step;
       if (st.status === 'running') f.status = 'running'; else if (st.status === 'queued') f.status = 'queued';
       if (st.status === 'done' && st.result){ try{ localStorage.setItem(trKey(job, f), JSON.stringify(st.result)); }catch(_){} trRes[trKey(job, f)] = st.result;

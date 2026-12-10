@@ -139,6 +139,18 @@ def asr_available() -> bool:
     return importlib.util.find_spec("faster_whisper") is not None
 
 
+def pcm16k(audio: Path):
+    """The speech as 16 kHz mono float samples, decoded by FFmpeg. faster-whisper's own decoder uses PyAV, whose newer
+    versions reject an option it passes (open() got an unexpected keyword argument 'metadata_errors') — giving it the
+    samples directly avoids PyAV completely."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-i", str(audio), "-vn", "-ac", "1", "-ar", "16000",
+                        "-f", "f32le", "-"], capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        raise TranscribeError("Couldn't read the sound for the speech model: " + (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["?"])[-1][:200])
+    return np.frombuffer(r.stdout, dtype=np.float32)
+
+
 def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
     """Claude can't hear audio, so a free Whisper model runs right here (offline, nothing uploaded); Claude checks next."""
     if not asr_available():
@@ -151,7 +163,7 @@ def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
         except Exception as e:
             raise TranscribeError(f"Couldn't load the speech model ({str(e)[:160]}) — check this computer's internet for the first download.")
     t0, last, segs = time.time(), 0.0, []
-    it, info = _ASR[ASR_MODEL].transcribe(str(audio), beam_size=5, vad_filter=True,
+    it, info = _ASR[ASR_MODEL].transcribe(pcm16k(audio), beam_size=5, vad_filter=True,
                                           initial_prompt=(s["context"][:220] or None))   # language: detected; Claude writes Hinglish/English
     for sg in it:
         cli_ai.check_cancel()
