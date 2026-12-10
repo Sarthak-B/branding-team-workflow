@@ -74,7 +74,7 @@ a{color:inherit}
 .app{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr;height:100vh}
 /* cursor: the background's own colours are pushed around like liquid and flow back (WebGL); nothing new is added */
 #fxTrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s}
-body.fx-gl #fxTrail{opacity:1}
+body.fx-gl #fxTrail{opacity:1}body.fx-nogl #fxTrail{display:none}
 #fxRing{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
   transition:width .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1),margin .25s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0}
 #fxRing i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--neon) 80%,#fff);animation:fxSpin 6s linear infinite,fxBreathe 2.4s ease-in-out infinite;
@@ -5751,113 +5751,154 @@ window.__cedReady = true;
 
 
 /* ---------- liquid background + animated ring ----------
-   The dashboard's background (the same colour blobs as .sky) is drawn in WebGL and pushed around by the pointer:
-   a small flow field remembers the push, smears the colours along it (self-advection) and slowly lets go, so the
-   gradient scatters like liquid and flows back. No colours are added. Off on touch screens, with reduced motion,
-   without WebGL, or from Settings. */
+   The dashboard's own wallpaper (the same colour blobs as .sky) is drawn in WebGL2 and carried by a real fluid
+   simulation: the pointer stirs an incompressible velocity field (advection, a touch of vorticity, pressure
+   projection), a map of "where each pixel's colour came from" is carried by that flow, and the wallpaper is drawn
+   through the map — so the existing colours swirl and scatter like liquid, then ease back home. No colours are
+   added. Half-float textures keep it smooth; strokes follow the pointer's path, so fast moves stay continuous.
+   Off on touch screens, with reduced motion, without WebGL2 float support, or from Settings. */
 (() => {
   const cv = document.getElementById('fxTrail'), ring = document.getElementById('fxRing');
   if (!cv || !ring || matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const tg = document.getElementById('fxOn'), on = () => localStorage.getItem('fsa_fx') !== 'off';
-  let gl = null;
-  const apply = () => { document.body.classList.toggle('fx-off', !on()); document.body.classList.toggle('fx-gl', !!gl && on()); if (tg) tg.checked = on(); if (gl && on()) kick(); };
+  const gl = cv.getContext('webgl2', {alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false});
+  const okGL = !!(gl && gl.getExtension('EXT_color_buffer_float'));
+  const apply = () => { document.body.classList.toggle('fx-off', !on()); document.body.classList.toggle('fx-gl', okGL && on()); if (tg) tg.checked = on(); };
   if (tg) tg.addEventListener('change', () => { localStorage.setItem('fsa_fx', tg.checked ? 'on' : 'off'); apply(); });
-  gl = cv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false});
-  if (!gl){ apply(); return; }
-  /* the wallpaper, painted exactly like the CSS: base colour, then the blobs (last-listed CSS layer first) */
+  /* ring: always available (it doesn't need WebGL) */
+  let px = -99, py = -99, rx = -99, ry = -99, seen = false, ringRaf = 0;
+  const ringStep = () => { ringRaf = 0; rx += (px - rx) * 0.2; ry += (py - ry) * 0.2; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`; if (Math.abs(px - rx) + Math.abs(py - ry) > 0.4) ringRaf = requestAnimationFrame(ringStep); };
+  addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
+  document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; });
+  if (!okGL){ apply(); addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; } if (!ringRaf) ringRaf = requestAnimationFrame(ringStep); }, {passive: true}); return; }
+
+  /* ---- the wallpaper, painted exactly like the CSS (base colour, then the blobs; last CSS layer first) ---- */
   const WALL = {
     dark: {base: '#0b0a14', blobs: [[30, 86, 30, 34, 'rgba(60,180,255,.22)'], [78, 92, 40, 44, 'rgba(160,90,255,.40)'], [88, 12, 34, 40, 'rgba(64,120,255,.42)'], [12, 18, 38, 46, 'rgba(123,92,255,.55)']]},
     light: {base: '#eef0f6', blobs: [[78, 92, 40, 44, 'rgba(190,140,255,.3)'], [88, 12, 34, 40, 'rgba(90,150,255,.3)'], [12, 18, 38, 46, 'rgba(140,110,255,.35)']]}
   };
   const wall = document.createElement('canvas'), wx = wall.getContext('2d');
-  function paintWall(){
-    const W = wall.width = Math.max(320, Math.round(innerWidth / 2)), H = wall.height = Math.max(200, Math.round(innerHeight / 2));
-    const t = WALL[document.body.classList.contains('light') ? 'light' : 'dark'];
-    wx.fillStyle = t.base; wx.fillRect(0, 0, W, H);
-    t.blobs.forEach(([x, y, rx, ry, col]) => {
-      wx.save(); wx.translate(W * x / 100, H * y / 100); wx.scale(W * rx / 100, H * ry / 100);
-      const g = wx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, col); g.addColorStop(0.7, col.replace(/[\d.]+\)$/, '0)'));
-      wx.fillStyle = g; wx.fillRect(-3, -3, 6, 6); wx.restore();
-    });
-    gl.bindTexture(gl.TEXTURE_2D, texBg); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wall);
+  /* ---- GL helpers ---- */
+  const VS = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const H = '#version 300 es\nprecision highp float;in vec2 uv;out vec4 o;uniform vec2 tx;';
+  const progs = {};
+  function prog(name, fs){
+    const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, H + fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++){ const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    progs[name] = {p, u};
   }
-  const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-  const DEC = 'vec2 dec(vec4 c){return (c.xy-.5)*2.;}';
-  const FS_SIM = `precision highp float;varying vec2 uv;uniform sampler2D vel;uniform vec2 mouse,force;uniform float aspect,radius;${DEC}
-    void main(){vec2 v=dec(texture2D(vel,uv));vec2 va=dec(texture2D(vel,uv-v*.018));
-      va=va*.982-sign(va)*.0018*step(.004,abs(va));
-      vec2 d=uv-mouse;d.x*=aspect;va+=force*exp(-dot(d,d)/radius);
-      gl_FragColor=vec4(clamp(va*.5+.5,0.,1.),0.,1.);}`;
-  const FS_SHOW = `precision highp float;varying vec2 uv;uniform sampler2D bg,vel;${DEC}
-    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-    void main(){vec2 v=dec(texture2D(vel,uv));float m=length(v);
-      vec3 c=texture2D(bg,clamp(uv-v*.42,0.,1.)).rgb;
-      c*=1.-.78*smoothstep(.12,.85,m);
-      c+=(h(gl_FragCoord.xy)-.5)*.018;
-      gl_FragColor=vec4(c,1.);}`;
-  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader'); return p; };
-  let pSim, pShow;
-  try{ pSim = prog(FS_SIM); pShow = prog(FS_SHOW); }catch(_){ gl = null; apply(); return; }
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const tex = (w, h, data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  try{
+    prog('splat', `uniform sampler2D T;uniform vec2 A,B,V;uniform float R,asp;
+      float seg(vec2 q,vec2 a,vec2 b){vec2 pa=q-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-7),0.,1.);return length(pa-ba*h);}
+      void main(){vec2 q=uv,a=A,b=B;q.x*=asp;a.x*=asp;b.x*=asp;float d=seg(q,a,b);o=vec4(texture(T,uv).xy+V*exp(-d*d/R),0.,1.);}`);
+    prog('advect', `uniform sampler2D V,S;uniform float dt,k;void main(){vec2 c=uv-dt*texture(V,uv).xy*tx;o=vec4(k*texture(S,c).xy,0.,1.);}`);
+    prog('curl', `uniform sampler2D V;void main(){float L=texture(V,uv-vec2(tx.x,0.)).y,R=texture(V,uv+vec2(tx.x,0.)).y,B=texture(V,uv-vec2(0.,tx.y)).x,T=texture(V,uv+vec2(0.,tx.y)).x;o=vec4(.5*(R-L-T+B),0.,0.,1.);}`);
+    prog('vort', `uniform sampler2D V,C;uniform float s,dt;void main(){float L=texture(C,uv-vec2(tx.x,0.)).x,R=texture(C,uv+vec2(tx.x,0.)).x,B=texture(C,uv-vec2(0.,tx.y)).x,T=texture(C,uv+vec2(0.,tx.y)).x,c=texture(C,uv).x;
+      vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L));f/=length(f)+1e-4;f*=s*c;f.y*=-1.;o=vec4(texture(V,uv).xy+f*dt,0.,1.);}`);
+    prog('div', `uniform sampler2D V;void main(){float L=texture(V,uv-vec2(tx.x,0.)).x,R=texture(V,uv+vec2(tx.x,0.)).x,B=texture(V,uv-vec2(0.,tx.y)).y,T=texture(V,uv+vec2(0.,tx.y)).y;
+      vec2 c=texture(V,uv).xy;if(uv.x-tx.x<0.)L=-c.x;if(uv.x+tx.x>1.)R=-c.x;if(uv.y-tx.y<0.)B=-c.y;if(uv.y+tx.y>1.)T=-c.y;o=vec4(.5*(R-L+T-B),0.,0.,1.);}`);
+    prog('press', `uniform sampler2D P,D;void main(){float L=texture(P,uv-vec2(tx.x,0.)).x,R=texture(P,uv+vec2(tx.x,0.)).x,B=texture(P,uv-vec2(0.,tx.y)).x,T=texture(P,uv+vec2(0.,tx.y)).x;o=vec4((L+R+B+T-texture(D,uv).x)*.25,0.,0.,1.);}`);
+    prog('grad', `uniform sampler2D P,V;void main(){float L=texture(P,uv-vec2(tx.x,0.)).x,R=texture(P,uv+vec2(tx.x,0.)).x,B=texture(P,uv-vec2(0.,tx.y)).x,T=texture(P,uv+vec2(0.,tx.y)).x;o=vec4(texture(V,uv).xy-.5*vec2(R-L,T-B),0.,1.);}`);
+    prog('map', `uniform sampler2D V,M;uniform float dt,relax;void main(){vec2 c=uv-dt*texture(V,uv).xy*tx;vec2 m=texture(M,c).xy;o=vec4(mix(m,uv,relax),0.,1.);}`);
+    prog('reset', `void main(){o=vec4(uv,0.,1.);}`);
+    prog('show', `uniform sampler2D W,M;uniform float asp,amt,shade;
+      float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
+      uniform vec2 mt;
+      vec2 sm(vec2 p){vec2 r=vec2(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)r+=texture(M,p+vec2(i,j)*mt*3.).xy;return r/9.;}
+      void main(){vec2 dd=(sm(uv)-uv)*amt;float L=length(dd*vec2(asp,1.));dd*=min(1.,.16/max(L,1e-5));vec2 m=uv+dd;
+        vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=texture(W,clamp(m+vec2(i,j)*.004,0.,1.)).rgb;c/=9.;
+        float d=length((m-uv)*vec2(asp,1.));c*=1.-shade*smoothstep(.02,.2,d);
+        c+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(c,1.);}`);
+  }catch(err){   // this browser's GPU can't run it: keep the still background and just the ring
+    console.warn('liquid background off:', err.message); document.body.classList.remove('fx-gl'); document.body.classList.add('fx-nogl');
+    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; } if (!ringRaf) ringRaf = requestAnimationFrame(ringStep); }, {passive: true});
+    return;
+  }
+  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  function target(w, h, fmt = gl.RG16F, f = gl.RG){
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); return t; };
-  const texBg = tex();
-  let SW = 0, SH = 0, ping = [], aspect = 1;
-  function setup(){
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); aspect = innerWidth / innerHeight;
-    SW = 160; SH = Math.max(60, Math.round(160 / aspect));
-    const zero = new Uint8Array(SW * SH * 4); for (let i = 0; i < zero.length; i += 4){ zero[i] = zero[i + 1] = 128; zero[i + 3] = 255; }
-    ping = [0, 1].map(() => { const t = tex(SW, SH, zero), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, fb}; });
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    paintWall(); draw(0, 0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, f, gl.HALF_FLOAT, null);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return {t, fb, w, h};
   }
-  const use = p => { gl.useProgram(p); const loc = gl.getAttribLocation(p, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); };
-  let mx = 0.5, my = 0.5, fx = 0, fy = 0, energy = 0, raf = 0;
-  function draw(){
-    // 1) flow field: smear itself along, let go a little, add the pointer's push
-    use(pSim); gl.bindFramebuffer(gl.FRAMEBUFFER, ping[1].fb); gl.viewport(0, 0, SW, SH);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ping[0].t); gl.uniform1i(gl.getUniformLocation(pSim, 'vel'), 0);
-    gl.uniform2f(gl.getUniformLocation(pSim, 'mouse'), mx, my); gl.uniform2f(gl.getUniformLocation(pSim, 'force'), fx, fy);
-    gl.uniform1f(gl.getUniformLocation(pSim, 'aspect'), aspect); gl.uniform1f(gl.getUniformLocation(pSim, 'radius'), 0.011);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ping.reverse(); fx *= 0.5; fy *= 0.5;
-    // 2) the wallpaper, sampled through the flow
-    use(pShow); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texBg); gl.uniform1i(gl.getUniformLocation(pShow, 'bg'), 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ping[0].t); gl.uniform1i(gl.getUniformLocation(pShow, 'vel'), 1);
+  const pair = (w, h, fmt, f) => { const a = [target(w, h, fmt, f), target(w, h, fmt, f)]; return {get r(){ return a[0]; }, get w(){ return a[1]; }, swap(){ a.reverse(); }}; };
+  const texW = gl.createTexture();
+  let vel, map, prs, dvg, crl, SW, SH, MW, MH, asp = 1;
+  function run(name, out, uni){
+    const P = progs[name]; gl.useProgram(P.p); let unit = 0;
+    for (const [k, v] of Object.entries(uni)){
+      const loc = P.u[k]; if (loc == null) continue;
+      if (v && v.t){ gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.uniform1i(loc, unit++); }
+      else if (Array.isArray(v)) (v.length === 2 ? gl.uniform2f : gl.uniform3f).call(gl, loc, ...v);
+      else gl.uniform1f(loc, v);
+    }
+    if (out){ gl.bindFramebuffer(gl.FRAMEBUFFER, out.fb); gl.viewport(0, 0, out.w, out.h); }
+    else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  function frame(){
-    raf = 0; if (document.hidden || !on()) return;
-    draw(); energy *= 0.985;
-    rx += (px - rx) * 0.2; ry += (py - ry) * 0.2; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-    if (energy > 0.002 || Math.abs(px - rx) + Math.abs(py - ry) > 0.5) raf = requestAnimationFrame(frame);
+  function paintWall(){
+    const W = wall.width = Math.max(480, Math.round(innerWidth * 0.6)), Hh = wall.height = Math.max(300, Math.round(innerHeight * 0.6));
+    const t = WALL[document.body.classList.contains('light') ? 'light' : 'dark'];
+    wx.fillStyle = t.base; wx.fillRect(0, 0, W, Hh);
+    t.blobs.forEach(([x, y, rx2, ry2, col]) => { wx.save(); wx.translate(W * x / 100, Hh * y / 100); wx.scale(W * rx2 / 100, Hh * ry2 / 100);
+      const g = wx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, col); g.addColorStop(0.7, col.replace(/[\d.]+\)$/, '0)')); wx.fillStyle = g; wx.fillRect(-3, -3, 6, 6); wx.restore(); });
+    gl.bindTexture(gl.TEXTURE_2D, texW);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wall);
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  let px = -99, py = -99, rx = -99, ry = -99, lpx = null, lpy = null, seen = false;
+  function setup(){
+    const dpr = 1;   // the background is soft colour, so full device resolution buys nothing but GPU work
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); asp = innerWidth / innerHeight;
+    SH = 144; SW = Math.round(SH * asp); MH = 360; MW = Math.round(MH * asp);
+    vel = pair(SW, SH); prs = pair(SW, SH, gl.R16F, gl.RED); dvg = target(SW, SH, gl.R16F, gl.RED); crl = target(SW, SH, gl.R16F, gl.RED); map = pair(MW, MH);
+    run('reset', map.r, {}); run('reset', map.w, {});
+    paintWall(); show(0);
+  }
+  const show = amt => run('show', null, {W: {t: texW}, M: map.r, asp, amt, mt: [1 / MW, 1 / MH], shade: document.body.classList.contains('light') ? 0 : 0.1});
+  /* ---- simulation ---- */
+  let ax = 0.5, ay = 0.5, bx = 0.5, by = 0.5, fvx = 0, fvy = 0, pending = false, lastMove = 0, raf = 0, last = 0, live = false;
+  function step(dt){
+    const tx = [1 / SW, 1 / SH];
+    if (pending){ run('splat', vel.w, {T: vel.r, A: [ax, ay], B: [bx, by], V: [fvx, fvy], R: 0.0085, asp, tx}); vel.swap(); pending = false; ax = bx; ay = by; }
+    run('curl', crl, {V: vel.r, tx});
+    run('vort', vel.w, {V: vel.r, C: crl, s: 6, dt, tx}); vel.swap();
+    run('div', dvg, {V: vel.r, tx});
+    for (let i = 0; i < 18; i++){ run('press', prs.w, {P: prs.r, D: dvg, tx}); prs.swap(); }
+    run('grad', vel.w, {P: prs.r, V: vel.r, tx}); vel.swap();
+    run('advect', vel.w, {V: vel.r, S: vel.r, dt, k: 0.965, tx}); vel.swap();
+    run('map', map.w, {V: vel.r, M: map.r, dt, relax: 0.028, tx: [1 / SW, 1 / SH]}); map.swap();
+  }
+  function frame(now){
+    raf = 0; if (document.hidden || !on()) { live = false; return; }
+    const dt = Math.min(1 / 30, Math.max(1 / 240, (now - (last || now)) / 1000)); last = now;
+    step(dt); show(1);
+    if (now - lastMove < 5000) raf = requestAnimationFrame(frame);
+    else { run('reset', map.r, {}); run('reset', map.w, {}); vel = pair(SW, SH); prs = pair(SW, SH, gl.R16F, gl.RED); show(0); live = false; last = 0; }   // settled: exactly the original wallpaper
+  }
   addEventListener('pointermove', e => {
+    const nx = e.clientX / innerWidth, ny = 1 - e.clientY / innerHeight;
     px = e.clientX; py = e.clientY;
-    if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; }
-    if (lpx !== null){
-      const dx = (px - lpx) / innerWidth, dy = (py - lpy) / innerHeight;
-      mx = px / innerWidth; my = 1 - py / innerHeight;
-      fx = Math.max(-1, Math.min(1, fx + dx * 16)); fy = Math.max(-1, Math.min(1, fy - dy * 16));
-      energy = Math.min(1, energy + Math.hypot(dx, dy) * 6 + 0.05);
-    }
-    lpx = px; lpy = py;
+    if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; ax = bx = nx; ay = by = ny; }
+    if (!ringRaf) ringRaf = requestAnimationFrame(ringStep);
     const hot = e.target.closest && e.target.closest('a, button, [role=button], input, select, textarea, label, .dv-card, .nav-btn, .ch');
     ring.classList.toggle('hot', !!hot);
-    if (on()) kick();
+    if (!on()) return;
+    const dx = nx - bx, dy = ny - by;
+    bx = nx; by = ny;
+    fvx = Math.max(-200, Math.min(200, dx * SW * 60 * 0.065 + fvx * 0.35)); fvy = Math.max(-200, Math.min(200, dy * SH * 60 * 0.065 + fvy * 0.35));
+    if (Math.abs(dx) + Math.abs(dy) > 0) pending = true;
+    lastMove = performance.now();
+    if (!raf){ live = true; raf = requestAnimationFrame(frame); }
   }, {passive: true});
-  addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
-  document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; lpx = null; });
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 150); });
   let wasLight = document.body.classList.contains('light');
-  new MutationObserver(() => { const l = document.body.classList.contains('light'); if (l !== wasLight){ wasLight = l; paintWall(); draw(); } })
+  new MutationObserver(() => { const l = document.body.classList.contains('light'); if (l !== wasLight){ wasLight = l; paintWall(); show(live ? 1 : 0); } })
     .observe(document.body, {attributes: true, attributeFilter: ['class']});
   setup(); apply();
 })();
