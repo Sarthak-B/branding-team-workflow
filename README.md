@@ -142,13 +142,16 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 - Every frame is computed from the time, so the preview, a seek and the exported video look identical.
 - New ready-made looks: **Yellow box** (uppercase, the spoken word on a yellow box with black text), **Clean motion**, **Creator soft**, **Anchor bold** and **Plain · no animation**.
 
-**Edit right on the video.**
-- **Click** a word on the preview to select it. Its menu opens in the Captions list.
-- **Drag** a word to move just that word.
-- **Double-click** a word to type over it.
-- **Drag the round handle** above a caption to move the whole sentence. Click the handle to select the sentence.
-- **Arrow keys** nudge the selection (Shift for bigger steps). **Reset position** puts it back. Everything can be undone.
-- Moved words and sentences export exactly where you put them. In the ASS file only whole-sentence moves are kept.
+**Edit on the video and the timeline.**
+- **Captions move as whole sentences.** Click a caption on the video to select it, then drag it. Positions move in steps of 4 video pixels and lock onto the centre lines.
+- **Timeline under the player.**
+  - Click, Shift-click, or drag a box over blocks to select them. Ctrl / Cmd + A selects all, and Delete removes the selection (Undo brings it back).
+  - Drag blocks left or right to retime them, or drag an edge to trim. Times always land on whole frames (30 fps), and blocks snap to the playhead and neighbouring captions.
+  - Zoom and Fit are in the timeline toolbar.
+- **Position X / Y** in video pixels, like Premiere: type exact numbers, or use **Copy**, then **Paste** onto other selected captions. **Centre** and the reset button are next to them.
+- Double-click a word on the video to type over it.
+- **Spacing**: letter, word and line spacing.
+- Captions appear directly, with no whole-caption zoom or fade.
 
 **🎬 Export video** (editor bar) burns the captions, with their exact look and animation, into the original video:
 - A cloud machine (`caption-export.yml` → `agent/caption_export.py`) draws every caption frame with the dashboard's own caption code in headless Chromium. Identical frames are drawn once.
@@ -160,16 +163,6 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 - The video used is the original from Drive, or the file you added. It's never the small preview copy.
 - The result goes to the "Save to" folder, or to the team Drive folder → **Captioned**. Without Drive, it waits behind a **Download** button.
 - Progress shows live, and the export keeps running if you close the editor.
-
-### Caption Editor page (no transcription needed)
-
-**Caption Editor** in the sidebar opens the same editor without a transcript:
-- Bring a video, an SRT or VTT file, or both.
-- An SRT or VTT becomes editable captions. Punctuation is removed and each word gets its own timing.
-- With only a video, write captions with **+ Add caption** (adds one at the playhead).
-- Inside the editor, **Import SRT / VTT** replaces the captions; Undo brings the old ones back.
-- Videos play locally and nothing is uploaded. After a reload, add the video again to preview it.
-- Edits are listed under **Your edits** and autosave in this browser.
 
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 

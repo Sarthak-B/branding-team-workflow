@@ -2209,7 +2209,90 @@ input,textarea,select,button{font-family:inherit}
 .ced .ced-sw .cm-orb.none{display:grid;place-items:center;background:rgba(0,0,0,.35);color:var(--muted);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.06)}
 .ced .ced-sw .cm-orb.none.on{color:#fff;box-shadow:0 0 0 2px #15121f,0 0 0 4px rgba(255,255,255,.6)}
 .ced .ced-ctl input[type=range]{background:linear-gradient(90deg,rgba(139,108,255,.85),rgba(90,162,255,.75))!important;opacity:.95}
+/* timeline + position (editor) */
+.ced .ced-right{padding:14px 18px 14px!important}
+.ced-tl{margin-top:12px;border-radius:18px;border:1px solid var(--rim);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:var(--lift);overflow:hidden;flex:none}
+.tl-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--rim);background:rgba(0,0,0,.18)}
+.tl-grp{display:flex;align-items:center;gap:6px}
+.tl-b{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:30px;min-width:30px;justify-content:center;padding:0 8px;border-radius:10px;font-size:12.5px;font-weight:600;color:#d9d4ee;
+  background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--rim);box-shadow:var(--lift);transition:transform .2s var(--spring),background .2s,border-color .2s;box-sizing:border-box}
+.tl-b .ic{width:14px;height:14px}.tl-b:hover:not([disabled]){transform:translateY(-1px);border-color:var(--rim2)}.tl-b:active:not([disabled]){transform:scale(.95)}.tl-b[disabled]{opacity:.35;cursor:default}
+.tl-z{font:600 11.5px var(--code);color:var(--muted);min-width:40px;text-align:center}
+.tl-n{font-size:12px;color:var(--muted);margin-left:4px}
+.tl-pos{display:flex;align-items:center;gap:6px;margin-left:auto;transition:opacity .25s}
+.tl-pos.off{opacity:.4;pointer-events:none}
+.tl-pl{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:2px}
+.tl-pos label{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:var(--well);font:600 11px var(--code);color:#9f8cff}
+.tl-pos input{all:unset;width:52px;font:600 13px var(--code);color:#7fb4ff;text-align:right;padding-right:6px}
+.tl-pos input::placeholder{color:var(--dim)}
+.tl-scroll{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 10px;cursor:crosshair}
+.tl-scroll::-webkit-scrollbar{height:8px}.tl-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+.tl-in{position:relative;min-height:136px;padding-left:0}
+.tl-ruler{position:relative;height:26px;border-bottom:1px solid var(--rim);cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,.2),transparent)}
+.tl-ruler i{position:absolute;bottom:0;width:1px;height:6px;background:rgba(255,255,255,.18);font:500 10px var(--code);color:var(--dim);font-style:normal}
+.tl-ruler i.b{height:12px;background:rgba(255,255,255,.35)}.tl-ruler i.b::after{content:attr(data-x);}
+.tl-ruler i{text-indent:4px;line-height:10px;white-space:nowrap;overflow:visible}
+.tl-lane-lbl{position:sticky;left:8px;display:inline-block;margin:12px 0 6px 8px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tl-lane{position:relative;height:60px;margin:0 0 14px;border-radius:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 40px),rgba(0,0,0,.22);box-shadow:var(--well)}
+.tl-blk{position:absolute;top:8px;height:44px;border-radius:10px;display:flex;align-items:center;cursor:grab;user-select:none;touch-action:none;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,193,69,.30),rgba(255,150,40,.16));border:1px solid rgba(255,193,69,.45);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 6px 14px -8px rgba(0,0,0,.9);
+  transition:box-shadow .2s,border-color .2s,background .2s,filter .2s}
+.tl-blk span{flex:1;min-width:0;padding:0 8px;font-size:12px;font-weight:600;color:#fff4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tl-blk:hover{filter:brightness(1.12)}
+.tl-blk.now{border-color:rgba(255,212,0,.85)}
+.tl-blk.sel{background:linear-gradient(180deg,rgba(155,128,255,.62),rgba(109,79,240,.45));border-color:#b6a3ff;box-shadow:0 0 0 2px rgba(155,128,255,.35),0 10px 22px -10px var(--accg),0 1px 0 rgba(255,255,255,.25) inset}
+.tl-blk.sel span{color:#fff}
+.tl-blk.moved::after{content:"";position:absolute;right:12px;top:6px;width:5px;height:5px;border-radius:50%;background:#7fb4ff;box-shadow:0 0 6px #7fb4ff}
+.tl-h{flex:none;width:8px;height:100%;cursor:ew-resize;background:rgba(255,255,255,.0);transition:background .2s}
+.tl-blk:hover .tl-h,.tl-blk.sel .tl-h{background:rgba(255,255,255,.22)}
+.tl-head{position:absolute;top:0;bottom:0;left:0;width:0;pointer-events:none;z-index:3}
+.tl-head::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:linear-gradient(180deg,#fff,var(--acc));box-shadow:0 0 10px var(--accg)}
+.tl-head i{position:absolute;top:0;left:-7px;width:14px;height:14px;border-radius:4px 4px 7px 7px;background:#fff;box-shadow:0 0 10px var(--accg)}
+.tl-box{position:absolute;top:26px;bottom:10px;border:1px dashed #b6a3ff;background:rgba(139,108,255,.14);border-radius:8px;pointer-events:none;z-index:4}
+/* stage: whole-caption selection, centre guides */
+.ced-cap.edit{cursor:move!important}.ced-cap.edit span{cursor:inherit!important;outline:0!important}
+.ced-cap.edit span:hover{outline:0!important}
+.ced-cap.edit.selcap{outline:2px solid #9b80ff!important;outline-offset:8px!important;box-shadow:0 0 0 9999px rgba(0,0,0,0)}
+.ced-frame .guide{position:absolute;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s;background:#ff4fd8}
+.ced-frame .guide.gx{left:50%;top:0;bottom:0;width:1px}.ced-frame .guide.gy{top:50%;left:0;right:0;height:1px}
+.ced-frame.guide-x .guide.gx,.ced-frame.guide-y .guide.gy{opacity:.85}
+@media (max-width:860px){.tl-pos{margin-left:0;flex-wrap:wrap}.ced .ced-right{height:auto!important}.ced .ced-stage{min-height:46vh}.ced-bar{flex-wrap:wrap}.ced .ced-main{overflow-y:auto;grid-template-rows:auto auto!important}.ced .ced-left{min-height:80vh}}
+/* the editor and player are always dark studio surfaces: their own colour set, whatever the page theme */
+.ced,body.light .ced{--text:#f4efff;--muted:#a49cbf;--dim:#7a7296;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.13);
+  --glass:rgba(255,255,255,.045);--glass-2:rgba(255,255,255,.07);--field:rgba(10,6,22,.55);--panel:rgba(22,12,40,.55);color:var(--text)}
+body.light .ced .input,body.light .ced input,body.light .ced textarea{color:var(--text);background:rgba(0,0,0,.3)}
+@media (max-width:860px){
+  .ced .ced-main{display:flex!important;flex-direction:column;overflow-y:auto}
+  .ced .ced-right{order:0!important;flex:none;height:auto!important}
+  .ced .ced-stage{flex:none;height:46vh;min-height:0}
+  .ced .ced-left{flex:none;min-height:80vh;border-top:1px solid var(--rim)}
+}
 @media (prefers-reduced-motion:reduce){.ced *,.ced{animation:none!important;transition:none!important}}
+
+/* ---- performance: live backdrop blur only on the big outer surfaces. Nested blurs over the animated background made
+   Chrome drop whole areas on real GPUs (blank main area, half-switched theme). Inner glass keeps its look without it. */
+:root{--lg-blur:blur(16px) saturate(150%)}body.light{--lg-blur:blur(16px) saturate(140%)}
+.stat,.lv-kpi,.sys,.set-block,.runset,.engine,.folder,.shot,.jr,.g-card,.vid-card,.sd-sec,.cj,.ced-blk,.bnode,.bedit,.lv-cov,.thumb-card,.script-out,
+.small-btn,.ghost-btn,.icon-btn,.theme-btn,.nav-btn,.cio,.cmp-drop,.empty,.input,textarea,select,.seg,.chip,.ch,.tag,.trc,.cf,.cmp-file,.ed-card,.launch,
+body.light .thumb-card,body.light .shot,body.light .script-out,body.light .engine,body.light .launch,body.light .lv-cov,body.light .runset{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.launch{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035))}body.light .launch{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.6))}
+aside,.hud,.panel,.hero{transform:translateZ(0)}
+body.light .ghost-btn,body.light #openSettings{color:var(--text)!important}
+body.light .btn-ghost,body.light .hero .btn.ghost{color:var(--text)}
+
+/* main sections stand out: the start field, the main button, the results */
+.field.key{position:relative;padding:14px 14px 12px;margin:6px 0 14px;border-radius:16px;border:1.5px solid rgba(139,108,255,.5);
+  background:linear-gradient(135deg,rgba(139,108,255,.14),rgba(139,108,255,.035));box-shadow:0 0 0 4px rgba(139,108,255,.07),0 14px 30px -22px rgba(124,92,255,.7);transition:border-color .3s,box-shadow .3s}
+.field.key:focus-within{border-color:#a48cff;box-shadow:0 0 0 4px rgba(139,108,255,.16),0 16px 36px -20px rgba(124,92,255,.85)}
+.field.key>label{color:var(--text)!important;font-size:12.5px!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;flex-wrap:wrap}
+.key-pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(135deg,#9b80ff,#6d4ff0);box-shadow:0 4px 12px -4px rgba(124,92,255,.8)}
+.field.key .input,.field.key textarea,.field.key .cmp-drop{border-width:1.5px!important}
+body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rgba(255,255,255,.6));border-color:rgba(124,92,255,.45)}
+.btn.go-main{box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 14px 30px -12px rgba(124,92,255,.85)!important;font-weight:700;letter-spacing:.01em}
+.btn.go-main:hover{box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 18px 38px -12px rgba(124,92,255,1)!important}
+.split>.panel.m .panel-h h3{display:inline-flex;align-items:center;gap:8px}
+.split>.panel.m .panel-h h3::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#9b80ff,#5aa2ff);box-shadow:0 0 10px rgba(124,92,255,.7)}
 </style>
 </head>
 <body>
@@ -2249,9 +2332,7 @@ input,textarea,select,button{font-family:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/></svg><span class="txt">Compressor</span></button>
       <button class="nav-btn" data-page="captions"><span class="ix">06</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="txt">Captions</span></button>
-      <button class="nav-btn" data-page="editor"><span class="ix">07</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="txt">Caption Editor</span></button>
-      <button class="nav-btn" data-page="runs"><span class="ix">08</span>
+      <button class="nav-btn" data-page="runs"><span class="ix">07</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">Runs</span></button>
     </nav>
     <div class="side-foot">
@@ -2337,13 +2418,6 @@ input,textarea,select,button{font-family:inherit}
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
           <p>Captik transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
-          <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-        </button>
-        <button class="launch rise" data-go="editor" style="--c:#f5a524" data-tilt>
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
-          <div class="num" style="margin-top:16px">NEW</div>
-          <h4>Caption Editor</h4>
-          <p>Bring a video or an SRT and style the captions: fonts, highlights, backgrounds and your saved templates.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -2741,31 +2815,6 @@ input,textarea,select,button{font-family:inherit}
         </div>
       </div>
     </section>
-    <section class="page" id="page-editor">
-      <div class="page-head">
-        <div>
-          <div class="kicker">TOOL</div>
-          <div class="title glitch" data-text="Editor">Caption <em>Editor</em></div>
-          <div class="sub">Style and edit captions on any video, without transcribing. Bring a video, an SRT or VTT file, or both. Your templates work here too.</div>
-        </div>
-      </div>
-      <div class="split">
-        <div class="panel rise">
-          <div class="panel-h"><h3>Start an edit</h3></div>
-          <div class="field"><label>Video <em>optional · plays on this computer, nothing is uploaded</em></label>
-            <label class="cmp-drop" id="edVidDrop"><input type="file" id="edVid" accept="video/*,.mov,.mkv,.mts,.m4v" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg><b>Choose a video</b><small>or drop it here</small></label></div>
-          <div class="field"><label>Captions file <em>optional · SRT or VTT</em></label>
-            <label class="cmp-drop" id="edSubDrop"><input type="file" id="edSub" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg><b>Choose an SRT or VTT</b><small>or drop it here · it becomes editable captions</small></label></div>
-          <div class="cmp-picked" id="edPicked"></div>
-          <button class="btn full" id="edGo" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="lbl">Open in the editor</span></button>
-          <div class="tr-hint">Only a video? Write captions in the editor with <b>+ Add caption</b>, or transcribe it on the <button class="linkish" type="button" data-go="captions">Captions page</button>.</div>
-        </div>
-        <div class="panel m rise">
-          <div class="panel-h"><h3>Your edits</h3><span class="ph-r"><span class="tag" id="edCount">0</span></span></div>
-          <div id="edOut"></div>
-        </div>
-      </div>
-    </section>
     <section class="page" id="page-runs">
       <div class="page-head">
         <div>
@@ -3125,9 +3174,9 @@ renderFeed(); renderBars();
 /* =========================================================
    Navigation
    ========================================================= */
-const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', editor:'Studio / Caption Editor', runs:'Studio / Runs'};
-const ORDER = ['home','thumb','broll','script','compress','captions','editor','runs'];
-const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', compress:'compressor', captions:'captions', editor:'caption-editor', runs:'runs'};
+const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
+const ORDER = ['home','thumb','broll','script','compress','captions','runs'];
+const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
 const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
 let current = 'home';
 /* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
@@ -3151,7 +3200,6 @@ function go(page, opts = {}){
   glitch(el.querySelector('.glitch'));
   $$('#page-' + page + ' .seg').forEach(placeSeg);
   if (page === 'runs'){ loadRuns(); try{ rlLoad(); }catch(_){} }
-  if (page === 'editor') edRender();
   if (page === 'home') { renderFeed(); renderBars(); }
   $('#main').scrollTo({top:0, behavior:'auto'});
   window.scrollTo({top:0});
@@ -3476,9 +3524,27 @@ async function cmpCancelRun(id){ if (hasKey()) return (await gh(`/actions/runs/$
 document.addEventListener('click', e => {   // team-only tools: belt and braces behind the lock screen
   if (!teamOK() && e.target.closest('#tGo, #bGo, #sGo, #trGo')){ e.stopImmediatePropagation(); e.preventDefault(); gateOpen(); toast('Thumbnails, B-roll and Script Studio need the access code — join with a team code.', 'err'); }
 }, true);
-const gh = (path, opts={}) => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
-  ...opts, headers:{'Accept':'application/vnd.github+json','Authorization':`Bearer ${cfg.token}`,'X-GitHub-Api-Version':'2022-11-28', ...(opts.headers||{})}
-});
+/* Every GitHub call goes through here. The whole team shares one key (5,000 calls an hour), so when GitHub says
+   "slow down" this dashboard pauses ALL its calls until the limit resets (plus a random few seconds so dashboards
+   don't retry in lock-step), then tries again; brief GitHub hiccups on reads are retried too. */
+let GH_COOL = 0;
+const gh = async (path, opts = {}) => {
+  const get = !opts.method || opts.method === 'GET';
+  for (let k = 0; ; k++){
+    const wait = GH_COOL - Date.now(); if (wait > 0) await sleep(Math.min(wait, 60000));
+    const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+      ...opts, headers: {'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {})}});
+    const limited = (r.status === 403 || r.status === 429) && (r.headers.get('x-ratelimit-remaining') === '0' || r.headers.get('retry-after'));
+    if (limited && k < 2){
+      const ra = +r.headers.get('retry-after') || 0, reset = +r.headers.get('x-ratelimit-reset') || 0;
+      const ms = ra ? ra * 1000 : reset ? reset * 1000 - Date.now() : 30000;
+      GH_COOL = Date.now() + Math.min(Math.max(ms, 4000), 60000) + Math.random() * 3000;
+      continue;
+    }
+    if (get && r.status >= 500 && k < 2){ await sleep(1200 * (k + 1) + Math.random() * 800); continue; }
+    return r;
+  }
+};
 /* Fresh GitHub JSON: no browser cache (GitHub allows 60s reuse), 15s timeout, never throws */
 async function ghJson(path){
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
@@ -5901,7 +5967,7 @@ const CED_FONTS = [
 const cedFont = n => CED_FONTS.find(f => f.n === n) || CED_FONTS[1];
 const cedCss = new Set();
 function cedLoadFont(f){ if (!f || !f.css || cedCss.has(f.css)) return; cedCss.add(f.css); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; document.head.appendChild(l); }
-const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', boldX: 0, letter: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
+const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', boldX: 0, letter: 0, wordSp: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
   hAlign: 'center', vAlign: 'middle', layout: 'double', maxChars: 32, minDur: 0, gapF: 0,
   anim: 'karaoke', hlMode: 'text', hl: '#ffd400', hlBox: '#7b5cff', hlText: '#000000', emph: '#3ccf5c', speed: 180,
   outline: true, stroke: '#000000', strokeW: 7,
@@ -6091,6 +6157,7 @@ function openCaptionEditor(job, f){
   const res = trResult(job, f); let p = null;
   try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
   if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
+  p.cues.forEach(c => c.words.forEach(w => { delete w.dx; delete w.dy; }));   // whole captions move now, not single words
   const drv = pvUrl(job, f);
   let tab = 'caps'; try{ tab = localStorage.getItem('fsa_ced_tab') || 'caps'; }catch(_){}
   CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, url: drv, tab};
@@ -6113,10 +6180,24 @@ function openCaptionEditor(job, f){
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
           ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : vidPlaceholder(f, 'cedAddV', 'data-ced="cloudvid"')}
           <div class="ced-cap edit" id="cedCap"></div>
-          <button type="button" class="cap-grip" id="cedGrip" title="Drag to move this sentence · click to select it" aria-label="Move this sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
-          <div class="cap-bar" id="cedCapBar" hidden><span id="cedCapWhat"></span><button type="button" data-ced="capedit">Edit text</button><button type="button" data-ced="capreset">Reset position</button></div></div></div>
+          <i class="guide gx"></i><i class="guide gy"></i></div></div>
         <div class="ced-ctl"><button class="ced-play" type="button" data-ced="play" aria-label="Play">${IC.play}</button><span class="ced-time" id="cedTime">0:00.0</span>
-          <input type="range" id="cedSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="cedDur"></span></div></div>
+          <input type="range" id="cedSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="cedDur"></span></div>
+        <div class="ced-tl">
+          <div class="tl-bar">
+            <div class="tl-grp"><button type="button" class="tl-b" data-tl="zout" title="Zoom out">${IC.minus}</button><span class="tl-z" id="cedTlZ">100%</span><button type="button" class="tl-b" data-tl="zin" title="Zoom in">${IC.plus}</button><button type="button" class="tl-b txt" data-tl="fit">Fit</button></div>
+            <div class="tl-grp"><button type="button" class="tl-b txt" data-tl="all" title="Ctrl / Cmd + A">Select all</button><button type="button" class="tl-b txt" data-tl="none">Clear</button><span class="tl-n" id="cedSelN"></span></div>
+            <div class="tl-pos" id="cedPos"><span class="tl-pl">Position</span><label>X<input id="cedPosX" inputmode="numeric" spellcheck="false"></label><label>Y<input id="cedPosY" inputmode="numeric" spellcheck="false"></label>
+              <button type="button" class="tl-b txt" data-tl="copy" title="Copy this position">${IC.copy}Copy</button><button type="button" class="tl-b txt" data-tl="paste" title="Paste onto the selected captions">${IC.paste}Paste</button>
+              <button type="button" class="tl-b txt" data-tl="center" title="Centre horizontally">Centre</button><button type="button" class="tl-b txt" data-tl="reset" title="Back to the style position">${IC.reset}</button></div>
+          </div>
+          <div class="tl-scroll" id="cedTlScroll"><div class="tl-in" id="cedTlIn">
+            <div class="tl-ruler" id="cedTlRuler"></div>
+            <div class="tl-lane-lbl">Captions</div><div class="tl-lane" id="cedTlLane"></div>
+            <div class="tl-box" id="cedTlBox" hidden></div>
+            <div class="tl-head" id="cedTlHead"><i></i></div>
+          </div></div>
+        </div></div>
     </div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
@@ -6160,7 +6241,7 @@ function cedTick(){
 function cedCapCss(s, f, k){
   const tx = {left: '0%', center: '-50%', right: '-100%'}[s.hAlign] || '-50%', ty = {top: '0%', middle: '-50%', bottom: '-100%'}[s.vAlign] || '-50%';
   let css = `left:${s.posX}%;top:${s.pos}%;--tx:${tx};--ty:${ty};text-align:${s.hAlign === 'left' || s.hAlign === 'right' ? s.hAlign : 'center'};width:max-content;max-width:${s.width}%;`
-    + `font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;line-height:${s.lineH / 100};letter-spacing:${s.letter / 100}em;color:${s.color};--tt:${Math.max(0, s.speed)}ms;`;
+    + `font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;line-height:${s.lineH / 100};letter-spacing:${s.letter / 100}em;word-spacing:${(+s.wordSp || 0) * k}px;color:${s.color};--tt:${Math.max(0, s.speed)}ms;`;
   /* extra bold: a stroke in each word's own colour, stacked on top of the font's weight */
   const bold = s.boldX > 0 ? s.boldX * k * 0.5 : 0;
   if (bold) css += `-webkit-text-stroke:${bold}px currentColor;`;
@@ -6203,7 +6284,6 @@ function capPaint(cap, st, p, t, k){
   const prog = x => x < 0 ? 0 : (none || S <= 0) ? 1 : Math.min(1, x / S);
   const r4 = v => Math.round(v * 10000) / 10000;
   let tf = 'translate(var(--tx,-50%),var(--ty,-50%))', op = c ? 1 : 0;
-  if (c && !none && anim !== 'typewriter'){ const q = prog(t - c.a); op = capEase(q); tf += ` scale(${r4(0.92 + 0.08 * capBack(q))})`; }
   const ox = c ? +c.ox || 0 : 0, oy = c ? +c.oy || 0 : 0;   // this sentence moved on the video (% of the frame)
   cap.style.cssText = st.capBase + (ox || oy ? `left:${r4(s.posX + ox)}%;top:${r4(s.pos + oy)}%;` : '') + `transform:${tf};opacity:${r4(op)};${c ? '' : 'visibility:hidden;'}`;
   if (c){
@@ -6255,10 +6335,12 @@ const CS = {
   dep: (cond, html) => `<div class="cs-dep" data-if="${cond}"><div>${html}</div></div>`
 };
 const CED_SECS = [
-  {id: 'text', t: 'Text', keys: ['font', 'size', 'boldX', 'color', 'letter', 'lineH', 'width', 'upper'], html: () =>
+  {id: 'text', t: 'Text', keys: ['font', 'size', 'boldX', 'color', 'width', 'upper'], html: () =>
     `<div class="cs-fonts">${CED_FONTS.map(f => `<button type="button" data-ced-font="${esc(f.n)}" style="font-family:${f.fam},sans-serif;font-weight:${f.w}">${esc(f.n)}</button>`).join('')}</div>
-     ${CS.rng('size', 'Size', 24, 160)}${CS.rng('boldX', 'Extra bold', 0, 12)}${CS.col('color', 'Colour')}${CS.rng('letter', 'Letter spacing', -10, 40)}${CS.rng('lineH', 'Line height', 80, 180, 1, '%')}
+     ${CS.rng('size', 'Size', 24, 160)}${CS.rng('boldX', 'Extra bold', 0, 12)}${CS.col('color', 'Colour')}
      ${CS.rng('width', 'Max width', 30, 100, 1, '%')}${CS.tog('upper', 'ALL CAPS')}`},
+  {id: 'spacing', t: 'Spacing', keys: ['letter', 'wordSp', 'lineH'], html: () =>
+    `${CS.rng('letter', 'Letter spacing', -10, 40)}${CS.rng('wordSp', 'Word spacing', -20, 80)}${CS.rng('lineH', 'Line spacing', 70, 200, 1, '%')}`},
   {id: 'layout', t: 'Layout & timing', keys: ['layout', 'maxChars', 'minDur', 'gapF'], html: () =>
     `${CS.seg('layout', 'Layout', [['single', 'Single line'], ['double', 'Double line'], ['word', 'Single word']])}
      ${CS.dep('layout~single,double', CS.rng('maxChars', 'Max characters', 8, 80, 1, 'chars'))}
@@ -6371,6 +6453,7 @@ document.addEventListener('focusout', e => { const x = e.target; if (CED && x.cl
 
 function cedRenderList(){
   const el = $('#cedList'); if (!el || !CED) return;
+  try{ cedTlRender(); cedPosRender(); }catch(_){}
   const cs = CED.p.cues, sel = CED.sel;
   const cnt = $('#cedCount'); if (cnt) cnt.textContent = cs.length;
   if (!cs.length){ morph(el, `<div class="ced-empty" data-key="empty"><b>No captions yet</b>Play or scrub to a moment and press <b>+ Add caption</b> to write one there, or import an SRT / VTT file.</div>`); return; }
@@ -6399,7 +6482,6 @@ function cedMenu(c, j){
       ${tile('emph', IC.star, w.e ? 'Remove emphasis' : 'Emphasize', 'Make it stand out', true, w.e ? ' on' : '')}
       ${tile('copystyle', IC.copy, 'Copy style', 'Colour + emphasis')}
       ${tile('pastestyle', IC.paste, 'Paste style', CED.clip ? 'Onto this word' : 'Copy a style first', !!CED.clip)}
-      ${w.dx || w.dy ? tile('capreset', IC.reset, 'Reset position', 'Back into its line') : ''}
     </div>
     <div class="cm-lbl">Lines</div>
     <div class="cm-grid">
@@ -6583,12 +6665,12 @@ function edStart(){
   edVideo = null; edSubs = null; edRender();
   openCaptionEditor(job, f);
 }
-['edVid', 'edSub'].forEach(id => $('#' + id).addEventListener('change', e => { edPick([...e.target.files]); e.target.value = ''; }));
-['#edVidDrop', '#edSubDrop'].forEach(sel => { const z = $(sel);
+if ($('#edVid')) ['edVid', 'edSub'].forEach(id => $('#' + id).addEventListener('change', e => { edPick([...e.target.files]); e.target.value = ''; }));
+['#edVidDrop', '#edSubDrop'].forEach(sel => { const z = $(sel); if (!z) return;
   z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
   z.addEventListener('dragleave', () => z.classList.remove('over'));
   z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); edPick([...(e.dataTransfer && e.dataTransfer.files || [])]); }); });
-$('#edGo').addEventListener('click', edStart);
+if ($('#edGo')) $('#edGo').addEventListener('click', edStart);
 document.addEventListener('click', e => {
   let b;
   if ((b = e.target.closest('[data-ed-unpick]'))){ if (b.dataset.edUnpick === 'v'){ if (edVideo) URL.revokeObjectURL(edVideo.url); edVideo = null; } else edSubs = null; edRender(); }
@@ -6859,81 +6941,78 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-expfps]'))){ store.set('fsa_exp_fps', b.dataset.expfps); $$('[data-expfps]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if ((b = e.target.closest('[data-expdl]'))){ const x = EXPORTS[b.dataset.expdl]; if (x && x.gh) ghDownload(b, {gh: x.gh, out: x.size, name: x.fname || 'captioned.mp4'}); }
 });
-/* ---------- edit and move captions right on the video ----------
-   Click a word: select it · drag a word: move just that word · double-click: type over it ·
-   drag the handle above a caption: move the whole sentence · arrow keys nudge (Shift = bigger) · Reset position. */
-function cedStageMarks(cap, ci){
-  const C = CED, grip = $('#cedGrip'), bar = $('#cedCapBar'), fr = $('#cedFrame'); if (!grip || !fr) return;
-  const c = C.p.cues[ci], sel = C.sel, capSel = C.capSel === ci && ci >= 0;
-  cap.classList.toggle('selcap', capSel);
-  cap.querySelectorAll('span[data-wi]').forEach(sp => sp.classList.toggle('sel', !!(sel && sel[0] === ci && sel[1] === +sp.dataset.wi)));
-  const show = !!c && !C.playing;
-  grip.hidden = !show; bar.hidden = !show || !(capSel || (sel && sel[0] === ci));
-  if (!show) return;
-  const fb = fr.getBoundingClientRect(), cb = cap.getBoundingClientRect();
-  grip.style.left = (cb.left - fb.left + cb.width / 2 - 14) + 'px'; grip.style.top = Math.max(2, cb.top - fb.top - 34) + 'px';
-  if (!bar.hidden){
-    const w = sel && sel[0] === ci ? c.words[sel[1]] : null, moved = w ? !!(w.dx || w.dy) : !!(c.ox || c.oy);
-    $('#cedCapWhat').textContent = w ? `“${w.t}”` : 'Whole sentence';
-    bar.querySelector('[data-ced="capedit"]').hidden = !w;
-    bar.querySelector('[data-ced="capreset"]').disabled = !moved;
-    bar.style.left = Math.max(4, Math.min(fb.width - 250, cb.left - fb.left + cb.width / 2 - 120)) + 'px';
-    bar.style.top = Math.min(fb.height - 36, cb.bottom - fb.top + 8) + 'px';
-  }
+/* ---------- the stage + timeline: whole captions only ----------
+   One selection (CED.cs, caption numbers) shared by the video, the timeline and the X / Y numbers.
+   · click a caption on the video: select it · drag it: move it (and every selected caption) — positions snap in
+     steps of 4 video pixels and lock onto the centre lines, so a move "sticks" where you leave it
+   · double-click a word on the video: type over it
+   · timeline: click / Shift-click / drag a box to select · drag blocks left-right to retime · drag an edge to trim —
+     always in whole frames, with a magnet to the playhead and neighbouring captions
+   · X / Y in video pixels, like Premiere's Position: type them, Copy, Paste onto other captions, Centre */
+const TL_FPS = 30;
+const tlSnapT = t => Math.round(t * TL_FPS) / TL_FPS;
+function cedSel(){ const C = CED; if (!C.cs) C.cs = new Set(); for (const i of [...C.cs]) if (!C.p.cues[i]) C.cs.delete(i); return C.cs; }
+function cedSelOnly(i, add){ const cs = cedSel(); if (!add) cs.clear(); if (add && cs.has(i)) cs.delete(i); else if (i >= 0) cs.add(i); cedTlRender(); cedPosRender(); cedPaint(); }
+function cedCapXY(c){ const s = CED.p.style; return {x: (s.posX + (+c.ox || 0)) / 100 * CED.vw, y: (s.pos + (+c.oy || 0)) / 100 * CED.vh}; }
+function cedSetXY(c, x, y){
+  const s = CED.p.style;
+  if (x != null){ const ox = x / CED.vw * 100 - s.posX; c.ox = Math.abs(ox) < 0.0001 ? 0 : Math.round(ox * 10000) / 10000; if (!c.ox) delete c.ox; }
+  if (y != null){ const oy = y / CED.vh * 100 - s.pos; c.oy = Math.abs(oy) < 0.0001 ? 0 : Math.round(oy * 10000) / 10000; if (!c.oy) delete c.oy; }
 }
+function cedStageMarks(cap, ci){
+  const cs = cedSel();
+  cap.classList.toggle('selcap', ci >= 0 && cs.has(ci));
+  const head = $('#cedTlHead'); if (head) head.style.transform = `translateX(${(CED.t * (CED.tlz || 80)).toFixed(1)}px)`;
+}
+/* --- drag captions on the video --- */
 let CDRAG = null;
 document.addEventListener('pointerdown', e => {
-  if (!CED || CED.inline) return;
-  const grip = e.target.closest('#cedGrip'), sp = e.target.closest('#cedCap span[data-wi]');
-  if (!grip && !sp) return;
+  if (!CED || CED.inline || e.button > 0) return;
+  const capEl = e.target.closest('#cedCap'); if (!capEl) return;
   const C = CED, ci = C.active, c = C.p.cues[ci]; if (!c) return;
   e.preventDefault();
   const v = $('#cedVid'); if (v && !v.paused) v.pause(); C.playing = false;
-  const fr = $('#cedFrame').getBoundingClientRect(), fontPx = Math.max(4, C.p.style.size * (C.scale || 0.3));
-  if (grip) CDRAG = {kind: 'cap', c, ci, x: e.clientX, y: e.clientY, ox: +c.ox || 0, oy: +c.oy || 0, fw: fr.width, fh: fr.height, before: cedState(), moved: false};
-  else { const j = +sp.dataset.wi, w = c.words[j]; if (!w) return; CDRAG = {kind: 'word', c, ci, j, w, x: e.clientX, y: e.clientY, dx: +w.dx || 0, dy: +w.dy || 0, fontPx, before: cedState(), moved: false}; }
-  try{ e.target.setPointerCapture(e.pointerId); }catch(_){}
-  $('#cedFrame').classList.add('dragging');
+  const cs = cedSel();
+  if (!cs.has(ci) || e.shiftKey){ if (!e.shiftKey) cs.clear(); cs.add(ci); }
+  const fr = $('#cedFrame').getBoundingClientRect();
+  CDRAG = {x: e.clientX, y: e.clientY, sx: CED.vw / fr.width, sy: CED.vh / fr.height, start: [...cs].map(i => ({c: C.p.cues[i], ...cedCapXY(C.p.cues[i])})), before: cedState(), moved: false, ci};
+  try{ capEl.setPointerCapture(e.pointerId); }catch(_){}
+  cedTlRender(); cedPosRender(); cedPaint();
 }, true);
 document.addEventListener('pointermove', e => {
   const d = CDRAG; if (!d || !CED) return;
-  const mx = e.clientX - d.x, my = e.clientY - d.y;
-  if (!d.moved && Math.hypot(mx, my) < 4) return;
-  d.moved = true;
-  const s = CED.p.style;
-  if (d.kind === 'cap'){
-    d.c.ox = Math.round(Math.max(-s.posX + 1, Math.min(99 - s.posX, d.ox + mx / d.fw * 100)) * 100) / 100;
-    d.c.oy = Math.round(Math.max(-s.pos + 1, Math.min(99 - s.pos, d.oy + my / d.fh * 100)) * 100) / 100;
-    CED.capSel = d.ci; CED.sel = null;
-  } else {
-    d.w.dx = Math.round((d.dx + mx / d.fontPx) * 1000) / 1000; d.w.dy = Math.round((d.dy + my / d.fontPx) * 1000) / 1000;
-    CED.sel = [d.ci, d.j]; CED.capSel = null;
-  }
-  cedPaint();
+  const mx = (e.clientX - d.x) * d.sx, my = (e.clientY - d.y) * d.sy;
+  if (!d.moved && Math.hypot(mx / d.sx, my / d.sy) < 4) return;
+  d.moved = true; $('#cedFrame').classList.add('dragging');
+  const lead = d.start.find(s => s.c === CED.p.cues[d.ci]) || d.start[0];
+  let nx = lead.x + mx, ny = lead.y + my;
+  nx = Math.round(nx / 4) * 4; ny = Math.round(ny / 4) * 4;                    // 4-pixel steps: it locks, not floats
+  const cxm = CED.vw / 2, cym = CED.vh / 2, mag = Math.max(CED.vw, CED.vh) * 0.012;
+  const gx = Math.abs(nx - cxm) < mag, gy = Math.abs(ny - cym) < mag;          // magnet to the centre lines
+  if (gx) nx = cxm; if (gy) ny = cym;
+  $('#cedFrame').classList.toggle('guide-x', gx); $('#cedFrame').classList.toggle('guide-y', gy);
+  const dx = nx - lead.x, dy = ny - lead.y;
+  d.start.forEach(s => cedSetXY(s.c, Math.max(0, Math.min(CED.vw, s.x + dx)), Math.max(0, Math.min(CED.vh, s.y + dy))));
+  cedPosRender(); cedPaint();
 });
 document.addEventListener('pointerup', () => {
   const d = CDRAG; if (!d || !CED) return; CDRAG = null;
-  const fr = $('#cedFrame'); if (fr) fr.classList.remove('dragging');
-  const C = CED;
-  if (d.moved){ if (d.before !== cedState()) cedPush(d.before); cedSave(); cedRenderList(); cedPaint(); return; }
-  // a click: select the word (opens its menu in the Captions list) or the whole sentence
-  if (d.kind === 'cap'){ C.capSel = C.capSel === d.ci ? null : d.ci; C.sel = null; }
-  else { const same = C.sel && C.sel[0] === d.ci && C.sel[1] === d.j; C.sel = same ? null : [d.ci, d.j]; C.capSel = null; C.editing = false; }
-  cedRenderList(); cedPaint();
-  if (C.sel && C.tab === 'caps'){ const b = $$('#cedList .ced-blk')[C.sel[0]]; if (b) b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  const fr = $('#cedFrame'); if (fr) fr.classList.remove('dragging', 'guide-x', 'guide-y');
+  if (d.moved && d.before !== cedState()){ cedPush(d.before); cedSave(); }
+  cedPosRender(); cedPaint();
 });
 function cedInlineEdit(ci, j){
   const C = CED, c = C.p.cues[ci], w = c && c.words[j], sp = $(`#cedCap span[data-wi="${j}"]`); if (!w || !sp) return;
-  C.inline = true; C.sel = [ci, j];
+  C.inline = true;
   sp.contentEditable = 'plaintext-only'; sp.classList.add('typing'); sp.focus();
   const r = document.createRange(); r.selectNodeContents(sp); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
   const done = keep => {
     if (!C.inline) return; C.inline = false;
     sp.removeEventListener('keydown', key); sp.removeEventListener('blur', blur);
     const v = noPunct(sp.textContent || '');
-    C.capKey = null;      // rebuild the caption from the data
+    C.capKey = null;
     if (!keep || v === w.t){ cedPaint(); return; }
-    cedApply(() => { if (!v){ c.words.splice(j, 1); C.sel = null; return; }
+    cedApply(() => { if (!v){ c.words.splice(j, 1); return; }
       const parts = v.split(' '); if (parts.length === 1){ w.t = v; return; }
       const dd = (w.b - w.a) / parts.length; c.words.splice(j, 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * dd, b: w.a + (k + 1) * dd}))); });
   };
@@ -6942,31 +7021,155 @@ function cedInlineEdit(ci, j){
   sp.addEventListener('keydown', key); sp.addEventListener('blur', blur);
 }
 document.addEventListener('dblclick', e => {
-  if (!CED) return; const sp = e.target.closest('#cedCap span[data-wi]'); if (!sp) return;
+  if (!CED) return;
+  const hit = document.elementFromPoint(e.clientX, e.clientY), sp = hit && hit.closest('#cedCap span[data-wi]'); if (!sp) return;
   e.preventDefault(); cedInlineEdit(CED.active, +sp.dataset.wi);
 });
+/* --- X / Y position, like Premiere --- */
+function cedPosRender(){
+  const box = $('#cedPos'); if (!box || !CED) return;
+  const cs = [...cedSel()].sort((a, b) => a - b), c = CED.p.cues[cs[0]];
+  box.classList.toggle('off', !c);
+  $('#cedSelN').textContent = cs.length ? `${cs.length} caption${cs.length === 1 ? '' : 's'} selected` : 'Click a caption to select it';
+  const X = $('#cedPosX'), Y = $('#cedPosY');
+  if (!c){ X.value = ''; Y.value = ''; return; }
+  const p = cedCapXY(c);
+  const same = cs.every(i => { const q = cedCapXY(CED.p.cues[i]); return Math.round(q.x) === Math.round(p.x) && Math.round(q.y) === Math.round(p.y); });
+  if (document.activeElement !== X) X.value = same || cs.length === 1 ? Math.round(p.x) : '';
+  if (document.activeElement !== Y) Y.value = same || cs.length === 1 ? Math.round(p.y) : '';
+  X.placeholder = Y.placeholder = same ? '' : 'mixed';
+  $('[data-tl="paste"]').disabled = !CED.posClip;
+}
+function cedPosApply(x, y){
+  const cs = [...cedSel()]; if (!cs.length) return;
+  cedApply(() => cs.forEach(i => { const c = CED.p.cues[i]; if (c) cedSetXY(c, x, y); }));
+  cedPosRender(); cedTlRender();
+}
+document.addEventListener('change', e => {
+  if (!CED || !e.target.matches || !e.target.matches('#cedPosX, #cedPosY')) return;
+  const v = parseFloat(e.target.value); if (!isFinite(v)){ cedPosRender(); return; }
+  const lim = e.target.id === 'cedPosX' ? CED.vw : CED.vh, n = Math.max(0, Math.min(lim, Math.round(v)));
+  e.target.id === 'cedPosX' ? cedPosApply(n, null) : cedPosApply(null, n);
+});
+/* --- timeline --- */
+function cedTlRender(){
+  const lane = $('#cedTlLane'); if (!lane || !CED) return;
+  const C = CED, z = C.tlz || 80, dur = cedDur(), cs = cedSel(), W = Math.max(dur * z + 120, lane.parentElement.clientWidth);
+  $('#cedTlIn').style.width = W + 'px';
+  const step = z >= 160 ? 0.5 : z >= 60 ? 1 : z >= 25 ? 2 : 5;
+  let ticks = ''; for (let t = 0; t <= dur + step; t += step){ const big = Math.abs(t % (step * 2)) < 1e-6; ticks += `<i class="${big ? 'b' : ''}" style="left:${(t * z).toFixed(1)}px">${big ? cedClock(t).replace(/\.0$/, '') : ''}</i>`; }
+  $('#cedTlRuler').innerHTML = ticks;
+  morph(lane, C.p.cues.map((c, i) => `<div class="tl-blk${cs.has(i) ? ' sel' : ''}${i === C.active ? ' now' : ''}${c.ox || c.oy ? ' moved' : ''}" data-tli="${i}" data-key="t${i}" style="left:${(c.a * z).toFixed(1)}px;width:${Math.max(6, (c.b - c.a) * z).toFixed(1)}px">
+      <i class="tl-h l" data-tlh="a"></i><span>${esc(c.words.map(w => w.t).join(' '))}</span><i class="tl-h r" data-tlh="b"></i></div>`).join(''));
+  $('#cedTlHead').style.transform = `translateX(${(C.t * z).toFixed(1)}px)`;
+  const zl = $('#cedTlZ'); if (zl) zl.textContent = Math.round(z / 80 * 100) + '%';
+}
+let TLD = null;
+document.addEventListener('pointerdown', e => {
+  if (!CED || e.button > 0) return;
+  const sc = e.target.closest('#cedTlScroll'); if (!sc) return;
+  const C = CED, z = C.tlz || 80, inRect = $('#cedTlIn').getBoundingClientRect(), t0 = (e.clientX - inRect.left) / z;
+  const blk = e.target.closest('.tl-blk'), h = e.target.closest('[data-tlh]'), ruler = e.target.closest('#cedTlRuler');
+  e.preventDefault();
+  if (ruler || (!blk && e.target.closest('#cedTlHeadHit'))){ TLD = {kind: 'seek'}; cedSeek(tlSnapT(t0)); return; }
+  if (blk){
+    const i = +blk.dataset.tli, cs = cedSel();
+    if (e.shiftKey || e.metaKey || e.ctrlKey){ cs.has(i) ? cs.delete(i) : cs.add(i); }
+    else if (!cs.has(i)){ cs.clear(); cs.add(i); }
+    const sel = [...cs].sort((a, b) => a - b);
+    TLD = {kind: h ? 'trim' : 'move', edge: h ? h.dataset.tlh : null, i, x: e.clientX, z, before: cedState(), moved: false,
+           items: sel.map(k => ({c: C.p.cues[k], a: C.p.cues[k].a, b: C.p.cues[k].b, words: C.p.cues[k].words.map(w => [w.a, w.b])}))};
+    if (!h) cedSeek(C.p.cues[i].a + 0.001);
+    cedTlRender(); cedPosRender(); cedPaint();
+    return;
+  }
+  // empty lane: draw a box to select
+  if (!(e.shiftKey || e.metaKey || e.ctrlKey)) cedSel().clear();
+  TLD = {kind: 'box', x0: e.clientX, y0: e.clientY, base: new Set(cedSel())};
+  const mq = $('#cedTlBox'); mq.hidden = false; mq.style.cssText = `left:${e.clientX - inRect.left}px;width:0;top:0;bottom:0`;
+  cedTlRender(); cedPosRender();
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = TLD; if (!d || !CED) return;
+  const C = CED;
+  if (d.kind === 'seek'){ const r = $('#cedTlIn').getBoundingClientRect(); cedSeek(tlSnapT(Math.max(0, (e.clientX - r.left) / (C.tlz || 80)))); return; }
+  if (d.kind === 'box'){
+    const r = $('#cedTlIn').getBoundingClientRect(), a = Math.min(d.x0, e.clientX) - r.left, b = Math.max(d.x0, e.clientX) - r.left, z = C.tlz || 80;
+    const mq = $('#cedTlBox'); mq.style.left = a + 'px'; mq.style.width = (b - a) + 'px';
+    const cs = cedSel(); cs.clear(); d.base.forEach(i => cs.add(i));
+    C.p.cues.forEach((c, i) => { if (c.b * z > a && c.a * z < b) cs.add(i); });
+    cedTlRender(); cedPosRender(); return;
+  }
+  const dt0 = (e.clientX - d.x) / d.z;
+  if (!d.moved && Math.abs(e.clientX - d.x) < 3) return;
+  d.moved = true;
+  let dt = tlSnapT(dt0);
+  if (d.kind === 'move'){
+    // magnet: the lead block's start sticks to the playhead or a neighbour's end within 8 px
+    const lead = d.items.find(it => it.c === C.p.cues[d.i]) || d.items[0], others = C.p.cues.filter(c => !d.items.some(it => it.c === c));
+    const targets = [C.t, ...others.map(c => c.b), ...others.map(c => c.a)], mg = 8 / d.z;
+    for (const tg of targets){ if (Math.abs(lead.a + dt - tg) < mg){ dt = tg - lead.a; break; } if (Math.abs(lead.b + dt - tg) < mg){ dt = tg - lead.b; break; } }
+    const minA = Math.min(...d.items.map(it => it.a)); if (minA + dt < 0) dt = -minA;
+    d.items.forEach(it => { const sh = tlSnapT(it.a + dt) - it.a;   // every caption lands on a whole frame
+      it.c.a = it.a + sh; it.c.b = it.b + sh; it.c.words.forEach((w, k) => { w.a = it.words[k][0] + sh; w.b = it.words[k][1] + sh; }); });
+  } else {
+    const it = d.items.find(x => x.c === C.p.cues[d.i]) || d.items[0];
+    if (d.edge === 'a'){ const na = Math.max(0, Math.min(it.b - 1 / TL_FPS, tlSnapT(it.a + dt0))); cedRetime(it.c, na, it.c.b); }
+    else { const nb = Math.max(it.a + 1 / TL_FPS, tlSnapT(it.b + dt0)); cedRetime(it.c, it.c.a, nb); }
+  }
+  cedTlRender(); cedPaint();
+});
+document.addEventListener('pointerup', () => {
+  const d = TLD; if (!d || !CED) return; TLD = null;
+  if (d.kind === 'box'){ $('#cedTlBox').hidden = true; return; }
+  if ((d.kind === 'move' || d.kind === 'trim') && d.moved && d.before !== cedState()){
+    const keep = d.items.map(it => it.c);
+    cedPush(d.before); cedFix();
+    const cs = cedSel(); cs.clear(); keep.forEach(c => { const k = CED.p.cues.indexOf(c); if (k >= 0) cs.add(k); });
+    cedSave(); cedRenderList();
+  }
+  cedTlRender(); cedPosRender(); cedPaint();
+});
 document.addEventListener('click', e => {
-  if (!CED) return; const b = e.target.closest('[data-ced="capedit"], [data-ced="capreset"]'); if (!b) return;
-  const C = CED, ci = C.sel ? C.sel[0] : C.capSel != null ? C.capSel : C.active, c = C.p.cues[ci]; if (!c) return;
-  e.stopPropagation();
-  if (b.dataset.ced === 'capedit'){ if (C.sel && C.sel[0] === ci) cedInlineEdit(ci, C.sel[1]); return; }
-  const w = C.sel && C.sel[0] === ci ? c.words[C.sel[1]] : null;
-  cedApply(() => { if (w){ delete w.dx; delete w.dy; } else { delete c.ox; delete c.oy; } });
-}, true);
+  if (!CED) return; const b = e.target.closest('[data-tl]'); if (!b) return;
+  const C = CED, act = b.dataset.tl, cs = cedSel();
+  if (act === 'zin' || act === 'zout'){ C.tlz = Math.max(10, Math.min(400, (C.tlz || 80) * (act === 'zin' ? 1.4 : 1 / 1.4))); cedTlRender(); }
+  else if (act === 'fit'){ const w = $('#cedTlScroll').clientWidth - 40; C.tlz = Math.max(10, Math.min(400, w / Math.max(1, cedDur()))); cedTlRender(); }
+  else if (act === 'all'){ cs.clear(); C.p.cues.forEach((_, i) => cs.add(i)); cedTlRender(); cedPosRender(); cedPaint(); }
+  else if (act === 'none'){ cs.clear(); cedTlRender(); cedPosRender(); cedPaint(); }
+  else if (act === 'copy'){ const c = C.p.cues[[...cs].sort((a, b) => a - b)[0]]; if (!c) return; const p = cedCapXY(c); C.posClip = {x: Math.round(p.x), y: Math.round(p.y)};
+    try{ navigator.clipboard.writeText(`${C.posClip.x}, ${C.posClip.y}`).catch(() => {}); }catch(_){} toast(`Position copied · X ${C.posClip.x}, Y ${C.posClip.y}`, 'ok'); cedPosRender(); }
+  else if (act === 'paste'){ if (!C.posClip || !cs.size) return; cedPosApply(C.posClip.x, C.posClip.y); toast(`Pasted onto ${cs.size} caption${cs.size === 1 ? '' : 's'}.`, 'ok'); }
+  else if (act === 'center'){ cedPosApply(C.vw / 2, null); }
+  else if (act === 'reset'){ if (!cs.size) return; cedApply(() => cs.forEach(i => { const c = C.p.cues[i]; if (c){ delete c.ox; delete c.oy; } })); cedPosRender(); cedTlRender(); }
+});
 document.addEventListener('keydown', e => {
-  if (!CED || CED.inline || !/^Arrow/.test(e.key) || (e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) return;
-  const C = CED, ci = C.active, c = C.p.cues[ci]; if (!c) return;
-  const w = C.sel && C.sel[0] === ci ? c.words[C.sel[1]] : null, sent = C.capSel === ci;
-  if (!w && !sent) return;
+  if (!CED || CED.inline || (e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) return;
+  const C = CED, cs = cedSel();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'){ e.preventDefault(); cs.clear(); C.p.cues.forEach((_, i) => cs.add(i)); cedTlRender(); cedPosRender(); cedPaint(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && cs.size && !C.sel){ e.preventDefault(); const del = [...cs].sort((a, b) => b - a); cs.clear(); cedApply(() => del.forEach(i => C.p.cues.splice(i, 1))); cedTlRender(); cedPosRender(); return; }
+  if (!/^Arrow/.test(e.key) || !cs.size) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+  const st = e.shiftKey ? 40 : 4, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
   const before = cedState();
-  if (w){ const st = e.shiftKey ? 0.25 : 0.05; w.dx = Math.round(((+w.dx || 0) + dx * st) * 1000) / 1000; w.dy = Math.round(((+w.dy || 0) + dy * st) * 1000) / 1000; }
-  else { const st = e.shiftKey ? 2 : 0.5; c.ox = Math.round(((+c.ox || 0) + dx * st) * 100) / 100; c.oy = Math.round(((+c.oy || 0) + dy * st) * 100) / 100; }
-  if (C.nudgeAt && Date.now() - C.nudgeAt < 700 && C.nudgeKey === (w ? 'w' + C.sel : 'c' + ci)){} else cedPush(before);   // a burst of nudges = one undo step
-  C.nudgeAt = Date.now(); C.nudgeKey = w ? 'w' + C.sel : 'c' + ci;
-  cedSave(); cedPaint(); clearTimeout(C.nudgeT); C.nudgeT = setTimeout(() => { if (CED) cedRenderList(); }, 300);
+  cs.forEach(i => { const c = C.p.cues[i]; if (!c) return; const p = cedCapXY(c); cedSetXY(c, Math.max(0, Math.min(C.vw, Math.round(p.x + dx))), Math.max(0, Math.min(C.vh, Math.round(p.y + dy)))); });
+  if (!(C.nudgeAt && Date.now() - C.nudgeAt < 700)) cedPush(before);
+  C.nudgeAt = Date.now(); cedSave(); cedPaint(); cedPosRender();
 }, true);
+/* the place each tool starts gets a highlighted "Start here" box (like the Compressor's Save-to box) */
+(() => {
+  const KEY = {thumb: ['Images from'], broll: ['Reel script'], script: ['Topic / idea'], captions: ['Drive link', 'Pick files']};
+  for (const [pg, labels] of Object.entries(KEY)){
+    const sec = document.getElementById('page-' + pg); if (!sec) continue;
+    sec.querySelectorAll('.field > label').forEach(l => {
+      const txt = (l.childNodes[0] && l.childNodes[0].textContent || l.textContent).trim();
+      if (!labels.some(x => txt.startsWith(x))) return;
+      const f = l.parentElement; if (f.classList.contains('key')) return;
+      f.classList.add('key'); l.insertAdjacentHTML('afterbegin', '<span class="key-pill">Start here</span>');
+    });
+  }
+  ['tGo', 'bGo', 'sGo', 'trGo'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.add('go-main'); });
+})();
 window.__cedReady = true;
 
 
@@ -7629,8 +7832,11 @@ async function rlSave(){
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await rlKey(), te.encode(JSON.stringify(rec))));
     const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)})), path = `runs/${rlFile(r)}.json`;
-    let put = await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: `Run log: ${TOOLN[r.tool] || r.tool}`, content, branch: RL.branch})});
-    if (put.status === 404 || put.status === 422){ if (await rlBranch()) put = await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: `Run log: ${TOOLN[r.tool] || r.tool}`, content, branch: RL.branch})}); }
+    const putIt = async () => { for (let k = 0; k < 4; k++){   // two people saving at the same moment: GitHub answers 409 to one — try again
+        const x = await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: `Run log: ${TOOLN[r.tool] || r.tool}`, content, branch: RL.branch})});
+        if (x.status !== 409 && x.status !== 502) return x; await sleep(800 + Math.random() * 1600 * (k + 1)); } return {status: 409, ok: false}; };
+    let put = await putIt();
+    if (put.status === 404 || put.status === 422){ if (await rlBranch()) put = await putIt(); }
     if (put.ok || put.status === 422){ RL.done.add(r.id); store.set('fsa_rl_done', [...RL.done].slice(-300)); }
     else if (put.status === 403 || put.status === 401){ RL.done.add(r.id); }   // this key can't write files: the live channel still shares it
   }catch(_){}
