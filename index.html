@@ -7029,12 +7029,27 @@ function studioTeamMessage(msg, at){      // called for every team-channel messa
     if (j && !j.worker){ j.worker = msg.name; j.claimedAt = Date.now(); if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
   }
 }
-async function teamPost(ch, obj){
+/* ntfy.sh lets each internet connection send a short burst, then about one message every 5 s — and everyone in the
+   office shares that. A 429 ("too many") or a hiccup just means "wait a moment": keep retrying for about 1½ minutes. */
+async function teamPost(ch, obj, onWait){
   const body = JSON.stringify(obj);
   const big = body.length > 3800;
-  const r = await fetch(`${NTFY}/${ch}`, big ? {method: 'PUT', body, headers: {'Filename': 'job.json', 'Message': JSON.stringify({t: 'big'}), 'Firebase': 'no'}}
-                                                    : {method: 'POST', body, headers: {'Firebase': 'no'}});
-  if (!r.ok) throw new Error(`The team channel refused the message (${r.status}). Try again in a few seconds.`);
+  const t0 = Date.now(); let last = '';
+  for (let k = 0; ; k++){
+    let r = null;
+    try{
+      r = await fetch(`${NTFY}/${ch}`, big ? {method: 'PUT', body, headers: {'Filename': 'job.json', 'Message': JSON.stringify({t: 'big'}), 'Firebase': 'no'}}
+                                           : {method: 'POST', body, headers: {'Firebase': 'no'}});
+      if (r.ok) return;
+      last = `(${r.status})`;
+      if (r.status !== 429 && r.status < 500) throw Object.assign(new Error(`The team channel refused the message ${last}.`), {final: true});
+    }catch(err){ if (err.final) throw err; last = last || '(no connection)'; }
+    const ra = r && +r.headers.get('Retry-After');
+    const wait = Math.min(20000, Math.max(ra ? ra * 1000 : 0, [2000, 4000, 6000, 10000, 15000][k] || 20000));
+    if (Date.now() - t0 + wait > 95000) throw new Error(`The team channel is busy right now ${last} — too many messages from this internet connection. Wait a minute and run it again.`);
+    if (onWait) onWait(Math.round(wait / 1000), k + 1);
+    await sleep(wait);
+  }
 }
 function studioListen(id){
   const j = STUDIO.jobs[id]; if (!j || STUDIO.es[id]) return;
@@ -7076,7 +7091,8 @@ async function studioFetch(path, opts = {}){
     STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
-    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()}); }
+    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()},
+        (sec, n) => { const j = STUDIO.jobs[id]; if (j){ j.notes.push([`The team channel is busy — trying again in ${sec} s (try ${n + 1})`, Date.now() / 1000]); sSave(); } if (n === 1) toast('The team channel is busy — retrying for you, no need to press again.', 'ok'); }); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
     return fakeResp(202, {job: id});
   }
@@ -7113,7 +7129,7 @@ async function studioFetch(path, opts = {}){
   }
   if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/cancel$/))){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
-    try{ await teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me}); }catch(_){}
+    teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me}).catch(() => {});
     if (!j.worker){ j.st.status = 'cancelled'; j.st.error = 'Stopped by you'; j.st.ended = Date.now() / 1000; j.ended = Date.now(); }
     sSave();
     return fakeResp(200, {ok: true, status: j.st.status});

@@ -29,6 +29,8 @@ from pathlib import Path
 import requests
 
 RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
+ST_GAP = 12      # seconds between progress messages while a job runs (keeps the office under ntfy.sh's limit)
+ST_BEAT = 30     # heartbeat even when nothing changed (the dashboard calls a laptop offline after 90 s of silence)
 HOME = Path.home() / ".flexi-studio"
 CONF = HOME / "worker.json"
 CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
@@ -121,9 +123,14 @@ def _post(ch: str, obj: dict, tries: int = 8) -> bool:
                 return True
             if r.status_code not in (429,) and r.status_code < 500:
                 return False
+            if r.status_code == 429:
+                try:
+                    time.sleep(min(30, max(2, float(r.headers.get("Retry-After") or 0))))
+                except ValueError:
+                    pass
         except requests.RequestException:
             pass
-        time.sleep(6 if k else 2)
+        time.sleep(min(20, 3 * (k + 1)))
     return False
 
 
@@ -317,6 +324,7 @@ def _run(req: dict):
         job = API["jobs"][jid]
         k = e = 0
         sent_files: set = set()
+        last_post, last_sig = 0.0, None
         while True:
             view = API["job_view"](job, k, e)
             for fid, path in list(API["files"](jid).items()):
@@ -329,13 +337,21 @@ def _run(req: dict):
                     _post(ch, {"t": "file", "id": fid, "url": url, "name": Path(path).name}) if url else None
                 else:
                     _post(ch, {"t": "file", "id": fid, "big": True, "name": Path(path).name, "bytes": size})
-            _post(ch, {"t": "st", "worker": CFG["name"], "st": view})
-            k, e = view["log_total"], view.get("events_total", 0)
-            if view["status"] in ("done", "error", "cancelled") and (req["tool"] == "compress" or set(API["files"](jid)) <= sent_files):
-                _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, k, e)})
+            # ntfy.sh allows each internet connection a short burst, then about one message every 5 s — shared by
+            # everyone in the office. So: send progress only when something changed, at most every ST_GAP seconds,
+            # plus a heartbeat every ST_BEAT seconds so the dashboard knows this laptop is still alive.
+            finished = view["status"] in ("done", "error", "cancelled") and (req["tool"] == "compress" or set(API["files"](jid)) <= sent_files)
+            sig = (view["status"], view.get("step"), view["log_total"], view.get("events_total", 0))
+            now = time.time()
+            if not finished and ((sig != last_sig and now - last_post >= ST_GAP) or now - last_post >= ST_BEAT):
+                if _post(ch, {"t": "st", "worker": CFG["name"], "st": view}):
+                    k, e = view["log_total"], view.get("events_total", 0)
+                    last_post, last_sig = now, sig
+            if finished:
+                _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, 0, 0)})   # the whole log, once
                 _post(ch, {"t": "end", "status": view["status"]})
                 break
-            time.sleep(5)
+            time.sleep(2)
         STATE["served"] += 1
     except Exception as ex:
         _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": str(ex)[:300], "log": [], "log_total": 0}})
