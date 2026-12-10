@@ -585,6 +585,75 @@ def upload(drive, folder: str, path: Path, name: str, on_frac) -> dict:
     return resp
 
 
+# ---------------------------------------------------------------- saving the result
+
+def unique_name(drive, folder: str, name: str) -> str:
+    """'x (compressed).mp4' → 'x (compressed 2).mp4' … when the folder already has a file with that name."""
+    try:
+        have = {x["name"] for x in drive._list(folder)}
+    except Exception:
+        return name
+    if name not in have:
+        return name
+    stem, ext = os.path.splitext(name)
+    base = re.sub(r"\)$", "", stem) if stem.endswith(")") else stem
+    for n in range(2, 500):
+        cand = (f"{base} {n}){ext}" if stem.endswith(")") else f"{stem} ({n}){ext}")
+        if cand not in have:
+            return cand
+    return f"{stem} {int(time.time())}{ext}"
+
+
+def _http_status(e) -> int:
+    return int(getattr(getattr(e, "resp", None), "status", 0) or 0)
+
+
+def friendly_drive_error(e) -> str:
+    body = getattr(e, "content", b"") or b""
+    st, txt = _http_status(e), str(e) + (body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body))
+    if st == 403 and ("insufficientParentPermissions" in txt or "Insufficient permissions" in txt):
+        return "The cloud's Google account can read that Drive folder but isn't allowed to add files to it."
+    if st == 403 and "storageQuotaExceeded" in txt:
+        return "The cloud's Google Drive is full."
+    if st == 404:
+        return "The Drive folder couldn't be found (deleted, or not shared with the cloud's Google account)."
+    return txt[:200]
+
+
+def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, settings: dict, relay: Relay, i: int) -> dict:
+    """Save a finished video: the chosen / default Drive folder → if the cloud's account may not add files there,
+    a 'FlexiFunnels Compressed' folder in its own Drive → if that fails too, keep it on GitHub for the dashboard's
+    Download button. A finished compression is never thrown away, and names never clash."""
+    tries = []
+    try:
+        tries.append(output_folder(drive, f, out_link))
+    except Exception as e:
+        relay.log(f"[{i + 1}] ⚠ {friendly_drive_error(e)}")
+    try:
+        own = drive.ensure_folder("root", "FlexiFunnels Compressed")
+        if own not in tries:
+            tries.append(own)
+    except Exception:
+        pass
+    for k, folder in enumerate(tries):
+        try:
+            name = unique_name(drive, folder, out_name)
+            res = upload(drive, folder, path, name, on_frac)
+            if settings.get("public"):
+                share_link(drive, res["id"])
+            if k:
+                relay.log(f"[{i + 1}] saved to “FlexiFunnels Compressed” in the cloud's Drive instead")
+            elif name != out_name:
+                relay.log(f"[{i + 1}] a file with that name was already there — saved as “{name}”", public=False)
+            relay.log(f"[{i + 1}] uploaded to Drive")
+            return {"link": res.get("webViewLink"), "dl": f"https://drive.google.com/uc?id={res['id']}&export=download",
+                    "folder": folder, "gh": None, "name": name}
+        except Exception as e:
+            relay.log(f"[{i + 1}] ⚠ couldn't save to Drive: {friendly_drive_error(e)}")
+    relay.log(f"[{i + 1}] keeping the result here instead — use the Download button")
+    return {"link": None, "dl": None, "folder": None, "gh": gh_store(path, on_frac), "name": out_name}
+
+
 # ---------------------------------------------------------------- one file
 
 def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = "", drive=None, local_out: Path | None = None,
@@ -669,20 +738,15 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
                 keep_dir.mkdir(parents=True, exist_ok=True)
                 shutil.copy(dst, keep_dir / out_name)
             prog("upload", 90)
-            folder = output_folder(drive, f, out_link)
-            res = upload(drive, folder, dst, out_name, lambda fr: prog("upload", 90 + fr * 10))
-            link = res.get("webViewLink")
-            dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
-            if settings.get("public"):
-                share_link(drive, res["id"])
-            relay.log(f"[{i + 1}] uploaded to Drive")
+            d = deliver(drive, f, out_link, dst, out_name, lambda fr: prog("upload", 90 + fr * 10), settings, relay, i)
+            link, dl, folder, gh, out_name = d["link"], d["dl"], d["folder"], d["gh"], d["name"]
         result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
                   "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if folder else None,
                   "name": out_name, "target": p.get("target_bytes"), **({"gh": gh} if gh else {})}
         relay.event({"t": "cmp", "k": "file_done", **result})
         return result
     except Exception as e:
-        msg = str(e) if isinstance(e, CompressError) else f"{type(e).__name__}: {e}"
+        msg = str(e) if isinstance(e, CompressError) else friendly_drive_error(e) if _http_status(e) else f"{type(e).__name__}: {e}"
         relay.event({"t": "cmp", "k": "file_err", "i": i, "msg": msg[:300]})
         relay.log(f"[{i + 1}] ✗ {msg[:200]}")
         raise
@@ -869,7 +933,7 @@ def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link
         saved = 100 - out_size * 100 / info["size"] if info["size"] else 0
         relay.log(f"[{i + 1}] joined {n} parts: {fmt_size(info['size'])} → {fmt_size(out_size)} ({saved:.0f}% smaller)")
         out_name = f"{Path(meta.get('name') or f['name']).stem} (compressed).mp4"
-        link = dl = folder = None
+        link = dl = folder = gh = None
         if local_out:
             local_out.mkdir(parents=True, exist_ok=True)
             final = local_out / out_name
@@ -877,17 +941,12 @@ def merge_one(i: int, f: dict, n: int, relay: Relay, parts, drive=None, out_link
             link = str(final)
         else:
             prog("upload", 94)
-            folder = output_folder(drive, f, out_link)
-            res = upload(drive, folder, out, out_name, lambda fr: prog("upload", 94 + fr * 6))
-            link = res.get("webViewLink")
-            dl = f"https://drive.google.com/uc?id={res['id']}&export=download"
-            if settings.get("public"):
-                share_link(drive, res["id"])
-            relay.log(f"[{i + 1}] uploaded to Drive")
+            d = deliver(drive, f, out_link, out, out_name, lambda fr: prog("upload", 94 + fr * 6), settings, relay, i)
+            link, dl, folder, gh, out_name = d["link"], d["dl"], d["folder"], d["gh"], d["name"]
         parts.cleanup()
         result = {"i": i, "orig": info["size"], "out": out_size, "saved": round(saved, 1), "secs": round(time.time() - t0),
                   "link": link, "dl": dl, "folder": f"https://drive.google.com/drive/folders/{folder}" if folder else None,
-                  "name": out_name, "target": p.get("target_bytes"), "parts": n}
+                  "name": out_name, "target": p.get("target_bytes"), "parts": n, **({"gh": gh} if gh else {})}
         relay.event({"t": "cmp", "k": "file_done", **result})
         return result
     except Exception as e:
