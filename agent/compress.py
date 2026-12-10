@@ -628,16 +628,18 @@ def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, s
     a 'FlexiFunnels Compressed' folder in its own Drive → if that fails too, keep it on GitHub for the dashboard's
     Download button. A finished compression is never thrown away, and names never clash."""
     tries = []
+    own_folder = bool(out_link.strip()) and not HOME_SUB    # the person chose where results go: only there, never the main Drive
     try:
         tries.append(output_folder(drive, f, out_link))
     except Exception as e:
         relay.log(f"[{i + 1}] ⚠ {friendly_drive_error(e)}")
-    try:
-        own = drive.ensure_folder("root", "FlexiFunnels Compressed")
-        if own not in tries:
-            tries.append(own)
-    except Exception:
-        pass
+    if not own_folder:
+        try:
+            own = drive.ensure_folder("root", "FlexiFunnels Compressed")
+            if own not in tries:
+                tries.append(own)
+        except Exception:
+            pass
     for k, folder in enumerate(tries):
         try:
             name = unique_name(drive, folder, out_name)
@@ -653,7 +655,11 @@ def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, s
                     "folder": folder, "gh": None, "name": name}
         except Exception as e:
             relay.log(f"[{i + 1}] ⚠ couldn't save to Drive: {friendly_drive_error(e)}")
-    relay.log(f"[{i + 1}] keeping the result here instead — use the Download button")
+    if own_folder:
+        relay.log(f"[{i + 1}] couldn't add files to your “Save to” folder — share it with the team’s Google account as Editor. "
+                  "Nothing was put in any other Drive; the result is kept here — use the Download button")
+    else:
+        relay.log(f"[{i + 1}] keeping the result here instead — use the Download button")
     return {"link": None, "dl": None, "folder": None, "gh": gh_store(path, on_frac), "name": out_name}
 
 

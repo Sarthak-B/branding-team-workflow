@@ -2023,6 +2023,18 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .tgd-step>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#fff;font-size:13px}
 .tgd-h{font-weight:600;font-size:13.5px;margin-bottom:4px}.tgd-h em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}.tgd-s{font-size:12.5px;color:var(--muted)}
 .tgd-step .btn{margin-left:auto;flex:none}.tgd-adv{margin-top:14px;font-size:13px}.tgd-adv summary{cursor:pointer;color:var(--muted)}
+.cio{border:1px solid var(--line-2);border-radius:var(--r);padding:14px 14px 4px;margin:4px 0;background:rgba(255,255,255,.02);transition:border-color .3s,background .3s,box-shadow .3s}
+.cio-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cio-h svg{width:20px;height:20px;flex:none}
+.cio-h b{display:block;font-size:15px;letter-spacing:.01em}.cio-h small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.cio-n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;background:var(--line-2)}
+.cio-in .cio-h svg{color:var(--cy)}.cio-in .cio-n{background:color-mix(in srgb,var(--cy) 70%,#000)}
+.cio-out{border:1.5px solid color-mix(in srgb,#1fb86b 55%,transparent);background:linear-gradient(135deg,rgba(31,184,107,.10),rgba(31,184,107,.03))}
+.cio-out .cio-h b{font-size:16px;font-weight:800}.cio-out .cio-h svg{color:#1fb86b}.cio-out .cio-n{background:#1fb86b}
+.cio-out .input{border-width:1.5px;font-weight:600;padding-top:13px;padding-bottom:13px}
+.cio-out.set{box-shadow:0 0 0 3px rgba(31,184,107,.18);border-color:#1fb86b}
+.cio-where{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}.cio-where b{color:var(--text)}
+.cio-arrow{text-align:center;color:var(--muted);font-size:16px;line-height:1;margin:2px 0}
+body.light .cio{background:rgba(255,255,255,.4)}body.light .cio-out{background:linear-gradient(135deg,rgba(31,184,107,.12),rgba(255,255,255,.5))}
 </style>
 </head>
 <body>
@@ -2415,8 +2427,9 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
             <label>Compress for</label>
             <div class="seg cmp-prof" data-seg="cProfile"><div class="seg-pill"></div><button type="button" data-v="std" class="on">Any use</button><button type="button" data-v="aisensy"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" opacity=".9"/></svg>AiSensy</button></div>
           </div>
+          <div class="cio cio-in">
+          <div class="cio-h"><span class="cio-n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><div><b>Get videos from</b><small>where the compressor fetches the videos</small></div></div>
           <div class="field">
-            <label>Videos from</label>
             <div class="seg" data-seg="cSource"><div class="seg-pill"></div><button type="button" data-v="drive" class="on">Google Drive</button><button type="button" data-v="upload">This computer</button></div>
           </div>
           <div class="field" id="cDriveBlock">
@@ -2431,9 +2444,14 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
               <b>Choose videos</b><small>or drop them here · up to 4 GB each</small></label>
             <div class="cmp-picked" id="cPicked"></div>
           </div>
+          </div>
+          <div class="cio-arrow" aria-hidden="true">↓</div>
+          <div class="cio cio-out">
+          <div class="cio-h"><span class="cio-n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg><div><b>Save compressed videos to</b><small id="cOutHint">optional · default: a “Compressed” folder next to the videos</small></div></div>
           <div class="field">
-            <label>Save results to <em id="cOutHint">optional · default: a “Compressed” folder next to the videos</em></label>
-            <input class="input" id="cOut" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…">
+            <input class="input" id="cOut" spellcheck="false" placeholder="Paste a Drive folder link">
+            <div class="cio-where" id="cOutWhere"></div>
+          </div>
           </div>
           <div class="form-sep"></div>
           <div class="cmp-lockwrap" id="cLock">
@@ -4754,11 +4772,22 @@ function cmpSettings(){
           resolution: segVal('cRes'), fps: segVal('cFps'), codec: segVal('cCodec'), audio_kbps: +$('#cAudio').value, speed: segVal('cSpeed')};
 }
 let cmpPicked = [];
+function cmpOutWhere(){
+  const el = $('#cOutWhere'); if (!el) return;
+  const v = $('#cOut').value.trim(), up = segVal('cSource') === 'upload', box = el.closest('.cio-out');
+  let html;
+  if (v && !/\/folders\/[\w-]{10,}/.test(v)) html = '<span class="bad">That isn’t a Drive folder link — it should look like drive.google.com/drive/folders/…</span>';
+  else if (v) html = '<b>✓ Results go only into this folder</b> — nothing is saved anywhere else. Share it with the team’s Google account as <b>Editor</b>, or the result waits here with a Download button.';
+  else if (cfg.teamHome && isUnlocked()) html = 'Empty → results go to the <b>team Drive folder → Compressed</b>.';
+  else html = up ? 'Empty → download the results right here when they’re ready.' : 'Empty → a <b>Compressed</b> folder next to the videos in Drive.';
+  el.innerHTML = html; if (box) box.classList.toggle('set', !!v && /\/folders\/[\w-]{10,}/.test(v));
+}
 function renderCmpForm(){
   const st = cmpSettings(), up = segVal('cSource') === 'upload';
   $('#cDriveBlock').hidden = up; $('#cUpBlock').hidden = !up;
   $('#cPickHint').textContent = 'sent to the cloud machines — no Drive or setup needed';
   $('#cOut').closest('.field').hidden = false;
+  cmpOutWhere();
   $('#cOutHint').textContent = cfg.teamHome && isUnlocked() ? 'optional · default: the team Drive folder → Compressed' : up ? 'optional · leave empty to download the results right here' : 'optional · default: a “Compressed” folder next to the videos';
   if (window.__browseReady){ renderLock(); }
   if (st.profile === 'aisensy'){
@@ -4817,6 +4846,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud
 $('.chips[data-chips="cPreset"]').addEventListener('click', e => { const b = e.target.closest('.ch'); if (b) setTimeout(() => applyPreset(b.dataset.v)); });
 ['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource', 'cEngine', 'cProfile'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
 ['#cQual', '#cTarget', '#cAudio', '#cApple'].forEach(id => $(id).addEventListener('input', renderCmpForm));
+$('#cOut').addEventListener('input', cmpOutWhere);
 $('#cFiles').addEventListener('change', e => { cmpPick([...e.target.files]); e.target.value = ''; });
 const drop = $('#cDrop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
