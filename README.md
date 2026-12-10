@@ -96,6 +96,18 @@ When the dashboard has a runner with Google Drive connected, Drive links never w
 
 Every finished transcript has **Edit captions**: a Captik-style editor with a font library (Coolvetica, Satoshi Bold / Black, The Bold Font, Komika Axis, Clash Display, Cabinet Grotesk, General Sans, Montserrat, Poppins, Bebas Neue, Anton, Inter), size, colours (text, spoken-word highlight, emphasis, outline), shadow, background box, position, ALL CAPS, animation (highlight as spoken / pop / none) and words per caption. Each block's start and end can be typed or nudged ±0.1 s; blocks can be joined or deleted; each word can be edited, coloured, emphasised, split onto a new line or have its style copied. Undo / redo, a live preview over the video (uploads play straight away; add the file for Drive videos) and autosave. Downloads: SRT, VTT, TXT and **ASS** (keeps the font, colours, highlight and position — the font must be installed where the ASS is played or burnt in). House rule: captions and transcripts never contain punctuation (digit separators like 8:30 stay). Fonts load from Fontshare, Google Fonts and CDNFonts — Coolvetica, The Bold Font and Komika Axis are free for personal use only; check their licences before commercial use.
 
+The left panel has two tabs. **Style & templates** has collapsible sections, each with a reset button:
+- **Text:** font, size, colour (picker, hex and swatch), letter spacing, line height, max width, ALL CAPS.
+- **Position & layout:** horizontal / vertical position and words per caption.
+- **Highlight & animation:** fill as spoken, current word, pop, bounce, fade in, slide up or none; the active word can change colour or get a box behind it; emphasis colour; transition speed.
+- **Outline:** colour and width.
+- **Shadow:** colour, opacity, blur and X / Y offset.
+- **Background:** colour and opacity, corner radius linked or per corner, width / height padding, drop shadow, outline.
+
+Sliders and pickers update the preview live, without redrawing the panel, so nothing jumps or resets. Every change can be undone.
+
+**Templates:** save the current look under a name, pick it on any video, and press ★ to make it the default for every new transcript. The Captions page also has a *Caption template* picker for each run. Five built-in looks are included. A template stores the look, not the words per caption, and lives in this browser.
+
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 
 Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.

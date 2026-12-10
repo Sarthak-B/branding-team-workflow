@@ -1330,18 +1330,69 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .ced-dl button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.16);color:#fff}.ced-dl button:hover{background:rgba(255,255,255,.3)}
 .ced-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,440px) 1fr}
 .ced-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line-2)}
-.ced-set{border-bottom:1px solid var(--line-2)}
-.ced-set-h{all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%;box-sizing:border-box;padding:13px 16px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
-.ced-set-b{display:none;padding:0 16px 14px;max-height:46vh;overflow:auto}.ced-set.open .ced-set-b{display:block}
-.ced-lbl{font-size:11px;letter-spacing:.1em;color:var(--dim);margin:10px 0 6px;text-transform:uppercase}
-.ced-fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.ced-fonts button{all:unset;cursor:pointer;padding:9px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ced-fonts button.on{border-color:var(--neon);box-shadow:0 0 0 2px color-mix(in srgb,var(--neon) 35%,transparent)}
-.ced-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.ced-rng{flex:1;min-width:140px;font-size:12px;color:var(--muted);display:grid;gap:4px}.ced-rng b{color:var(--text)}
-.ced-col{display:grid;gap:4px;font-size:11px;color:var(--muted)}.ced-col input{width:54px;height:30px;border:1px solid var(--line-2);border-radius:8px;background:none;padding:0}
-.ced-tg label{display:flex;align-items:center;gap:6px;font-size:12.5px}
-.ced-seg{display:flex;gap:6px;flex-wrap:wrap}.ced-seg button{all:unset;cursor:pointer;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);font-size:12px}.ced-seg button.on{background:var(--neon);border-color:var(--neon);color:#fff}
-.ced-list-h{display:flex;justify-content:space-between;padding:12px 16px 6px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}.ced-list-h small{letter-spacing:0;font-weight:500}
+.ced.notrans *{transition:none!important}
+.ced-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:12px 14px 6px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--line-2)}
+.ced-tabs button{all:unset;position:relative;z-index:1;cursor:pointer;text-align:center;padding:9px 6px;font-size:13px;font-weight:600;color:var(--muted);transition:color .25s}
+.ced-tabs button.on{color:var(--text)}.ced-tabs small{font-weight:500;opacity:.7;margin-left:4px}
+.ced-tabpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--glass-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px -6px rgba(0,0,0,.6);transition:transform .35s var(--ease)}
+.ced[data-tab=caps] .ced-tabpill{transform:translateX(100%)}
+.ced-panes{flex:1;min-height:0;position:relative;overflow:hidden}
+.ced-pane{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;transition:opacity .28s var(--ease),transform .35s var(--ease)}
+.ced[data-tab=caps] .ced-pane[data-pane=style]{opacity:0;transform:translateX(-24px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .35s var(--ease),visibility 0s .35s}
+.ced[data-tab=style] .ced-pane[data-pane=caps]{opacity:0;transform:translateX(24px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .35s var(--ease),visibility 0s .35s}
+.ced-set{flex:1;overflow:auto;padding:4px 14px 24px;overscroll-behavior:contain;scrollbar-gutter:stable}
+.cs-sec{border-bottom:1px solid var(--line-2)}
+.cs-h{display:flex;align-items:center;gap:6px}
+.cs-ht{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:14px 2px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--muted);transition:color .2s}
+.cs-ht:hover,.cs-sec.open .cs-ht{color:var(--text)}
+.cs-ht i{font-style:normal;font-size:16px;display:inline-block;transition:transform .3s var(--ease)}.cs-sec.open .cs-ht i{transform:rotate(90deg)}
+.cs-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}.cs-sec.open .cs-b{grid-template-rows:1fr}
+.cs-b>div{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s}.cs-sec.open .cs-b>div{opacity:1;padding-bottom:14px}
+.cs-dep{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s var(--ease),opacity .25s}.cs-dep>div{overflow:hidden;min-height:0}
+.cs-dep.off{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.cs-row{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px}.cs-row>span:first-child{flex:none;min-width:96px;color:var(--text)}
+.cs-rng input[type=range]{flex:1;min-width:60px;accent-color:#f5a524;height:22px;cursor:pointer}
+.cs-num{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 8px;border-radius:10px;background:var(--field);border:1px solid var(--line-2);transition:border-color .2s}
+.cs-num:focus-within,.cs-col:focus-within{border-color:color-mix(in srgb,var(--neon) 70%,transparent)}
+.cs-num input{all:unset;width:44px;text-align:right;font:600 13.5px var(--code);color:var(--text)}.cs-num em,.cs-col em{font-style:normal;font-size:12px;color:var(--muted)}
+.cs-num input::-webkit-inner-spin-button{opacity:.4}
+.cs-rs{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--muted);font-size:14px;transition:background .2s,color .2s,transform .3s var(--ease)}
+.cs-rs:hover{background:var(--field);color:var(--text);transform:rotate(-90deg)}
+.cs-tog{all:unset;cursor:pointer;margin-left:auto;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;transition:background .25s}
+.cs-tog i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.cs-tog.on{background:#1fb86b}.cs-tog.on i{transform:translateX(20px)}
+body.light .cs-tog{background:rgba(40,16,80,.18)}body.light .cs-tog.on{background:#1fb86b}
+.cs-col{flex:1;display:flex;align-items:center;gap:6px;height:42px;padding:0 10px 0 5px;border-radius:12px;background:var(--field);border:1px solid var(--line-2);transition:border-color .2s}
+.cs-sw{position:relative;width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.25);cursor:pointer;flex:none;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cs-sw input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer}
+.cs-hash{color:var(--muted);font-size:13px}
+.cs-hex{all:unset;flex:1;min-width:60px;font:600 14px var(--code);letter-spacing:.04em;color:var(--text);text-transform:uppercase}.cs-hex.bad{color:var(--red)}
+.cs-sep{width:1px;align-self:stretch;margin:8px 4px;background:var(--line-2)}
+.cs-op{all:unset;width:34px;text-align:right;font:600 13.5px var(--code);color:var(--text)}
+.cs-seg{display:flex;flex-wrap:wrap;gap:6px;flex:1}.cs-segrow{padding:6px 0}
+.cs-seg button{all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;transition:background .25s,border-color .25s,color .25s,transform .15s}
+.cs-seg button:hover{border-color:color-mix(in srgb,var(--neon) 55%,transparent)}.cs-seg button:active{transform:scale(.96)}
+.cs-seg button.on{background:var(--neon);border-color:var(--neon);color:#fff}
+.cs-fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:2px 0 8px}
+.cs-fonts button{all:unset;cursor:pointer;padding:10px 11px;border-radius:11px;border:1px solid var(--line-2);background:var(--field);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s,box-shadow .25s,transform .15s}
+.cs-fonts button:hover{border-color:color-mix(in srgb,var(--neon) 50%,transparent)}.cs-fonts button:active{transform:scale(.97)}
+.cs-fonts button.on{border-color:var(--neon);box-shadow:0 0 0 2px color-mix(in srgb,var(--neon) 35%,transparent)}
+.cs-link{all:unset;cursor:pointer;margin-left:auto;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line-2);transition:background .25s,border-color .25s,color .25s}
+.cs-link .n{display:none}.cs-link.on{background:color-mix(in srgb,#f5a524 14%,transparent);border-color:#f5a524;color:#f5c04a}
+.cs-link:not(.on) .y{display:none}.cs-link:not(.on) .n{display:inline}
+.cs-if-u{display:none}.unlinked .cs-if-u{display:inline}.unlinked .cs-if-l{display:none}
+.cs-pair{gap:14px}.cs-n{display:flex;align-items:center;gap:10px;font-size:14px;flex:1}.cs-n .cs-num input{width:52px}
+.cs-note{margin:6px 0 2px;font-size:12px;color:var(--muted);line-height:1.45}
+.cs-tpls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cs-tpl{display:flex;align-items:center;border-radius:999px;border:1px solid var(--line-2);background:var(--field);transition:border-color .25s,box-shadow .25s;animation:cedIn .3s var(--ease) both}
+.cs-tpl.on{border-color:var(--neon);box-shadow:0 0 0 2px color-mix(in srgb,var(--neon) 30%,transparent)}
+.cs-tpl-b{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 12px;font-size:12.5px;font-weight:600}
+.cs-tpl-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.cs-tpl-x{all:unset;cursor:pointer;padding:0 10px 0 2px;font-size:11px;color:var(--muted);transition:color .2s}.cs-tpl-x:hover,.cs-tpl-x.armed{color:var(--red);font-weight:700}
+.cs-tsave{display:flex;gap:6px}.cs-tsave .input{flex:1;min-width:0;height:38px;padding:0 12px}.cs-tsave .input.bad{border-color:var(--red)}
+.cs-tdef{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}.cs-tdef b{color:var(--text)}
+.cs-tdef .small-btn.on{border-color:#f5a524;color:#f5c04a}.cs-tdef .small-btn[disabled]{opacity:.45;cursor:default}
+@keyframes cedIn{from{opacity:0;transform:translateY(6px)}}
 .ced-list{flex:1;overflow:auto;padding:4px 12px 16px;display:grid;gap:8px;align-content:start}
 .ced-blk{border:1px solid var(--line-2);border-radius:14px;padding:10px 12px;background:var(--glass);cursor:pointer;transition:border-color .2s,background .2s}
 .ced-blk.now{border-color:color-mix(in srgb,var(--acid) 70%,transparent);background:color-mix(in srgb,var(--acid) 7%,var(--glass))}
@@ -1350,9 +1401,9 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .ced-ts{display:flex;align-items:center;gap:2px;font-family:var(--code)}.ced-ts i{font-style:normal;margin:0 2px}
 .ced-tin{width:58px;background:var(--field);border:1px solid var(--line-2);border-radius:6px;color:var(--text);font:12px var(--code);padding:3px 4px;text-align:center}
 .ced-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.ced-w{all:unset;cursor:pointer;padding:4px 9px;border-radius:8px;font-size:15px;font-weight:700;border:1px solid transparent}
+.ced-w{all:unset;cursor:pointer;padding:4px 9px;border-radius:8px;font-size:15px;font-weight:700;border:1px solid transparent;transition:background .2s,border-color .2s,box-shadow .25s,transform .15s}.ced-w:active{transform:scale(.95)}
 .ced-w:hover{background:var(--field)}.ced-w.em{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}.ced-w.sel{border-color:var(--acid);box-shadow:0 0 0 2px color-mix(in srgb,var(--acid) 30%,transparent)}
-.ced-menu{margin-top:10px;padding:10px;border-radius:12px;background:var(--field);border:1px solid var(--line-2);cursor:default}
+.ced-menu{margin-top:10px;padding:10px;border-radius:12px;background:var(--field);border:1px solid var(--line-2);cursor:default;animation:cedIn .28s var(--ease) both}
 .ced-mi{all:unset;cursor:pointer;display:grid;padding:8px 10px;border-radius:10px}.ced-mi:hover{background:var(--glass)}.ced-mi b{font-size:13px}.ced-mi small{font-size:11.5px;color:var(--muted)}.ced-mi[disabled]{opacity:.4;cursor:default}.ced-mi.del b{color:var(--red)}
 .ced-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:6px}.ced-mlbl{font-size:11px;color:var(--dim);margin:8px 2px 6px;letter-spacing:.08em;text-transform:uppercase}
 .ced-sw{display:flex;flex-wrap:wrap;gap:6px}.ced-sw button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.ced-sw .none{display:grid;place-items:center;font-size:13px;color:var(--muted)}
@@ -1363,10 +1414,19 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .ced-frame video,.ced-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.ced-ph img{object-fit:cover;opacity:.45;filter:blur(1px)}
 .ced-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#141226,#07060d)}.ced-addv{position:relative;z-index:2}
 .ced-cap{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:88%;text-align:center;line-height:1.15;pointer-events:none;z-index:3}
+.ced-cap.empty{visibility:hidden}
+.ced-cap.enter{animation:capIn var(--tt,180ms) cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes capIn{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+.ced-cap span{display:inline-block;border-radius:.18em;padding:0 .1em;margin:0 -.04em;transition:color var(--tt,180ms) ease,background-color var(--tt,180ms) ease,opacity var(--tt,180ms) ease,transform var(--tt,180ms) cubic-bezier(.34,1.56,.64,1)}
+.ced-cap span.em{transform:scale(1.12)}
+.ced-cap[data-anim=pop] span.now{transform:scale(1.16)}
+.ced-cap[data-anim=bounce] span.now{transform:translateY(-.14em) scale(1.06)}
+.ced-cap[data-anim=fade] span.next{opacity:0}
+.ced-cap[data-anim=rise] span.next{opacity:0;transform:translateY(.45em)}
 .ced-ctl{display:flex;align-items:center;gap:12px;padding-top:14px}.ced-ctl input[type=range]{flex:1}
 .ced-play{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#fff;font-size:15px}
 .ced-time{font:12.5px var(--code);color:var(--muted);min-width:52px}
-@media (max-width:860px){.ced-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ced-right{order:-1;height:44vh;padding:10px}.ced-left{border-right:0}.ced-sub{display:none}.ced-dl span{display:none}}
+@media (max-width:860px){.ced-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ced-right{order:-1;height:44vh;padding:10px}.ced-left{min-height:0}.cs-row>span:first-child{min-width:84px}.ced-left{border-right:0}.ced-sub{display:none}.ced-dl span{display:none}}
 /* captions */
 .trc{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);overflow:hidden;animation:rise .4s var(--ease) both;margin-bottom:12px}
 .trc .trc{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;margin:0;animation:none}
@@ -1932,6 +1992,7 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .hero{background:radial-gradient(70% 90% at 85% 40%,rgba(136,86,235,.12),transparent 60%),var(--lg-fill)}
 .launch:hover,.g-card:hover{box-shadow:var(--lg-shine),inset 0 0 0 1px rgba(255,255,255,.12),0 24px 50px -22px rgba(136,86,235,.45)}
 .small-btn,.ghost-btn,.icon-btn,.theme-btn{background:var(--lg-fill);border-color:var(--lg-rim);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shine)}
+.ced .ced-blk{-webkit-backdrop-filter:none;backdrop-filter:none}   /* hundreds of blocks: no blur, keeps scrolling smooth */
 </style>
 </head>
 <body>
@@ -2435,6 +2496,8 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
             <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div></div>
           <div class="field"><label>Caption style <em id="trStyleHint">full lines · for YouTube and long videos</em></label>
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
+          <div class="field"><label>Caption template <em>the look your captions open with · make templates in the caption editor</em></label>
+            <select id="trTpl" aria-label="Caption template"><option value="">Default · standard look</option></select></div>
           <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
             <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the FlexiFunnels checkout. Guest: Rahul Mehta."></textarea>
             <div class="tr-hint">Claude checks the transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
@@ -5440,9 +5503,11 @@ document.addEventListener('click', e => {
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {job, f, res} = trPickFile(v[0] + ':' + v[1]);
-    let edited = null; try{ edited = JSON.parse(localStorage.getItem(`fsa_ced_${job.key}_${f.i}`) || 'null'); }catch(_){}
-    if (edited && edited.cues){ cedDownload({...edited, style: {...CED_DEF, ...edited.style}, name: res ? res.stem : f.name}, v[2]); toast('Downloaded your edited captions.', 'ok'); }
-    else if (res) trDownload(res, v[2]); }
+    let p = null; try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
+    let edited = false; try{ edited = !!localStorage.getItem(`fsa_ced_${job.key}_${f.i}`); }catch(_){}
+    if (p && p.cues.length && (edited || v[2] !== 'txt')){ if (cedDownload({...p, name: res ? res.stem : (p.name || f.name)}, v[2]) && edited) toast('Downloaded your edited captions.', 'ok'); }
+    else if (res) trDownload(res, v[2]);
+    else toast('This transcript was made on another device — download it there.', 'err'); }
   else if ((b = e.target.closest('[data-tr-cancel]'))){ const job = trJobs.find(j => j.key === b.dataset.trCancel); if (job) trCancel(job); }
   else if (e.target.closest('[data-tr-clear]')){ trJobs.filter(j => !TR_ACTIVE.includes(j.status)).forEach(j => j.files.forEach(f => { try{ localStorage.removeItem(trKey(j, f)); }catch(_){} })); trJobs = trJobs.filter(j => TR_ACTIVE.includes(j.status)); trSave(); renderTrOut(); }
 });
@@ -5457,7 +5522,7 @@ $('#trGo').addEventListener('click', async () => {
   if (cfg.runnerToken){ await trCheckLocal(); if (trLocal && !trLocal.online){ await sleep(1500); await trCheckLocal(); } }   // fresh, not a stale check
   const t = trTarget();
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
-  const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
+  const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim(), tpl: ($('#trTpl') && $('#trTpl').value) || ''};
   const items = up ? trPicked.map(f => ({name: f.name, file: f}))
     : pick.files ? pick.files.map(f => ({name: f.name, drive: `https://drive.google.com/file/d/${f.id}/view`, did: f.id, thumb: f.thumb || '', dur: f.dur || 0, audio: !!f.audio}))
     : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
@@ -5524,75 +5589,142 @@ const CED_FONTS = [
 const cedFont = n => CED_FONTS.find(f => f.n === n) || CED_FONTS[1];
 const cedCss = new Set();
 function cedLoadFont(f){ if (!f || !f.css || cedCss.has(f.css)) return; cedCss.add(f.css); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; document.head.appendChild(l); }
-const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', hl: '#ffd400', emph: '#3ccf5c', stroke: '#000000', strokeW: 7, shadow: true, box: false, boxColor: '#000000', pos: 72, upper: false, anim: 'karaoke', maxWords: 3};
+const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', letter: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
+  anim: 'karaoke', hlMode: 'text', hl: '#ffd400', hlBox: '#7b5cff', emph: '#3ccf5c', speed: 180,
+  outline: true, stroke: '#000000', strokeW: 7,
+  shadow: true, shadowColor: '#000000', shadowOp: 55, shadowBlur: 10, shadowX: 0, shadowY: 4,
+  box: false, boxColor: '#000000', boxOp: 100, boxLinked: true, boxR: 12, boxR2: 12, boxR3: 12, boxR4: 12, boxW: 18, boxH: 10,
+  boxShadow: false, boxLine: false, boxLineColor: '#ffffff', boxLineW: 2};
 const CED_SWATCH = ['#ffd400', '#ff5a5a', '#3ccf5c', '#a98bff', '#ff8a1d', '#2fb6ff', '#ff6ec7', '#ffffff', '#d9d9d9', '#7b7f8a'];
 const CED_CACHE = {};
 /* house rule: no punctuation (digit separators like 8:30 / 2.5 stay) */
 const noPunct = t => String(t || '').replace(/(?<!\d)[.:,](?!\d)|[!?;"“”‘’'`…¿¡()\[\]{}«»|*~^]/g, '').replace(/(?<=\w)[—–-](?=\w)/g, ' ').replace(/(^|\s)[—–-]+(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
 const cedKey = (job, f) => `fsa_ced_${job.key}_${f.i}`;
+const cedHex = v => { const m = String(v || '').trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i); if (!m) return null; const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return '#' + h.toLowerCase(); };
+const cedRgba = (hex, op = 100) => { const h = (cedHex(hex) || '#000000').slice(1), n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(100, op)) / 100})`; };
+/* keep a style object sane, whatever an old project, a template or a typo put in it */
+function cedClean(st){
+  const s = {...CED_DEF, ...(st && typeof st === 'object' ? st : {})};
+  for (const k of Object.keys(CED_DEF)){
+    const d = CED_DEF[k];
+    if (typeof d === 'number'){ const v = +s[k]; s[k] = isFinite(v) ? v : d; }
+    else if (typeof d === 'boolean') s[k] = !!s[k];
+    else if (/^#/.test(d)) s[k] = cedHex(s[k]) || d;
+    else s[k] = String(s[k] || d);
+  }
+  if (!CED_FONTS.some(f => f.n === s.font)) s.font = CED_DEF.font;
+  if (st && st.box && st.strokeW && st.outline === undefined) s.outline = false;   // old projects: the box replaced the outline
+  return s;
+}
+
+/* ---------- templates: a saved look you can put on any video ----------
+   Kept in this browser. The look only — words per caption stay with each video's caption style. */
+const TPL_KEY = 'fsa_ced_tpls', TPL_DEF = 'fsa_ced_tpl_def';
+const CED_PRESETS = [
+  {id: 'p-yellow', name: 'Bold yellow', style: {}},
+  {id: 'p-clean', name: 'Clean white', style: {font: 'Satoshi Bold', size: 62, anim: 'fade', outline: false, shadow: true, shadowBlur: 16, shadowOp: 70}},
+  {id: 'p-box', name: 'Black box', style: {anim: 'word', outline: false, shadow: false, box: true, boxOp: 82, boxR: 14, boxW: 22, boxH: 12}},
+  {id: 'p-pop', name: 'Green pop', style: {font: 'Montserrat Black', anim: 'pop', hl: '#3ccf5c', upper: true, strokeW: 8}},
+  {id: 'p-pill', name: 'Purple pill', style: {font: 'Poppins Bold', anim: 'word', hlMode: 'box', hlBox: '#7b5cff', outline: false, shadow: true}}
+];
+function tplAll(){ let u = []; try{ u = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); }catch(_){}
+  return [...CED_PRESETS.map(t => ({...t, preset: true})), ...(Array.isArray(u) ? u.filter(t => t && t.id && t.name) : [])]; }
+function tplWrite(list){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); return true; }catch(_){ toast('Couldn’t save the template — this browser’s storage is full.', 'err'); return false; } }
+const tplDefault = () => { try{ return localStorage.getItem(TPL_DEF) || ''; }catch(_){ return ''; } };
+const tplFind = id => id ? tplAll().find(t => t.id === id) : null;
+const tplLook = s => { const o = {...s}; delete o.maxWords; return o; };
+const tplName = id => { const t = tplFind(id); return t ? t.name : ''; };
+
 function cedProject(job, f, res){
   const k = cedKey(job, f);
   if (CED_CACHE[k]) return CED_CACHE[k];
-  try{ const p = JSON.parse(localStorage.getItem(k) || 'null'); if (p && p.cues){ p.style = {...CED_DEF, ...p.style}; return (CED_CACHE[k] = p); } }catch(_){}
+  try{ const p = JSON.parse(localStorage.getItem(k) || 'null'); if (p && Array.isArray(p.cues)){ p.style = cedClean(p.style); return (CED_CACHE[k] = p); } }catch(_){}
   if (!res) return null;
-  const cues = (res.cue_data && res.cue_data.length)
-    ? res.cue_data.map(c => ({a: c.a, b: c.b, words: c.w.map(([a, b, t]) => ({t: noPunct(t), a, b})).filter(w => w.t)}))
-    : trCues(res.srt).map(c => { const ws = noPunct(c.text.replace(/\n/g, ' ')).split(' ').filter(Boolean), d = (c.z - c.a) / Math.max(1, ws.length);
-        return {a: c.a, b: c.z, words: ws.map((t, i) => ({t, a: c.a + i * d, b: c.a + (i + 1) * d}))}; });
-  return (CED_CACHE[k] = {cues: cues.filter(c => c.words.length), style: {...CED_DEF, maxWords: (res.style === 'reels' ? 3 : 8)}, name: res.stem || f.name});
+  let cues = [];
+  try{
+    cues = (res.cue_data && res.cue_data.length)
+      ? res.cue_data.map(c => ({a: +c.a || 0, b: +c.b || 0, words: (c.w || []).map(([a, b, t]) => ({t: noPunct(t), a: +a || 0, b: +b || 0})).filter(w => w.t)}))
+      : trCues(res.srt || '').map(c => { const ws = noPunct(c.text.replace(/\n/g, ' ')).split(' ').filter(Boolean), d = (c.z - c.a) / Math.max(1, ws.length);
+          return {a: c.a, b: c.z, words: ws.map((t, i) => ({t, a: c.a + i * d, b: c.a + (i + 1) * d}))}; });
+  }catch(_){ cues = []; }
+  /* a new transcript wears the template picked for it on the Captions page, else your default template */
+  const tid = (job.settings && job.settings.tpl) || tplDefault(), t = tplFind(tid);
+  const style = cedClean({...(t ? t.style : {}), maxWords: (res.style === 'reels' ? 3 : 8)});
+  return (CED_CACHE[k] = {cues: cues.filter(c => c.words.length), style, tpl: t ? t.id : '', name: res.stem || f.name, vw: res.style === 'reels' ? 1080 : 1920, vh: res.style === 'reels' ? 1920 : 1080});
 }
-function cedSave(){ const C = CED; if (!C) return; try{ localStorage.setItem(cedKey(C.job, C.f), JSON.stringify({cues: C.p.cues, style: C.p.style, name: C.p.name})); }catch(_){} }
+function cedSave(){ const C = CED; if (!C) return;
+  try{ localStorage.setItem(cedKey(C.job, C.f), JSON.stringify({cues: C.p.cues, style: C.p.style, tpl: C.p.tpl || '', name: C.p.name, vw: C.vw, vh: C.vh})); C.saveErr = false; }
+  catch(_){ if (!C.saveErr){ C.saveErr = true; toast('This browser’s storage is full — your edits stay open here but won’t be kept after you close.', 'err'); } } }
 /* ---------- exports ---------- */
 const cedTxt = c => c.words.map(w => w.t).join(' ');
 const cedUp = (p, t) => p.style.upper ? t.toUpperCase() : t;
 function cedWrap(t){ if (t.length <= 42) return t; const mid = t.length / 2; let best = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; return best < 0 ? t : t.slice(0, best) + '\n' + t.slice(best + 1); }
 const tsS = (t, sep) => { const ms = Math.round(Math.max(0, t) * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms % 1000).padStart(3, '0')}`; };
 function cedExport(p, ext){
-  const cues = p.cues.filter(c => c.words.length);
+  const cues = (p.cues || []).filter(c => c.words && c.words.length);
   if (ext === 'srt') return cues.map((c, i) => `${i + 1}\n${tsS(c.a, ',')} --> ${tsS(c.b, ',')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
   if (ext === 'vtt') return 'WEBVTT\n\n' + cues.map(c => `${tsS(c.a, '.')} --> ${tsS(c.b, '.')}\n${cedWrap(cedUp(p, cedTxt(c)))}\n`).join('\n');
   if (ext === 'txt'){ let out = '', last = null; cues.forEach(c => { out += (last !== null && c.a - last > 1.5 ? '\n\n' : out ? ' ' : '') + cedTxt(c); last = c.b; }); return out.trim() + '\n'; }
   if (ext === 'ass') return cedASS(p, cues);
   return '';
 }
-function assCol(hex, alpha = 0){ const h = (hex || '#ffffff').replace('#', ''); return `&H${alpha.toString(16).padStart(2, '0').toUpperCase()}${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`.toUpperCase(); }
+function assCol(hex, alpha = 0){ const h = (cedHex(hex) || '#ffffff').slice(1); return `&H${Math.max(0, Math.min(255, alpha)).toString(16).padStart(2, '0')}${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`.toUpperCase(); }
+const assA = op => Math.round(255 * (1 - Math.max(0, Math.min(100, op)) / 100));
 function cedASS(p, cues){
-  const s = p.style, W = (CED && CED.vw) || 1080, H = (CED && CED.vh) || 1920, f = cedFont(s.font), k = Math.min(W, H) / 1080;
+  const s = cedClean(p.style), W = p.vw || (CED && CED.vw) || 1080, H = p.vh || (CED && CED.vh) || 1920, f = cedFont(s.font), k = Math.min(W, H) / 1080;
   const fam = f.fam.replace(/'/g, ''), size = Math.round(s.size * k);
   const at = t => { const cs = Math.round(Math.max(0, t) * 100), h = Math.floor(cs / 360000), m = Math.floor(cs % 360000 / 6000), sec = Math.floor(cs % 6000 / 100); return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
-  const kara = s.anim === 'karaoke';
-  const primary = kara ? s.hl : s.color, secondary = s.color;
+  const kara = s.anim === 'karaoke', perWord = ['word', 'pop', 'bounce'].includes(s.anim);
+  const outlineCol = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.stroke);
+  const back = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.shadowColor, s.shadow ? assA(s.shadowOp) : 255);
+  const outlineW = s.box ? Math.round(Math.max(s.boxW, s.boxH) * k) : (s.outline ? Math.round(s.strokeW * k) : 0);
+  const shadowD = s.shadow ? Math.max(1, Math.round(Math.hypot(s.shadowX, s.shadowY) * k)) : 0;
   let out = `[Script Info]\nTitle: ${p.name || 'Captions'}\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\n`
     + 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n'
-    + `Style: Default,${fam},${size},${assCol(primary)},${assCol(secondary)},${assCol(s.box ? s.boxColor : s.stroke)},${assCol(s.box ? s.boxColor : '#000000', s.shadow || s.box ? 0x40 : 0xFF)},${f.w >= 600 ? -1 : 0},0,0,0,100,100,0,0,${s.box ? 3 : 1},${s.box ? Math.round(12 * k) : Math.round(s.strokeW * k)},${s.shadow ? Math.round(4 * k) : 0},5,40,40,0,1\n\n`
+    + `Style: Default,${fam},${size},${assCol(kara ? s.hl : s.color)},${assCol(s.color)},${outlineCol},${back},${f.w >= 600 ? -1 : 0},0,0,0,100,100,${Math.round(s.letter / 100 * size)},0,${s.box ? 3 : 1},${outlineW},${shadowD},5,40,40,0,1\n\n`
     + '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
+  const pos = `\\an5\\pos(${Math.round(W * s.posX / 100)},${Math.round(H * s.pos / 100)})`;
+  const fade = ['fade', 'rise'].includes(s.anim) && s.speed ? `\\fad(${Math.round(s.speed)},0)` : '';
+  const col = c => `\\1c${assCol(c).replace(/^&H00/, '&H')}&`;
+  const line = (c, hot) => c.words.map((w, j) => {
+    let tag = '';
+    if (kara) tag += `\\kf${Math.max(1, Math.round((w.b - w.a) * 100))}`;
+    const isHot = hot === j;
+    if (w.c) tag += col(w.c); else if (w.e) tag += col(s.emph); else if (isHot) tag += col(s.hl); else if (perWord) tag += col(s.color);
+    const big = w.e || (isHot && s.anim !== 'word');
+    if (big) tag += `\\fscx${isHot ? 115 : 112}\\fscy${isHot ? 115 : 112}`;
+    return (tag ? `{${tag}}` : '') + cedUp(p, w.t) + (big ? '{\\fscx100\\fscy100}' : '');
+  }).join(' ');
   cues.forEach(c => {
-    const words = c.words.map(w => {
-      let t = cedUp(p, w.t), tag = '';
-      if (kara) tag += `\\kf${Math.max(1, Math.round((w.b - w.a) * 100))}`;
-      if (w.c) tag += `\\1c${assCol(w.c).replace(/^&H00/, '&H')}&`;
-      else if (w.e) tag += `\\1c${assCol(s.emph).replace(/^&H00/, '&H')}&`;
-      if (w.e) tag += '\\fscx112\\fscy112';
-      return (tag ? `{${tag}}` : '') + t + (w.e ? '{\\fscx100\\fscy100}' : '');
-    }).join(' ');
-    out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{\\an5\\pos(${Math.round(W / 2)},${Math.round(H * s.pos / 100)})}${words}\n`;
+    if (!perWord){ out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{${pos}${fade}}${line(c, -1)}\n`; return; }
+    /* one event per spoken word, so the active word lights up exactly like the preview */
+    if (c.words[0].a > c.a + 0.02) out += `Dialogue: 0,${at(c.a)},${at(c.words[0].a)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`;
+    c.words.forEach((w, j) => { const end = j < c.words.length - 1 ? c.words[j + 1].a : c.b; if (end > w.a) out += `Dialogue: 0,${at(w.a)},${at(end)},Default,,0,0,0,,{${pos}}${line(c, j)}\n`; });
   });
   return out;
 }
 function cedDownload(p, ext){
   const body = cedExport(p, ext);
+  if (!body.trim()){ toast('There are no captions to download yet.', 'err'); return false; }
   const blob = new Blob([ext === 'vtt' || ext === 'ass' ? body : '﻿' + body], {type: ({srt: 'application/x-subrip', vtt: 'text/vtt', txt: 'text/plain', ass: 'text/x-ssa'}[ext]) + ';charset=utf-8'});
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = `${p.name || 'captions'}.${ext}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return true;
 }
 /* ---------- editor ---------- */
 let CED = null;
 const TR_VIDEO = {};      // uploaded files stay previewable for this session (object URLs)
 const cedClock = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); return `${m}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
 const cedParse = v => { const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + +m[2] : null; };
-function cedSnap(){ CED.undo.push(JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style)); if (CED.undo.length > 120) CED.undo.shift(); CED.redo = []; }
-function cedApply(fn){ cedSnap(); fn(); cedFix(); cedSave(); cedRenderList(); cedRenderSettings(); cedPaint(); }
-function cedRestore(from, to){ if (!from.length) return; to.push(JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style)); const [c, s] = from.pop().split('\u0000'); CED.p.cues = JSON.parse(c); CED.p.style = JSON.parse(s); cedSave(); cedRenderList(); cedRenderSettings(); cedPaint(); }
+const cedState = () => JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style) + '\u0000' + (CED.p.tpl || '');
+function cedPush(state){ CED.undo.push(state); if (CED.undo.length > 150) CED.undo.shift(); CED.redo = []; }
+function cedSnap(){ cedPush(cedState()); }
+/* caption (cue) edits: words, blocks, timings */
+function cedApply(fn){ try{ cedSnap(); fn(); cedFix(); }catch(err){ console.warn('caption edit failed', err); toast('That edit didn’t work — nothing was lost, try again.', 'err'); } cedSave(); cedRenderList(); cedPaint(); }
+/* look edits: never rebuild the panel, only update the controls in place — so sliders, pickers and scroll stay put */
+function cedStyle(fn){ try{ cedSnap(); fn(CED.p.style); CED.p.style = cedClean(CED.p.style); }catch(err){ console.warn('style edit failed', err); } cedSave(); cedSync(); cedPaint(); }
+function cedRestore(from, to){ if (!from.length) return; to.push(cedState()); const [c, s, t] = from.pop().split('\u0000');
+  CED.p.cues = JSON.parse(c); CED.p.style = cedClean(JSON.parse(s)); CED.p.tpl = t || ''; CED.sel = null; cedSave(); cedRenderList(); cedSync(); cedPaint(); }
 function cedFix(){   // keep blocks in order, never overlapping, each a little readable
   const cs = CED.p.cues = CED.p.cues.filter(c => c.words.length).sort((x, y) => x.a - y.a);
   cs.forEach((c, i) => { c.a = Math.max(0, c.a); c.b = Math.max(c.b, c.a + 0.2); const n = cs[i + 1]; if (n && c.b > n.a) c.b = Math.max(c.a + 0.1, n.a); });
@@ -5602,6 +5734,7 @@ function cedRetime(c, a, b){   // move / stretch a block: its words keep their p
   c.words.forEach(w => { w.a = a + (w.a - oa) * k; w.b = a + (w.b - oa) * k; }); c.a = a; c.b = b;
 }
 function cedRechunk(n){
+  n = Math.max(1, Math.min(20, Math.round(n) || 3));
   const words = CED.p.cues.flatMap(c => c.words.map(w => ({...w})));
   const out = []; let cur = [];
   words.forEach(w => { if (cur.length && (cur.length >= n || w.a - cur[cur.length - 1].b > 0.7)){ out.push(cur); cur = []; } cur.push(w); });
@@ -5609,20 +5742,26 @@ function cedRechunk(n){
   CED.p.cues = out.map(ws => ({a: ws[0].a, b: ws[ws.length - 1].b, words: ws}));
 }
 function openCaptionEditor(job, f){
-  const res = trResult(job, f), p = cedProject(job, f, res);
+  const res = trResult(job, f); let p = null;
+  try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
   if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
+  if (!p.cues.length){ toast('This transcript has no timed captions to edit.', 'err'); return; }
   const drv = f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : '';
-  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: 1080, vh: 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || drv};
+  let tab = 'caps'; try{ tab = localStorage.getItem('fsa_ced_tab') || 'caps'; }catch(_){}
+  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || drv, tab};
   CED_FONTS.forEach(cedLoadFont);
   let el = $('#ced'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
   el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Caption editor · saves as you go</span>
       <span class="ced-sp"></span>
       <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)">↶</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)">↷</button>
-      <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
+      <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, outline, shadow, background, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
       <button class="ced-x" type="button" data-ced="close" aria-label="Close">✕</button></div>
     <div class="ced-main">
-      <div class="ced-left"><div class="ced-set" id="cedSet"></div><div class="ced-list-h"><span>CAPTIONS</span><small id="cedCount"></small></div><div class="ced-list" id="cedList"></div></div>
+      <div class="ced-left">
+        <div class="ced-tabs" role="tablist"><button type="button" role="tab" data-ced-tab="style">Style &amp; templates</button><button type="button" role="tab" data-ced-tab="caps">Captions <small id="cedCount"></small></button><i class="ced-tabpill"></i></div>
+        <div class="ced-panes"><div class="ced-pane" data-pane="style"><div class="ced-set" id="cedSet"></div></div>
+          <div class="ced-pane" data-pane="caps"><div class="ced-list" id="cedList"></div></div></div></div>
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
           ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to preview<input type="file" accept="video/*" hidden id="cedAddV"></label></div>`}
           <div class="ced-cap" id="cedCap"></div></div></div>
@@ -5632,81 +5771,205 @@ function openCaptionEditor(job, f){
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
   const v = $('#cedVid');
-  if (v){ v.addEventListener('error', () => { if (!TR_VIDEO[`${job.key}:${f.i}`]){ toast('Couldn’t stream this video from Drive — add the file to preview.', 'err'); CED.url = ''; TR_VIDEO[`${job.key}:${f.i}`] = ''; } }, {once: true});
-    v.addEventListener('loadedmetadata', () => { CED.vw = v.videoWidth || 1080; CED.vh = v.videoHeight || 1920; cedSizeFrame(); cedPaint(); });
-    v.addEventListener('play', () => { CED.playing = true; cedTick(); $('[data-ced="play"]').textContent = '❚❚'; });
-    v.addEventListener('pause', () => { CED.playing = false; $('[data-ced="play"]').textContent = '▶'; });
+  if (v){ v.addEventListener('error', () => { if (!CED) return; if (!TR_VIDEO[`${job.key}:${f.i}`]){ toast('Couldn’t stream this video from Drive — add the file to preview.', 'err'); CED.url = ''; TR_VIDEO[`${job.key}:${f.i}`] = ''; } }, {once: true});
+    v.addEventListener('loadedmetadata', () => { if (!CED) return; CED.vw = v.videoWidth || CED.vw; CED.vh = v.videoHeight || CED.vh; cedSave(); cedSizeFrame(); });
+    v.addEventListener('play', () => { if (!CED) return; CED.playing = true; cedTick(); const b = $('[data-ced="play"]'); if (b) b.textContent = '❚❚'; });
+    v.addEventListener('pause', () => { if (!CED) return; CED.playing = false; const b = $('[data-ced="play"]'); if (b) b.textContent = '▶'; });
     v.addEventListener('seeked', () => { if (CED && !CED.playing){ CED.t = v.currentTime; cedPaint(); } }); }
-  const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
+  const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
   $('#cedSeek').addEventListener('input', e => cedSeek(cedDur() * e.target.value / 1000));
-  addEventListener('resize', cedSizeFrame);
-  cedSizeFrame(); cedRenderSettings(); cedRenderList(); cedPaint();
+  if (!window.__cedRz){ window.__cedRz = true; addEventListener('resize', () => { if (CED) cedSizeFrame(); }); }
+  cedBuildSettings(); cedTab(CED.tab, true); cedSizeFrame(); cedRenderList(); cedPaint();
+}
+function cedTab(t, now){
+  if (!CED) return; CED.tab = t === 'style' ? 'style' : 'caps'; try{ localStorage.setItem('fsa_ced_tab', CED.tab); }catch(_){}
+  const el = $('#ced'); if (!el) return; el.dataset.tab = CED.tab; if (now) el.classList.add('notrans');
+  $$('#ced [data-ced-tab]').forEach(b => { const on = b.dataset.cedTab === CED.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  if (now) requestAnimationFrame(() => el.classList.remove('notrans'));
 }
 const cedDur = () => { const v = $('#cedVid'); return (v && isFinite(v.duration) && v.duration) || (CED.p.cues.length ? CED.p.cues[CED.p.cues.length - 1].b + 0.5 : 1); };
 function cedSizeFrame(){
-  const st = $('#cedStage'), fr = $('#cedFrame'); if (!st || !fr) return;
-  const ar = CED.vw / CED.vh, W = st.clientWidth, H = st.clientHeight, w = Math.min(W, H * ar);
+  const st = $('#cedStage'), fr = $('#cedFrame'); if (!st || !fr || !CED) return;
+  const ar = CED.vw / CED.vh, W = st.clientWidth, H = st.clientHeight, w = Math.max(10, Math.min(W, H * ar));
   // caption sizes are in pixels of a 1080-wide (short side) video, so they look the same on reels and on 16:9
   fr.style.width = w + 'px'; fr.style.height = (w / ar) + 'px'; CED.scale = (w / CED.vw) * (Math.min(CED.vw, CED.vh) / 1080); cedPaint();
 }
-function cedSeek(t){ CED.t = Math.max(0, Math.min(cedDur(), t)); const v = $('#cedVid'); if (v) v.currentTime = CED.t; cedPaint(); }
+function cedSeek(t){ if (!CED) return; CED.t = Math.max(0, Math.min(cedDur(), t || 0)); const v = $('#cedVid'); if (v && isFinite(CED.t)){ try{ v.currentTime = CED.t; }catch(_){} } cedPaint(); }
 function cedTick(){
   if (!CED || !CED.playing) return;
   const v = $('#cedVid');
-  if (v) CED.t = v.currentTime; else { const now = performance.now(); CED.t += (now - (CED.last || now)) / 1000; CED.last = now; if (CED.t >= cedDur()){ CED.playing = false; CED.t = 0; $('[data-ced="play"]').textContent = '▶'; } }
+  if (v) CED.t = v.currentTime; else { const now = performance.now(); CED.t += (now - (CED.last || now)) / 1000; CED.last = now; if (CED.t >= cedDur()){ CED.playing = false; CED.t = 0; const b = $('[data-ced="play"]'); if (b) b.textContent = '▶'; } }
   cedPaint(); requestAnimationFrame(cedTick);
+}
+function cedCapCss(s, f, k){
+  let css = `left:${s.posX}%;top:${s.pos}%;max-width:${s.width}%;font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;`
+    + `line-height:${s.lineH / 100};letter-spacing:${s.letter / 100}em;color:${s.color};--tt:${Math.max(0, s.speed)}ms;`;
+  if (s.outline && s.strokeW > 0) css += `-webkit-text-stroke:${s.strokeW * k}px ${s.stroke};paint-order:stroke fill;`;
+  if (s.shadow) css += `text-shadow:${s.shadowX * k}px ${s.shadowY * k}px ${s.shadowBlur * k}px ${cedRgba(s.shadowColor, s.shadowOp)};`;
+  if (s.box){
+    const r = s.boxLinked ? [s.boxR, s.boxR, s.boxR, s.boxR] : [s.boxR, s.boxR2, s.boxR3, s.boxR4];
+    css += `background:${cedRgba(s.boxColor, s.boxOp)};padding:${s.boxH * k}px ${s.boxW * k}px;border-radius:${r.map(x => Math.max(0, x) * k + 'px').join(' ')};`;
+    if (s.boxShadow) css += `box-shadow:0 ${8 * k}px ${26 * k}px rgba(0,0,0,.5);`;
+    if (s.boxLine) css += `border:${Math.max(1, s.boxLineW * k)}px solid ${s.boxLineColor};`;
+  }
+  if (s.upper) css += 'text-transform:uppercase;';
+  return css;
 }
 function cedPaint(){
   if (!CED) return;
   const s = CED.p.style, f = cedFont(s.font), k = CED.scale || 0.3, t = CED.t, cap = $('#cedCap'); if (!cap) return;
+  const sig = JSON.stringify(s) + '|' + k;
+  if (sig !== CED.capSig){ CED.capSig = sig; cap.style.cssText = cedCapCss(s, f, k); cap.dataset.anim = s.anim; }
   const ci = CED.p.cues.findIndex(c => t >= c.a && t < c.b), c = CED.p.cues[ci];
-  cap.style.cssText = `top:${s.pos}%;font-family:${f.fam},'Inter',sans-serif;font-weight:${f.w};font-size:${s.size * k}px;color:${s.color};`
-    + `${s.strokeW && !s.box ? `-webkit-text-stroke:${s.strokeW * k}px ${s.stroke};paint-order:stroke fill;` : ''}${s.shadow ? `text-shadow:0 ${4 * k}px ${10 * k}px rgba(0,0,0,.55);` : ''}`
-    + `${s.box ? `background:${s.boxColor};padding:${10 * k}px ${18 * k}px;border-radius:${12 * k}px;` : ''}${s.upper ? 'text-transform:uppercase;' : ''}`;
-  cap.innerHTML = c ? c.words.map(w => { const on = t >= w.a, now = on && t < w.b;
-    const col = w.c || (w.e ? s.emph : s.anim === 'karaoke' && on ? s.hl : s.color);
-    return `<span style="color:${col};${(w.e || (s.anim === 'pop' && now)) ? 'display:inline-block;transform:scale(1.12)' : ''}">${esc(w.t)}</span>`; }).join(' ') : '';
+  /* rebuild the words only when the caption changes; otherwise just move each word between next → now → past,
+     so the colour / pop / fade transitions run smoothly instead of being redrawn every frame */
+  const key = c ? ci + '|' + c.words.map(w => w.t + (w.c || '') + (w.e ? '!' : '')).join(' ') : '';
+  if (key !== CED.capKey){
+    CED.capKey = key; cap.innerHTML = c ? c.words.map(w => `<span class="next${w.e ? ' em' : ''}">${esc(w.t)}</span>`).join(' ') : '';
+    cap.classList.remove('enter'); cap.classList.toggle('empty', !c); if (c){ void cap.offsetWidth; cap.classList.add('enter'); }
+  }
+  if (c){
+    const lit = s.anim === 'karaoke' ? (on, now) => on : ['word', 'pop', 'bounce'].includes(s.anim) ? (on, now) => now : () => false;
+    const sp = cap.children;
+    c.words.forEach((w, i) => { const el = sp[i]; if (!el) return;
+      const on = t >= w.a, now = on && t < w.b, hot = lit(on, now);
+      const cls = (now ? 'now' : on ? 'past' : 'next') + (w.e ? ' em' : '');
+      if (el.className !== cls) el.className = cls;
+      const col = w.c || (w.e ? s.emph : hot && s.hlMode === 'text' ? s.hl : s.color);
+      const bg = hot && s.hlMode === 'box' ? s.hlBox : '';
+      if (el.style.color !== col) el.style.color = col;
+      el.style.backgroundColor = bg;
+    });
+  }
   $('#cedTime').textContent = cedClock(t); $('#cedDur').textContent = cedClock(cedDur());
-  const sk = $('#cedSeek'); if (document.activeElement !== sk) sk.value = Math.round(t / cedDur() * 1000);
+  const sk = $('#cedSeek'); if (sk && document.activeElement !== sk) sk.value = Math.round(t / cedDur() * 1000);
   if (ci !== CED.active){ CED.active = ci; $$('#cedList .ced-blk').forEach((b, i) => b.classList.toggle('now', i === ci));
-    const b = $$('#cedList .ced-blk')[ci]; if (b && CED.playing) b.scrollIntoView({block: 'nearest'}); }
+    const b = $$('#cedList .ced-blk')[ci]; if (b && CED.playing && CED.tab === 'caps') b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
 }
-function cedRenderSettings(){
-  const s = CED.p.style, el = $('#cedSet'); if (!el) return;
-  const open = el.classList.contains('open');
-  const col = (k, label) => `<label class="ced-col"><span>${label}</span><input type="color" data-ced-s="${k}" value="${s[k]}"></label>`;
-  el.innerHTML = `<button type="button" class="ced-set-h" data-ced="settings"><span>⚙ CAPTION SETTINGS</span><i>${open ? '▴' : '▾'}</i></button>
-    <div class="ced-set-b">
-      <div class="ced-lbl">Font</div><div class="ced-fonts">${CED_FONTS.map(f => `<button type="button" class="${s.font === f.n ? 'on' : ''}" data-ced-font="${esc(f.n)}" style="font-family:${f.fam},sans-serif;font-weight:${f.w}">${esc(f.n)}</button>`).join('')}</div>
-      <div class="ced-row"><label class="ced-rng"><span>Size <b>${s.size}</b></span><input type="range" min="28" max="140" value="${s.size}" data-ced-s="size"></label>
-        <label class="ced-rng"><span>Position <b>${s.pos}%</b></span><input type="range" min="8" max="92" value="${s.pos}" data-ced-s="pos"></label></div>
-      <div class="ced-row">${col('color', 'Text')}${col('hl', 'Highlight')}${col('emph', 'Emphasis')}${col('stroke', 'Outline')}</div>
-      <div class="ced-row"><label class="ced-rng"><span>Outline <b>${s.strokeW}</b></span><input type="range" min="0" max="16" value="${s.strokeW}" data-ced-s="strokeW"></label>
-        <label class="ced-rng"><span>Words per caption <b>${s.maxWords}</b></span><input type="range" min="1" max="12" value="${s.maxWords}" data-ced-s="maxWords"></label></div>
-      <div class="ced-row ced-tg"><label><input type="checkbox" data-ced-s="upper" ${s.upper ? 'checked' : ''}> ALL CAPS</label><label><input type="checkbox" data-ced-s="shadow" ${s.shadow ? 'checked' : ''}> Shadow</label>
-        <label><input type="checkbox" data-ced-s="box" ${s.box ? 'checked' : ''}> Background box</label>${s.box ? col('boxColor', 'Box') : ''}</div>
-      <div class="ced-lbl">Animation</div><div class="ced-seg">${[['karaoke', 'Highlight as spoken'], ['pop', 'Pop the spoken word'], ['none', 'None']].map(([v, l]) => `<button type="button" class="${s.anim === v ? 'on' : ''}" data-ced-anim="${v}">${l}</button>`).join('')}</div>
-    </div>`;
+
+/* ---------- the Style panel: built once per open, then only synced in place ---------- */
+const CS = {
+  tog: (k, l) => `<div class="cs-row"><span>${l}</span><button type="button" class="cs-tog" role="switch" data-ced-tog="${k}" aria-label="${l}"><i></i></button></div>`,
+  rng: (k, l, min, max, step = 1, unit = '', a = l.replace(/<span class="cs-if-u">.*?<\/span>/, '').replace(/<[^>]+>/g, '')) => `<div class="cs-row cs-rng"><span>${l}</span><input type="range" min="${min}" max="${max}" step="${step}" data-ced-s="${k}" aria-label="${a}">
+      <span class="cs-num"><input type="number" min="${min}" max="${max}" step="${step}" data-ced-s="${k}" aria-label="${a} value">${unit ? `<em>${unit}</em>` : ''}</span><button type="button" class="cs-rs" data-ced-reset="${k}" title="Reset to default" aria-label="Reset ${a}">↺</button></div>`,
+  num: (k, l, min, max, unit = 'px') => `<label class="cs-n"><span>${l}</span><span class="cs-num"><input type="number" min="${min}" max="${max}" step="1" data-ced-s="${k}" aria-label="${l}"><em>${unit}</em></span></label>`,
+  col: (k, l, op) => `<div class="cs-row"><span>${l}</span><div class="cs-col"><label class="cs-sw" data-ced-swatch="${k}"><input type="color" data-ced-s="${k}" aria-label="${l} colour"></label>
+      <span class="cs-hash">#</span><input class="cs-hex" data-ced-hex="${k}" maxlength="7" spellcheck="false" aria-label="${l} hex">${op ? `<span class="cs-sep"></span><input type="number" class="cs-op" min="0" max="100" step="1" data-ced-s="${op}" aria-label="${l} opacity"><em>%</em>` : ''}</div></div>`,
+  seg: (k, l, opts) => `<div class="cs-row cs-segrow">${l ? `<span>${l}</span>` : ''}<div class="cs-seg">${opts.map(([v, t]) => `<button type="button" data-ced-pick="${k}:${v}">${t}</button>`).join('')}</div></div>`,
+  dep: (cond, html) => `<div class="cs-dep" data-if="${cond}"><div>${html}</div></div>`
+};
+const CED_SECS = [
+  {id: 'text', t: 'Text', keys: ['font', 'size', 'color', 'letter', 'lineH', 'width', 'upper'], html: () =>
+    `<div class="cs-fonts">${CED_FONTS.map(f => `<button type="button" data-ced-font="${esc(f.n)}" style="font-family:${f.fam},sans-serif;font-weight:${f.w}">${esc(f.n)}</button>`).join('')}</div>
+     ${CS.rng('size', 'Size', 24, 160)}${CS.col('color', 'Colour')}${CS.rng('letter', 'Letter spacing', -10, 40)}${CS.rng('lineH', 'Line height', 80, 180, 1, '%')}
+     ${CS.rng('width', 'Max width', 30, 100, 1, '%')}${CS.tog('upper', 'ALL CAPS')}`},
+  {id: 'pos', t: 'Position & layout', keys: ['posX', 'pos', 'maxWords'], html: () =>
+    `${CS.rng('posX', 'Horizontal', 5, 95, 1, '%')}${CS.rng('pos', 'Vertical', 5, 95, 1, '%')}${CS.rng('maxWords', 'Words per caption', 1, 12)}
+     <p class="cs-note">Changing words per caption regroups the blocks — Undo brings your blocks back.</p>`},
+  {id: 'anim', t: 'Highlight & animation', keys: ['anim', 'hlMode', 'hl', 'hlBox', 'emph', 'speed'], html: () =>
+    `${CS.seg('anim', '', [['karaoke', 'Fill as spoken'], ['word', 'Current word'], ['pop', 'Pop'], ['bounce', 'Bounce'], ['fade', 'Fade in'], ['rise', 'Slide up'], ['none', 'None']])}
+     ${CS.dep('anim~karaoke,word,pop,bounce', `${CS.seg('hlMode', 'Active word', [['text', 'Colour'], ['box', 'Box behind']])}${CS.col('hl', 'Highlight')}${CS.dep('hlMode=box', CS.col('hlBox', 'Word box'))}`)}
+     ${CS.col('emph', 'Emphasis')}${CS.rng('speed', 'Transition', 0, 600, 10, 'ms')}`},
+  {id: 'outline', t: 'Outline', keys: ['outline', 'stroke', 'strokeW'], html: () =>
+    `${CS.tog('outline', 'Outline')}${CS.dep('outline', CS.col('stroke', 'Colour') + CS.rng('strokeW', 'Width', 0, 24, 1, 'px'))}`},
+  {id: 'shadow', t: 'Shadow', keys: ['shadow', 'shadowColor', 'shadowOp', 'shadowBlur', 'shadowX', 'shadowY'], html: () =>
+    `${CS.tog('shadow', 'Text shadow')}${CS.dep('shadow', CS.col('shadowColor', 'Colour', 'shadowOp') + CS.rng('shadowBlur', 'Blur', 0, 40, 1, 'px') + CS.rng('shadowX', 'Offset X', -30, 30, 1, 'px') + CS.rng('shadowY', 'Offset Y', -30, 30, 1, 'px'))}`},
+  {id: 'bg', t: 'Background', keys: ['box', 'boxColor', 'boxOp', 'boxLinked', 'boxR', 'boxR2', 'boxR3', 'boxR4', 'boxW', 'boxH', 'boxShadow', 'boxLine', 'boxLineColor', 'boxLineW'], html: () =>
+    `${CS.tog('box', 'Background')}${CS.dep('box', `${CS.col('boxColor', 'Colour', 'boxOp')}
+      <div class="cs-row"><span>Corner radius</span><button type="button" class="cs-link" data-ced-tog="boxLinked"><b class="y">Linked</b><b class="n">Separate</b></button></div>
+      ${CS.rng('boxR', '<span class="cs-if-l">Radius</span><span class="cs-if-u">Top left</span>', 0, 80)}
+      ${CS.dep('!boxLinked', CS.rng('boxR2', 'Top right', 0, 80) + CS.rng('boxR3', 'Bottom right', 0, 80) + CS.rng('boxR4', 'Bottom left', 0, 80))}
+      <div class="cs-row cs-pair">${CS.num('boxW', 'Width', 0, 120)}${CS.num('boxH', 'Height', 0, 120)}</div>
+      ${CS.tog('boxShadow', 'Drop shadow')}${CS.tog('boxLine', 'Outline')}${CS.dep('boxLine', CS.col('boxLineColor', 'Outline colour') + CS.rng('boxLineW', 'Outline width', 1, 12, 1, 'px'))}
+      <p class="cs-note">Backgrounds export in the ASS file. Width and height are the padding around the words.</p>`)}`}
+];
+function cedOpenSecs(){ try{ const v = JSON.parse(localStorage.getItem('fsa_ced_open') || 'null'); if (Array.isArray(v)) return new Set(v); }catch(_){} return new Set(['tpl', 'text', 'anim']); }
+function cedBuildSettings(){
+  const el = $('#cedSet'); if (!el || !CED) return;
+  const open = cedOpenSecs();
+  const sec = (id, t, body, reset = true) => `<section class="cs-sec${open.has(id) ? ' open' : ''}" data-sec="${id}">
+      <div class="cs-h"><button type="button" class="cs-ht" data-ced-sec="${id}" aria-expanded="${open.has(id)}"><i>›</i>${t}</button>${reset ? `<button type="button" class="cs-rs" data-ced-secreset="${id}" title="Reset ${t.toLowerCase()}" aria-label="Reset ${t}">↺</button>` : ''}</div>
+      <div class="cs-b"><div>${body}</div></div></section>`;
+  el.innerHTML = sec('tpl', 'Templates', `<div class="cs-tpls" id="cedTpls"></div>
+      <div class="cs-tsave"><input class="input" id="cedTplName" maxlength="40" placeholder="Name this look" spellcheck="false"><button type="button" class="small-btn" data-ced="tplsave">Save as template</button></div>
+      <div class="cs-tdef"><span id="cedTplNow"></span><button type="button" class="small-btn" data-ced="tpldef" id="cedTplDefBtn">★ Use for new captions</button></div>`, false)
+    + CED_SECS.map(s => sec(s.id, s.t, s.html())).join('');
+  cedSync();
 }
+const cedIf = (s, cond) => {
+  if (cond[0] === '!') return !s[cond.slice(1)];
+  if (cond.includes('~')){ const [k, vs] = cond.split('~'); return vs.split(',').includes(String(s[k])); }
+  const [k, v] = cond.split('='); return v === undefined ? !!s[k] : String(s[k]) === v;
+};
+function cedSync(except){
+  if (!CED) return; const s = CED.p.style, root = $('#cedSet'); if (!root) return;
+  root.querySelectorAll('[data-ced-s]').forEach(x => { if (x === except || x === document.activeElement && x.type === 'number') return; const v = String(s[x.dataset.cedS]); if (x.value !== v) x.value = v; });
+  root.querySelectorAll('[data-ced-hex]').forEach(x => { if (x === except || x === document.activeElement) return; const v = s[x.dataset.cedHex].slice(1).toUpperCase(); if (x.value !== v) x.value = v; });
+  root.querySelectorAll('[data-ced-swatch]').forEach(x => { x.style.background = s[x.dataset.cedSwatch]; });
+  root.querySelectorAll('[data-ced-tog]').forEach(x => { const on = !!s[x.dataset.cedTog]; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+  root.querySelectorAll('[data-ced-pick]').forEach(x => { const [k, v] = x.dataset.cedPick.split(':'); x.classList.toggle('on', String(s[k]) === v); });
+  root.querySelectorAll('[data-ced-font]').forEach(x => x.classList.toggle('on', x.dataset.cedFont === s.font));
+  root.querySelectorAll('.cs-dep').forEach(x => x.classList.toggle('off', !cedIf(s, x.dataset.if)));
+  root.classList.toggle('unlinked', !s.boxLinked);
+  cedRenderTpls();
+}
+function cedRenderTpls(){
+  const box = $('#cedTpls'); if (!box || !CED) return;
+  const all = tplAll(), def = tplDefault(), cur = CED.p.tpl || '';
+  morph(box, all.map(t => `<div class="cs-tpl${t.id === cur ? ' on' : ''}" data-key="${esc(t.id)}"><button type="button" class="cs-tpl-b" data-ced-tpl="${esc(t.id)}" title="Put this look on the captions">
+      <i class="cs-tpl-dot" style="background:${esc(cedClean(t.style).hl)}"></i>${t.id === def ? '★ ' : ''}${esc(t.name)}</button>${t.preset ? '' : `<button type="button" class="cs-tpl-x" data-ced-tpldel="${esc(t.id)}" title="Delete this template" aria-label="Delete ${esc(t.name)}">✕</button>`}</div>`).join(''));
+  const now = $('#cedTplNow'), btn = $('#cedTplDefBtn');
+  if (now) now.innerHTML = def && tplFind(def) ? `New transcripts use <b>${esc(tplName(def))}</b>` : 'New transcripts use the standard look';
+  if (btn){ const isDef = cur && cur === def; btn.textContent = isDef ? '★ Default — tap to clear' : '★ Use for new captions'; btn.classList.toggle('on', !!isDef); btn.disabled = !cur && !def; }
+}
+/* the Style panel's own events */
+function cedVal(x){ const k = x.dataset.cedS, d = CED_DEF[k];
+  if (typeof d === 'number'){ let v = parseFloat(x.value); if (!isFinite(v)) return null; const lo = parseFloat(x.min), hi = parseFloat(x.max); if (isFinite(lo)) v = Math.max(lo, v); if (isFinite(hi)) v = Math.min(hi, v); return v; }
+  return cedHex(x.value); }
+document.addEventListener('pointerdown', e => { if (CED && e.target.closest && e.target.closest('#cedSet [data-ced-s], #cedSet [data-ced-hex]') && !CED.pend) CED.pend = cedState(); }, true);
+document.addEventListener('focusin', e => { if (CED && e.target.closest && e.target.closest('#cedSet [data-ced-s], #cedSet [data-ced-hex]') && !CED.pend) CED.pend = cedState(); });
+function cedCommit(){ if (!CED || !CED.pend) return; const before = CED.pend; CED.pend = null; if (before !== cedState()){ cedPush(before); cedSave(); } }
+function cedLive(k, v, src){ const s = CED.p.style; if (v === null || v === undefined || s[k] === v) return; s[k] = v; cedSync(src); if (k !== 'maxWords') cedPaint(); }
+document.addEventListener('input', e => {
+  if (!CED) return; const x = e.target;
+  if (x.dataset && x.dataset.cedS && x.closest('#cedSet')){ if (!CED.pend) CED.pend = cedState(); cedLive(x.dataset.cedS, cedVal(x), x); return; }
+  if (x.dataset && x.dataset.cedHex){ const v = cedHex(x.value); if (v){ if (!CED.pend) CED.pend = cedState(); cedLive(x.dataset.cedHex, v, x); } x.classList.toggle('bad', !v && x.value.length > 0); }
+});
+document.addEventListener('change', e => {
+  if (!CED) return; const x = e.target;
+  if (x.dataset && (x.dataset.cedS || x.dataset.cedHex) && x.closest('#cedSet')){
+    const k = x.dataset.cedS || x.dataset.cedHex;
+    if (x.dataset.cedHex){ x.classList.remove('bad'); x.value = CED.p.style[k].slice(1).toUpperCase(); }
+    else if (x.type === 'number'){ const v = cedVal(x); if (v === null) x.value = CED.p.style[k]; else cedLive(k, v, x); x.value = CED.p.style[k]; }
+    if (k === 'maxWords'){ const before = CED.pend || cedState(); CED.pend = null; cedRechunk(CED.p.style.maxWords); cedFix(); if (before !== cedState()) cedPush(before); CED.sel = null; cedSave(); cedRenderList(); cedPaint(); return; }
+    cedCommit(); return; }
+  const tm = x.dataset && x.dataset.cedTime;
+  if (tm){ const [i, which] = tm.split(':'), v = cedParse(x.value), c = CED.p.cues[+i]; if (!c) return;
+    if (v === null){ x.value = cedClock(c[which]); toast('Type a time like 1:04.5', 'err'); return; }
+    cedApply(() => { which === 'a' ? cedRetime(c, Math.max(0, Math.min(v, c.b - 0.1)), c.b) : cedRetime(c, c.a, Math.max(v, c.a + 0.1)); }); }
+});
+document.addEventListener('focusout', e => { const x = e.target; if (CED && x.dataset && x.dataset.cedHex){ x.classList.remove('bad'); x.value = CED.p.style[x.dataset.cedHex].slice(1).toUpperCase(); } });
+
 function cedRenderList(){
-  const el = $('#cedList'); if (!el) return;
+  const el = $('#cedList'); if (!el || !CED) return;
   const cs = CED.p.cues, sel = CED.sel;
-  $('#cedCount').textContent = `${cs.length} blocks`;
-  el.innerHTML = cs.map((c, i) => `<div class="ced-blk${i === CED.active ? ' now' : ''}" data-ci="${i}">
+  const cnt = $('#cedCount'); if (cnt) cnt.textContent = cs.length;
+  morph(el, cs.map((c, i) => `<div class="ced-blk${i === CED.active ? ' now' : ''}${sel && sel[0] === i ? ' open' : ''}" data-ci="${i}" data-key="b${i}">
       <div class="ced-blk-h"><b>${i + 1}</b><button type="button" class="ced-mini" data-ced-merge="${i}:-1" title="Join with the block above" ${i ? '' : 'disabled'}>⌃</button><button type="button" class="ced-mini" data-ced-merge="${i}:1" title="Join with the block below" ${i < cs.length - 1 ? '' : 'disabled'}>⌄</button>
         <span class="ced-sp"></span>
         <span class="ced-ts"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:a" value="${cedClock(c.a)}" aria-label="Start"><button type="button" class="ced-mini" data-ced-nudge="${i}:a:0.1">+</button>
           <i>→</i><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1">−</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1">+</button></span>
         <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block">✕</button></div>
       <div class="ced-words">${c.words.map((w, j) => `<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}" data-ced-w="${i}:${j}" style="${w.c ? `color:${w.c};border-color:${w.c}66` : ''}">${esc(w.t)}</button>`).join('')}</div>
-      ${sel && sel[0] === i ? cedMenu(c, sel[1]) : ''}</div>`).join('');
-  const inp = el.querySelector('.ced-edit-in'); if (inp){ inp.focus(); inp.select(); }
+      ${sel && sel[0] === i && c.words[sel[1]] ? cedMenu(c, sel[1]) : ''}</div>`).join(''));
+  el.querySelectorAll('.ced-tin').forEach(x => { if (x !== document.activeElement){ const [i, w] = x.dataset.cedTime.split(':'); const c = cs[+i]; if (c) x.value = cedClock(c[w]); } });
+  const inp = el.querySelector('.ced-edit-in'); if (inp && CED.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
 }
 function cedMenu(c, j){
   const w = c.words[j], editing = CED.editing;
-  return `<div class="ced-menu">
-    ${editing ? `<div class="ced-mrow"><input class="ced-edit-in input" value="${esc(w.t)}" data-ced-editin="1" spellcheck="true"><button type="button" class="small-btn" data-ced="saveword">Save</button></div>`
-      : `<button type="button" class="ced-mi" data-ced="editword"><b>✎ Edit word</b><small>Change the text of this word</small></button>`}
+  return `<div class="ced-menu" data-key="m">
+    ${editing ? `<div class="ced-mrow" data-key="e"><input class="ced-edit-in input" value="${esc(w.t)}" data-ced-editin="1" spellcheck="true"><button type="button" class="small-btn" data-ced="saveword">Save</button></div>`
+      : `<button type="button" class="ced-mi" data-ced="editword" data-key="e"><b>✎ Edit word</b><small>Change the text of this word</small></button>`}
     <div class="ced-mlbl">Colour</div><div class="ced-sw">${CED_SWATCH.map(x => `<button type="button" style="background:${x}" data-ced-color="${x}" aria-label="${x}"></button>`).join('')}<button type="button" class="none" data-ced-color="" title="Back to normal">⊘</button></div>
     <div class="ced-mgrid"><button type="button" class="ced-mi" data-ced="emph"><b>B ${w.e ? 'Remove emphasis' : 'Emphasize'}</b><small>Make this word stand out</small></button>
       <button type="button" class="ced-mi" data-ced="split" ${j ? '' : 'disabled'}><b>↵ Next line</b><small>This word starts a new block</small></button>
@@ -5714,62 +5977,98 @@ function cedMenu(c, j){
       <button type="button" class="ced-mi" data-ced="pastestyle" ${CED.clip ? '' : 'disabled'}><b>⎘ Paste style</b><small>${CED.clip ? 'Onto this word' : 'Copy a style first'}</small></button>
       <button type="button" class="ced-mi del" data-ced="delword"><b>✕ Delete word</b><small>Remove it from the captions</small></button></div></div>`;
 }
+function cedClose(){
+  const C = CED; if (!C) return; cedCommit();
+  const v = $('#cedVid'); if (v){ try{ v.pause(); }catch(_){} }
+  C.playing = false; CED = null;
+  const x = $('#ced'); if (x){ x.classList.remove('in'); setTimeout(() => x.remove(), 260); }
+  renderTrOut();
+}
 document.addEventListener('click', e => {
   if (!CED || !e.target.closest('#ced')) return;
-  const C = CED; let b;
-  if ((b = e.target.closest('[data-ced-dl]'))){ cedDownload(C.p, b.dataset.cedDl); toast(`${b.dataset.cedDl.toUpperCase()} downloaded.`, 'ok'); return; }
-  if ((b = e.target.closest('[data-ced-font]'))){ const n = b.dataset.cedFont; cedLoadFont(cedFont(n)); cedApply(() => { C.p.style.font = n; }); return; }
-  if ((b = e.target.closest('[data-ced-anim]'))){ const v = b.dataset.cedAnim; cedApply(() => { C.p.style.anim = v; }); return; }
-  if ((b = e.target.closest('[data-ced-w]'))){ const [i, j] = b.dataset.cedW.split(':').map(Number); C.sel = C.sel && C.sel[0] === i && C.sel[1] === j ? null : [i, j]; C.editing = false; cedRenderList(); cedSeek(C.p.cues[i].words[j].a + 0.01); return; }
-  if ((b = e.target.closest('[data-ced-color]'))){ const [i, j] = C.sel; const v = b.dataset.cedColor; cedApply(() => { const w = C.p.cues[i].words[j]; if (v) w.c = v; else delete w.c; }); return; }
-  if ((b = e.target.closest('[data-ced-merge]'))){ const [i, d] = b.dataset.cedMerge.split(':').map(Number); C.sel = null; cedApply(() => { const cs = C.p.cues, x = cs[Math.min(i, i + d)], y = cs[Math.max(i, i + d)]; x.words = x.words.concat(y.words); x.b = Math.max(x.b, y.b); cs.splice(cs.indexOf(y), 1); }); return; }
-  if ((b = e.target.closest('[data-ced-nudge]'))){ const [i, k, d] = b.dataset.cedNudge.split(':'); cedApply(() => { const c = C.p.cues[+i]; k === 'a' ? cedRetime(c, Math.max(0, Math.min(c.b - 0.1, c.a + +d)), c.b) : cedRetime(c, c.a, Math.max(c.a + 0.1, c.b + +d)); }); return; }
+  const C = CED, s = C.p.style; let b;
+  if ((b = e.target.closest('[data-ced-tab]'))){ cedTab(b.dataset.cedTab); return; }
+  if ((b = e.target.closest('[data-ced-sec]'))){ const sec = b.closest('.cs-sec'), id = b.dataset.cedSec, on = !sec.classList.contains('open'); sec.classList.toggle('open', on); b.setAttribute('aria-expanded', on);
+    const o = cedOpenSecs(); on ? o.add(id) : o.delete(id); try{ localStorage.setItem('fsa_ced_open', JSON.stringify([...o])); }catch(_){} return; }
+  if ((b = e.target.closest('[data-ced-secreset]'))){ const d = CED_SECS.find(x => x.id === b.dataset.cedSecreset); if (!d) return; const mw = d.keys.includes('maxWords');
+    cedStyle(st => { d.keys.forEach(k => { if (k !== 'maxWords') st[k] = CED_DEF[k]; }); }); if (mw) toast('Words per caption kept — change it with its slider.', 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-reset]'))){ const k = b.dataset.cedReset;
+    if (k === 'maxWords'){ cedApply(() => { s.maxWords = CED_DEF.maxWords; cedRechunk(s.maxWords); }); cedSync(); return; }
+    cedStyle(st => { st[k] = CED_DEF[k]; }); return; }
+  if ((b = e.target.closest('[data-ced-tog]'))){ const k = b.dataset.cedTog; cedStyle(st => { st[k] = !st[k]; }); return; }
+  if ((b = e.target.closest('[data-ced-pick]'))){ const [k, v] = b.dataset.cedPick.split(':'); if (String(s[k]) !== v) cedStyle(st => { st[k] = v; }); return; }
+  if ((b = e.target.closest('[data-ced-font]'))){ const n = b.dataset.cedFont, f = cedFont(n); cedLoadFont(f);
+    if (s.font !== n) cedStyle(st => { st.font = n; });
+    if (document.fonts && document.fonts.load) document.fonts.load(`${f.w} 40px ${f.fam}`).then(l => { if (CED){ CED.capSig = null; cedPaint(); } if (!l.length) toast(`${n} couldn’t load right now — the preview uses a fallback font.`, 'err'); }, () => {});
+    return; }
+  if ((b = e.target.closest('[data-ced-tpl]'))){ const t = tplFind(b.dataset.cedTpl); if (!t){ toast('That template is gone.', 'err'); cedRenderTpls(); return; }
+    const f = cedFont(cedClean(t.style).font); cedLoadFont(f);
+    cedStyle(st => { const mw = st.maxWords; Object.assign(st, cedClean({...t.style, maxWords: mw})); C.p.tpl = t.id; });
+    toast(`“${t.name}” applied to all captions.`, 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-tpldel]'))){ const id = b.dataset.cedTpldel, t = tplFind(id); if (!t || t.preset) return;
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Delete?'; b.classList.add('armed'); setTimeout(() => { if (b.isConnected){ b.dataset.armed = ''; b.textContent = '✕'; b.classList.remove('armed'); } }, 2500); return; }
+    if (tplWrite(tplAll().filter(x => !x.preset && x.id !== id))){ if (tplDefault() === id){ try{ localStorage.removeItem(TPL_DEF); }catch(_){} } if (C.p.tpl === id) C.p.tpl = ''; cedSave(); cedRenderTpls(); toast(`Deleted “${t.name}”.`, 'ok'); }
+    return; }
+  if ((b = e.target.closest('[data-ced-dl]'))){ const ok = cedDownload({...C.p, vw: C.vw, vh: C.vh}, b.dataset.cedDl); if (ok) toast(`${b.dataset.cedDl.toUpperCase()} downloaded.`, 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-w]'))){ const [i, j] = b.dataset.cedW.split(':').map(Number); const c = C.p.cues[i]; if (!c || !c.words[j]) return; C.sel = C.sel && C.sel[0] === i && C.sel[1] === j ? null : [i, j]; C.editing = false; cedRenderList(); cedSeek(c.words[j].a + 0.01); return; }
+  if ((b = e.target.closest('[data-ced-color]'))){ if (!C.sel) return; const [i, j] = C.sel; const v = b.dataset.cedColor; cedApply(() => { const w = C.p.cues[i].words[j]; if (v) w.c = v; else delete w.c; }); return; }
+  if ((b = e.target.closest('[data-ced-merge]'))){ const [i, d] = b.dataset.cedMerge.split(':').map(Number); const cs = C.p.cues; if (!cs[i] || !cs[i + d]) return; C.sel = null; cedApply(() => { const x = cs[Math.min(i, i + d)], y = cs[Math.max(i, i + d)]; x.words = x.words.concat(y.words); x.b = Math.max(x.b, y.b); cs.splice(cs.indexOf(y), 1); }); return; }
+  if ((b = e.target.closest('[data-ced-nudge]'))){ const [i, k, d] = b.dataset.cedNudge.split(':'); const c = C.p.cues[+i]; if (!c) return; cedApply(() => { k === 'a' ? cedRetime(c, Math.max(0, Math.min(c.b - 0.1, c.a + +d)), c.b) : cedRetime(c, c.a, Math.max(c.a + 0.1, c.b + +d)); }); return; }
   if ((b = e.target.closest('[data-ced-delblk]'))){ const i = +b.dataset.cedDelblk; C.sel = null; cedApply(() => { C.p.cues.splice(i, 1); }); return; }
   if ((b = e.target.closest('[data-ced-time]'))) return;
-  if ((b = e.target.closest('.ced-blk')) && !e.target.closest('button, input')){ cedSeek(C.p.cues[+b.dataset.ci].a + 0.01); return; }
+  if ((b = e.target.closest('.ced-blk')) && !e.target.closest('button, input, .ced-menu')){ const c = C.p.cues[+b.dataset.ci]; if (c) cedSeek(c.a + 0.01); return; }
   b = e.target.closest('[data-ced]'); if (!b) return;
   const act = b.dataset.ced, sel = C.sel, c = sel && C.p.cues[sel[0]], w = c && c.words[sel[1]];
-  if (act === 'close'){ $('#ced').classList.remove('in'); setTimeout(() => { const x = $('#ced'); if (x) x.remove(); }, 250); const v = $('#cedVid'); if (v) v.pause(); C.playing = false; CED = null; renderTrOut(); }
+  if (act === 'close') cedClose();
   else if (act === 'undo') cedRestore(C.undo, C.redo);
   else if (act === 'redo') cedRestore(C.redo, C.undo);
-  else if (act === 'settings'){ $('#cedSet').classList.toggle('open'); cedRenderSettings(); }
-  else if (act === 'play'){ const v = $('#cedVid'); if (v){ v.paused ? v.play() : v.pause(); } else { C.playing = !C.playing; C.last = performance.now(); b.textContent = C.playing ? '❚❚' : '▶'; cedTick(); } }
+  else if (act === 'play'){ const v = $('#cedVid'); if (v){ if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => toast('This video can’t play here — add the file to preview.', 'err')); } else v.pause(); } else { C.playing = !C.playing; C.last = performance.now(); b.textContent = C.playing ? '❚❚' : '▶'; cedTick(); } }
+  else if (act === 'tplsave'){
+    const inp = $('#cedTplName'), name = (inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!name){ inp.focus(); inp.classList.add('bad'); setTimeout(() => inp.classList.remove('bad'), 900); toast('Give the template a name first.', 'err'); return; }
+    const users = tplAll().filter(x => !x.preset), same = users.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (CED_PRESETS.some(x => x.name.toLowerCase() === name.toLowerCase())){ toast('That name is a built-in template — pick another.', 'err'); return; }
+    const t = {id: same ? same.id : 'u' + Date.now().toString(36), name, style: tplLook(s), at: Date.now()};
+    if (!tplWrite(same ? users.map(x => x.id === same.id ? t : x) : [...users, t])) return;
+    C.p.tpl = t.id; cedSave(); inp.value = ''; cedRenderTpls(); toast(same ? `Updated “${name}”.` : `Saved “${name}” — tap ★ to use it on every new transcript.`, 'ok'); }
+  else if (act === 'tpldef'){
+    const cur = C.p.tpl, def = tplDefault();
+    try{ if (cur && cur === def){ localStorage.removeItem(TPL_DEF); toast('New transcripts will use the standard look.', 'ok'); }
+      else if (cur){ localStorage.setItem(TPL_DEF, cur); toast(`New transcripts will use “${tplName(cur)}”.`, 'ok'); }
+      else { toast('Pick or save a template first.', 'err'); return; } }catch(_){ toast('Couldn’t save that in this browser.', 'err'); }
+    cedRenderTpls(); trTplOptions(); }
+  else if (!w && ['editword', 'saveword', 'emph', 'split', 'copystyle', 'pastestyle', 'delword'].includes(act)) return;
   else if (act === 'editword'){ C.editing = true; cedRenderList(); }
-  else if (act === 'saveword'){ const v = noPunct($('.ced-edit-in').value); C.editing = false; cedApply(() => { if (v){ const parts = v.split(' '); if (parts.length === 1) w.t = v; else { const d = (w.b - w.a) / parts.length; c.words.splice(sel[1], 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * d, b: w.a + (k + 1) * d}))); } } else { c.words.splice(sel[1], 1); C.sel = null; } }); }
+  else if (act === 'saveword'){ const inp = $('.ced-edit-in'); const v = noPunct(inp ? inp.value : w.t); C.editing = false; cedApply(() => { if (v){ const parts = v.split(' '); if (parts.length === 1) w.t = v; else { const d = (w.b - w.a) / parts.length; c.words.splice(sel[1], 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * d, b: w.a + (k + 1) * d}))); } } else { c.words.splice(sel[1], 1); C.sel = null; } }); }
   else if (act === 'emph') cedApply(() => { w.e = !w.e; });
-  else if (act === 'split'){ const j = sel[1]; C.sel = null; cedApply(() => { const rest = c.words.splice(j); const nb = {a: rest[0].a, b: c.b, words: rest}; c.b = c.words[c.words.length - 1].b; C.p.cues.splice(sel[0] + 1, 0, nb); }); }
+  else if (act === 'split'){ const j = sel[1]; if (!j) return; C.sel = null; cedApply(() => { const rest = c.words.splice(j); const nb = {a: rest[0].a, b: c.b, words: rest}; c.b = c.words[c.words.length - 1].b; C.p.cues.splice(sel[0] + 1, 0, nb); }); }
   else if (act === 'copystyle'){ C.clip = {c: w.c, e: w.e}; cedRenderList(); toast('Style copied — pick a word and Paste style.', 'ok'); }
   else if (act === 'pastestyle' && C.clip) cedApply(() => { if (C.clip.c) w.c = C.clip.c; else delete w.c; w.e = !!C.clip.e; });
   else if (act === 'delword'){ C.sel = null; cedApply(() => { c.words.splice(sel[1], 1); if (c.words.length){ c.a = c.words[0].a; } }); }
 });
-document.addEventListener('input', e => {
-  if (!CED) return;
-  const k = e.target.dataset && e.target.dataset.cedS; if (!k) return;
-  const s = CED.p.style, v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
-  if (k === 'maxWords'){ s.maxWords = v; e.target.previousElementSibling.querySelector('b').textContent = v; return; }
-  s[k] = v; const lb = e.target.closest('.ced-rng'); if (lb) lb.querySelector('b').textContent = v + (k === 'pos' ? '%' : '');
-  cedPaint();
-});
-document.addEventListener('change', e => {
-  if (!CED) return;
-  const k = e.target.dataset && e.target.dataset.cedS;
-  if (k){ const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
-    cedApply(() => { CED.p.style[k] = v; if (k === 'maxWords') cedRechunk(v); }); return; }
-  const tm = e.target.dataset && e.target.dataset.cedTime;
-  if (tm){ const [i, which] = tm.split(':'), v = cedParse(e.target.value), c = CED.p.cues[+i];
-    if (v === null){ e.target.value = cedClock(c[which]); toast('Type a time like 1:04.5', 'err'); return; }
-    cedApply(() => { which === 'a' ? cedRetime(c, Math.min(v, c.b - 0.1), c.b) : cedRetime(c, c.a, Math.max(v, c.a + 0.1)); }); }
-});
 document.addEventListener('keydown', e => {
   if (!CED) return;
-  if (e.target.matches && e.target.matches('.ced-edit-in') && e.key === 'Enter'){ e.preventDefault(); $('[data-ced="saveword"]').click(); return; }
-  if (e.target.matches && e.target.matches('input, textarea')) return;
+  if (e.target.matches && e.target.matches('.ced-edit-in') && e.key === 'Enter'){ e.preventDefault(); const b = $('[data-ced="saveword"]'); if (b) b.click(); return; }
+  if (e.target.matches && e.target.matches('#cedTplName') && e.key === 'Enter'){ e.preventDefault(); const b = $('[data-ced="tplsave"]'); if (b) b.click(); return; }
+  if (e.target.matches && e.target.matches('#cedSet input') && e.key === 'Enter'){ e.preventDefault(); e.target.blur(); return; }
+  if (e.target.matches && e.target.matches('input, textarea, select')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? cedRestore(CED.redo, CED.undo) : cedRestore(CED.undo, CED.redo); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); cedRestore(CED.redo, CED.undo); }
-  else if (e.key === ' '){ e.preventDefault(); $('[data-ced="play"]').click(); }
-  else if (e.key === 'Escape'){ if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else $('[data-ced="close"]').click(); }
+  else if (e.key === ' ' && !e.target.closest('#cedSet')){ e.preventDefault(); const b = $('[data-ced="play"]'); if (b) b.click(); }
+  else if (e.key === 'Escape'){ if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else cedClose(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-edit]'); if (!b) return; const {job, f} = trPickFile(b.dataset.trEdit); if (job && f) openCaptionEditor(job, f); });
+/* the Captions page: which template new transcripts wear */
+function trTplOptions(){
+  const sel = $('#trTpl'); if (!sel) return;
+  const cur = sel.value, def = tplDefault(), all = tplAll();
+  const html = `<option value="">Default${def && tplFind(def) ? ` · ${esc(tplName(def))}` : ' · standard look'}</option>` + all.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  if (sel.dataset.sig === html) return; sel.dataset.sig = html; sel.innerHTML = html;
+  sel.value = all.some(t => t.id === cur) ? cur : '';
+}
+(() => { const sel = $('#trTpl'); if (!sel) return; trTplOptions(); ['focus', 'pointerdown'].forEach(ev => sel.addEventListener(ev, trTplOptions));
+  try{ sel.value = localStorage.getItem('fsa_tr_tpl') || ''; if (!tplFind(sel.value)) sel.value = ''; }catch(_){}
+  sel.addEventListener('change', () => { try{ localStorage.setItem('fsa_tr_tpl', sel.value); }catch(_){} }); })();
 window.__cedReady = true;
 
 
