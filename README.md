@@ -83,6 +83,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
   - A dropped connection never fails the job. Each piece is retried until the internet is back, and the card says it's waiting.
   - If the page or computer closes mid-upload, the job shows **Upload paused · nothing lost**. **Continue upload** with the same file sends only the missing pieces, then starts the cloud job. This also applies to caption and export uploads.
 - **Laptop / Studio jobs:** if that computer goes offline for about 80 seconds (shut down, asleep, no internet) while compressing Drive videos, the job moves to the cloud automatically and finishes there. Videos that lived only on that laptop can't move, so the card says to run it again.
+- **Videos from This computer:** with Save to left empty, results go to the team folder → Compressed if one is set, otherwise to **FlexiFunnels Compressed** in the cloud's Drive. Either way the card also has a Download button. The public compressor, for people outside the team, only gives a Download button.
 - **Saving to Drive:** the cloud and the runners retry a dropped Drive upload for up to about 10 minutes, picking up where it stopped. Only then does the result fall back to the Download button, so it's never lost.
 - **After it starts:** a cloud job keeps running even if your computer shuts down. Reopen the dashboard to see it.
 

@@ -5025,7 +5025,7 @@ function cmpOutWhere(){
   if (v && !/\/folders\/[\w-]{10,}/.test(v)) html = '<span class="bad">That isn’t a Drive folder link — it should look like drive.google.com/drive/folders/…</span>';
   else if (v) html = '<b>✓ Results go only into this folder</b> — nothing is saved anywhere else. Share it with the team’s Google account as <b>Editor</b>, or the result waits here with a Download button.';
   else if (cfg.teamHome && isUnlocked()) html = 'Empty → results go to the <b>team Drive folder → Compressed</b>.';
-  else html = up ? 'Empty → download the results right here when they’re ready.' : 'Empty → a <b>Compressed</b> folder next to the videos in Drive.';
+  else html = up ? (isUnlocked() ? 'Empty → the <b>FlexiFunnels Compressed</b> folder in the team’s Drive, plus a Download button here.' : 'Empty → download the results right here when they’re ready.') : 'Empty → a <b>Compressed</b> folder next to the videos in Drive.';
   el.innerHTML = html; if (box) box.classList.toggle('set', !!v && /\/folders\/[\w-]{10,}/.test(v));
 }
 function renderCmpForm(){
@@ -5034,7 +5034,7 @@ function renderCmpForm(){
   $('#cPickHint').textContent = 'sent to the cloud machines — no Drive or setup needed';
   $('#cOut').closest('.field').hidden = false;
   cmpOutWhere();
-  $('#cOutHint').textContent = cfg.teamHome && isUnlocked() ? 'optional · default: the team Drive folder → Compressed' : up ? 'optional · leave empty to download the results right here' : 'optional · default: a “Compressed” folder next to the videos';
+  $('#cOutHint').textContent = cfg.teamHome && isUnlocked() ? 'optional · default: the team Drive folder → Compressed' : up ? (isUnlocked() ? 'optional · default: “FlexiFunnels Compressed” in the team’s Drive' : 'optional · leave empty to download the results right here') : 'optional · default: a “Compressed” folder next to the videos';
   if (window.__browseReady){ renderLock(); }
   if (st.profile === 'aisensy'){
     const n = up ? cmpPicked.length : 0, total = cmpPicked.reduce((a, f) => a + f.size, 0);

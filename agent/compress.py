@@ -756,8 +756,8 @@ def compress_one(i: int, f: dict, settings: dict, relay: Relay, out_link: str = 
             final = local_out / out_name
             shutil.move(str(dst), final)
             link = str(final)
-        elif f.get("upload") and not (out_link.strip() and drive):
-            prog("upload", 90)            # uploaded video, no Drive folder: keep the result on GitHub for the Download button
+        elif f.get("upload") and not drive:
+            prog("upload", 90)            # uploaded video and no Drive at all: keep the result on GitHub for the Download button
             gh = gh_store(dst, lambda fr: prog("upload", 90 + fr * 10))
             relay.log(f"[{i + 1}] ready to download")
         else:
@@ -1061,7 +1061,13 @@ def main():
                 print(json.dumps(merge_one(0, f, a.parts, relay, store, local_out=Path(a.out_dir)), indent=1))
             return
         ups, drive_src = split_sources(inp.get("source", ""))
-        drive = _drive() if drive_src or (out_link.strip() and _has_drive_secret()) else None   # uploads alone need no Drive
+        try:
+            public = bool(json.loads(inp.get("settings") or "{}").get("public"))
+        except Exception:
+            public = False
+        # uploads go to Drive too: the folder typed, else the team folder, else "FlexiFunnels Compressed" in the cloud's Drive.
+        # Only the public compressor (people outside the team) keeps uploads off the team Drive — they get a Download button.
+        drive = _drive() if drive_src or (_has_drive_secret() and (out_link.strip() or not public)) else None
         try:
             want_audio = bool(json.loads(inp.get("settings") or "{}").get("audio"))   # the Captions picker lists audio too
         except Exception:
@@ -1106,8 +1112,8 @@ def main():
                     fh.write("matrix=[]\ncount=0\nmerge=false\n")
             return
         plan_n = [1 if settings.get("profile") == "aisensy" or f.get("upload") else parts_for(f) for f in files]
-        if a.list and HOME_SUB and out_link.strip() and drive:
-            output_folder(drive, files[0], out_link)   # made once here so the parallel machines find it, not race to make it
+        if a.list and drive and (out_link.strip() and HOME_SUB or not out_link.strip() and any(f.get("upload") for f in files)):
+            output_folder(drive, next((f for f in files if f.get("upload")), files[0]), out_link)   # made once here so the parallel machines find it, not race to make it
         if a.list:
             for f, n in zip(files, plan_n):
                 if n > 1:
