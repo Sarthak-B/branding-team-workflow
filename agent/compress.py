@@ -942,7 +942,11 @@ def main():
             return
         ups, drive_src = split_sources(inp.get("source", ""))
         drive = _drive() if drive_src or (out_link.strip() and _has_drive_secret()) else None   # uploads alone need no Drive
-        files = ups + (list_sources(drive, drive_src) if drive_src else [])
+        try:
+            want_audio = bool(json.loads(inp.get("settings") or "{}").get("audio"))   # the Captions picker lists audio too
+        except Exception:
+            want_audio = False
+        files = ups + (list_sources(drive, drive_src, audio=want_audio) if drive_src else [])
         if not files:
             raise CompressError("Add a Google Drive link or upload a video.")
         raw = inp.get("settings") or a.settings
@@ -954,6 +958,7 @@ def main():
             def card(f):
                 vm = f.get("videoMediaMetadata") or {}
                 return {"id": f["id"], "name": f["name"], "size": int(f.get("size") or 0), "dur": round(float(vm.get("durationMillis") or 0) / 1000),
+                        "audio": str(f.get("mimeType") or "").startswith("audio/") or Path(f["name"]).suffix.lower() in AUDIO_EXT,
                         "w": int(vm.get("width") or 0), "h": int(vm.get("height") or 0), "thumb": f.get("thumbnailLink") or ""}
             relay.event({"t": "cmp", "k": "browse", "files": [card(f) for f in files]})
             out = os.environ.get("GITHUB_OUTPUT")

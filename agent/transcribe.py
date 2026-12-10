@@ -163,13 +163,14 @@ def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
         except Exception as e:
             raise TranscribeError(f"Couldn't load the speech model ({str(e)[:160]}) — check this computer's internet for the first download.")
     t0, last, segs = time.time(), 0.0, []
-    it, info = _ASR[ASR_MODEL].transcribe(pcm16k(audio), beam_size=5, vad_filter=True,
+    it, info = _ASR[ASR_MODEL].transcribe(pcm16k(audio), beam_size=5, vad_filter=True, word_timestamps=True,
                                           initial_prompt=(s["context"][:220] or None))   # language: detected; Claude writes Hinglish/English
     for sg in it:
         cli_ai.check_cancel()
         t = " ".join(str(sg.text).split())
         if t:
-            segs.append({"start": round(float(sg.start), 3), "end": round(float(sg.end), 3), "text": t})
+            words = [[round(float(w.start), 3), round(float(w.end), 3), str(w.word).strip()] for w in (getattr(sg, "words", None) or []) if str(w.word).strip()]
+            segs.append({"start": round(float(sg.start), 3), "end": round(float(sg.end), 3), "text": t, **({"words": words} if words else {})})
         if sg.end - last >= 60 or sg.end >= total - 1:
             last = sg.end
             log(f"listened to {fmt_dur(sg.end)} of {fmt_dur(total)}")
@@ -347,41 +348,89 @@ def wrap2(text: str, width: int = 42) -> str:
     return text if best is None else text[:best] + "\n" + text[best + 1:]
 
 
-def split_timed(seg: dict, max_chars: int, max_words: int) -> list[dict]:
-    """Split one timed line into smaller captions; time is shared out by the length of each piece."""
-    words = seg["text"].split()
-    chunks, cur = [], []
-    for w in words:
-        if cur and (len(" ".join(cur + [w])) > max_chars or len(cur) >= max_words):
-            chunks.append(cur); cur = []
-        cur.append(w)
-        if re.search(r"[.!?…]$", w) and len(cur) >= 2:
-            chunks.append(cur); cur = []
-    if cur:
-        chunks.append(cur)
-    total = sum(len(" ".join(c)) + 1 for c in chunks) or 1
-    t, dur, out = seg["start"], max(0.2, seg["end"] - seg["start"]), []
-    for c in chunks:
-        txt = " ".join(c)
-        d = dur * (len(txt) + 1) / total
-        out.append({"start": round(t, 3), "end": round(t + d, 3), "text": txt})
-        t += d
+def _norm(w: str) -> str:
+    return re.sub(r"[^\w]", "", w.lower())
+
+
+def timed_words(seg: dict) -> list[tuple[float, float, str]]:
+    """When each word of a (checked) line is spoken. With the speech model's word timings, Claude's words are matched
+    to the heard words by spelling (difflib): unchanged words keep their exact time, a corrected or merged word
+    ("flexi funnels" → "FlexiFunnels") spans the words it replaced, an added word borrows its neighbour's time.
+    Without word timings the line's time is shared out by word length."""
+    import difflib
+    fw = seg["text"].split()
+    if not fw:
+        return []
+    ow = [w for w in (seg.get("words") or []) if len(w) >= 2]
+    if ow:
+        heard = [_norm(w[2]) if len(w) > 2 else "" for w in ow]
+        times: list = [None] * len(fw)
+        sm = difflib.SequenceMatcher(None, heard, [_norm(w) for w in fw], autojunk=False)
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op == "equal":
+                for k in range(j2 - j1):
+                    times[j1 + k] = (ow[i1 + k][0], ow[i1 + k][1])
+            elif op == "replace":
+                a, b = ow[i1][0], ow[i2 - 1][1]
+                n = j2 - j1
+                for k in range(n):        # share the replaced span between the new words
+                    times[j1 + k] = (a + (b - a) * k / n, a + (b - a) * (k + 1) / n)
+        for j in range(len(fw)):          # words Claude added: stick to the word before (or after)
+            if times[j] is None:
+                prev = next((times[k] for k in range(j - 1, -1, -1) if times[k]), None)
+                nxt = next((times[k] for k in range(j + 1, len(fw)) if times[k]), None)
+                t = prev[1] if prev else (nxt[0] if nxt else seg["start"])
+                times[j] = (t, t + 0.05)
+        return [(a, max(b, a + 0.05), w) for (a, b), w in zip(times, fw)]
+    out, total = [], sum(len(w) + 1 for w in fw)
+    t, dur = seg["start"], max(0.2, seg["end"] - seg["start"])
+    for w in fw:
+        d = dur * (len(w) + 1) / total
+        out.append((t, t + d, w)); t += d
     return out
+
+
+def chunk_words(tw, max_chars: int, max_words: int, max_secs: float) -> list[dict]:
+    """Group timed words into captions: break at sentence ends, at commas once the line is long enough, at pauses,
+    and at the size limits — never leaving a single word on its own at the end."""
+    cues, cur = [], []
+
+    def flush():
+        if cur:
+            cues.append({"start": cur[0][0], "end": cur[-1][1], "words": list(cur)})
+            cur.clear()
+    for a, b, w in tw:
+        if cur:
+            text = " ".join(x[2] for x in cur) + " " + w
+            if len(text) > max_chars or len(cur) >= max_words or b - cur[0][0] > max_secs or a - cur[-1][1] > 0.7:
+                flush()
+        cur.append((a, b, w))
+        line = " ".join(x[2] for x in cur)
+        if (re.search(r"[.!?…]$", w) and len(cur) >= 2) or (re.search(r"[,;:]$", w) and len(line) >= max_chars * 0.55):
+            flush()
+    flush()
+    if len(cues) > 1 and len(cues[-1]["words"]) == 1:       # no lonely last word
+        prev, last = cues[-2], cues[-1]
+        if len(" ".join(x[2] for x in prev["words"] + last["words"])) <= max_chars + 8:
+            prev["words"] += last["words"]; prev["end"] = last["end"]; cues.pop()
+    return [{"start": c["start"], "end": c["end"], "text": " ".join(x[2] for x in c["words"])} for c in cues]
 
 
 def build_cues(segs: list[dict], style: str) -> list[dict]:
     cues = []
     for s in segs:
+        tw = timed_words(s)
         if style == "reels":
-            cues += split_timed(s, 24, 4)
-        elif len(s["text"]) > 84:
-            cues += [{**c, "text": wrap2(c["text"])} for c in split_timed(s, 84, 16)]
+            cues += chunk_words(tw, 24, 4, 2.5)            # 2–4 punchy words on screen at a time
         else:
-            cues.append({**s, "text": wrap2(s["text"])})
-    for a, b in zip(cues, cues[1:]):        # never overlap
-        if b["start"] > a["start"]:
-            a["end"] = min(a["end"], b["start"])
-    return [c for c in cues if c["text"].strip()]
+            cues += [{**c, "text": wrap2(c["text"])} for c in chunk_words(tw, 84, 16, 6.0)]   # up to two 42-char lines
+    cues = sorted((c for c in cues if c["text"].strip()), key=lambda c: c["start"])
+    for i, c in enumerate(cues):                       # readable timing: linger a moment, at least ~0.7 s, never overlap
+        nxt = cues[i + 1]["start"] if i + 1 < len(cues) else c["end"] + 2.0
+        room = max(c["end"], nxt - 0.04)
+        c["end"] = min(room, max(c["end"] + 0.15, c["start"] + 0.7))
+        c["start"], c["end"] = round(c["start"], 3), round(max(c["end"], c["start"] + 0.05), 3)
+    return cues
 
 
 def ts(t: float, sep: str = ",") -> str:
@@ -457,7 +506,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
                 fixed[i] = t
             changes += more
         n_fixed = sum(1 for a, b in zip(segs, fixed) if a["text"] != b)
-        segs = [{**x, "text": t} for x, t in zip(segs, fixed)]
+        segs = [{**x, "text": t} for x, t in zip(segs, fixed)]   # keeps each line's word timings for the captions
         log(f"✓ Claude fixed {n_fixed} line{'s' if n_fixed != 1 else ''}" + (f" — e.g. {changes[0]}" if changes else ""))
 
         set_step(3)

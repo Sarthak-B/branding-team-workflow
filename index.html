@@ -1306,6 +1306,35 @@ kbd{font-family:var(--code);font-size:11px;border:1px solid var(--line-2);border
 .cf-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cf-acts .small-btn svg{width:13px;height:13px}
 /* captions */
+.trc{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);overflow:hidden;animation:rise .4s var(--ease) both;margin-bottom:12px}
+.trc .trc{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;margin:0;animation:none}
+.trc-top{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.trc-th{flex:none;width:64px;height:40px;border-radius:9px;overflow:hidden;background:var(--field);display:grid;place-items:center;color:var(--muted);position:relative}
+.trc-th img{width:100%;height:100%;object-fit:cover}.trc-th svg{width:18px;height:18px}
+.trc-tt{flex:1;min-width:0}.trc-tt b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.trc-chips span{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--field);border:1px solid var(--line-2);color:var(--muted)}
+.trc-st{flex:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--field);color:var(--muted);white-space:nowrap}
+.trc[data-status=done] > .trc-top .trc-st{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.trc[data-status=error] > .trc-top .trc-st,.trc[data-status=cancelled] > .trc-top .trc-st{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.trc-body{padding:0 16px 16px}
+.trc-step{font-size:12.5px;color:var(--muted);margin-top:6px}.trc-step i{font-style:normal;color:var(--dim)}
+.trc-err{font-size:13px;color:var(--red);line-height:1.5}
+.trc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.trc-stats div{padding:9px 10px;border-radius:12px;background:var(--field);border:1px solid var(--line-2)}
+.trc-stats b{display:block;font-size:17px;font-weight:700;color:var(--text)}.trc-stats small{font-size:11.5px;color:var(--muted)}
+.trc-stats button{all:unset;cursor:pointer;display:block}.trc-stats button:hover small{color:var(--text)}
+.trc-fixes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trc-fixes span{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--field);border:1px solid var(--line-2);color:var(--muted)}
+.trc-fixes s{color:var(--red);text-decoration-color:color-mix(in srgb,var(--red) 60%,transparent);opacity:.85}.trc-fixes em{font-style:normal;color:var(--ok);font-weight:600}
+.trc-cues{margin-top:10px;max-height:300px;overflow:auto;border:1px solid var(--line-2);border-radius:12px;background:var(--field)}
+.trc-cue{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.trc-cue:first-child{border-top:0}.trc-cue time{font:12px/1.6 var(--code);color:var(--neon-2,var(--neon))}.trc-cue span{white-space:pre-line}
+.trc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.trc-acts .btn-dl{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--neon);color:#fff;font-weight:700;font-size:13.5px}
+.trc-acts .btn-dl svg{width:15px;height:15px}.trc-acts .btn-dl[disabled]{opacity:.5;cursor:default}
+.trc-group-h{display:flex;gap:10px;align-items:center;padding:12px 16px;font-size:13px;color:var(--muted)}.trc-group-h b{color:var(--text);font-size:14px}
+@media (max-width:560px){.trc-stats{grid-template-columns:repeat(2,1fr)}.trc-cue{grid-template-columns:1fr;gap:2px}.trc-th{width:52px;height:34px}}
 .tr-text{margin-top:10px;max-height:260px;overflow:auto;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);
   font-size:14px;line-height:1.65;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 .tr-text.short{max-height:none}
@@ -2301,8 +2330,9 @@ body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.te
             <div class="seg" data-seg="trSource"><div class="seg-pill"></div><button type="button" data-v="drive" class="on">Google Drive</button><button type="button" data-v="upload">This computer</button></div>
           </div>
           <div class="field" id="trDriveBlock">
-            <label>Drive links <em>one video per line</em></label>
-            <textarea id="trSrc" style="min-height:84px" spellcheck="false" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/drive/folders/…"></textarea>
+            <label>Drive link <em>a folder or a video · pick from the list</em></label>
+            <textarea id="trSrc" style="min-height:84px" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…&#10;or https://drive.google.com/file/d/…"></textarea>
+            <div class="dv" id="trBrowse" hidden></div>
           </div>
           <div class="field" id="trUpBlock" hidden>
             <label>Pick files <em>no Drive needed</em></label>
@@ -4850,97 +4880,111 @@ function renderLock(){
   if (on && BR.status === 'ready') BR.files.forEach(f => { if (f.dur > AIS_MAX_S) BR.sel.delete(f.id); });
   renderBrowse();
 }
-/* ---------- Drive folder browser: see every video in the link, pick which to compress ---------- */
-const BR = {link: '', key: '', ch: '', status: 'idle', files: [], sel: new Set(), err: '', es: null, timer: null, t0: 0};
+/* ---------- Drive picker: paste a Drive folder (or file) link → every video in it, with thumbnails, to tick ----------
+   One picker per tool (Compressor, Captions). The folder is read on a cloud machine (compress.yml in "browse" mode),
+   so it works on any device; results are cached for 30 minutes. */
 const BR_CACHE = 'fsa_browse';
 const brLinks = v => v.split(/[\s,]+/).filter(x => /drive\.google\.com|docs\.google\.com/.test(x));
-function brCached(link){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}')[link]; return c && Date.now() - c.at < 30 * 60 * 1000 ? c.files : null; }catch(_){ return null; } }
-function brCache(link, files){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}'); c[link] = {files, at: Date.now()}; const keys = Object.keys(c).sort((a, b) => c[b].at - c[a].at).slice(0, 12); localStorage.setItem(BR_CACHE, JSON.stringify(Object.fromEntries(keys.map(k => [k, c[k]])))); }catch(_){} }
-function brReset(){ if (BR.es){ BR.es.close(); BR.es = null; } clearTimeout(BR.timer); Object.assign(BR, {link: '', status: 'idle', files: [], sel: new Set(), err: ''}); }
-function brSetFiles(files){
-  BR.files = files; BR.status = 'ready';
-  BR.sel = new Set(files.filter(f => !(aisensy() && f.dur > AIS_MAX_S)).map(f => f.id));
-  renderBrowse(true);
-}
-async function brOpen(link, force){
-  if (!force && BR.link === link && BR.status !== 'error') return;
-  brReset(); BR.link = link;
-  const cached = !force && brCached(link);
-  if (cached){ brSetFiles(cached); return; }
-  if (!hasKey() && !CMP_GATEWAY){ BR.status = 'error'; BR.err = 'The compressor isn’t open to everyone yet — enter the access code once on this device.'; renderBrowse(); return; }
-  BR.status = 'loading'; BR.t0 = Date.now(); BR.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); BR.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  renderBrowse();
-  const me = BR.key;
-  try{
-    BR.es = new EventSource(`${NTFY}/${BR.ch}/sse?since=all`);
-    BR.es.onmessage = e => { try{
-      if (BR.key !== me) return;
-      const m = JSON.parse(e.data); if (m.event !== 'message') return;
-      const ev = JSON.parse(m.message || '{}');
-      if (ev.k === 'browse'){ BR.es.close(); BR.es = null; clearTimeout(BR.timer); brCache(link, ev.files || []); brSetFiles(ev.files || []); }
-      else if (ev.t === 'error'){ BR.es.close(); BR.es = null; BR.status = 'error'; BR.err = ev.msg || 'The cloud couldn’t open that link.'; renderBrowse(); }
-    }catch(_){} };
-    const r = {status: await cmpDispatch({source: link, output: '', settings: JSON.stringify({browse: true}), progress_channel: BR.ch, job_key: BR.key})};
-    if (r.status !== 204) throw new Error(`Couldn't ask the cloud to open the folder (${r.status}).`);
-    BR.timer = setTimeout(() => { if (BR.key === me && BR.status === 'loading'){ BR.status = 'error'; BR.err = 'The cloud took too long to open the folder. Try again, or just press Compress to do every video in it.'; renderBrowse(); } }, 4 * 60 * 1000);
-  }catch(err){ if (BR.key === me){ BR.status = 'error'; BR.err = err.message; renderBrowse(); } }
-}
 const fmtDurS = s => !s ? '' : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-function renderBrowse(animate){
-  const box = $('#cBrowse'); if (!box) return;
-  const up = segVal('cSource') === 'upload';
-  if (up || BR.status === 'idle'){ box.innerHTML = ''; box.hidden = true; return; }
-  box.hidden = false;
-  if (BR.status === 'loading'){
-    const s = Math.round((Date.now() - BR.t0) / 1000);
-    box.innerHTML = `<div class="dv-head"><span class="dv-spin"></span><b>Opening the Drive link on the cloud…</b><small>${s < 60 ? 'usually 20–40 s' : 'almost there'} · ${s}s</small></div>
-      <div class="dv-grid">${Array.from({length: 6}, (_, i) => `<div class="dv-card dv-skel" style="--d:${i * 70}ms"><div class="dv-th"></div><div class="dv-l1"></div><div class="dv-l2"></div></div>`).join('')}</div>`;
-    clearTimeout(BR.tick); BR.tick = setTimeout(() => BR.status === 'loading' && renderBrowse(), 1000);
-    return;
-  }
-  if (BR.status === 'error'){
-    box.innerHTML = `<div class="dv-err"><span>${esc(BR.err)}</span><button type="button" class="small-btn" data-br="retry">Try again</button></div>`; return;
-  }
-  const files = BR.files, ais = aisensy();
-  const sel = files.filter(f => BR.sel.has(f.id)), tot = sel.reduce((a, f) => a + f.size, 0);
-  box.innerHTML = `<div class="dv-head"><b>${files.length} video${files.length === 1 ? '' : 's'}</b><small>${BR.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}</small>
-      <span class="dv-acts">${files.length > 1 ? `<button type="button" class="small-btn" data-br="all">Select all</button><button type="button" class="small-btn" data-br="none">Clear</button>` : ''}<button type="button" class="small-btn" data-br="retry" title="Read the folder again">↻</button></span></div>
-    <div class="dv-grid">${files.map((f, i) => {
-      const long = ais && f.dur > AIS_MAX_S, on = BR.sel.has(f.id);
-      return `<button type="button" class="dv-card${on ? ' on' : ''}${long ? ' warn' : ''}${animate ? ' in' : ''}" style="--d:${Math.min(i, 14) * 45}ms" data-br-f="${esc(f.id)}" aria-pressed="${on}">
-        <div class="dv-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<svg class="dv-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${f.dur ? `<span class="dv-dur">${fmtDurS(f.dur)}</span>` : ''}<span class="dv-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
-        <div class="dv-name" title="${esc(f.name)}">${esc(f.name)}</div>
-        <div class="dv-meta">${[f.size ? fmtBytes(f.size) : '', f.h ? f.h + 'p' : ''].filter(Boolean).join(' · ')}${ais ? (long ? ' · <span class="dv-bad">too long for 15 MB</span>' : ' · <span class="dv-ok">→ under 15 MB</span>') : ''}</div>
-      </button>`; }).join('')}</div>`;
+function brCached(key){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}')[key]; return c && Date.now() - c.at < 30 * 60 * 1000 ? c.files : null; }catch(_){ return null; } }
+function brCache(key, files){ try{ const c = JSON.parse(localStorage.getItem(BR_CACHE) || '{}'); c[key] = {files, at: Date.now()}; const keys = Object.keys(c).sort((a, b) => c[b].at - c[a].at).slice(0, 12); localStorage.setItem(BR_CACHE, JSON.stringify(Object.fromEntries(keys.map(k => [k, c[k]])))); }catch(_){} }
+const PICKERS = {};
+/* opts: id, box, input, seg (the "from" segment), audio (list audio files too), noun ('video'/'file'),
+   initial(f) → selected at first?, note(f) → extra line on a card, onChange() */
+function makePicker(opts){
+  const P = {opts, link: '', key: '', ch: '', status: 'idle', files: [], sel: new Set(), err: '', es: null, timer: null, t0: 0};
+  const cacheKey = link => (opts.audio ? 'a:' : '') + link;
+  P.reset = () => { if (P.es){ P.es.close(); P.es = null; } clearTimeout(P.timer); Object.assign(P, {link: '', status: 'idle', files: [], sel: new Set(), err: ''}); };
+  P.setFiles = files => { P.files = files; P.status = 'ready'; P.sel = new Set(files.filter(f => !opts.initial || opts.initial(f)).map(f => f.id)); P.render(true); opts.onChange && opts.onChange(); };
+  P.open = async (link, force) => {
+    if (!force && P.link === link && P.status !== 'error') return;
+    P.reset(); P.link = link;
+    const cached = !force && brCached(cacheKey(link));
+    if (cached){ P.setFiles(cached); return; }
+    if (!hasKey() && !CMP_GATEWAY){ P.status = 'error'; P.err = 'Enter the access code once on this device to open Drive links.'; P.render(); return; }
+    P.status = 'loading'; P.t0 = Date.now(); P.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); P.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    P.render();
+    const me = P.key;
+    try{
+      P.es = new EventSource(`${NTFY}/${P.ch}/sse?since=all`);
+      P.es.onmessage = e => { try{
+        if (P.key !== me) return;
+        const m = JSON.parse(e.data); if (m.event !== 'message') return;
+        const ev = JSON.parse(m.message || '{}');
+        if (ev.k === 'browse'){ P.es.close(); P.es = null; clearTimeout(P.timer); brCache(cacheKey(link), ev.files || []); P.setFiles(ev.files || []); }
+        else if (ev.t === 'error'){ P.es.close(); P.es = null; P.status = 'error'; P.err = ev.msg || 'The cloud couldn’t open that link.'; P.render(); }
+      }catch(_){} };
+      const r = {status: await cmpDispatch({source: link, output: '', settings: JSON.stringify({browse: true, audio: !!opts.audio}), progress_channel: P.ch, job_key: P.key})};
+      if (r.status !== 204) throw new Error(`Couldn't ask the cloud to open the folder (${r.status}).`);
+      P.timer = setTimeout(() => { if (P.key === me && P.status === 'loading'){ P.status = 'error'; P.err = 'The cloud took too long to open the folder. Try again.'; P.render(); } }, 4 * 60 * 1000);
+    }catch(err){ if (P.key === me){ P.status = 'error'; P.err = err.message; P.render(); } }
+  };
+  P.selected = () => P.files.filter(f => P.sel.has(f.id));
+  P.render = animate => {
+    const box = $(opts.box); if (!box) return;
+    if (segVal(opts.seg) === 'upload' || P.status === 'idle'){ box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    if (P.status === 'loading'){
+      const s = Math.round((Date.now() - P.t0) / 1000);
+      if (!box.querySelector('.dv-skel')) box.innerHTML = `<div class="dv-head"><span class="dv-spin"></span><b>Opening the Drive link…</b><small></small></div>
+        <div class="dv-grid">${Array.from({length: 6}, (_, i) => `<div class="dv-card dv-skel" style="--d:${i * 70}ms"><div class="dv-th"></div><div class="dv-l1"></div><div class="dv-l2"></div></div>`).join('')}</div>`;
+      box.querySelector('.dv-head small').textContent = `${s < 60 ? 'usually 20–40 s' : 'almost there'} · ${s}s`;
+      clearTimeout(P.tick); P.tick = setTimeout(() => P.status === 'loading' && P.render(), 1000);
+      return;
+    }
+    if (P.status === 'error'){ box.innerHTML = `<div class="dv-err"><span>${esc(P.err)}</span><button type="button" class="small-btn" data-br="retry">Try again</button></div>`; return; }
+    const files = P.files, noun = opts.noun || 'video';
+    const sel = P.selected(), tot = sel.reduce((a, f) => a + f.size, 0);
+    if (!files.length){ box.innerHTML = `<div class="dv-err"><span>No ${noun}s in that link.</span><button type="button" class="small-btn" data-br="retry">Try again</button></div>`; return; }
+    box.innerHTML = `<div class="dv-head"><b>${files.length} ${noun}${files.length === 1 ? '' : 's'}</b><small>${P.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}</small>
+        <span class="dv-acts">${files.length > 1 ? `<button type="button" class="small-btn" data-br="all">Select all</button><button type="button" class="small-btn" data-br="none">Clear</button>` : ''}<button type="button" class="small-btn" data-br="retry" title="Read the folder again">↻</button></span></div>
+      <div class="dv-grid">${files.map((f, i) => {
+        const on = P.sel.has(f.id), note = opts.note ? opts.note(f) : null;
+        return `<button type="button" class="dv-card${on ? ' on' : ''}${note && note.bad ? ' warn' : ''}${animate ? ' in' : ''}" style="--d:${Math.min(i, 14) * 45}ms" data-br-f="${esc(f.id)}" aria-pressed="${on}">
+          <div class="dv-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${f.audio ? '<svg class="dv-play" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>' : '<svg class="dv-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'}${f.dur ? `<span class="dv-dur">${fmtDurS(f.dur)}</span>` : ''}<span class="dv-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+          <div class="dv-name" title="${esc(f.name)}">${esc(f.name)}</div>
+          <div class="dv-meta">${[f.size ? fmtBytes(f.size) : '', f.h ? f.h + 'p' : '', f.audio ? 'audio' : ''].filter(Boolean).join(' · ')}${note ? ` · <span class="${note.bad ? 'dv-bad' : 'dv-ok'}">${note.text}</span>` : ''}</div>
+        </button>`; }).join('')}</div>`;
+  };
+  P.toggle = (id, card) => {
+    P.sel.has(id) ? P.sel.delete(id) : P.sel.add(id);
+    const on = P.sel.has(id); card.classList.toggle('on', on); card.setAttribute('aria-pressed', on); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    const sel = P.selected(), tot = sel.reduce((a, f) => a + f.size, 0), sm = $(opts.box + ' .dv-head small');
+    if (sm) sm.textContent = `${P.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}`;
+    opts.onChange && opts.onChange();
+  };
+  /* what the tool should work on: the ticked files when the (single) link was opened, otherwise the raw links */
+  P.source = () => {
+    const raw = $(opts.input).value.trim(), links = brLinks(raw);
+    if (P.status === 'ready' && links.length === 1 && links[0] === P.link && P.files.length) return {files: P.selected(), picked: P.sel.size, raw};
+    return {files: null, picked: null, raw, links};
+  };
+  let deb;
+  const watch = () => { clearTimeout(deb); deb = setTimeout(() => { const links = brLinks($(opts.input).value); if (links.length === 1) P.open(links[0]); else { P.reset(); P.render(); } }, 650); };
+  $(opts.input).addEventListener('input', watch);
+  $(opts.input).addEventListener('paste', () => setTimeout(watch, 0));
+  $(opts.box).dataset.picker = opts.id;
+  PICKERS[opts.id] = P;
+  return P;
 }
 document.addEventListener('click', e => {
+  const box = e.target.closest('[data-picker]'); if (!box) return;
+  const P = PICKERS[box.dataset.picker]; if (!P) return;
   const c = e.target.closest('[data-br-f]');
-  if (c){ const id = c.dataset.brF; BR.sel.has(id) ? BR.sel.delete(id) : BR.sel.add(id);
-    const on = BR.sel.has(id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-    const sel = BR.files.filter(f => BR.sel.has(f.id)), tot = sel.reduce((a, f) => a + f.size, 0);
-    const sm = $('#cBrowse .dv-head small'); if (sm) sm.textContent = `${BR.sel.size} selected${tot ? ' · ' + fmtBytes(tot) : ''}`; return; }
+  if (c){ P.toggle(c.dataset.brF, c); return; }
   const b = e.target.closest('[data-br]'); if (!b) return;
-  if (b.dataset.br === 'all'){ BR.sel = new Set(BR.files.map(f => f.id)); renderBrowse(); }
-  else if (b.dataset.br === 'none'){ BR.sel = new Set(); renderBrowse(); }
-  else if (b.dataset.br === 'retry'){ const l = BR.link || brLinks($('#cSrc').value)[0]; if (l) brOpen(l, true); }
+  if (b.dataset.br === 'all'){ P.sel = new Set(P.files.map(f => f.id)); P.render(); P.opts.onChange && P.opts.onChange(); }
+  else if (b.dataset.br === 'none'){ P.sel = new Set(); P.render(); P.opts.onChange && P.opts.onChange(); }
+  else if (b.dataset.br === 'retry'){ const l = P.link || brLinks($(P.opts.input).value)[0]; if (l) P.open(l, true); }
 });
-let brDeb;
-function brWatchInput(){
-  clearTimeout(brDeb);
-  brDeb = setTimeout(() => {
-    const links = brLinks($('#cSrc').value);
-    if (links.length === 1) brOpen(links[0]);
-    else { brReset(); renderBrowse(); }
-  }, 650);
-}
-$('#cSrc').addEventListener('input', brWatchInput);
-$('#cSrc').addEventListener('paste', () => setTimeout(brWatchInput, 0));
-/* what to compress: the picked videos when the link was opened, otherwise everything in the links */
+/* Compressor */
+const BR = makePicker({id: 'cmp', box: '#cBrowse', input: '#cSrc', seg: 'cSource', noun: 'video',
+  initial: f => !(aisensy() && f.dur > AIS_MAX_S),
+  note: f => aisensy() ? (f.dur > AIS_MAX_S ? {bad: true, text: 'too long for 15 MB'} : {text: '→ under 15 MB'}) : null});
+const renderBrowse = animate => BR.render(animate);
 function cmpSource(){
-  const raw = $('#cSrc').value.trim(), links = brLinks(raw);
-  if (BR.status === 'ready' && links.length === 1 && links[0] === BR.link && BR.files.length)
-    return {src: BR.files.filter(f => BR.sel.has(f.id)).map(f => `https://drive.google.com/file/d/${f.id}/view`).join('\n'), picked: BR.sel.size};
-  return {src: raw, picked: null};
+  const s = BR.source();
+  return s.files ? {src: s.files.map(f => `https://drive.google.com/file/d/${f.id}/view`).join('\n'), picked: s.picked} : {src: s.raw, picked: null};
 }
 /* ---------- finish animation, used by every tool ---------- */
 function celebrate(tool, count){
@@ -5080,7 +5124,7 @@ async function trCheckLocal(){
   const h = await runnerHealth();
   trLocal = !h ? {online: false} : !h.paired ? {online: true, paired: false}
     : {online: true, paired: true, version: h.version || '0', captik: !!h.captic, checked: h.captic_checked !== false, checking: !!h.captic_checking,
-       claude: !!(h.providers || {}).claude, ffmpeg: h.ffmpeg !== false, mcp: h.mcp || [], asr: !!h.asr};
+       claude: !!(h.providers || {}).claude, ffmpeg: h.ffmpeg !== false, mcp: h.mcp || [], asr: !!h.asr, drive: !!h.drive};
   trLocalAt = Date.now(); renderTrForm();
 }
 function trLocalProblem(l){
@@ -5096,6 +5140,7 @@ function trLocalProblem(l){
     if (!l.captik) return {why: `Claude Code on this computer doesn’t list <b>Captik</b>${l.mcp.length ? ` (it has: ${l.mcp.map(esc).join(', ')})` : ''}. Connect Captik in Claude Code and press Check again — or choose <b>Claude Code</b> above.`, fix: 'recheck'};
   }
   if (!l.ffmpeg) return {why: 'FFmpeg isn’t installed on this computer — in Terminal: <b>brew install ffmpeg</b>, then Check again.', fix: 'recheck'};
+  if (segVal('trSource') !== 'upload' && !l.drive) return {why: 'Drive links need Google Drive connected on this computer — <button type="button" class="linkish" data-open-settings>connect it in Settings</button>, or choose <b>This computer</b> above and upload the file.'};
   return null;
 }
 function trTarget(){
@@ -5148,7 +5193,8 @@ function renderTrForm(){
       ;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
-['trSource', 'trStyle', 'trOutput', 'trEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderTrForm)));
+const TRP = makePicker({id: 'tr', box: '#trBrowse', input: '#trSrc', seg: 'trSource', audio: true, noun: 'file'});
+['trSource', 'trStyle', 'trOutput', 'trEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(() => { renderTrForm(); TRP.render(); })));
 function trPick(files){
   const ok = files.filter(f => /^(video|audio)\//.test(f.type) || /\.(mp4|mov|mkv|avi|m4v|webm|wmv|mts|m2ts|ts|mpg|mpeg|3gp|flv|mp3|m4a|wav|aac|ogg|opus|flac)$/i.test(f.name));
   if (ok.length < files.length) toast('Some files were skipped — only video and audio files can be transcribed.', 'err');
@@ -5212,40 +5258,67 @@ function trDownload(res, ext){
   a.href = url; a.download = `${res.stem || 'transcript'}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-function trFileHTML(job, f){
-  if (f.status === 'error' || f.status === 'cancelled') return `<div class="cf cf-error"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✗</span></div><div class="cf-stats bad">${esc(f.err || 'Stopped.')}</div></div>`;
-  if (f.status !== 'done'){
-    // one bar for the whole job, only ever moving forward: upload (if any) is the first 20%, then the four steps
-    const k = f.step ?? -1, base = job.up ? 20 : 3;
-    const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
-    const what = f.status === 'uploading' ? (job.upNote || 'Uploading') : f.status === 'queued' ? 'Waiting in line on ' + (job.on || 'the Studio device') : f.status === 'running' && k >= 0 ? `Step ${k + 1} of 4 · ${TR_STEPS[k]}` : f.status === 'starting' ? 'Sending to ' + (job.on || 'the Studio device') : 'Waiting its turn';
-    return `<div class="cf"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">${pct}%</span></div><div class="cf-stats">${esc(what)}</div>
-      <div class="cf-bar live"><i style="width:${pct}%"></i></div>${(f.log || []).length ? `<div class="tr-log">${f.log.slice(-2).map(esc).join('<br>')}</div>` : ''}</div>`;
+const TR_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
+const trClock = t => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = (t % 60).toFixed(1).padStart(4, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };
+function trCues(srt){
+  return String(srt || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => { const l = b.trim().split('\n'), k = l.findIndex(x => x.includes('-->')); if (k < 0) return null;
+    const [a, z] = l[k].split('-->').map(x => { const m = x.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; });
+    return {a, z, text: l.slice(k + 1).join('\n')}; }).filter(Boolean);
+}
+function trFixHTML(c){ const m = String(c).split(/\s*→\s*/); return m.length === 2 ? `<span><s>${esc(m[0])}</s> → <em>${esc(m[1])}</em></span>` : `<span>${esc(c)}</span>`; }
+function trFileCard(job, f, single){
+  const st = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : f.status === 'cancelled' ? 'cancelled' : 'live';
+  const icon = f.audio ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>';
+  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', s.output === 'english' ? 'English' : 'Hinglish', s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on] : [];
+  const k = f.step ?? -1, base = job.up ? 20 : 3;
+  const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
+  const badge = st === 'done' ? '✓ Done' : st === 'error' ? 'Failed' : st === 'cancelled' ? 'Stopped' : pct + '%';
+  let body = '';
+  if (st === 'live'){
+    const what = f.status === 'uploading' ? (job.upNote || 'Uploading') : f.status === 'queued' ? 'Waiting in line on ' + (job.on || 'the Studio device') : f.status === 'running' && k >= 0 ? `Step ${k + 1} of 4 · ${TR_STEPS[k]}` : f.status === 'starting' ? 'Sending to ' + (job.on || 'the computer') : 'Waiting its turn';
+    const last = (f.log || []).slice(-1)[0];
+    body = `<div class="cf-bar live"><i style="width:${pct}%"></i></div><div class="trc-step">${esc(what)}${last ? ` <i>· ${esc(last)}</i>` : ''}</div>`;
+  } else if (st !== 'done'){
+    body = `<div class="trc-err">${esc(f.err || 'Stopped.')}</div>`;
+  } else {
+    const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled', fixes = f.changes || [];
+    const cues = res && view === 'srt' ? trCues(res.srt) : [];
+    body = `<div class="trc-stats"><div><b>${fmtDurS(Math.round(f.duration || 0)) || '–'}</b><small>length</small></div><div><b>${f.words || 0}</b><small>words</small></div><div><b>${f.cues || 0}</b><small>captions</small></div>
+        <div><button type="button" data-tr-fixes="${id}" ${fixes.length ? '' : 'disabled'}><b>${f.fixed || 0}</b><small>${fixes.length ? (f.showFixes ? 'hide fixes ▴' : 'fixes by Claude ▾') : 'fixes by Claude'}</small></button></div></div>
+      ${f.showFixes && fixes.length ? `<div class="trc-fixes">${fixes.map(trFixHTML).join('')}</div>` : ''}
+      <div class="tr-tabs"><button type="button" class="${view === 'text' ? 'on' : ''}" data-tr-view="${id}:text">Transcript</button><button type="button" class="${view === 'srt' ? 'on' : ''}" data-tr-view="${id}:srt">Captions with times</button></div>
+      ${!res ? '<div class="tr-text">This transcript was made on another device.</div>'
+        : view === 'srt' ? `<div class="trc-cues" data-tr-scroll="${id}">${cues.map(c => `<div class="trc-cue"><time>${trClock(c.a)} → ${trClock(c.z)}</time><span>${esc(c.text)}</span></div>`).join('')}</div>`
+        : `<div class="tr-text" data-tr-scroll="${id}">${esc(res.text)}</div>`}
+      <div class="trc-acts"><button class="btn-dl" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
+        <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
+        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
   }
-  const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled';
-  return `<div class="cf cf-done"><div class="cf-top"><b>${esc(f.name)}</b><span class="cf-pct">✓</span></div>
-    <div class="tr-meta"><b>${f.words || 0}</b> words · <b>${f.cues || 0}</b> captions · ${fmtDur(f.duration)} · Claude fixed <b>${f.fixed || 0}</b> line${f.fixed === 1 ? '' : 's'}</div>
-    ${(f.changes || []).length ? `<div class="tr-log" title="What Claude corrected">${f.changes.slice(0, 4).map(esc).join(' · ')}</div>` : ''}
-    <div class="tr-tabs"><button type="button" class="${view === 'text' ? 'on' : ''}" data-tr-view="${id}:text">Transcript</button><button type="button" class="${view === 'srt' ? 'on' : ''}" data-tr-view="${id}:srt">SRT captions</button></div>
-    <div class="tr-text${view === 'srt' ? ' tr-srt' : ''}" data-tr-scroll="${id}">${res ? esc(view === 'srt' ? res.srt : res.text) : 'This transcript was made on another device.'}</div>
-    <div class="cf-acts"><button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button><button class="small-btn" type="button" data-tr-dl="${id}:srt" ${dis}>${ICON_DOWN}SRT</button><button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button></div></div>`;
+  const cancel = single && TR_ACTIVE.includes(job.status) ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : '';
+  return `<div class="trc" data-key="${esc(job.key)}:${f.i}" data-status="${st}">
+    <div class="trc-top"><div class="trc-th">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${f.thumb ? '' : icon}</div>
+      <div class="trc-tt"><b title="${esc(f.name)}">${esc(f.name)}</b>${chips.length ? `<div class="trc-chips">${chips.filter(Boolean).map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</div>
+      <span class="trc-st">${badge}</span>${cancel}</div>
+    <div class="trc-body">${body}</div></div>`;
 }
 function renderTrOut(){
   const box = $('#trOut'); if (!box) return;
   const keep = {}; box.querySelectorAll('[data-tr-scroll]').forEach(el => { keep[el.dataset.trScroll] = el.scrollTop; });
   if (!trJobs.length){
-    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>Captik transcribes, Claude fixes the mistakes — then the whole text shows here with SRT, TXT and VTT downloads.</div>`;
+    box.innerHTML = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${TR_ICON}</svg></div><h4>Your transcripts show here</h4>The whole text and every caption with its time — then download SRT, TXT or VTT.</div>`;
     $('#trStatus').textContent = 'IDLE'; return;
   }
   const act = trJobs.find(j => TR_ACTIVE.includes(j.status));
   $('#trStatus').textContent = (TR_ST[(act || trJobs[0]).status] || 'Done').toUpperCase();
   if (box.querySelector(':scope > .empty')) box.innerHTML = '';
   morph(box, trJobs.map(job => {
-    const live = TR_ACTIVE.includes(job.status), el = ((job.ended || Date.now()) - job.started) / 1000;
-    return `<div class="cj" data-key="${esc(job.key)}" data-status="${job.status}">
-      <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${TR_ST[job.status] || job.status} · ${fmtDur(el)} · ${esc(trSetLabel(job.settings))}${job.on ? ' · on ' + esc(job.on) : ''}</small></div>
-        <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : ''}</div></div>
-      <div class="cj-files">${job.files.map(f => trFileHTML(job, f)).join('')}</div></div>`;
+    if (job.files.length === 1) return trFileCard(job, job.files[0], true);
+    const live = TR_ACTIVE.includes(job.status), done = job.files.filter(f => f.status === 'done').length;
+    return `<div class="trc" data-key="${esc(job.key)}" data-status="${job.status === 'done' ? 'done' : live ? 'live' : job.status}">
+      <div class="trc-group-h"><b>${esc(job.title)}</b><span>${done} of ${job.files.length} done · ${esc(trSetLabel(job.settings))}${job.on ? ' · ' + esc(job.on) : ''}</span>
+        <span style="margin-left:auto">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel all</button>` : ''}</span></div>
+      ${job.files.map(f => trFileCard(job, f, false)).join('')}</div>`;
   }).join(''));
   box.querySelectorAll('[data-tr-scroll]').forEach(el => { if (keep[el.dataset.trScroll]) el.scrollTop = keep[el.dataset.trScroll]; });
 }
@@ -5253,6 +5326,7 @@ const trPickFile = id => { const [key, i] = id.split(':'), job = trJobs.find(j =
 document.addEventListener('click', e => {
   let b;
   if ((b = e.target.closest('[data-tr-unpick]'))){ trPicked.splice(+b.dataset.trUnpick, 1); renderTrForm(); }
+  else if ((b = e.target.closest('[data-tr-fixes]'))){ const {f} = trPickFile(b.dataset.trFixes); if (f){ f.showFixes = !f.showFixes; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {res} = trPickFile(v[0] + ':' + v[1]); if (res) trDownload(res, v[2]); }
@@ -5261,8 +5335,9 @@ document.addEventListener('click', e => {
 });
 $('#trGo').addEventListener('click', async () => {
   if (!teamOK()){ gateOpen(); return; }
-  const up = segVal('trSource') === 'upload', links = brLinks($('#trSrc').value);
-  if (!up && !links.length){ toast('Paste a Google Drive link to a video or audio file.', 'err'); $('#trSrc').focus(); return; }
+  const up = segVal('trSource') === 'upload', pick = TRP.source(), links = pick.links || [];
+  if (!up && pick.files && !pick.files.length){ toast('Tick at least one video in the list.', 'err'); return; }
+  if (!up && !pick.files && !links.length){ toast('Paste a Google Drive link to a folder, a video or an audio file.', 'err'); $('#trSrc').focus(); return; }
   if (up && !trPicked.length){ toast('Choose the files to transcribe.', 'err'); return; }
   const big = up && trPicked.find(f => f.size > UP_MAX);
   if (big){ toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
@@ -5270,10 +5345,12 @@ $('#trGo').addEventListener('click', async () => {
   const t = trTarget();
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
   const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
-  const items = up ? trPicked.map(f => ({name: f.name, file: f})) : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
+  const items = up ? trPicked.map(f => ({name: f.name, file: f}))
+    : pick.files ? pick.files.map(f => ({name: f.name, drive: `https://drive.google.com/file/d/${f.id}/view`, thumb: f.thumb || '', dur: f.dur || 0, audio: !!f.audio}))
+    : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
-               title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, status: up ? 'uploading' : 'starting'}))};
+               title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
   const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
