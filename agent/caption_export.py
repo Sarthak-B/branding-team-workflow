@@ -30,11 +30,14 @@ from pathlib import Path
 from . import compress as C
 from .progress import Relay
 
-QUALITY = {   # name → (crf, x264 preset)
-    "best": (16, "slow"),
-    "high": (18, "slow"),
-    "small": (21, "medium"),
+# Never smaller than the original: burning captions in needs one encode, so it is done at the source's own bitrate
+# (or higher) in the source's codec family — not at a "quality level" that shrinks the file.
+QUALITY = {
+    "original": 1.0,     # same bitrate as the source (at least a generous floor for its size and frame rate)
+    "max": 1.6,          # more than the source
+    "prores": 0,         # ProRes 422 HQ in .mov — an editing master, very large
 }
+FPS_CHOICES = (24, 25, 30, 50, 60)
 
 
 class ExportError(RuntimeError):
@@ -66,8 +69,8 @@ window.ready = async () => {{
 def render_frames(pack: dict, info: dict, work: Path, on_frac, log) -> Path:
     """Draw the caption layer; returns an FFmpeg concat list of transparent PNGs with their durations."""
     from playwright.sync_api import sync_playwright
-    w, h, fps, dur = info["width"], info["height"], info["fps"] or 30.0, info["duration"]
-    fps = min(60.0, max(10.0, fps))
+    w, h, dur = info["width"], info["height"], info["duration"]
+    fps = info.get("out_fps") or min(60.0, max(10.0, info["fps"] or 30.0))
     k = min(w, h) / 1080          # caption sizes are in pixels of a 1080 short side, same as the editor and ASS
     n = int(dur * fps) + 1
     frames: list[list] = []        # [png, frames held]
@@ -110,14 +113,50 @@ def render_frames(pack: dict, info: dict, work: Path, on_frac, log) -> Path:
     return lst
 
 
+def source_video(src: Path) -> dict:
+    """What the encode must keep: the video stream's own bitrate, bit depth and colour (HDR) tags."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=codec_name,bit_rate,pix_fmt,color_primaries,color_transfer,color_space,profile",
+                        "-of", "json", str(src)], capture_output=True, text=True)
+    try:
+        return (json.loads(r.stdout or "{}").get("streams") or [{}])[0]
+    except Exception:
+        return {}
+
+
 def encode(src: Path, lst: Path, info: dict, out: Path, quality: str, on_frac):
-    crf, preset = QUALITY.get(quality, QUALITY["best"])
-    audio = ["-c:a", "copy"] if info.get("acodec") in ("aac", "mp3") else ["-c:a", "aac", "-b:a", "320k"]
+    mode = quality if quality in QUALITY else "original"
+    v = source_video(src)
+    fps = info.get("out_fps") or info["fps"] or 30.0
+    vkbps = int(v.get("bit_rate") or 0) // 1000 or max(0, int(info.get("bitrate") or 0) - int(info.get("abr") or 0))
+    if not vkbps:
+        vkbps = int(info["size"] * 8 / max(0.1, info["duration"]) / 1000)
+    if info.get("out_fps") and info["fps"]:
+        vkbps = int(vkbps * max(1.0, info["out_fps"] / info["fps"]))        # more frames per second → more bits
+    floor = int(info["width"] * info["height"] * fps * (0.25 if mode == "max" else 0.12) / 1000)   # bits per pixel floor
+    target = max(int(vkbps * QUALITY.get(mode, 1.0)), floor) if mode != "prores" else 0
+    ten_bit = "10" in str(v.get("pix_fmt") or "") or "12" in str(v.get("pix_fmt") or "")
+    hevc = str(v.get("codec_name")) in ("hevc", "h265") or ten_bit
+    color = []
+    for opt, key in (("-color_primaries", "color_primaries"), ("-color_trc", "color_transfer"), ("-colorspace", "color_space")):
+        if v.get(key) and v[key] not in ("unknown", "reserved"):
+            color += [opt, v[key]]
+    pre = f"[0:v]fps={info['out_fps']}[b];[b]" if info.get("out_fps") else "[0:v]"
+    if mode == "prores":
+        pix, vcodec = "yuv422p10le", ["-c:v", "prores_ks", "-profile:v", "3", "-vendor", "apl0"]
+        audio = ["-c:a", "pcm_s16le"]
+    else:
+        pix = "yuv420p10le" if ten_bit else "yuv420p"
+        rate = ["-b:v", f"{target}k", "-maxrate", f"{int(target * 2)}k", "-bufsize", f"{int(target * 4)}k"]
+        vcodec = (["-c:v", "libx265", "-preset", "slow", "-tag:v", "hvc1", *rate, "-x265-params", "log-level=error"] if hevc
+                  else ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", *rate])
+        audio = ["-c:a", "copy"] if info.get("acodec") in ("aac", "mp3", "alac") else ["-c:a", "aac", "-b:a", "320k"]
     cmd = ["ffmpeg", "-y", "-v", "error", "-progress", "pipe:1", "-nostats",
            "-i", str(src), "-f", "concat", "-safe", "0", "-i", str(lst),
-           "-filter_complex", "[1:v]format=rgba[c];[0:v][c]overlay=0:0:eof_action=pass:format=auto,format=yuv420p[v]",
-           "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
-           "-profile:v", "high", "-pix_fmt", "yuv420p", *audio, "-movflags", "+faststart", str(out)]
+           "-filter_complex", f"[1:v]format=rgba[c];{pre}[c]overlay=0:0:eof_action=pass:format=auto,format={pix}[v]",
+           "-map", "[v]", "-map", "0:a?", *vcodec, "-pix_fmt", pix, *color, *audio,
+           *(["-r", str(info["out_fps"])] if info.get("out_fps") else []),
+           *([] if mode == "prores" else ["-movflags", "+faststart"]), str(out)]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     dur, last = max(0.1, info["duration"]), 0.0
     for line in p.stdout:
@@ -134,7 +173,11 @@ def encode(src: Path, lst: Path, info: dict, out: Path, quality: str, on_frac):
 
 def run(inp: dict, relay: Relay) -> dict:
     settings = json.loads(inp.get("settings") or "{}")
-    quality = settings.get("quality") if settings.get("quality") in QUALITY else "best"
+    quality = settings.get("quality") if settings.get("quality") in QUALITY else "original"
+    try:
+        fps_pick = int(settings.get("fps") or 0)
+    except (TypeError, ValueError):
+        fps_pick = 0
     work = Path(tempfile.mkdtemp(prefix="flexi_export_"))
     say = lambda st, **k: relay.event({"t": "rx", "k": st, **k})
 
@@ -163,17 +206,19 @@ def run(inp: dict, relay: Relay) -> dict:
     say("download", name=f["name"])
     C.download(drive, f, src, lambda x: None)
     info = C.probe(src)
+    if fps_pick in FPS_CHOICES and abs(fps_pick - (info["fps"] or 0)) > 0.01:
+        info["out_fps"] = fps_pick
     relay.log(f"video: {info['width']}x{info['height']} {info['fps']} fps, {info['duration']:.0f}s")
     say("info", w=info["width"], h=info["height"], fps=info["fps"], dur=round(info["duration"], 2))
 
     say("render", pct=0)
     lst = render_frames(pack, info, work, lambda x: say("render", pct=round(x * 100)), relay.log)
     say("encode", pct=0)
-    out = work / "out.mp4"
+    out = work / ("out.mov" if quality == "prores" else "out.mp4")
     encode(src, lst, info, out, quality, lambda x: say("encode", pct=round(x * 100)))
     src.unlink(missing_ok=True)
 
-    name = re.sub(r'[\\/:*?"<>|]+', " ", str(pack.get("name") or Path(f["name"]).stem)).strip()[:120] + " · captions.mp4"
+    name = re.sub(r'[\\/:*?"<>|]+', " ", str(pack.get("name") or Path(f["name"]).stem)).strip()[:120] + (" · captions.mov" if quality == "prores" else " · captions.mp4")
     size = out.stat().st_size
     say("save", size=size)
     if out_link and drive:
@@ -195,12 +240,15 @@ def main():
     ap.add_argument("--video")
     ap.add_argument("--project")
     ap.add_argument("--out", default="captioned.mp4")
-    ap.add_argument("--quality", default="best")
+    ap.add_argument("--quality", default="original")
+    ap.add_argument("--fps", type=int, default=0)
     a = ap.parse_args()
     if a.video:     # local test: no GitHub, no Drive
         pack = json.loads(Path(a.project).read_text())
         work = Path(tempfile.mkdtemp(prefix="flexi_export_"))
         info = C.probe(Path(a.video))
+        if a.fps in FPS_CHOICES and abs(a.fps - info["fps"]) > 0.01:
+            info["out_fps"] = a.fps
         lst = render_frames(pack, info, work, lambda x: None, print)
         encode(Path(a.video), lst, info, Path(a.out), a.quality, lambda x: None)
         print(json.dumps({"out": a.out, "size": Path(a.out).stat().st_size, **info}))

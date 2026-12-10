@@ -144,7 +144,11 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 
 **🎬 Export video** (editor bar) burns the captions, with their exact look and animation, into the original video:
 - A cloud machine (`caption-export.yml` → `agent/caption_export.py`) draws every caption frame with the dashboard's own caption code in headless Chromium. Identical frames are drawn once.
-- FFmpeg lays the frames over the video and encodes H.264 High, x264 slow. **Best** is CRF 16 (near-lossless), **High** CRF 18, **Smaller** CRF 21. It keeps the original resolution, frame rate and sound.
+- FFmpeg lays the frames over the video. The video is never compressed:
+  - **Original** (default): encodes at the source's own bitrate or more, in the source's codec family. H.264 stays H.264; iPhone HEVC keeps 10-bit and HDR colour. Original resolution and sound.
+  - **Maximum**: 1.6× the source bitrate.
+  - **ProRes 422 HQ**: a 10-bit `.mov` editing master with uncompressed sound.
+- **Frame rate**: keep the original, or 24 / 25 / 30 / 50 / 60 fps. The captions are drawn at that rate, and the bitrate grows with it.
 - The video used is the original from Drive, or the file you added. It's never the small preview copy.
 - The result goes to the "Save to" folder, or to the team Drive folder → **Captioned**. Without Drive, it waits behind a **Download** button.
 - Progress shows live, and the export keeps running if you close the editor.
