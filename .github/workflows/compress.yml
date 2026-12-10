@@ -47,7 +47,7 @@ concurrency:
 jobs:
   list:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30   # also fetches the sound of a Drive video for Captions on computers without Drive
     outputs:
       matrix: ${{ steps.list.outputs.matrix }}
       count: ${{ steps.list.outputs.count }}
@@ -69,6 +69,13 @@ jobs:
           cache: pip                                    # libraries come from the cache, not a fresh install
           cache-dependency-path: .github/cloud-requirements.txt
       - run: pip install -q -r .github/cloud-requirements.txt
+      - name: Install FFmpeg (Captions sound only)
+        if: contains(inputs.settings, 'fetch_audio')
+        run: |
+          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
+          sudo rm -f /var/lib/man-db/auto-update
+          inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
+          inst || { sudo apt-get update -qq && inst; }
       - name: Find the videos
         id: list
         env:

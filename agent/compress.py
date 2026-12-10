@@ -969,6 +969,32 @@ def _event_inputs() -> dict:
     return (json.load(open(path)).get("inputs") or {}) if path else {}
 
 
+def fetch_audio_for_runner(drive, files: list[dict], relay) -> None:
+    """Download each Drive video here, keep only its sound (small mono MP3) and store it as GitHub blobs —
+    the computer's runner then transcribes it like an upload, without Google Drive on that computer."""
+    import subprocess
+    for i, f in enumerate(files):
+        try:
+            if f.get("upload"):
+                continue
+            work = work_dir() / f"fa{i}"
+            work.mkdir(parents=True, exist_ok=True)
+            src, mp3 = work / ("src" + (Path(f["name"]).suffix or ".mp4")), work / "speech.mp3"
+            relay.event({"t": "cmp", "k": "fa", "i": i, "st": "download", "name": f["name"]})
+            download(drive, f, src, lambda x: None)
+            relay.event({"t": "cmp", "k": "fa", "i": i, "st": "sound", "name": f["name"]})
+            r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k", str(mp3)], capture_output=True, text=True)
+            src.unlink(missing_ok=True)
+            if r.returncode != 0 or not mp3.exists():
+                raise CompressError("This file has no sound track the cloud could read.")
+            blobs = gh_store(mp3, lambda x: None)
+            relay.event({"t": "cmp", "k": "fa", "i": i, "st": "done", "name": f["name"], "blobs": blobs,
+                         "size": mp3.stat().st_size, "repo": os.environ.get("GITHUB_REPOSITORY", "")})
+            mp3.unlink(missing_ok=True)
+        except Exception as e:
+            relay.event({"t": "cmp", "k": "fa", "i": i, "st": "error", "name": f.get("name", ""), "msg": friendly_drive_error(e) if "HttpError" in type(e).__name__ else str(e)[:300]})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from-event", action="store_true", help="read inputs from the GitHub workflow_dispatch event")
@@ -1013,6 +1039,17 @@ def main():
             browse = bool(json.loads(raw).get("browse")) if raw else False
         except Exception:
             browse = False
+        try:
+            fetch_audio = bool(json.loads(raw).get("fetch_audio")) if raw else False
+        except Exception:
+            fetch_audio = False
+        if a.list and fetch_audio:     # Captions on a computer without Drive: the cloud fetches just the sound
+            out = os.environ.get("GITHUB_OUTPUT")
+            if out:
+                with open(out, "a") as fh:
+                    fh.write("matrix=[]\ncount=0\nmerge=false\n")
+            fetch_audio_for_runner(drive, files, relay)
+            return
         if a.list and browse:          # just show the folder's videos so the dashboard can let people pick
             def card(f):
                 vm = f.get("videoMediaMetadata") or {}

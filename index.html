@@ -5374,7 +5374,6 @@ function trLocalProblem(l){
     if (!l.captik) return {why: `Claude Code on this computer doesn’t list <b>Captik</b>${l.mcp.length ? ` (it has: ${l.mcp.map(esc).join(', ')})` : ''}. Connect Captik in Claude Code and press Check again — or choose <b>Claude Code</b> above.`, fix: 'recheck'};
   }
   if (!l.ffmpeg) return {why: 'FFmpeg isn’t installed on this computer — in Terminal: <b>brew install ffmpeg</b>, then Check again.', fix: 'recheck'};
-  if (segVal('trSource') !== 'upload' && !l.drive) return {why: 'Drive links need Google Drive connected on this computer — <button type="button" class="linkish" data-open-settings>connect it in Settings</button>, or choose <b>This computer</b> above and upload the file.'};
   return null;
 }
 function trTarget(){
@@ -5576,6 +5575,34 @@ document.addEventListener('click', e => {
   else if ((b = e.target.closest('[data-tr-cancel]'))){ const job = trJobs.find(j => j.key === b.dataset.trCancel); if (job) trCancel(job); }
   else if (e.target.closest('[data-tr-clear]')){ trJobs.filter(j => !TR_ACTIVE.includes(j.status)).forEach(j => j.files.forEach(f => { try{ localStorage.removeItem(trKey(j, f)); }catch(_){} })); trJobs = trJobs.filter(j => TR_ACTIVE.includes(j.status)); trSave(); renderTrOut(); }
 });
+/* Drive file → sound only, fetched by the cloud (GitHub Actions has the team's Drive key) → GitHub blobs → this runner */
+function trCloudSound(job, f, x){
+  return new Promise(async (resolve, reject) => {
+    if (!cfg.token){ reject(new Error('Enter the access code first — the cloud fetches Drive files for computers without Drive.')); return; }
+    const ch = 'ffa' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), key = 'fa' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    job.status = 'uploading'; f.status = 'uploading'; job.upPct = 0; job.upNote = 'Getting the sound from Drive in the cloud'; renderTrOut();
+    trLog(job, f, 'this computer has no Google Drive — the cloud is fetching just the sound');
+    let es = null, done = false;
+    const end = (fn, v) => { if (done) return; done = true; clearTimeout(timer); clearInterval(cancelWatch); if (es) es.close(); fn(v); };
+    const timer = setTimeout(() => end(reject, new Error('The cloud took too long to fetch the file from Drive. Try again, or upload the file.')), 30 * 60 * 1000);
+    const cancelWatch = setInterval(() => { if (f.status === 'cancelled' || job.status === 'cancelled') end(reject, new Error('Stopped by you')); }, 1000);
+    try{
+      es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+      es.onmessage = e => { try{
+        const m = JSON.parse(e.data); if (m.event !== 'message') return;
+        const ev = JSON.parse(m.message || '{}');
+        if (ev.k === 'fa'){
+          if (ev.st === 'download'){ job.upPct = 25; job.upNote = 'The cloud is downloading the video from Drive'; renderTrOut(); }
+          else if (ev.st === 'sound'){ job.upPct = 60; job.upNote = 'The cloud is taking the sound out'; renderTrOut(); }
+          else if (ev.st === 'done' && Array.isArray(ev.blobs) && ev.blobs.length){ job.upPct = 100; trLog(job, f, '✓ sound ready from the cloud'); end(resolve, {blobs: ev.blobs, repo: ev.repo || `${cfg.owner}/${cfg.repo}`}); }
+          else if (ev.st === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t read that Drive file.'));
+        } else if (ev.t === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t open that Drive file.'));
+      }catch(_){} };
+      const st = await cmpDispatch({source: x.drive, output: '', settings: JSON.stringify({fetch_audio: true, audio: !!x.audio}), progress_channel: ch, job_key: key});
+      if (st !== 204) end(reject, new Error(`Couldn't ask the cloud to fetch the file (${st}). Try again, or upload the file.`));
+    }catch(err){ end(reject, err); }
+  });
+}
 $('#trGo').addEventListener('click', async () => {
   if (!teamOK()){ gateOpen(); return; }
   const up = segVal('trSource') === 'upload', pick = TRP.source(), links = pick.links || [];
@@ -5608,6 +5635,9 @@ $('#trGo').addEventListener('click', async () => {
         TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file);
         body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
         trLog(job, f, '✓ uploaded');
+      } else if (job.via === 'this' && trLocal && !trLocal.drive && !(await driveAuto(true))){
+        // this computer has no Google Drive: the cloud (which has it) fetches just the sound and hands it over like an upload
+        Object.assign(body, await trCloudSound(job, f, x));
       } else body.drive = x.drive;
       job.status = 'starting'; f.status = 'starting'; renderTrOut();
       const r = await runner('/run/captions', {method: 'POST', body: JSON.stringify(body)}, job.via);
