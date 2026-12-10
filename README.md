@@ -106,7 +106,17 @@ The left panel has two tabs. **Style & templates** has collapsible sections, eac
 
 Sliders and pickers update the preview live, without redrawing the panel, so nothing jumps or resets. Every change can be undone.
 
-**Templates:** save the current look under a name, pick it on any video, and press ★ to make it the default for every new transcript. The Captions page also has a *Caption template* picker for each run. Five built-in looks are included. A template stores the look, not the words per caption, and lives in this browser.
+**Templates** live in the editor. Style the captions, then type a name and press **Save as template**. Click a template on any later edit to put that look on all its captions. Your templates can be renamed (✎), deleted (✕), and updated with **Update "name"** after you tweak them. Five built-in looks are included. A template stores the look, not the words per caption, and lives in this browser. Transcription itself never applies a template.
+
+### Caption Editor page (no transcription needed)
+
+**Caption Editor** in the sidebar opens the same editor without a transcript:
+- Bring a video, an SRT or VTT file, or both.
+- An SRT or VTT becomes editable captions. Punctuation is removed and each word gets its own timing.
+- With only a video, write captions with **+ Add caption** (adds one at the playhead).
+- Inside the editor, **Import SRT / VTT** replaces the captions; Undo brings the old ones back.
+- Videos play locally and nothing is uploaded. After a reload, add the video again to preview it.
+- Edits are listed under **Your edits** and autosave in this browser.
 
 ## Hosting on FlexiFunnels (auto-updates from GitHub)
 

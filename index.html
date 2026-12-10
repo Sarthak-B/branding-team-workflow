@@ -1993,6 +1993,12 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .launch:hover,.g-card:hover{box-shadow:var(--lg-shine),inset 0 0 0 1px rgba(255,255,255,.12),0 24px 50px -22px rgba(136,86,235,.45)}
 .small-btn,.ghost-btn,.icon-btn,.theme-btn{background:var(--lg-fill);border-color:var(--lg-rim);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-shine)}
 .ced .ced-blk{-webkit-backdrop-filter:none;backdrop-filter:none}   /* hundreds of blocks: no blur, keeps scrolling smooth */
+.ced-tools{display:flex;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}.ced-tools .small-btn{cursor:pointer}
+.ced-empty{display:grid;gap:6px;padding:26px 18px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line-2);border-radius:14px;animation:cedIn .3s var(--ease) both}.ced-empty>b:first-child{color:var(--text);font-size:14px}
+.cs-tpl.ren{padding:2px 4px 2px 10px}.cs-tpl-in{all:unset;width:140px;font-size:12.5px;font-weight:600;padding:5px 0}.cs-tpl-x.ok{color:#1fb86b;font-size:13px}
+.ed-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);margin-bottom:8px;animation:cedIn .3s var(--ease) both}
+.ed-ic{font-size:20px}.ed-m{flex:1;min-width:0;display:grid;gap:2px}.ed-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ed-m small{color:var(--muted);font-size:12px}
+.ced-mini.armed{color:var(--red);font-weight:700;padding:0 6px}
 </style>
 </head>
 <body>
@@ -2032,7 +2038,9 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/></svg><span class="txt">Compressor</span></button>
       <button class="nav-btn" data-page="captions"><span class="ix">06</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="txt">Captions</span></button>
-      <button class="nav-btn" data-page="runs"><span class="ix">07</span>
+      <button class="nav-btn" data-page="editor"><span class="ix">07</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="txt">Caption Editor</span></button>
+      <button class="nav-btn" data-page="runs"><span class="ix">08</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">Runs</span></button>
     </nav>
     <div class="side-foot">
@@ -2118,6 +2126,13 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
           <p>Captik transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
+          <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+        <button class="launch rise" data-go="editor" style="--c:#f5a524" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
+          <div class="num" style="margin-top:16px">NEW</div>
+          <h4>Caption Editor</h4>
+          <p>Bring a video or an SRT and style the captions: fonts, highlights, backgrounds and your saved templates.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -2496,8 +2511,6 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
             <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div></div>
           <div class="field"><label>Caption style <em id="trStyleHint">full lines · for YouTube and long videos</em></label>
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
-          <div class="field"><label>Caption template <em>the look your captions open with · make templates in the caption editor</em></label>
-            <select id="trTpl" aria-label="Caption template"><option value="">Default · standard look</option></select></div>
           <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
             <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the FlexiFunnels checkout. Guest: Rahul Mehta."></textarea>
             <div class="tr-hint">Claude checks the transcript against this and the FlexiFunnels brand tone, and fixes misheard and misspelled words.</div></div>
@@ -2507,6 +2520,31 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
         <div class="panel m rise">
           <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
           <div id="trOut"></div>
+        </div>
+      </div>
+    </section>
+    <section class="page" id="page-editor">
+      <div class="page-head">
+        <div>
+          <div class="kicker">TOOL</div>
+          <div class="title glitch" data-text="Editor">Caption <em>Editor</em></div>
+          <div class="sub">Style and edit captions on any video, without transcribing. Bring a video, an SRT or VTT file, or both. Your templates work here too.</div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel rise">
+          <div class="panel-h"><h3>Start an edit</h3></div>
+          <div class="field"><label>Video <em>optional · plays on this computer, nothing is uploaded</em></label>
+            <label class="cmp-drop" id="edVidDrop"><input type="file" id="edVid" accept="video/*,.mov,.mkv,.mts,.m4v" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg><b>Choose a video</b><small>or drop it here</small></label></div>
+          <div class="field"><label>Captions file <em>optional · SRT or VTT</em></label>
+            <label class="cmp-drop" id="edSubDrop"><input type="file" id="edSub" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg><b>Choose an SRT or VTT</b><small>or drop it here · it becomes editable captions</small></label></div>
+          <div class="cmp-picked" id="edPicked"></div>
+          <button class="btn full" id="edGo" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="lbl">Open in the editor</span></button>
+          <div class="tr-hint">Only a video? Write captions in the editor with <b>+ Add caption</b>, or transcribe it on the <button class="linkish" type="button" data-go="captions">Captions page</button>.</div>
+        </div>
+        <div class="panel m rise">
+          <div class="panel-h"><h3>Your edits</h3><span class="ph-r"><span class="tag" id="edCount">0</span></span></div>
+          <div id="edOut"></div>
         </div>
       </div>
     </section>
@@ -2857,9 +2895,9 @@ renderFeed(); renderBars();
 /* =========================================================
    Navigation
    ========================================================= */
-const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
-const ORDER = ['home','thumb','broll','script','compress','captions','runs'];
-const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
+const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', editor:'Studio / Caption Editor', runs:'Studio / Runs'};
+const ORDER = ['home','thumb','broll','script','compress','captions','editor','runs'];
+const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', compress:'compressor', captions:'captions', editor:'caption-editor', runs:'runs'};
 const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
 let current = 'home';
 /* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
@@ -2883,6 +2921,7 @@ function go(page, opts = {}){
   glitch(el.querySelector('.glitch'));
   $$('#page-' + page + ' .seg').forEach(placeSeg);
   if (page === 'runs') loadRuns();
+  if (page === 'editor') edRender();
   if (page === 'home') { renderFeed(); renderBars(); }
   $('#main').scrollTo({top:0, behavior:'auto'});
   window.scrollTo({top:0});
@@ -5503,9 +5542,9 @@ document.addEventListener('click', e => {
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {job, f, res} = trPickFile(v[0] + ':' + v[1]);
-    let p = null; try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
-    let edited = false; try{ edited = !!localStorage.getItem(`fsa_ced_${job.key}_${f.i}`); }catch(_){}
-    if (p && p.cues.length && (edited || v[2] !== 'txt')){ if (cedDownload({...p, name: res ? res.stem : (p.name || f.name)}, v[2]) && edited) toast('Downloaded your edited captions.', 'ok'); }
+    let p = null, edited = false; try{ edited = !!localStorage.getItem(`fsa_ced_${job.key}_${f.i}`); }catch(_){}
+    if (edited){ try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); } }
+    if (p && p.cues.length){ if (cedDownload({...p, name: res ? res.stem : (p.name || f.name)}, v[2])) toast('Downloaded your edited captions.', 'ok'); }
     else if (res) trDownload(res, v[2]);
     else toast('This transcript was made on another device — download it there.', 'err'); }
   else if ((b = e.target.closest('[data-tr-cancel]'))){ const job = trJobs.find(j => j.key === b.dataset.trCancel); if (job) trCancel(job); }
@@ -5522,7 +5561,7 @@ $('#trGo').addEventListener('click', async () => {
   if (cfg.runnerToken){ await trCheckLocal(); if (trLocal && !trLocal.online){ await sleep(1500); await trCheckLocal(); } }   // fresh, not a stale check
   const t = trTarget();
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
-  const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim(), tpl: ($('#trTpl') && $('#trTpl').value) || ''};
+  const settings = {engine: trEngine(), output: segVal('trOutput'), style: segVal('trStyle'), context: $('#trContext').value.trim()};
   const items = up ? trPicked.map(f => ({name: f.name, file: f}))
     : pick.files ? pick.files.map(f => ({name: f.name, drive: `https://drive.google.com/file/d/${f.id}/view`, did: f.id, thumb: f.thumb || '', dur: f.dur || 0, audio: !!f.audio}))
     : links.map((l, n) => ({name: links.length > 1 ? `Drive video ${n + 1}` : 'Drive video', drive: l}));
@@ -5618,8 +5657,9 @@ function cedClean(st){
 }
 
 /* ---------- templates: a saved look you can put on any video ----------
-   Kept in this browser. The look only — words per caption stay with each video's caption style. */
-const TPL_KEY = 'fsa_ced_tpls', TPL_DEF = 'fsa_ced_tpl_def';
+   Made in the editor after styling: name the look, save it, pick it on any later edit. Kept in this browser.
+   The look only — words per caption stay with each video. */
+const TPL_KEY = 'fsa_ced_tpls';
 const CED_PRESETS = [
   {id: 'p-yellow', name: 'Bold yellow', style: {}},
   {id: 'p-clean', name: 'Clean white', style: {font: 'Satoshi Bold', size: 62, anim: 'fade', outline: false, shadow: true, shadowBlur: 16, shadowOp: 70}},
@@ -5630,7 +5670,6 @@ const CED_PRESETS = [
 function tplAll(){ let u = []; try{ u = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); }catch(_){}
   return [...CED_PRESETS.map(t => ({...t, preset: true})), ...(Array.isArray(u) ? u.filter(t => t && t.id && t.name) : [])]; }
 function tplWrite(list){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); return true; }catch(_){ toast('Couldn’t save the template — this browser’s storage is full.', 'err'); return false; } }
-const tplDefault = () => { try{ return localStorage.getItem(TPL_DEF) || ''; }catch(_){ return ''; } };
 const tplFind = id => id ? tplAll().find(t => t.id === id) : null;
 const tplLook = s => { const o = {...s}; delete o.maxWords; return o; };
 const tplName = id => { const t = tplFind(id); return t ? t.name : ''; };
@@ -5647,10 +5686,8 @@ function cedProject(job, f, res){
       : trCues(res.srt || '').map(c => { const ws = noPunct(c.text.replace(/\n/g, ' ')).split(' ').filter(Boolean), d = (c.z - c.a) / Math.max(1, ws.length);
           return {a: c.a, b: c.z, words: ws.map((t, i) => ({t, a: c.a + i * d, b: c.a + (i + 1) * d}))}; });
   }catch(_){ cues = []; }
-  /* a new transcript wears the template picked for it on the Captions page, else your default template */
-  const tid = (job.settings && job.settings.tpl) || tplDefault(), t = tplFind(tid);
-  const style = cedClean({...(t ? t.style : {}), maxWords: (res.style === 'reels' ? 3 : 8)});
-  return (CED_CACHE[k] = {cues: cues.filter(c => c.words.length), style, tpl: t ? t.id : '', name: res.stem || f.name, vw: res.style === 'reels' ? 1080 : 1920, vh: res.style === 'reels' ? 1920 : 1080});
+  const style = cedClean({maxWords: (res.style === 'reels' ? 3 : 8)});
+  return (CED_CACHE[k] = {cues: cues.filter(c => c.words.length), style, tpl: '', name: res.stem || f.name, vw: res.style === 'reels' ? 1080 : 1920, vh: res.style === 'reels' ? 1920 : 1080});
 }
 function cedSave(){ const C = CED; if (!C) return;
   try{ localStorage.setItem(cedKey(C.job, C.f), JSON.stringify({cues: C.p.cues, style: C.p.style, tpl: C.p.tpl || '', name: C.p.name, vw: C.vw, vh: C.vh})); C.saveErr = false; }
@@ -5745,7 +5782,6 @@ function openCaptionEditor(job, f){
   const res = trResult(job, f); let p = null;
   try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
   if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
-  if (!p.cues.length){ toast('This transcript has no timed captions to edit.', 'err'); return; }
   const drv = f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : '';
   let tab = 'caps'; try{ tab = localStorage.getItem('fsa_ced_tab') || 'caps'; }catch(_){}
   CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || drv, tab};
@@ -5761,7 +5797,9 @@ function openCaptionEditor(job, f){
       <div class="ced-left">
         <div class="ced-tabs" role="tablist"><button type="button" role="tab" data-ced-tab="style">Style &amp; templates</button><button type="button" role="tab" data-ced-tab="caps">Captions <small id="cedCount"></small></button><i class="ced-tabpill"></i></div>
         <div class="ced-panes"><div class="ced-pane" data-pane="style"><div class="ced-set" id="cedSet"></div></div>
-          <div class="ced-pane" data-pane="caps"><div class="ced-list" id="cedList"></div></div></div></div>
+          <div class="ced-pane" data-pane="caps"><div class="ced-tools"><button type="button" class="small-btn" data-ced="addcap" title="Adds a caption at the playhead">+ Add caption</button>
+            <label class="small-btn" title="Replace the captions with an SRT or VTT file (Undo brings them back)">Import SRT / VTT<input type="file" id="cedImport" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label></div>
+            <div class="ced-list" id="cedList"></div></div></div></div>
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
           ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to preview<input type="file" accept="video/*" hidden id="cedAddV"></label></div>`}
           <div class="ced-cap" id="cedCap"></div></div></div>
@@ -5778,6 +5816,9 @@ function openCaptionEditor(job, f){
     v.addEventListener('seeked', () => { if (CED && !CED.playing){ CED.t = v.currentTime; cedPaint(); } }); }
   const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
   $('#cedSeek').addEventListener('input', e => cedSeek(cedDur() * e.target.value / 1000));
+  $('#cedImport').addEventListener('change', async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    const cues = await cedReadSubs(file); if (!cues || !CED) return;
+    CED.sel = null; cedApply(() => { CED.p.cues = cues; }); cedTab('caps'); toast(`Imported ${cues.length} captions from ${file.name} — Undo brings the old ones back.`, 'ok'); });
   if (!window.__cedRz){ window.__cedRz = true; addEventListener('resize', () => { if (CED) cedSizeFrame(); }); }
   cedBuildSettings(); cedTab(CED.tab, true); cedSizeFrame(); cedRenderList(); cedPaint();
 }
@@ -5890,9 +5931,10 @@ function cedBuildSettings(){
   const sec = (id, t, body, reset = true) => `<section class="cs-sec${open.has(id) ? ' open' : ''}" data-sec="${id}">
       <div class="cs-h"><button type="button" class="cs-ht" data-ced-sec="${id}" aria-expanded="${open.has(id)}"><i>›</i>${t}</button>${reset ? `<button type="button" class="cs-rs" data-ced-secreset="${id}" title="Reset ${t.toLowerCase()}" aria-label="Reset ${t}">↺</button>` : ''}</div>
       <div class="cs-b"><div>${body}</div></div></section>`;
-  el.innerHTML = sec('tpl', 'Templates', `<div class="cs-tpls" id="cedTpls"></div>
+  el.innerHTML = sec('tpl', 'Templates', `<p class="cs-note" style="margin-top:0">Style the captions below, then name the look and save it. Pick a template on any edit to put that look on all its captions.</p>
+      <div class="cs-tpls" id="cedTpls"></div>
       <div class="cs-tsave"><input class="input" id="cedTplName" maxlength="40" placeholder="Name this look" spellcheck="false"><button type="button" class="small-btn" data-ced="tplsave">Save as template</button></div>
-      <div class="cs-tdef"><span id="cedTplNow"></span><button type="button" class="small-btn" data-ced="tpldef" id="cedTplDefBtn">★ Use for new captions</button></div>`, false)
+      <div class="cs-tdef" id="cedTplUpd"></div>`, false)
     + CED_SECS.map(s => sec(s.id, s.t, s.html())).join('');
   cedSync();
 }
@@ -5915,12 +5957,25 @@ function cedSync(except){
 }
 function cedRenderTpls(){
   const box = $('#cedTpls'); if (!box || !CED) return;
-  const all = tplAll(), def = tplDefault(), cur = CED.p.tpl || '';
-  morph(box, all.map(t => `<div class="cs-tpl${t.id === cur ? ' on' : ''}" data-key="${esc(t.id)}"><button type="button" class="cs-tpl-b" data-ced-tpl="${esc(t.id)}" title="Put this look on the captions">
-      <i class="cs-tpl-dot" style="background:${esc(cedClean(t.style).hl)}"></i>${t.id === def ? '★ ' : ''}${esc(t.name)}</button>${t.preset ? '' : `<button type="button" class="cs-tpl-x" data-ced-tpldel="${esc(t.id)}" title="Delete this template" aria-label="Delete ${esc(t.name)}">✕</button>`}</div>`).join(''));
-  const now = $('#cedTplNow'), btn = $('#cedTplDefBtn');
-  if (now) now.innerHTML = def && tplFind(def) ? `New transcripts use <b>${esc(tplName(def))}</b>` : 'New transcripts use the standard look';
-  if (btn){ const isDef = cur && cur === def; btn.textContent = isDef ? '★ Default — tap to clear' : '★ Use for new captions'; btn.classList.toggle('on', !!isDef); btn.disabled = !cur && !def; }
+  const all = tplAll(), cur = CED.p.tpl || '', ren = CED.ren || '';
+  morph(box, all.map(t => t.id === ren
+    ? `<div class="cs-tpl on ren" data-key="r-${esc(t.id)}"><input class="cs-tpl-in" data-ced-tplrenin="${esc(t.id)}" value="${esc(t.name)}" maxlength="40" spellcheck="false" aria-label="New name for ${esc(t.name)}"><button type="button" class="cs-tpl-x ok" data-ced-tplrenok="${esc(t.id)}" aria-label="Save name">✓</button></div>`
+    : `<div class="cs-tpl${t.id === cur ? ' on' : ''}" data-key="${esc(t.id)}"><button type="button" class="cs-tpl-b" data-ced-tpl="${esc(t.id)}" title="Put this look on all captions">
+      <i class="cs-tpl-dot" style="background:${esc(cedClean(t.style).hl)}"></i>${esc(t.name)}</button>${t.preset ? '' : `<button type="button" class="cs-tpl-x" data-ced-tplren="${esc(t.id)}" title="Rename" aria-label="Rename ${esc(t.name)}">✎</button><button type="button" class="cs-tpl-x" data-ced-tpldel="${esc(t.id)}" title="Delete this template" aria-label="Delete ${esc(t.name)}">✕</button>`}</div>`).join(''));
+  const inp = box.querySelector('.cs-tpl-in'); if (inp && document.activeElement !== inp && !inp.dataset.f){ inp.dataset.f = '1'; inp.focus(); inp.select(); }
+  const upd = $('#cedTplUpd'); if (!upd) return;
+  const t = tplFind(cur), changed = t && JSON.stringify(tplLook(cedClean(t.style))) !== JSON.stringify(tplLook(CED.p.style));
+  morph(upd, !t ? '' : t.preset
+    ? `<span>Using <b>${esc(t.name)}</b>${changed ? ' with your changes · save them as a new template above' : ''}</span>`
+    : `<span>Using <b>${esc(t.name)}</b>${changed ? ' · changed' : ''}</span>${changed ? `<button type="button" class="small-btn" data-ced="tplupd">Update “${esc(t.name)}”</button>` : ''}`);
+}
+function cedTplRename(id, name){
+  CED.ren = ''; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const users = tplAll().filter(x => !x.preset), t = users.find(x => x.id === id);
+  if (!t || !name || name === t.name){ cedRenderTpls(); return; }
+  if (tplAll().some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())){ toast('Another template already has that name.', 'err'); cedRenderTpls(); return; }
+  if (tplWrite(users.map(x => x.id === id ? {...x, name} : x))) toast(`Renamed to “${name}”.`, 'ok');
+  cedRenderTpls();
 }
 /* the Style panel's own events */
 function cedVal(x){ const k = x.dataset.cedS, d = CED_DEF[k];
@@ -5948,12 +6003,13 @@ document.addEventListener('change', e => {
     if (v === null){ x.value = cedClock(c[which]); toast('Type a time like 1:04.5', 'err'); return; }
     cedApply(() => { which === 'a' ? cedRetime(c, Math.max(0, Math.min(v, c.b - 0.1)), c.b) : cedRetime(c, c.a, Math.max(v, c.a + 0.1)); }); }
 });
-document.addEventListener('focusout', e => { const x = e.target; if (CED && x.dataset && x.dataset.cedHex){ x.classList.remove('bad'); x.value = CED.p.style[x.dataset.cedHex].slice(1).toUpperCase(); } });
+document.addEventListener('focusout', e => { const x = e.target; if (CED && x.classList && x.classList.contains('cs-tpl-in') && CED.ren === x.dataset.cedTplrenin){ setTimeout(() => { if (CED && CED.ren === x.dataset.cedTplrenin) cedTplRename(CED.ren, x.value); }, 120); return; } if (CED && x.dataset && x.dataset.cedHex){ x.classList.remove('bad'); x.value = CED.p.style[x.dataset.cedHex].slice(1).toUpperCase(); } });
 
 function cedRenderList(){
   const el = $('#cedList'); if (!el || !CED) return;
   const cs = CED.p.cues, sel = CED.sel;
   const cnt = $('#cedCount'); if (cnt) cnt.textContent = cs.length;
+  if (!cs.length){ morph(el, `<div class="ced-empty" data-key="empty"><b>No captions yet</b>Play or scrub to a moment and press <b>+ Add caption</b> to write one there, or import an SRT / VTT file.</div>`); return; }
   morph(el, cs.map((c, i) => `<div class="ced-blk${i === CED.active ? ' now' : ''}${sel && sel[0] === i ? ' open' : ''}" data-ci="${i}" data-key="b${i}">
       <div class="ced-blk-h"><b>${i + 1}</b><button type="button" class="ced-mini" data-ced-merge="${i}:-1" title="Join with the block above" ${i ? '' : 'disabled'}>⌃</button><button type="button" class="ced-mini" data-ced-merge="${i}:1" title="Join with the block below" ${i < cs.length - 1 ? '' : 'disabled'}>⌄</button>
         <span class="ced-sp"></span>
@@ -5981,6 +6037,7 @@ function cedClose(){
   const C = CED; if (!C) return; cedCommit();
   const v = $('#cedVid'); if (v){ try{ v.pause(); }catch(_){} }
   C.playing = false; CED = null;
+  if (C.job.standalone) edTouch(C);
   const x = $('#ced'); if (x){ x.classList.remove('in'); setTimeout(() => x.remove(), 260); }
   renderTrOut();
 }
@@ -6005,9 +6062,11 @@ document.addEventListener('click', e => {
     const f = cedFont(cedClean(t.style).font); cedLoadFont(f);
     cedStyle(st => { const mw = st.maxWords; Object.assign(st, cedClean({...t.style, maxWords: mw})); C.p.tpl = t.id; });
     toast(`“${t.name}” applied to all captions.`, 'ok'); return; }
+  if ((b = e.target.closest('[data-ced-tplren]'))){ C.ren = b.dataset.cedTplren; cedRenderTpls(); return; }
+  if ((b = e.target.closest('[data-ced-tplrenok]'))){ const inp = $('.cs-tpl-in'); cedTplRename(b.dataset.cedTplrenok, inp && inp.value); return; }
   if ((b = e.target.closest('[data-ced-tpldel]'))){ const id = b.dataset.cedTpldel, t = tplFind(id); if (!t || t.preset) return;
     if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Delete?'; b.classList.add('armed'); setTimeout(() => { if (b.isConnected){ b.dataset.armed = ''; b.textContent = '✕'; b.classList.remove('armed'); } }, 2500); return; }
-    if (tplWrite(tplAll().filter(x => !x.preset && x.id !== id))){ if (tplDefault() === id){ try{ localStorage.removeItem(TPL_DEF); }catch(_){} } if (C.p.tpl === id) C.p.tpl = ''; cedSave(); cedRenderTpls(); toast(`Deleted “${t.name}”.`, 'ok'); }
+    if (tplWrite(tplAll().filter(x => !x.preset && x.id !== id))){ if (C.p.tpl === id) C.p.tpl = ''; cedSave(); cedRenderTpls(); toast(`Deleted “${t.name}”.`, 'ok'); }
     return; }
   if ((b = e.target.closest('[data-ced-dl]'))){ const ok = cedDownload({...C.p, vw: C.vw, vh: C.vh}, b.dataset.cedDl); if (ok) toast(`${b.dataset.cedDl.toUpperCase()} downloaded.`, 'ok'); return; }
   if ((b = e.target.closest('[data-ced-w]'))){ const [i, j] = b.dataset.cedW.split(':').map(Number); const c = C.p.cues[i]; if (!c || !c.words[j]) return; C.sel = C.sel && C.sel[0] === i && C.sel[1] === j ? null : [i, j]; C.editing = false; cedRenderList(); cedSeek(c.words[j].a + 0.01); return; }
@@ -6030,13 +6089,15 @@ document.addEventListener('click', e => {
     if (CED_PRESETS.some(x => x.name.toLowerCase() === name.toLowerCase())){ toast('That name is a built-in template — pick another.', 'err'); return; }
     const t = {id: same ? same.id : 'u' + Date.now().toString(36), name, style: tplLook(s), at: Date.now()};
     if (!tplWrite(same ? users.map(x => x.id === same.id ? t : x) : [...users, t])) return;
-    C.p.tpl = t.id; cedSave(); inp.value = ''; cedRenderTpls(); toast(same ? `Updated “${name}”.` : `Saved “${name}” — tap ★ to use it on every new transcript.`, 'ok'); }
-  else if (act === 'tpldef'){
-    const cur = C.p.tpl, def = tplDefault();
-    try{ if (cur && cur === def){ localStorage.removeItem(TPL_DEF); toast('New transcripts will use the standard look.', 'ok'); }
-      else if (cur){ localStorage.setItem(TPL_DEF, cur); toast(`New transcripts will use “${tplName(cur)}”.`, 'ok'); }
-      else { toast('Pick or save a template first.', 'err'); return; } }catch(_){ toast('Couldn’t save that in this browser.', 'err'); }
-    cedRenderTpls(); trTplOptions(); }
+    C.p.tpl = t.id; cedSave(); inp.value = ''; cedRenderTpls(); toast(same ? `Updated “${name}”.` : `Saved “${name}” — pick it on any edit to use this look again.`, 'ok'); }
+  else if (act === 'tplupd'){
+    const users = tplAll().filter(x => !x.preset), t = users.find(x => x.id === C.p.tpl); if (!t) return;
+    if (tplWrite(users.map(x => x.id === t.id ? {...x, style: tplLook(s), at: Date.now()} : x))){ cedRenderTpls(); toast(`Updated “${t.name}” with this look.`, 'ok'); } }
+  else if (act === 'addcap'){
+    const t = C.t, cur = C.p.cues.find(c => t >= c.a && t < c.b), a = cur ? cur.b : t, nx = C.p.cues.find(c => c.a > a + 0.01);
+    const end = Math.max(a + 0.4, Math.min(a + 1.6, nx ? nx.a : Infinity)), nb = {a, b: end, words: [{t: 'new', a, b: end}]};
+    cedTab('caps'); cedApply(() => { C.p.cues.push(nb); });
+    const i = C.p.cues.indexOf(nb); if (i >= 0){ C.sel = [i, 0]; C.editing = true; cedRenderList(); cedSeek(a + 0.01); const el = $$('#cedList .ced-blk')[i]; if (el) el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }
   else if (!w && ['editword', 'saveword', 'emph', 'split', 'copystyle', 'pastestyle', 'delword'].includes(act)) return;
   else if (act === 'editword'){ C.editing = true; cedRenderList(); }
   else if (act === 'saveword'){ const inp = $('.ced-edit-in'); const v = noPunct(inp ? inp.value : w.t); C.editing = false; cedApply(() => { if (v){ const parts = v.split(' '); if (parts.length === 1) w.t = v; else { const d = (w.b - w.a) / parts.length; c.words.splice(sel[1], 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * d, b: w.a + (k + 1) * d}))); } } else { c.words.splice(sel[1], 1); C.sel = null; } }); }
@@ -6049,6 +6110,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!CED) return;
   if (e.target.matches && e.target.matches('.ced-edit-in') && e.key === 'Enter'){ e.preventDefault(); const b = $('[data-ced="saveword"]'); if (b) b.click(); return; }
+  if (e.target.matches && e.target.matches('.cs-tpl-in')){ if (e.key === 'Enter'){ e.preventDefault(); cedTplRename(e.target.dataset.cedTplrenin, e.target.value); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); CED.ren = ''; cedRenderTpls(); } return; }
   if (e.target.matches && e.target.matches('#cedTplName') && e.key === 'Enter'){ e.preventDefault(); const b = $('[data-ced="tplsave"]'); if (b) b.click(); return; }
   if (e.target.matches && e.target.matches('#cedSet input') && e.key === 'Enter'){ e.preventDefault(); e.target.blur(); return; }
   if (e.target.matches && e.target.matches('input, textarea, select')) return;
@@ -6058,17 +6120,88 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape'){ if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else cedClose(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-edit]'); if (!b) return; const {job, f} = trPickFile(b.dataset.trEdit); if (job && f) openCaptionEditor(job, f); });
-/* the Captions page: which template new transcripts wear */
-function trTplOptions(){
-  const sel = $('#trTpl'); if (!sel) return;
-  const cur = sel.value, def = tplDefault(), all = tplAll();
-  const html = `<option value="">Default${def && tplFind(def) ? ` · ${esc(tplName(def))}` : ' · standard look'}</option>` + all.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-  if (sel.dataset.sig === html) return; sel.dataset.sig = html; sel.innerHTML = html;
-  sel.value = all.some(t => t.id === cur) ? cur : '';
+/* ---------- subtitle files → editable captions ---------- */
+function cedParseSubs(txt){
+  const ts = v => { const m = String(v || '').trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$/); return m ? (+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3] + (m[4] ? +m[4].padEnd(3, '0') / 1000 : 0) : null; };
+  const out = [];
+  String(txt || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n/).forEach(blk => {
+    const l = blk.split('\n'), k = l.findIndex(x => x.includes('-->')); if (k < 0) return;
+    const [x, y] = l[k].split('-->'), a = ts(x), b = ts(String(y || '').trim().split(/\s+/)[0]); if (a === null || b === null) return;
+    const text = noPunct(l.slice(k + 1).join(' ').replace(/<[^>]+>/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;|&gt;/g, ' '));
+    const ws = text.split(' ').filter(Boolean); if (!ws.length) return;
+    const end = Math.max(b, a + 0.2), tot = ws.reduce((n, w) => n + w.length + 1, 0); let t = a;
+    out.push({a, b: end, words: ws.map(w => { const d = (end - a) * (w.length + 1) / tot, o = {t: w, a: t, b: t + d}; t += d; return o; })});   // longer words get more time
+  });
+  out.sort((p, q) => p.a - q.a);
+  out.forEach((c, i) => { const n = out[i + 1]; if (n && c.b > n.a){ const k = (Math.max(c.a + 0.1, n.a) - c.a) / (c.b - c.a); c.words.forEach(w => { w.a = c.a + (w.a - c.a) * k; w.b = c.a + (w.b - c.a) * k; }); c.b = Math.max(c.a + 0.1, n.a); } });
+  return out;
 }
-(() => { const sel = $('#trTpl'); if (!sel) return; trTplOptions(); ['focus', 'pointerdown'].forEach(ev => sel.addEventListener(ev, trTplOptions));
-  try{ sel.value = localStorage.getItem('fsa_tr_tpl') || ''; if (!tplFind(sel.value)) sel.value = ''; }catch(_){}
-  sel.addEventListener('change', () => { try{ localStorage.setItem('fsa_tr_tpl', sel.value); }catch(_){} }); })();
+async function cedReadSubs(file){
+  if (!/\.(srt|vtt)$/i.test(file.name) && !/vtt|subrip/.test(file.type)){ toast('That isn’t an SRT or VTT file.', 'err'); return null; }
+  if (file.size > 8 * 1024 * 1024){ toast('That captions file is too big (over 8 MB).', 'err'); return null; }
+  let txt = ''; try{ txt = await file.text(); }catch(_){ toast('Couldn’t read that file.', 'err'); return null; }
+  const cues = cedParseSubs(txt);
+  if (!cues.length){ toast(`No timed captions found in ${file.name} — is it a valid SRT or VTT?`, 'err'); return null; }
+  return cues;
+}
+
+/* ---------- the Caption Editor page: edit captions without a transcript ---------- */
+const ED_LIST = 'fsa_ed_list';
+let edVideo = null, edSubs = null;   // the picks for the next edit
+const edList = () => { try{ const v = JSON.parse(localStorage.getItem(ED_LIST) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.id) : []; }catch(_){ return []; } };
+const edWrite = l => { try{ localStorage.setItem(ED_LIST, JSON.stringify(l.slice(0, 40))); return true; }catch(_){ toast('This browser’s storage is full — delete some old edits.', 'err'); return false; } };
+const edJob = it => ({key: it.id, title: it.name, standalone: true, settings: {}, files: [{i: 0, name: it.name}]});
+const edStem = n => String(n || '').replace(/\.[^.]+$/, '') || 'Captions';
+function edTouch(C){ const l = edList(), it = l.find(x => x.id === C.job.key); if (!it) return; it.at = Date.now(); it.n = C.p.cues.length; edWrite([it, ...l.filter(x => x !== it)]); edRender(); }
+function edPick(files){
+  for (const f of files){
+    if (/\.(srt|vtt)$/i.test(f.name) || /vtt|subrip/.test(f.type)){ cedReadSubs(f).then(cues => { if (cues){ edSubs = {name: f.name, cues}; edRender(); } }); }
+    else if (/^video\//.test(f.type) || /\.(mov|mkv|mts|m4v|mp4|webm)$/i.test(f.name)){ if (edVideo) URL.revokeObjectURL(edVideo.url); edVideo = {name: f.name, size: f.size, url: URL.createObjectURL(f)}; }
+    else toast(`${f.name} isn’t a video or an SRT / VTT file.`, 'err');
+  }
+  edRender();
+}
+function edRender(){
+  const pk = $('#edPicked'); if (!pk) return;
+  pk.innerHTML = (edVideo ? `<div class="cmp-file"><span>🎬 ${esc(edVideo.name)}</span><small>${fmtBytes(edVideo.size)}</small><button type="button" class="icon-btn" data-ed-unpick="v" aria-label="Remove the video">✕</button></div>` : '')
+    + (edSubs ? `<div class="cmp-file"><span>💬 ${esc(edSubs.name)}</span><small>${edSubs.cues.length} captions</small><button type="button" class="icon-btn" data-ed-unpick="s" aria-label="Remove the captions file">✕</button></div>` : '');
+  $('#edGo').disabled = !edVideo && !edSubs;
+  const l = edList(); $('#edCount').textContent = l.length;
+  morph($('#edOut'), l.length ? l.map(it => `<div class="ed-card" data-key="${esc(it.id)}"><div class="ed-ic">${it.video ? '🎬' : '💬'}</div>
+      <div class="ed-m"><b>${esc(it.name)}</b><small>${it.n || 0} captions · ${esc(ago(it.at || Date.now()))}${it.video ? ` · ${TR_VIDEO[it.id + ':0'] ? 'video ready' : 'add the video again to preview'}` : ''}</small></div>
+      <button type="button" class="small-btn" data-ed-open="${esc(it.id)}">Open</button><button type="button" class="ced-mini del" data-ed-del="${esc(it.id)}" title="Delete this edit" aria-label="Delete ${esc(it.name)}">✕</button></div>`).join('')
+    : `<div class="empty" data-key="none"><h4>No edits yet</h4>Bring a video, an SRT file, or both, and press Open in the editor.</div>`);
+}
+function edStart(){
+  if (!edVideo && !edSubs) return;
+  const id = 'ed' + Date.now().toString(36), name = edStem((edVideo || edSubs).name);
+  const cues = edSubs ? edSubs.cues : [];
+  const avg = cues.length ? cues.reduce((n, c) => n + c.words.length, 0) / cues.length : 3;
+  const proj = {cues, style: cedClean({maxWords: Math.max(1, Math.min(12, Math.round(avg)))}), tpl: '', name, vw: 1080, vh: 1920};
+  const job = edJob({id, name}), f = job.files[0];
+  try{ localStorage.setItem(cedKey(job, f), JSON.stringify(proj)); }catch(_){ toast('This browser’s storage is full — delete some old edits first.', 'err'); return; }
+  CED_CACHE[cedKey(job, f)] = proj;
+  if (edVideo) TR_VIDEO[`${id}:0`] = edVideo.url;
+  edWrite([{id, name, at: Date.now(), n: cues.length, video: edVideo ? edVideo.name : ''}, ...edList()]);
+  edVideo = null; edSubs = null; edRender();
+  openCaptionEditor(job, f);
+}
+['edVid', 'edSub'].forEach(id => $('#' + id).addEventListener('change', e => { edPick([...e.target.files]); e.target.value = ''; }));
+['#edVidDrop', '#edSubDrop'].forEach(sel => { const z = $(sel);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); edPick([...(e.dataTransfer && e.dataTransfer.files || [])]); }); });
+$('#edGo').addEventListener('click', edStart);
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-ed-unpick]'))){ if (b.dataset.edUnpick === 'v'){ if (edVideo) URL.revokeObjectURL(edVideo.url); edVideo = null; } else edSubs = null; edRender(); }
+  else if ((b = e.target.closest('[data-ed-open]'))){ const it = edList().find(x => x.id === b.dataset.edOpen); if (!it){ edRender(); return; } const job = edJob(it); openCaptionEditor(job, job.files[0]); }
+  else if ((b = e.target.closest('[data-ed-del]'))){ const id = b.dataset.edDel;
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Delete?'; b.classList.add('armed'); setTimeout(() => { if (b.isConnected){ b.dataset.armed = ''; b.textContent = '✕'; b.classList.remove('armed'); } }, 2500); return; }
+    try{ localStorage.removeItem(`fsa_ced_${id}_0`); }catch(_){} delete CED_CACHE[`fsa_ced_${id}_0`]; if (TR_VIDEO[id + ':0']){ URL.revokeObjectURL(TR_VIDEO[id + ':0']); delete TR_VIDEO[id + ':0']; }
+    edWrite(edList().filter(x => x.id !== id)); edRender(); }
+});
+edRender();
 window.__cedReady = true;
 
 
