@@ -1414,15 +1414,7 @@ body.light .cs-tog{background:rgba(40,16,80,.18)}body.light .cs-tog.on{backgroun
 .ced-frame video,.ced-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.ced-ph img{object-fit:cover;opacity:.45;filter:blur(1px)}
 .ced-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#141226,#07060d)}.ced-addv{position:relative;z-index:2}
 .ced-cap{position:absolute;left:50%;transform:translate(var(--tx,-50%),var(--ty,-50%));max-width:88%;text-align:center;line-height:1.15;pointer-events:none;z-index:3}
-.ced-cap.empty{visibility:hidden}
-.ced-cap.enter{animation:capIn var(--tt,180ms) cubic-bezier(.2,.9,.3,1.15) both}
-@keyframes capIn{from{opacity:0;transform:translate(var(--tx,-50%),var(--ty,-50%)) scale(.92)}to{opacity:1;transform:translate(var(--tx,-50%),var(--ty,-50%))}}
-.ced-cap span{display:inline-block;border-radius:.18em;padding:0 .1em;margin:0 -.04em;transition:color var(--tt,180ms) ease,background-color var(--tt,180ms) ease,opacity var(--tt,180ms) ease,transform var(--tt,180ms) cubic-bezier(.34,1.56,.64,1)}
-.ced-cap span.em{transform:scale(1.12)}
-.ced-cap[data-anim=pop] span.now{transform:scale(1.16)}
-.ced-cap[data-anim=bounce] span.now{transform:translateY(-.14em) scale(1.06)}
-.ced-cap[data-anim=fade] span.next{opacity:0}
-.ced-cap[data-anim=rise] span.next{opacity:0;transform:translateY(.45em)}
+.ced-cap span{display:inline-block;border-radius:.18em;padding:0 .12em;margin:0 -.01em}
 .ced-ctl{display:flex;align-items:center;gap:12px;padding-top:14px}.ced-ctl input[type=range]{flex:1}
 .ced-play{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#fff;font-size:15px}
 .ced-time{font:12.5px var(--code);color:var(--muted);min-width:52px}
@@ -2037,6 +2029,20 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 body.light .cio{background:rgba(255,255,255,.4)}body.light .cio-out{background:linear-gradient(135deg,rgba(31,184,107,.12),rgba(255,255,255,.5))}
 .vph{position:relative;z-index:2;display:grid;justify-items:center;gap:10px;text-align:center;padding:16px;max-width:90%}
 .vph-note{font-size:12.5px;color:#d9d6e8;text-shadow:0 1px 6px rgba(0,0,0,.6)}.vph .ced-addv{position:static}
+.ced-expbtn{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,#1fb86b,#12a865);box-shadow:0 6px 18px -8px rgba(31,184,107,.6);transition:transform .15s,filter .2s}
+.ced-expbtn:hover{filter:brightness(1.08)}.ced-expbtn:active{transform:scale(.96)}
+.cexp{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,4,12,.55);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}
+.cexp.in{opacity:1}
+.cexp-card{width:min(560px,92vw);max-height:88vh;overflow:auto;padding:20px 22px;border-radius:20px;background:rgba(20,16,36,.96);border:1px solid var(--line-2);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);animation:cedIn .3s var(--ease) both}
+.cexp-h{display:flex;align-items:center;justify-content:space-between}.cexp-h b{font-size:17px}
+.cexp-p{font-size:13px;color:var(--muted);margin:8px 0 14px;line-height:1.5}
+.cexp-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);font-size:13.5px}.cexp-row>span{flex:none;width:70px;color:var(--muted);padding-top:6px}
+.cexp-s{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.cexp-acts{display:flex;justify-content:flex-end;margin-top:14px}
+.cexp-live{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--field)}
+.cexp-live.done{border-color:rgba(31,184,107,.6)}.cexp-live.error{border-color:rgba(255,59,92,.5)}
+.cexp-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px}.cexp-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.cexp-acts2{display:flex;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -5675,7 +5681,7 @@ $('#trGo').addEventListener('click', async () => {
       const body = {name: x.name, settings, provider: 'claude', model: cfg.model || ''};
       if (x.file){
         job.status = 'uploading'; job.upPct = 0; renderTrOut();
-        TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file);
+        TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file); TR_ORIG[`${job.key}:${n}`] = x.file;
         body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
         trLog(job, f, '✓ uploaded');
       } else if (job.via === 'this' && trLocal && !trLocal.drive && !(await driveAuto(true))){
@@ -5729,7 +5735,7 @@ const cedCss = new Set();
 function cedLoadFont(f){ if (!f || !f.css || cedCss.has(f.css)) return; cedCss.add(f.css); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; document.head.appendChild(l); }
 const CED_DEF = {font: 'Satoshi Black', size: 72, color: '#ffffff', boldX: 0, letter: 0, lineH: 115, width: 88, upper: false, posX: 50, pos: 72, maxWords: 3,
   hAlign: 'center', vAlign: 'middle', layout: 'double', maxChars: 32, minDur: 0, gapF: 0,
-  anim: 'karaoke', hlMode: 'text', hl: '#ffd400', hlBox: '#7b5cff', emph: '#3ccf5c', speed: 180,
+  anim: 'karaoke', hlMode: 'text', hl: '#ffd400', hlBox: '#7b5cff', hlText: '#000000', emph: '#3ccf5c', speed: 180,
   outline: true, stroke: '#000000', strokeW: 7,
   shadow: true, shadowColor: '#000000', shadowOp: 55, shadowBlur: 10, shadowX: 0, shadowY: 4,
   box: false, boxColor: '#000000', boxOp: 100, boxLinked: true, boxR: 12, boxR2: 12, boxR3: 12, boxR4: 12, boxW: 18, boxH: 10,
@@ -5739,8 +5745,8 @@ const CED_CACHE = {};
 /* house rule: no punctuation (digit separators like 8:30 / 2.5 stay) */
 const noPunct = t => String(t || '').replace(/(?<!\d)[.:,](?!\d)|[!?;"“”‘’'`…¿¡()\[\]{}«»|*~^]/g, '').replace(/(?<=\w)[—–-](?=\w)/g, ' ').replace(/(^|\s)[—–-]+(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
 const cedKey = (job, f) => `fsa_ced_${job.key}_${f.i}`;
-const cedHex = v => { const m = String(v || '').trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i); if (!m) return null; const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return '#' + h.toLowerCase(); };
-const cedRgba = (hex, op = 100) => { const h = (cedHex(hex) || '#000000').slice(1), n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(100, op)) / 100})`; };
+function cedHex(v){ const m = String(v || '').trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i); if (!m) return null; const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return '#' + h.toLowerCase(); }
+function cedRgba(hex, op = 100){ const h = (cedHex(hex) || '#000000').slice(1), n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(100, op)) / 100})`; }
 /* keep a style object sane, whatever an old project, a template or a typo put in it */
 function cedClean(st){
   const s = {...CED_DEF, ...(st && typeof st === 'object' ? st : {})};
@@ -5765,7 +5771,12 @@ const CED_PRESETS = [
   {id: 'p-clean', name: 'Clean white', style: {font: 'Satoshi Bold', size: 62, anim: 'fade', outline: false, shadow: true, shadowBlur: 16, shadowOp: 70}},
   {id: 'p-box', name: 'Black box', style: {anim: 'word', outline: false, shadow: false, box: true, boxOp: 82, boxR: 14, boxW: 22, boxH: 12}},
   {id: 'p-pop', name: 'Green pop', style: {font: 'Montserrat Black', anim: 'pop', hl: '#3ccf5c', upper: true, strokeW: 8}},
-  {id: 'p-pill', name: 'Purple pill', style: {font: 'Poppins Bold', anim: 'word', hlMode: 'box', hlBox: '#7b5cff', outline: false, shadow: true}}
+  {id: 'p-pill', name: 'Purple pill', style: {font: 'Poppins Bold', anim: 'word', hlMode: 'box', hlBox: '#7b5cff', hlText: '#ffffff', outline: false, shadow: true}},
+  {id: 'p-yellowbox', name: 'Yellow box', style: {font: 'Montserrat Black', size: 62, upper: true, anim: 'word', hlMode: 'box', hlBox: '#ffd400', hlText: '#000000', speed: 90, outline: false, shadow: true, shadowBlur: 10, shadowOp: 60}},
+  {id: 'p-cleanmotion', name: 'Clean motion', style: {font: 'Poppins Bold', size: 60, anim: 'rise', speed: 260, outline: false, shadow: true, shadowBlur: 18, shadowOp: 65}},
+  {id: 'p-creator', name: 'Creator soft', style: {font: 'General Sans', size: 56, anim: 'blur', speed: 240, outline: false, shadow: true, shadowBlur: 16, shadowOp: 55}},
+  {id: 'p-anchor', name: 'Anchor bold', style: {font: 'Montserrat Black', size: 68, upper: true, anim: 'zoom', speed: 200, strokeW: 6, shadow: true, hl: '#ffffff'}},
+  {id: 'p-plain', name: 'Plain · no animation', style: {font: 'Inter Black', size: 60, anim: 'none', outline: true, strokeW: 6, shadow: false}}
 ];
 function tplAll(){ let u = []; try{ u = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); }catch(_){}
   return [...CED_PRESETS.map(t => ({...t, preset: true})), ...(Array.isArray(u) ? u.filter(t => t && t.id && t.name) : [])]; }
@@ -5812,7 +5823,7 @@ function cedASS(p, cues){
   const s = cedClean(p.style), W = p.vw || (CED && CED.vw) || 1080, H = p.vh || (CED && CED.vh) || 1920, f = cedFont(s.font), k = Math.min(W, H) / 1080;
   const fam = f.fam.replace(/'/g, ''), size = Math.round(s.size * k);
   const at = t => { const cs = Math.round(Math.max(0, t) * 100), h = Math.floor(cs / 360000), m = Math.floor(cs % 360000 / 6000), sec = Math.floor(cs % 6000 / 100); return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
-  const kara = s.anim === 'karaoke', perWord = ['word', 'pop', 'bounce'].includes(s.anim);
+  const kara = s.anim === 'karaoke', reveal = ['fade', 'rise', 'zoom', 'blur', 'typewriter'].includes(s.anim), perWord = ['word', 'pop', 'bounce'].includes(s.anim) || reveal;
   const outlineCol = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.stroke);
   const back = s.box ? assCol(s.boxColor, assA(s.boxOp)) : assCol(s.shadowColor, s.shadow ? assA(s.shadowOp) : 255);
   const outlineW = s.box ? Math.round(Math.max(s.boxW, s.boxH) * k) : (s.outline ? Math.round((s.strokeW + s.boldX * 0.5) * k) : 0);
@@ -5823,21 +5834,28 @@ function cedASS(p, cues){
     + '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
   const an = ({top: 7, middle: 4, bottom: 1}[s.vAlign] || 4) + ({left: 0, center: 1, right: 2}[s.hAlign] ?? 1);
   const pos = `\\an${an}\\pos(${Math.round(W * s.posX / 100)},${Math.round(H * s.pos / 100)})`;
-  const fade = ['fade', 'rise'].includes(s.anim) && s.speed ? `\\fad(${Math.round(s.speed)},0)` : '';
+  const sp = Math.max(1, Math.round(s.speed || 0));
+  const enter = {fade: `\\alpha&HFF&\\t(0,${sp},\\alpha&H00&)`, rise: `\\alpha&HFF&\\t(0,${sp},\\alpha&H00&)`, zoom: `\\fscx55\\fscy55\\alpha&HFF&\\t(0,${sp},\\fscx100\\fscy100\\alpha&H00&)`, blur: `\\blur10\\alpha&HFF&\\t(0,${sp},\\blur0\\alpha&H00&)`, typewriter: ''}[s.anim] || '';
   const col = c => `\\1c${assCol(c).replace(/^&H00/, '&H')}&`;
   const line = (c, hot) => c.words.map((w, j) => {
     let tag = '';
     if (kara) tag += `\\kf${Math.max(1, Math.round((w.b - w.a) * 100))}`;
     const isHot = hot === j;
+    if (reveal){   // words appear as they are spoken: later ones hidden, the newest one animates in
+      if (j > hot) return (j && w.br ? '\\N' : j ? ' ' : '') + `{\\alpha&HFF&}` + cedUp(p, w.t) + '{\\alpha&H00&}';
+      if (w.c) tag += col(w.c); else if (w.e) tag += col(s.emph); else tag += col(s.color);
+      if (j === hot && enter) tag += enter;
+      return (j && w.br ? '\\N' : j ? ' ' : '') + `{${tag}}` + cedUp(p, w.t) + (j === hot && enter ? '{\\alpha&H00&\\blur0\\fscx100\\fscy100}' : '');
+    }
     if (w.c) tag += col(w.c); else if (w.e) tag += col(s.emph); else if (isHot) tag += col(s.hl); else if (perWord) tag += col(s.color);
     const big = w.e || (isHot && s.anim !== 'word');
     if (big) tag += `\\fscx${isHot ? 115 : 112}\\fscy${isHot ? 115 : 112}`;
     return (j && w.br ? '\\N' : j ? ' ' : '') + (tag ? `{${tag}}` : '') + cedUp(p, w.t) + (big ? '{\\fscx100\\fscy100}' : '');
   }).join('');
   cues.forEach(c => {
-    if (!perWord){ out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{${pos}${fade}}${line(c, -1)}\n`; return; }
+    if (!perWord){ out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`; return; }
     /* one event per spoken word, so the active word lights up exactly like the preview */
-    if (c.words[0].a > c.a + 0.02) out += `Dialogue: 0,${at(c.a)},${at(c.words[0].a)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`;
+    if (c.words[0].a > c.a + 0.02 && !reveal) out += `Dialogue: 0,${at(c.a)},${at(c.words[0].a)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`;
     c.words.forEach((w, j) => { const end = j < c.words.length - 1 ? c.words[j + 1].a : c.b; if (end > w.a) out += `Dialogue: 0,${at(w.a)},${at(end)},Default,,0,0,0,,{${pos}}${line(c, j)}\n`; });
   });
   return out;
@@ -5852,7 +5870,7 @@ function cedDownload(p, ext){
 }
 /* ---------- editor ---------- */
 let CED = null;
-const TR_VIDEO = {};      // uploaded files stay previewable for this session (object URLs)
+const TR_VIDEO = {}, TR_ORIG = {};   // object URLs to play · the original File objects (for exporting)      // uploaded files stay previewable for this session (object URLs)
 const cedClock = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); return `${m}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
 const cedParse = v => { const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + +m[2] : null; };
 const cedState = () => JSON.stringify(CED.p.cues) + '\u0000' + JSON.stringify(CED.p.style) + '\u0000' + (CED.p.tpl || '');
@@ -5912,6 +5930,7 @@ function openCaptionEditor(job, f){
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
   el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Caption editor · saves as you go</span>
       <span class="ced-sp"></span>
+      <button class="ced-expbtn" type="button" data-ced="export" title="Burn the captions into the video, with their look and animation">🎬 Export video</button>
       <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)">↶</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)">↷</button>
       <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, outline, shadow, background, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
       <button class="ced-x" type="button" data-ced="close" aria-label="Close">✕</button></div>
@@ -5939,7 +5958,7 @@ function openCaptionEditor(job, f){
     v.addEventListener('play', () => { if (!CED) return; CED.playing = true; cedTick(); const b = $('[data-ced="play"]'); if (b) b.textContent = '❚❚'; });
     v.addEventListener('pause', () => { if (!CED) return; CED.playing = false; const b = $('[data-ced="play"]'); if (b) b.textContent = '▶'; });
     v.addEventListener('seeked', () => { if (CED && !CED.playing){ CED.t = v.currentTime; cedPaint(); } }); }
-  const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openCaptionEditor(job, f); });
+  const add = $('#cedAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); TR_ORIG[`${job.key}:${f.i}`] = file; openCaptionEditor(job, f); });
   $('#cedSeek').addEventListener('input', e => cedSeek(cedDur() * e.target.value / 1000));
   $('#cedImport').addEventListener('change', async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return;
     const cues = await cedReadSubs(file); if (!cues || !CED) return;
@@ -5991,25 +6010,51 @@ function cedCapCss(s, f, k){
 /* draw the caption at time t into `cap` — shared by the editor and the transcript player.
    The words are rebuilt only when the caption changes; otherwise each word just moves next → now → past,
    so the colour / pop / fade transitions run smoothly instead of being redrawn every frame. */
+/* The caption painter. Everything is worked out from the time t — no CSS transitions — so a frame looks the same
+   in the preview, after a seek, and in the exported video (the cloud renderer runs this very code).
+   "None" really is none: no fade, no zoom, no movement, no highlight. */
+function capEase(x){ x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+function capBack(x){ x = Math.max(0, Math.min(1, x)); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+function capMix(a, b, x){
+  const A = cedHex(a) || '#ffffff', B = cedHex(b) || '#ffffff'; if (x <= 0.001) return A; if (x >= 0.999) return B;
+  const pa = parseInt(A.slice(1), 16), pb = parseInt(B.slice(1), 16), ch = sh => Math.round(((pa >> sh) & 255) + (((pb >> sh) & 255) - ((pa >> sh) & 255)) * x);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+function capEsc(v){ return String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
 function capPaint(cap, st, p, t, k){
-  const s = p.style, f = cedFont(s.font);
+  const s = p.style, f = st.font || cedFont(s.font);
   const sig = JSON.stringify(s) + '|' + k;
-  if (sig !== st.capSig){ st.capSig = sig; cap.style.cssText = cedCapCss(s, f, k); cap.dataset.anim = s.anim; }
+  if (sig !== st.capSig){ st.capSig = sig; st.capBase = cedCapCss(s, f, k); st.capKey = null; }
   const ci = p.cues.findIndex(c => t >= c.a && t < c.b), c = p.cues[ci];
   const key = c ? ci + '|' + c.words.map(w => (w.br ? '/' : '') + w.t + (w.c || '') + (w.e ? '!' : '')).join(' ') : '';
-  if (key !== st.capKey){
-    st.capKey = key; cap.innerHTML = c ? c.words.map((w, j) => (j && w.br ? '<br>' : j ? ' ' : '') + `<span class="next${w.e ? ' em' : ''}">${esc(w.t)}</span>`).join('') : '';
-    cap.classList.remove('enter'); cap.classList.toggle('empty', !c); if (c){ void cap.offsetWidth; cap.classList.add('enter'); }
-  }
+  if (key !== st.capKey){ st.capKey = key; cap.innerHTML = c ? c.words.map((w, j) => (j && w.br ? '<br>' : j ? ' ' : '') + `<span>${capEsc(w.t)}</span>`).join('') : ''; }
+  const anim = s.anim, none = anim === 'none', S = Math.max(0, +s.speed || 0) / 1000;
+  const prog = x => x < 0 ? 0 : (none || S <= 0) ? 1 : Math.min(1, x / S);
+  const r4 = v => Math.round(v * 10000) / 10000;
+  let tf = 'translate(var(--tx,-50%),var(--ty,-50%))', op = c ? 1 : 0;
+  if (c && !none && anim !== 'typewriter'){ const q = prog(t - c.a); op = capEase(q); tf += ` scale(${r4(0.92 + 0.08 * capBack(q))})`; }
+  cap.style.cssText = st.capBase + `transform:${tf};opacity:${r4(op)};${c ? '' : 'visibility:hidden;'}`;
   if (c){
-    const lit = s.anim === 'karaoke' ? (on, now) => on : ['word', 'pop', 'bounce'].includes(s.anim) ? (on, now) => now : () => false;
-    const sp = cap.getElementsByTagName('span');
-    c.words.forEach((w, i) => { const el = sp[i]; if (!el) return;
-      const on = t >= w.a, now = on && t < w.b, hot = lit(on, now);
-      const cls = (now ? 'now' : on ? 'past' : 'next') + (w.e ? ' em' : '');
-      if (el.className !== cls) el.className = cls;
-      el.style.color = w.c || (w.e ? s.emph : hot && s.hlMode === 'text' ? s.hl : s.color);
-      el.style.backgroundColor = hot && s.hlMode === 'box' ? s.hlBox : '';
+    const sp = cap.getElementsByTagName('span'), kara = anim === 'karaoke', oneWord = ['word', 'pop', 'bounce'].includes(anim), box = s.hlMode === 'box';
+    c.words.forEach((w, i) => {
+      const el = sp[i]; if (!el) return;
+      const on = t >= w.a, qa = on ? prog(t - w.a) : 0, qb = t >= w.b ? prog(t - w.b) : 0;
+      const lit = none ? 0 : kara ? capEase(qa) : oneWord ? capEase(qa) * (1 - capEase(qb)) : 0;
+      const base = w.c || (w.e ? s.emph : s.color), own = !!(w.c || w.e);
+      const col = box ? capMix(base, s.hlText || '#000000', own ? 0 : lit) : own ? base : capMix(base, s.hl, lit);
+      const sc0 = w.e ? 1.12 : 1, inn = on ? capEase(qa) : 0;
+      let tr = '', o = 1, fl = '';
+      if (none){ tr = sc0 !== 1 ? `scale(${sc0})` : ''; }
+      else if (anim === 'pop') tr = `scale(${r4(sc0 + 0.16 * (on ? capBack(qa) : 0) * (1 - capEase(qb)))})`;
+      else if (anim === 'bounce') tr = `translateY(${r4(-0.14 * (on ? capBack(qa) : 0) * (1 - capEase(qb)))}em) scale(${sc0})`;
+      else if (anim === 'fade'){ o = inn; tr = `scale(${sc0})`; }
+      else if (anim === 'rise'){ o = inn; tr = `translateY(${r4((1 - inn) * 0.45)}em) scale(${sc0})`; }
+      else if (anim === 'typewriter'){ o = on ? 1 : 0; tr = `scale(${sc0})`; }
+      else if (anim === 'zoom'){ o = inn; tr = `scale(${r4(sc0 * (0.55 + 0.45 * (on ? capBack(qa) : 0)))})`; }
+      else if (anim === 'blur'){ o = inn; fl = `blur(${r4((1 - inn) * 10 * k)}px)`; tr = `translateY(${r4((1 - inn) * 0.15)}em) scale(${sc0})`; }
+      else tr = sc0 !== 1 ? `scale(${sc0})` : '';
+      el.style.cssText = `color:${col};` + (box && lit > 0.001 ? `background-color:${cedRgba(s.hlBox, Math.round(lit * 100))};` : '')
+        + (tr ? `transform:${tr};` : '') + (o < 0.999 ? `opacity:${r4(o)};` : '') + (fl ? `filter:${fl};` : '');
     });
   }
   return ci;
@@ -6050,10 +6095,11 @@ const CED_SECS = [
      <div class="cs-row"><span>Vertical</span><div class="cs-al">${[['top', '⤒', 'Top'], ['middle', '↕', 'Middle'], ['bottom', '⤓', 'Bottom']].map(([v, i, l]) => `<button type="button" data-ced-al="v:${v}" title="${l}" aria-label="Align ${l}">${i}<small>${l}</small></button>`).join('')}</div></div>
      <div class="cs-row"><span>Move</span><div class="cs-al cs-nudge"><button type="button" data-ced-move="0:-2" title="Up">▲</button><button type="button" data-ced-move="0:2" title="Down">▼</button><button type="button" data-ced-move="-2:0" title="Left">◀</button><button type="button" data-ced-move="2:0" title="Right">▶</button><button type="button" data-ced-al="c" title="Centre on both axes">⊕ <small>Centre both</small></button></div></div>
      ${CS.rng('posX', 'Horizontal', 2, 98, 1, '%')}${CS.rng('pos', 'Vertical', 2, 98, 1, '%')}`},
-  {id: 'anim', t: 'Highlight & animation', keys: ['anim', 'hlMode', 'hl', 'hlBox', 'emph', 'speed'], html: () =>
-    `${CS.seg('anim', '', [['karaoke', 'Fill as spoken'], ['word', 'Current word'], ['pop', 'Pop'], ['bounce', 'Bounce'], ['fade', 'Fade in'], ['rise', 'Slide up'], ['none', 'None']])}
-     ${CS.dep('anim~karaoke,word,pop,bounce', `${CS.seg('hlMode', 'Active word', [['text', 'Colour'], ['box', 'Box behind']])}${CS.col('hl', 'Highlight')}${CS.dep('hlMode=box', CS.col('hlBox', 'Word box'))}`)}
-     ${CS.col('emph', 'Emphasis')}${CS.rng('speed', 'Transition', 0, 600, 10, 'ms')}`},
+  {id: 'anim', t: 'Highlight & animation', keys: ['anim', 'hlMode', 'hl', 'hlBox', 'hlText', 'emph', 'speed'], html: () =>
+    `${CS.seg('anim', '', [['karaoke', 'Fill as spoken'], ['word', 'Current word'], ['pop', 'Pop'], ['bounce', 'Bounce'], ['fade', 'Fade in'], ['rise', 'Slide up'], ['zoom', 'Zoom in'], ['blur', 'Soft focus'], ['typewriter', 'Typewriter'], ['none', 'None']])}
+     ${CS.dep('anim~karaoke,word,pop,bounce', `${CS.seg('hlMode', 'Active word', [['text', 'Colour'], ['box', 'Box behind']])}${CS.col('hl', 'Highlight')}${CS.dep('hlMode=box', CS.col('hlBox', 'Word box') + CS.col('hlText', 'Text on box'))}`)}
+     ${CS.col('emph', 'Emphasis')}${CS.dep('anim~karaoke,word,pop,bounce,fade,rise,zoom,blur', CS.rng('speed', 'Transition', 0, 600, 10, 'ms'))}
+     <p class="cs-note">None means none: no fade, zoom, movement or highlight. What you see here is exactly what the exported video shows.</p>`},
   {id: 'outline', t: 'Outline', keys: ['outline', 'stroke', 'strokeW'], html: () =>
     `${CS.tog('outline', 'Outline')}${CS.dep('outline', CS.col('stroke', 'Colour') + CS.rng('strokeW', 'Width', 0, 24, 1, 'px'))}`},
   {id: 'shadow', t: 'Shadow', keys: ['shadow', 'shadowColor', 'shadowOp', 'shadowBlur', 'shadowX', 'shadowY'], html: () =>
@@ -6234,6 +6280,7 @@ document.addEventListener('click', e => {
   if (act === 'close') cedClose();
   else if (act === 'undo') cedRestore(C.undo, C.redo);
   else if (act === 'redo') cedRestore(C.redo, C.undo);
+  else if (act === 'export') expOpen();
   else if (act === 'cloudvid'){ const {job, f} = C, nt = $('#ced .vph-note'); busy(b, true);
     cloudPreview(job, f, txt => { if (nt) nt.textContent = txt; }).then(() => { if (CED && CED.f === f) cedReopen(job, f, CED.t); toast('The video is ready.', 'ok'); })
       .catch(err => { busy(b, false); if (nt) nt.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }); }
@@ -6321,7 +6368,7 @@ function edTouch(C){ const l = edList(), it = l.find(x => x.id === C.job.key); i
 function edPick(files){
   for (const f of files){
     if (/\.(srt|vtt)$/i.test(f.name) || /vtt|subrip/.test(f.type)){ cedReadSubs(f).then(cues => { if (cues){ edSubs = {name: f.name, cues}; edRender(); } }); }
-    else if (/^video\//.test(f.type) || /\.(mov|mkv|mts|m4v|mp4|webm)$/i.test(f.name)){ if (edVideo) URL.revokeObjectURL(edVideo.url); edVideo = {name: f.name, size: f.size, url: URL.createObjectURL(f)}; }
+    else if (/^video\//.test(f.type) || /\.(mov|mkv|mts|m4v|mp4|webm)$/i.test(f.name)){ if (edVideo) URL.revokeObjectURL(edVideo.url); edVideo = {name: f.name, size: f.size, url: URL.createObjectURL(f), file: f}; }
     else toast(`${f.name} isn’t a video or an SRT / VTT file.`, 'err');
   }
   edRender();
@@ -6346,7 +6393,7 @@ function edStart(){
   const job = edJob({id, name}), f = job.files[0];
   try{ localStorage.setItem(cedKey(job, f), JSON.stringify(proj)); }catch(_){ toast('This browser’s storage is full — delete some old edits first.', 'err'); return; }
   CED_CACHE[cedKey(job, f)] = proj;
-  if (edVideo) TR_VIDEO[`${id}:0`] = edVideo.url;
+  if (edVideo){ TR_VIDEO[`${id}:0`] = edVideo.url; TR_ORIG[`${id}:0`] = edVideo.file; }
   edWrite([{id, name, at: Date.now(), n: cues.length, video: edVideo ? edVideo.name : ''}, ...edList()]);
   edVideo = null; edSubs = null; edRender();
   openCaptionEditor(job, f);
@@ -6453,7 +6500,7 @@ function openPlayer(job, f){
     v.addEventListener('seeked', () => { if (PV && !PV.playing){ PV.t = v.currentTime; pvPaint(); } });
     v.addEventListener('ended', () => { if (PV){ PV.playing = false; $('[data-pv="play"]').textContent = '▶'; } });
   }
-  const add = $('#pvAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); openPlayer(job, f); });
+  const add = $('#pvAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!/^video\//.test(file.type)){ toast('Pick a video file.', 'err'); return; } TR_VIDEO[`${job.key}:${f.i}`] = URL.createObjectURL(file); TR_ORIG[`${job.key}:${f.i}`] = file; openPlayer(job, f); });
   $('#pvSeek').addEventListener('input', e => pvSeek(pvDur() * e.target.value / 1000));
   if (!window.__pvRz){ window.__pvRz = true; addEventListener('resize', () => { if (PV) pvSize(); }); }
   CED_FONTS.forEach(cedLoadFont);
@@ -6510,6 +6557,115 @@ document.addEventListener('keydown', e => {
   else if (e.key === ' '){ e.preventDefault(); const b = $('[data-pv="play"]'); if (b) b.click(); }
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); pvSeek(PV.t + (e.key === 'ArrowRight' ? 5 : -5)); }
 }, true);
+/* ---------- Export video: captions burnt into the original, exactly as previewed ----------
+   A GitHub cloud machine draws every caption frame with this page's own painter (sent along with the captions),
+   then FFmpeg lays them over the original video: H.264 High, x264 slow, CRF 16 (best) — original size, frame rate
+   and sound. The result goes to the chosen Drive folder (or team folder → Captioned), else to a Download button. */
+const EXPORTS = store.get('fsa_exports', {}), EXP_ES = {};
+const expSave = () => { const keep = Object.values(EXPORTS).sort((a, b) => b.at - a.at).slice(0, 12); for (const k of Object.keys(EXPORTS)) if (!keep.includes(EXPORTS[k])) delete EXPORTS[k]; store.set('fsa_exports', EXPORTS); };
+function cedPack(p){
+  const f = cedFont(p.style.font);
+  return {v: 1, name: p.name || 'captions', cues: p.cues, style: p.style, font: {fam: f.fam, w: f.w, css: f.css},
+          code: [cedHex, cedRgba, cedCapCss, capEase, capBack, capMix, capEsc, capPaint].map(fn => fn.toString()).join('\n')};
+}
+function b64std(u8){ let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
+function expSource(C){
+  const k = `${C.job.key}:${C.f.i}`, file = TR_ORIG[k];
+  if (file) return {kind: 'file', file, label: `the file you added · ${file.name} (${fmtBytes(file.size)})`};
+  if (C.f.did) return {kind: 'drive', link: `https://drive.google.com/file/d/${C.f.did}/view`, label: `the original from Google Drive · ${C.f.name || C.p.name}`};
+  return null;
+}
+function expOpen(){
+  const C = CED; if (!C) return;
+  let el = $('#cedExp'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'cedExp'; el.className = 'cexp';
+  const src = expSource(C), q = store.get('fsa_exp_q', 'best');
+  const mine = Object.values(EXPORTS).filter(x => x.ck === `${C.job.key}:${C.f.i}`).sort((a, b) => b.at - a.at)[0];
+  el.innerHTML = `<div class="cexp-card" role="dialog" aria-label="Export video">
+      <div class="cexp-h"><b>🎬 Export video</b><button type="button" class="ced-x" data-exp="close" aria-label="Close">✕</button></div>
+      <p class="cexp-p">Burns these captions into the video — same font, colours, background and animation as the preview. Made on a cloud machine at full quality; you can keep editing or close the editor.</p>
+      <div class="cexp-row"><span>Video</span><div>${src ? `<b>${esc(src.label)}</b>` : `<span class="bad">Add the original video first</span> — <label class="linkish">choose the file<input type="file" accept="video/*" hidden id="expAddV"></label>`}</div></div>
+      <div class="cexp-row"><span>Quality</span><div class="cs-seg">${[['best', 'Best · near-lossless'], ['high', 'High'], ['small', 'Smaller file']].map(([v, l]) => `<button type="button" data-expq="${v}" class="${q === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="cexp-row"><span>Save to</span><div style="flex:1"><input class="input" id="expOut" spellcheck="false" placeholder="${cfg.teamHome && isUnlocked() ? 'Empty → team Drive folder → Captioned' : 'Drive folder link · empty → Download button here'}">
+        <small class="cexp-s">H.264 High MP4 · original resolution, frame rate and sound</small></div></div>
+      <div id="expLive"></div>
+      <div class="cexp-acts"><button class="btn" type="button" data-exp="go" ${src ? '' : 'disabled'}><span class="lbl">Export the video</span></button></div>
+    </div>`;
+  $('#ced').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  const add = $('#expAddV'); if (add) add.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; const k = `${C.job.key}:${C.f.i}`; TR_ORIG[k] = file; TR_VIDEO[k] = URL.createObjectURL(file); expOpen(); });
+  if (mine) expRender(mine);
+}
+function expRender(x){
+  const box = $('#expLive'); if (!box || !CED || x.ck !== `${CED.job.key}:${CED.f.i}`) return;
+  const pct = Math.max(0, Math.min(100, Math.round(x.pct || 0))), live = ['uploading', 'starting', 'running'].includes(x.status);
+  const acts = x.status === 'done' ? `${x.link ? `<a class="small-btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${x.gh ? `<button type="button" class="small-btn" data-expdl="${esc(x.key)}">${ICON_DOWN}Download</button>` : ''}` : '';
+  box.innerHTML = `<div class="cexp-live ${x.status}"><div class="cexp-top"><b>${x.status === 'done' ? '✓ Exported' : x.status === 'error' ? 'Couldn’t export' : 'Exporting…'}</b><span>${live ? pct + '%' : x.size ? fmtBytes(x.size) : ''}</span></div>
+      ${live ? `<div class="cf-bar live"><i style="width:${pct}%"></i></div>` : ''}<div class="cexp-note">${esc(x.note || '')}</div>${acts ? `<div class="cexp-acts2">${acts}</div>` : ''}</div>`;
+  const go = $('[data-exp="go"]'); if (go){ go.disabled = live || !expSource(CED); go.querySelector('.lbl').textContent = live ? 'Exporting…' : x.status === 'done' ? 'Export again' : 'Export the video'; }
+}
+function expUpdate(x, patch){ Object.assign(x, patch); expSave(); expRender(x); if (x.jr){ const r = journal.find(j => j.id === x.jr); if (r && patch.note){ jEvent(r, patch.note); } } }
+async function expStart(){
+  const C = CED; if (!C) return;
+  if (!isUnlocked() || !cfg.token){ gateOpen(); return; }
+  const src = expSource(C); if (!src){ toast('Add the original video first.', 'err'); return; }
+  if (!C.p.cues.length){ toast('There are no captions to burn in.', 'err'); return; }
+  const outTyped = ($('#expOut').value || '').trim();
+  if (outTyped && !/\/folders\/[\w-]{10,}/.test(outTyped)){ toast('“Save to” needs a Drive folder link (…/drive/folders/…).', 'err'); return; }
+  const q = store.get('fsa_exp_q', 'best');
+  const key = 'x' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789'), ch = 'ffx' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  const x = EXPORTS[key] = {key, ch, ck: `${C.job.key}:${C.f.i}`, name: C.p.name, at: Date.now(), status: src.kind === 'file' ? 'uploading' : 'starting', pct: 2, note: 'Getting ready…'};
+  const jr = jStart('captions', 'Export video · ' + (C.p.name || 'captions')); if (jr){ jr.ai = 'Cloud render · FFmpeg'; x.jr = jr.id; jSave(); }
+  expSave(); expRender(x);
+  try{
+    const pack = JSON.stringify(cedPack({...C.p, name: C.p.name}));
+    const pr = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: b64std(te.encode(pack)), encoding: 'base64'})});
+    if (!pr.ok) throw new Error(pr.status === 403 || pr.status === 404 ? 'GitHub refused to store the captions — the team key needs “Contents: Read and write”.' : `Couldn’t send the captions (${pr.status}).`);
+    const project = (await pr.json()).sha;
+    let source = src.link;
+    if (src.kind === 'file'){
+      expUpdate(x, {note: 'Uploading the video to the cloud…'});
+      const up = {status: 'uploading', upPct: 0};
+      const tick = setInterval(() => { expUpdate(x, {pct: 2 + (up.upPct || 0) * 0.18}); }, 1500);
+      try{ const shas = await ghUpload(up, src.file, () => {}); source = 'ghup:' + b64u(te.encode(JSON.stringify({n: src.file.name, s: src.file.size, c: shas}))); }
+      finally{ clearInterval(tick); }
+    }
+    const toHome = !outTyped && !!cfg.teamHome;
+    expListen(x);
+    const st = await gh('/actions/workflows/caption-export.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {source: source.slice(0, 60000), project, output: outTyped || (toHome ? cfg.teamHome : ''), settings: JSON.stringify({quality: q, ...(toHome ? {sub: 'Captioned'} : {})}), progress_channel: ch, job_key: key}})});
+    if (st.status !== 204) throw new Error(`Couldn’t start the cloud machine (${st.status}).`);
+    if (!['running', 'done', 'error'].includes(x.status)) expUpdate(x, {status: 'starting', pct: Math.max(x.pct, 20), note: 'Waiting for a cloud machine (about a minute)…'});
+  }catch(err){ expFail(x, err.message); }
+}
+function expFail(x, msg){ if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; } expUpdate(x, {status: 'error', note: msg}); const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'error', null, msg); toast('Export failed: ' + msg, 'err'); }
+function expListen(x){
+  if (EXP_ES[x.key]) return;
+  const es = EXP_ES[x.key] = new EventSource(`${NTFY}/${x.ch}/sse?since=all`);
+  es.onmessage = async e => { try{
+    const m = JSON.parse(e.data); if (m.event !== 'message') return;
+    const ev = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
+    if (!ev || ev.t !== 'rx') return;
+    if (ev.k === 'download') expUpdate(x, {status: 'running', pct: Math.max(x.pct, 24), note: 'The cloud is getting the video…'});
+    else if (ev.k === 'info') expUpdate(x, {note: `Video ${ev.w}×${ev.h} · ${ev.fps} fps — drawing the captions…`, pct: Math.max(x.pct, 28)});
+    else if (ev.k === 'render') expUpdate(x, {status: 'running', pct: 28 + (ev.pct || 0) * 0.37, note: `Drawing the captions frame by frame · ${ev.pct || 0}%`});
+    else if (ev.k === 'encode') expUpdate(x, {pct: 65 + (ev.pct || 0) * 0.3, note: `Encoding the video at full quality · ${ev.pct || 0}%`});
+    else if (ev.k === 'save') expUpdate(x, {pct: 96, size: ev.size, note: 'Saving the result…'});
+    else if (ev.k === 'done'){
+      es.close(); delete EXP_ES[x.key];
+      expUpdate(x, {status: 'done', pct: 100, size: ev.size, link: ev.link || '', gh: ev.gh || null, out: ev.size, fname: ev.name, note: ev.link ? 'Saved to Google Drive.' : 'Ready — press Download.'});
+      const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'done', ev.link ? [{kind: 'link', label: 'Captioned video', url: ev.link}] : null);
+      toast('Your captioned video is ready.', 'ok');
+    } else if (ev.k === 'error') expFail(x, ev.msg || 'The export failed.');
+  }catch(_){} };
+}
+Object.values(EXPORTS).forEach(x => { if (['starting', 'running'].includes(x.status)){ if (Date.now() - x.at < 6 * 3600 * 1000) expListen(x); else { x.status = 'error'; x.note = 'Lost track of this export.'; } } else if (x.status === 'uploading'){ x.status = 'error'; x.note = 'The page closed during the upload — export again.'; } });
+expSave();
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-exp]'))){ const a = b.dataset.exp; if (a === 'close'){ const el = $('#cedExp'); if (el){ el.classList.remove('in'); setTimeout(() => el.remove(), 200); } } else if (a === 'go') expStart(); return; }
+  if ((b = e.target.closest('[data-expq]'))){ store.set('fsa_exp_q', b.dataset.expq); $$('[data-expq]').forEach(x => x.classList.toggle('on', x === b)); return; }
+  if ((b = e.target.closest('[data-expdl]'))){ const x = EXPORTS[b.dataset.expdl]; if (x && x.gh) ghDownload(b, {gh: x.gh, out: x.size, name: x.fname || 'captioned.mp4'}); }
+});
 window.__cedReady = true;
 
 

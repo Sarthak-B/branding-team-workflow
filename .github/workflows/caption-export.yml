@@ -1,0 +1,70 @@
+name: Export captioned video
+run-name: "Export · ${{ inputs.job_key }}"
+
+# Started from the caption editor's Export video button. Draws the editor's captions (exact look + animation) over
+# the original video and encodes it at high quality (H.264 High, x264 slow, CRF 16–21, original size, fps and sound).
+# The video comes from Google Drive or from pieces the dashboard uploaded to GitHub; the result goes to the chosen Drive
+# folder or back to GitHub for the dashboard's Download button. File names only go to the private progress channel.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "The original video: a Google Drive link, or a ghup: line from the dashboard"
+        required: true
+        type: string
+      project:
+        description: "Git blob id of the caption project (captions, style, painter)"
+        required: true
+        type: string
+      output:
+        description: "Drive folder for the result (optional — empty: Download button in the dashboard)"
+        required: false
+        type: string
+        default: ""
+      settings:
+        description: "Export settings JSON"
+        required: false
+        type: string
+        default: "{}"
+      progress_channel:
+        description: "Random channel the dashboard listens on"
+        required: false
+        type: string
+        default: ""
+      job_key:
+        description: "Short id the dashboard uses to find this run"
+        required: false
+        type: string
+        default: "export"
+
+permissions:
+  contents: write   # uploaded videos and results travel as git blobs
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
+          sudo rm -f /var/lib/man-db/auto-update
+          inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
+          inst || { sudo apt-get update -qq && inst; }
+          ffmpeg -hide_banner -version | head -n 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: .github/cloud-requirements.txt
+      - run: pip install -q -r .github/cloud-requirements.txt playwright
+      - name: Install the caption renderer (Chromium)
+        run: python -m playwright install --with-deps chromium > /dev/null
+      - name: Export
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m agent.caption_export --from-event

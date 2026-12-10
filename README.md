@@ -137,6 +137,18 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 - **↓ Into next caption:** this word and the ones after it move down.
 - **⤶ Line break here:** two lines inside one caption. SRT, VTT and ASS keep the line breaks.
 
+**Animations.** Fill as spoken, Current word, Pop, Bounce, Fade in, Slide up, Zoom in, Soft focus, Typewriter, and **None**.
+- None is truly static: no fade, zoom, movement or highlight.
+- Every frame is computed from the time, so the preview, a seek and the exported video look identical.
+- New ready-made looks: **Yellow box** (uppercase, the spoken word on a yellow box with black text), **Clean motion**, **Creator soft**, **Anchor bold** and **Plain · no animation**.
+
+**🎬 Export video** (editor bar) burns the captions, with their exact look and animation, into the original video:
+- A cloud machine (`caption-export.yml` → `agent/caption_export.py`) draws every caption frame with the dashboard's own caption code in headless Chromium. Identical frames are drawn once.
+- FFmpeg lays the frames over the video and encodes H.264 High, x264 slow. **Best** is CRF 16 (near-lossless), **High** CRF 18, **Smaller** CRF 21. It keeps the original resolution, frame rate and sound.
+- The video used is the original from Drive, or the file you added. It's never the small preview copy.
+- The result goes to the "Save to" folder, or to the team Drive folder → **Captioned**. Without Drive, it waits behind a **Download** button.
+- Progress shows live, and the export keeps running if you close the editor.
+
 ### Caption Editor page (no transcription needed)
 
 **Caption Editor** in the sidebar opens the same editor without a transcript:
