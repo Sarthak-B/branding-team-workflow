@@ -142,6 +142,14 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 - Every frame is computed from the time, so the preview, a seek and the exported video look identical.
 - New ready-made looks: **Yellow box** (uppercase, the spoken word on a yellow box with black text), **Clean motion**, **Creator soft**, **Anchor bold** and **Plain · no animation**.
 
+**Edit right on the video.**
+- **Click** a word on the preview to select it. Its menu opens in the Captions list.
+- **Drag** a word to move just that word.
+- **Double-click** a word to type over it.
+- **Drag the round handle** above a caption to move the whole sentence. Click the handle to select the sentence.
+- **Arrow keys** nudge the selection (Shift for bigger steps). **Reset position** puts it back. Everything can be undone.
+- Moved words and sentences export exactly where you put them. In the ASS file only whole-sentence moves are kept.
+
 **🎬 Export video** (editor bar) burns the captions, with their exact look and animation, into the original video:
 - A cloud machine (`caption-export.yml` → `agent/caption_export.py`) draws every caption frame with the dashboard's own caption code in headless Chromium. Identical frames are drawn once.
 - FFmpeg lays the frames over the video. The video is never compressed:

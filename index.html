@@ -2073,6 +2073,19 @@ input,textarea,select,button{font-family:inherit}
 .hud .path::after{content:none!important}
 .glitch::before,.glitch::after{display:none!important;animation:none!important}.glitch,.glitch.go{animation:none!important}
 .cio-h small{letter-spacing:0!important;text-transform:none!important}
+.ced-cap.edit{pointer-events:auto;touch-action:none;outline:1px dashed transparent;outline-offset:6px;border-radius:6px;transition:outline-color .2s}
+.ced-cap.edit:hover,.ced-cap.edit.selcap{outline-color:rgba(255,255,255,.45)}.ced-cap.edit.selcap{outline:2px solid #7c5cff}
+.ced-cap.edit span{cursor:grab;outline:2px solid transparent;outline-offset:1px;transition:outline-color .15s}
+.ced-cap.edit span:hover{outline-color:rgba(255,255,255,.35)}.ced-cap.edit span.sel{outline-color:#ffd400}
+.ced-cap.edit span.typing{cursor:text;outline:2px solid #1fb86b;background:rgba(0,0,0,.35)}
+.dragging,.dragging *{cursor:grabbing!important}
+.cap-grip{all:unset;position:absolute;z-index:4;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:grab;color:#fff;
+  background:rgba(124,92,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.45);touch-action:none;transition:transform .15s,background .2s}
+.cap-grip svg{width:16px;height:16px}.cap-grip:hover{transform:scale(1.1);background:#7c5cff}.cap-grip[hidden]{display:none}
+.cap-bar{position:absolute;z-index:5;display:flex;align-items:center;gap:4px;padding:4px;border-radius:10px;background:rgba(14,12,26,.92);border:1px solid var(--line-2);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:12px;white-space:nowrap}
+.cap-bar span{padding:0 8px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.cap-bar button{all:unset;cursor:pointer;padding:5px 9px;border-radius:7px;font-weight:600}.cap-bar button:hover{background:rgba(255,255,255,.08)}
+.cap-bar button[disabled]{opacity:.35;cursor:default}.cap-bar button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -5864,7 +5877,7 @@ function cedASS(p, cues){
     + `Style: Default,${fam},${size},${assCol(kara ? s.hl : s.color)},${assCol(s.color)},${outlineCol},${back},${f.w >= 600 ? -1 : 0},0,0,0,100,100,${Math.round(s.letter / 100 * size)},0,${s.box ? 3 : 1},${outlineW},${shadowD},5,40,40,0,1\n\n`
     + '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
   const an = ({top: 7, middle: 4, bottom: 1}[s.vAlign] || 4) + ({left: 0, center: 1, right: 2}[s.hAlign] ?? 1);
-  const pos = `\\an${an}\\pos(${Math.round(W * s.posX / 100)},${Math.round(H * s.pos / 100)})`;
+  const posFor = c => `\\an${an}\\pos(${Math.round(W * (s.posX + (+c.ox || 0)) / 100)},${Math.round(H * (s.pos + (+c.oy || 0)) / 100)})`;
   const sp = Math.max(1, Math.round(s.speed || 0));
   const enter = {fade: `\\alpha&HFF&\\t(0,${sp},\\alpha&H00&)`, rise: `\\alpha&HFF&\\t(0,${sp},\\alpha&H00&)`, zoom: `\\fscx55\\fscy55\\alpha&HFF&\\t(0,${sp},\\fscx100\\fscy100\\alpha&H00&)`, blur: `\\blur10\\alpha&HFF&\\t(0,${sp},\\blur0\\alpha&H00&)`, typewriter: ''}[s.anim] || '';
   const col = c => `\\1c${assCol(c).replace(/^&H00/, '&H')}&`;
@@ -5884,6 +5897,7 @@ function cedASS(p, cues){
     return (j && w.br ? '\\N' : j ? ' ' : '') + (tag ? `{${tag}}` : '') + cedUp(p, w.t) + (big ? '{\\fscx100\\fscy100}' : '');
   }).join('');
   cues.forEach(c => {
+    const pos = posFor(c);
     if (!perWord){ out += `Dialogue: 0,${at(c.a)},${at(c.b)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`; return; }
     /* one event per spoken word, so the active word lights up exactly like the preview */
     if (c.words[0].a > c.a + 0.02 && !reveal) out += `Dialogue: 0,${at(c.a)},${at(c.words[0].a)},Default,,0,0,0,,{${pos}}${line(c, -1)}\n`;
@@ -5974,7 +5988,9 @@ function openCaptionEditor(job, f){
             <div class="ced-list" id="cedList"></div></div></div></div>
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
           ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : vidPlaceholder(f, 'cedAddV', 'data-ced="cloudvid"')}
-          <div class="ced-cap" id="cedCap"></div></div></div>
+          <div class="ced-cap edit" id="cedCap"></div>
+          <button type="button" class="cap-grip" id="cedGrip" title="Drag to move this sentence · click to select it" aria-label="Move this sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+          <div class="cap-bar" id="cedCapBar" hidden><span id="cedCapWhat"></span><button type="button" data-ced="capedit">Edit text</button><button type="button" data-ced="capreset">Reset position</button></div></div></div>
         <div class="ced-ctl"><button class="ced-play" type="button" data-ced="play" aria-label="Play">${IC.play}</button><span class="ced-time" id="cedTime">0:00.0</span>
           <input type="range" id="cedSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="cedDur"></span></div></div>
     </div>`;
@@ -6058,13 +6074,14 @@ function capPaint(cap, st, p, t, k){
   if (sig !== st.capSig){ st.capSig = sig; st.capBase = cedCapCss(s, f, k); st.capKey = null; }
   const ci = p.cues.findIndex(c => t >= c.a && t < c.b), c = p.cues[ci];
   const key = c ? ci + '|' + c.words.map(w => (w.br ? '/' : '') + w.t + (w.c || '') + (w.e ? '!' : '')).join(' ') : '';
-  if (key !== st.capKey){ st.capKey = key; cap.innerHTML = c ? c.words.map((w, j) => (j && w.br ? '<br>' : j ? ' ' : '') + `<span>${capEsc(w.t)}</span>`).join('') : ''; }
+  if (key !== st.capKey){ st.capKey = key; cap.innerHTML = c ? c.words.map((w, j) => (j && w.br ? '<br>' : j ? ' ' : '') + `<span data-wi="${j}">${capEsc(w.t)}</span>`).join('') : ''; }
   const anim = s.anim, none = anim === 'none', S = Math.max(0, +s.speed || 0) / 1000;
   const prog = x => x < 0 ? 0 : (none || S <= 0) ? 1 : Math.min(1, x / S);
   const r4 = v => Math.round(v * 10000) / 10000;
   let tf = 'translate(var(--tx,-50%),var(--ty,-50%))', op = c ? 1 : 0;
   if (c && !none && anim !== 'typewriter'){ const q = prog(t - c.a); op = capEase(q); tf += ` scale(${r4(0.92 + 0.08 * capBack(q))})`; }
-  cap.style.cssText = st.capBase + `transform:${tf};opacity:${r4(op)};${c ? '' : 'visibility:hidden;'}`;
+  const ox = c ? +c.ox || 0 : 0, oy = c ? +c.oy || 0 : 0;   // this sentence moved on the video (% of the frame)
+  cap.style.cssText = st.capBase + (ox || oy ? `left:${r4(s.posX + ox)}%;top:${r4(s.pos + oy)}%;` : '') + `transform:${tf};opacity:${r4(op)};${c ? '' : 'visibility:hidden;'}`;
   if (c){
     const sp = cap.getElementsByTagName('span'), kara = anim === 'karaoke', oneWord = ['word', 'pop', 'bounce'].includes(anim), box = s.hlMode === 'box';
     c.words.forEach((w, i) => {
@@ -6084,6 +6101,7 @@ function capPaint(cap, st, p, t, k){
       else if (anim === 'zoom'){ o = inn; tr = `scale(${r4(sc0 * (0.55 + 0.45 * (on ? capBack(qa) : 0)))})`; }
       else if (anim === 'blur'){ o = inn; fl = `blur(${r4((1 - inn) * 10 * k)}px)`; tr = `translateY(${r4((1 - inn) * 0.15)}em) scale(${sc0})`; }
       else tr = sc0 !== 1 ? `scale(${sc0})` : '';
+      if (w.dx || w.dy) tr = `translate(${r4(+w.dx || 0)}em,${r4(+w.dy || 0)}em) ` + tr;   // this word moved on the video
       el.style.cssText = `color:${col};` + (box && lit > 0.001 ? `background-color:${cedRgba(s.hlBox, Math.round(lit * 100))};` : '')
         + (tr ? `transform:${tr};` : '') + (o < 0.999 ? `opacity:${r4(o)};` : '') + (fl ? `filter:${fl};` : '');
     });
@@ -6093,7 +6111,8 @@ function capPaint(cap, st, p, t, k){
 function cedPaint(){
   if (!CED) return;
   const cap = $('#cedCap'); if (!cap) return;
-  const t = CED.t, ci = capPaint(cap, CED, CED.p, t, CED.scale || 0.3);
+  const t = CED.t, ci = CED.inline ? CED.active : capPaint(cap, CED, CED.p, t, CED.scale || 0.3);
+  cedStageMarks(cap, ci);
   $('#cedTime').textContent = cedClock(t); $('#cedDur').textContent = cedClock(cedDur());
   const sk = $('#cedSeek'); if (sk && document.activeElement !== sk) sk.value = Math.round(t / cedDur() * 1000);
   if (ci !== CED.active){ CED.active = ci; $$('#cedList .ced-blk').forEach((b, i) => b.classList.toggle('now', i === ci));
@@ -6255,6 +6274,7 @@ function cedMenu(c, j){
       <button type="button" class="ced-mi" data-ced="br" ${j ? '' : 'disabled'}><b>⤶ ${c.words[j].br ? 'Remove line break' : 'Line break here'}</b><small>Two lines inside one caption</small></button>
       <button type="button" class="ced-mi" data-ced="copystyle"><b>⧉ Copy style</b><small>Its colour and emphasis</small></button>
       <button type="button" class="ced-mi" data-ced="pastestyle" ${CED.clip ? '' : 'disabled'}><b>⎘ Paste style</b><small>${CED.clip ? 'Onto this word' : 'Copy a style first'}</small></button>
+      ${w.dx || w.dy ? '<button type="button" class="ced-mi" data-ced="capreset"><b>⟲ Reset position</b><small>Put the word back in its line</small></button>' : ''}
       <button type="button" class="ced-mi del" data-ced="delword"><b>✕ Delete word</b><small>Remove it from the captions</small></button></div></div>`;
 }
 function cedClose(){
@@ -6356,7 +6376,7 @@ document.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('.cs-tpl-in')){ if (e.key === 'Enter'){ e.preventDefault(); cedTplRename(e.target.dataset.cedTplrenin, e.target.value); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); CED.ren = ''; cedRenderTpls(); } return; }
   if (e.target.matches && e.target.matches('#cedTplName') && e.key === 'Enter'){ e.preventDefault(); const b = $('[data-ced="tplsave"]'); if (b) b.click(); return; }
   if (e.target.matches && e.target.matches('#cedSet input') && e.key === 'Enter'){ e.preventDefault(); e.target.blur(); return; }
-  if (e.target.matches && e.target.matches('input, textarea, select')) return;
+  if (e.target.matches && e.target.matches('input, textarea, select, [contenteditable]')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? cedRestore(CED.redo, CED.undo) : cedRestore(CED.undo, CED.redo); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); cedRestore(CED.redo, CED.undo); }
   else if (e.key === ' ' && !e.target.closest('#cedSet')){ e.preventDefault(); const b = $('[data-ced="play"]'); if (b) b.click(); }
@@ -6705,6 +6725,114 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-expfps]'))){ store.set('fsa_exp_fps', b.dataset.expfps); $$('[data-expfps]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if ((b = e.target.closest('[data-expdl]'))){ const x = EXPORTS[b.dataset.expdl]; if (x && x.gh) ghDownload(b, {gh: x.gh, out: x.size, name: x.fname || 'captioned.mp4'}); }
 });
+/* ---------- edit and move captions right on the video ----------
+   Click a word: select it · drag a word: move just that word · double-click: type over it ·
+   drag the handle above a caption: move the whole sentence · arrow keys nudge (Shift = bigger) · Reset position. */
+function cedStageMarks(cap, ci){
+  const C = CED, grip = $('#cedGrip'), bar = $('#cedCapBar'), fr = $('#cedFrame'); if (!grip || !fr) return;
+  const c = C.p.cues[ci], sel = C.sel, capSel = C.capSel === ci && ci >= 0;
+  cap.classList.toggle('selcap', capSel);
+  cap.querySelectorAll('span[data-wi]').forEach(sp => sp.classList.toggle('sel', !!(sel && sel[0] === ci && sel[1] === +sp.dataset.wi)));
+  const show = !!c && !C.playing;
+  grip.hidden = !show; bar.hidden = !show || !(capSel || (sel && sel[0] === ci));
+  if (!show) return;
+  const fb = fr.getBoundingClientRect(), cb = cap.getBoundingClientRect();
+  grip.style.left = (cb.left - fb.left + cb.width / 2 - 14) + 'px'; grip.style.top = Math.max(2, cb.top - fb.top - 34) + 'px';
+  if (!bar.hidden){
+    const w = sel && sel[0] === ci ? c.words[sel[1]] : null, moved = w ? !!(w.dx || w.dy) : !!(c.ox || c.oy);
+    $('#cedCapWhat').textContent = w ? `“${w.t}”` : 'Whole sentence';
+    bar.querySelector('[data-ced="capedit"]').hidden = !w;
+    bar.querySelector('[data-ced="capreset"]').disabled = !moved;
+    bar.style.left = Math.max(4, Math.min(fb.width - 250, cb.left - fb.left + cb.width / 2 - 120)) + 'px';
+    bar.style.top = Math.min(fb.height - 36, cb.bottom - fb.top + 8) + 'px';
+  }
+}
+let CDRAG = null;
+document.addEventListener('pointerdown', e => {
+  if (!CED || CED.inline) return;
+  const grip = e.target.closest('#cedGrip'), sp = e.target.closest('#cedCap span[data-wi]');
+  if (!grip && !sp) return;
+  const C = CED, ci = C.active, c = C.p.cues[ci]; if (!c) return;
+  e.preventDefault();
+  const v = $('#cedVid'); if (v && !v.paused) v.pause(); C.playing = false;
+  const fr = $('#cedFrame').getBoundingClientRect(), fontPx = Math.max(4, C.p.style.size * (C.scale || 0.3));
+  if (grip) CDRAG = {kind: 'cap', c, ci, x: e.clientX, y: e.clientY, ox: +c.ox || 0, oy: +c.oy || 0, fw: fr.width, fh: fr.height, before: cedState(), moved: false};
+  else { const j = +sp.dataset.wi, w = c.words[j]; if (!w) return; CDRAG = {kind: 'word', c, ci, j, w, x: e.clientX, y: e.clientY, dx: +w.dx || 0, dy: +w.dy || 0, fontPx, before: cedState(), moved: false}; }
+  try{ e.target.setPointerCapture(e.pointerId); }catch(_){}
+  $('#cedFrame').classList.add('dragging');
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = CDRAG; if (!d || !CED) return;
+  const mx = e.clientX - d.x, my = e.clientY - d.y;
+  if (!d.moved && Math.hypot(mx, my) < 4) return;
+  d.moved = true;
+  const s = CED.p.style;
+  if (d.kind === 'cap'){
+    d.c.ox = Math.round(Math.max(-s.posX + 1, Math.min(99 - s.posX, d.ox + mx / d.fw * 100)) * 100) / 100;
+    d.c.oy = Math.round(Math.max(-s.pos + 1, Math.min(99 - s.pos, d.oy + my / d.fh * 100)) * 100) / 100;
+    CED.capSel = d.ci; CED.sel = null;
+  } else {
+    d.w.dx = Math.round((d.dx + mx / d.fontPx) * 1000) / 1000; d.w.dy = Math.round((d.dy + my / d.fontPx) * 1000) / 1000;
+    CED.sel = [d.ci, d.j]; CED.capSel = null;
+  }
+  cedPaint();
+});
+document.addEventListener('pointerup', () => {
+  const d = CDRAG; if (!d || !CED) return; CDRAG = null;
+  const fr = $('#cedFrame'); if (fr) fr.classList.remove('dragging');
+  const C = CED;
+  if (d.moved){ if (d.before !== cedState()) cedPush(d.before); cedSave(); cedRenderList(); cedPaint(); return; }
+  // a click: select the word (opens its menu in the Captions list) or the whole sentence
+  if (d.kind === 'cap'){ C.capSel = C.capSel === d.ci ? null : d.ci; C.sel = null; }
+  else { const same = C.sel && C.sel[0] === d.ci && C.sel[1] === d.j; C.sel = same ? null : [d.ci, d.j]; C.capSel = null; C.editing = false; }
+  cedRenderList(); cedPaint();
+  if (C.sel && C.tab === 'caps'){ const b = $$('#cedList .ced-blk')[C.sel[0]]; if (b) b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+});
+function cedInlineEdit(ci, j){
+  const C = CED, c = C.p.cues[ci], w = c && c.words[j], sp = $(`#cedCap span[data-wi="${j}"]`); if (!w || !sp) return;
+  C.inline = true; C.sel = [ci, j];
+  sp.contentEditable = 'plaintext-only'; sp.classList.add('typing'); sp.focus();
+  const r = document.createRange(); r.selectNodeContents(sp); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+  const done = keep => {
+    if (!C.inline) return; C.inline = false;
+    sp.removeEventListener('keydown', key); sp.removeEventListener('blur', blur);
+    const v = noPunct(sp.textContent || '');
+    C.capKey = null;      // rebuild the caption from the data
+    if (!keep || v === w.t){ cedPaint(); return; }
+    cedApply(() => { if (!v){ c.words.splice(j, 1); C.sel = null; return; }
+      const parts = v.split(' '); if (parts.length === 1){ w.t = v; return; }
+      const dd = (w.b - w.a) / parts.length; c.words.splice(j, 1, ...parts.map((t, k) => ({...w, t, a: w.a + k * dd, b: w.a + (k + 1) * dd}))); });
+  };
+  const key = e => { if (e.key === 'Enter'){ e.preventDefault(); done(true); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(false); } };
+  const blur = () => done(true);
+  sp.addEventListener('keydown', key); sp.addEventListener('blur', blur);
+}
+document.addEventListener('dblclick', e => {
+  if (!CED) return; const sp = e.target.closest('#cedCap span[data-wi]'); if (!sp) return;
+  e.preventDefault(); cedInlineEdit(CED.active, +sp.dataset.wi);
+});
+document.addEventListener('click', e => {
+  if (!CED) return; const b = e.target.closest('[data-ced="capedit"], [data-ced="capreset"]'); if (!b) return;
+  const C = CED, ci = C.sel ? C.sel[0] : C.capSel != null ? C.capSel : C.active, c = C.p.cues[ci]; if (!c) return;
+  e.stopPropagation();
+  if (b.dataset.ced === 'capedit'){ if (C.sel && C.sel[0] === ci) cedInlineEdit(ci, C.sel[1]); return; }
+  const w = C.sel && C.sel[0] === ci ? c.words[C.sel[1]] : null;
+  cedApply(() => { if (w){ delete w.dx; delete w.dy; } else { delete c.ox; delete c.oy; } });
+}, true);
+document.addEventListener('keydown', e => {
+  if (!CED || CED.inline || !/^Arrow/.test(e.key) || (e.target.matches && e.target.matches('input, textarea, select, [contenteditable]'))) return;
+  const C = CED, ci = C.active, c = C.p.cues[ci]; if (!c) return;
+  const w = C.sel && C.sel[0] === ci ? c.words[C.sel[1]] : null, sent = C.capSel === ci;
+  if (!w && !sent) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+  const before = cedState();
+  if (w){ const st = e.shiftKey ? 0.25 : 0.05; w.dx = Math.round(((+w.dx || 0) + dx * st) * 1000) / 1000; w.dy = Math.round(((+w.dy || 0) + dy * st) * 1000) / 1000; }
+  else { const st = e.shiftKey ? 2 : 0.5; c.ox = Math.round(((+c.ox || 0) + dx * st) * 100) / 100; c.oy = Math.round(((+c.oy || 0) + dy * st) * 100) / 100; }
+  if (C.nudgeAt && Date.now() - C.nudgeAt < 700 && C.nudgeKey === (w ? 'w' + C.sel : 'c' + ci)){} else cedPush(before);   // a burst of nudges = one undo step
+  C.nudgeAt = Date.now(); C.nudgeKey = w ? 'w' + C.sel : 'c' + ci;
+  cedSave(); cedPaint(); clearTimeout(C.nudgeT); C.nudgeT = setTimeout(() => { if (CED) cedRenderList(); }, 300);
+}, true);
 window.__cedReady = true;
 
 
