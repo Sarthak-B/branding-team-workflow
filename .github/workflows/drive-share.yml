@@ -1,0 +1,44 @@
+name: Share Drive access
+run-name: "Drive access · ${{ inputs.job_key }}"
+
+# Started by the admin's dashboard (Admin settings → Team Google Drive → Connect Google Drive).
+# Hands the GDRIVE_OAUTH_JSON / GDRIVE_SA_JSON secret to that browser, encrypted with a one-time key only the
+# browser holds (ECDH P-256 + AES-GCM). The public log and the relay only ever see ciphertext.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "One-time public key from the dashboard"
+        required: true
+        type: string
+      progress_channel:
+        description: "Random channel the dashboard listens on"
+        required: true
+        type: string
+      job_key:
+        description: "Short id"
+        required: false
+        type: string
+        default: "drive"
+
+permissions:
+  contents: read
+
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q cryptography requests
+      - name: Send the Drive access (encrypted)
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          PUBKEY: ${{ inputs.pubkey }}
+          CHAN: ${{ inputs.progress_channel }}
+        run: python -m agent.drive_share

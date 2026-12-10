@@ -280,6 +280,18 @@ balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
 
 Thumbnails, B-roll Lab and Script Studio need the team's short **access code** (6 characters). Anyone opening the dashboard is asked for it once; it unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**
 
+**Team Google Drive (no JSON, no keys to copy).** Admin: type the secret word → Admin settings → **Google Drive**:
+1. **Connect Google Drive.** A short cloud step (`drive-share.yml`) hands the repository's Drive secret to this browser, encrypted with a one-time key only the browser holds (ECDH P-256 + AES-GCM). The log and relay only ever see ciphertext.
+2. Paste the **team folder** link. This is where every output from every dashboard is saved.
+3. Type the current access code. It stays the same.
+4. Press **Save for the whole team.**
+
+Every computer that unlocks with the code gets Drive and the folder automatically. Runs save into it, one folder per tool:
+- **Thumbnails**, **Scripts** (as text), **B-roll**, **Captions** (SRT, VTT, TXT), each in a dated folder per run.
+- **Compressed:** cloud and laptop compressions go here when no output folder is typed.
+
+The first time only, if the repository has no Drive secret yet, use *Advanced · paste a Drive key by hand*. Needs runner 1.13.
+
 Admin: type the secret word → Admin settings → **Access code**.
 - **Team Drive key:** paste it once. It's the same JSON as the `GDRIVE_OAUTH_JSON` secret.
 - **Keep the current code:** type the code everyone already has if you don't want a new one.

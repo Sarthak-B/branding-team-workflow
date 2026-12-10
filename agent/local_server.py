@@ -17,6 +17,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import tempfile
 import sys
 import threading
 import time
@@ -28,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake
 
-VERSION = "1.12"
+VERSION = "1.13"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -56,6 +57,78 @@ def load_drive_secret():
         txt = f.read_text()
         key = "GDRIVE_SA_JSON" if '"private_key"' in txt else "GDRIVE_OAUTH_JSON"
         os.environ[key] = txt
+
+
+# ---- the team's Drive folder ("home"): every tool's output is also saved there, one folder per tool
+HOME_TOOL = {"thumbnail": "Thumbnails", "script": "Scripts", "broll": "B-roll", "captions": "Captions", "compress": "Compressed"}
+
+
+def team_home() -> str:
+    try:
+        return json.loads((HOME / "team.json").read_text()).get("home", "")
+    except Exception:
+        return ""
+
+
+def set_home(link: str):
+    link = link.strip()
+    if link:
+        from agent.drive import folder_id_from_link
+        folder_id_from_link(link)       # raises a clear error for a file link or a bad link
+    f = HOME / "team.json"
+    f.write_text(json.dumps({"home": link}))
+
+
+def save_home(job: dict):
+    """After a run: put what it made into <team folder>/<Tool>/<date · title>. Never fails the run."""
+    home = team_home()
+    if not home or not drive_connected() or job.get("kind") not in HOME_TOOL:
+        return
+    log = logger(job)
+    try:
+        from agent.drive import Drive, folder_id_from_link
+        res, kind = job.get("result") or {}, job["kind"]
+        if kind == "thumbnail" and str(res.get("saved_to", "")).startswith("Drive"):
+            return                                   # already saved in the team folder by the run itself
+        if kind == "compress":
+            return                                   # the compressor uploads straight into the team folder
+        tmp = Path(tempfile.mkdtemp(prefix="flexi_home_"))
+        title = re.sub(r'[\\/:*?"<>|\n]+', " ", str((job.get("meta") or {}).get("brief", {}).get("title") or
+                       (job.get("meta") or {}).get("brief", {}).get("topic") or kind)).strip()[:60] or kind
+        stem = re.sub(r"\s+", " ", title)
+        paths = [Path(p) for p in (job.get("files") or {}).values() if Path(p).exists()]
+        if kind == "captions":
+            stem = res.get("stem") or stem
+            for ext, key in (("srt", "srt"), ("vtt", "vtt"), ("txt", "text")):
+                if res.get(key):
+                    f = tmp / f"{stem}.{ext}"
+                    f.write_text(res[key], encoding="utf-8")
+                    paths.append(f)
+        if kind == "script" and res.get("sections"):
+            lines = [res.get("title_text") or stem, ""]
+            for sec in res["sections"]:
+                lines += [sec.get("title", "").upper(), sec.get("body", ""), ""]
+                if sec.get("on_screen"):
+                    lines += ["On screen: " + sec["on_screen"], ""]
+            if res.get("alt_hooks"):
+                lines += ["Other hooks:"] + ["- " + h for h in res["alt_hooks"]]
+            f = tmp / f"{stem}.txt"
+            f.write_text("\n".join(lines), encoding="utf-8")
+            paths.append(f)
+        if not paths:
+            return
+        d = Drive()
+        tool = d.ensure_folder(folder_id_from_link(home), HOME_TOOL[kind])
+        run = d.ensure_folder(tool, time.strftime("%Y-%m-%d %H.%M ") + stem[:60])
+        mime = {".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".srt": "application/x-subrip",
+                ".vtt": "text/vtt", ".txt": "text/plain", ".json": "application/json"}
+        for pth in paths:
+            d.upload(run, pth, mime.get(pth.suffix.lower(), "application/octet-stream"))
+        log(f"✓ Saved {len(paths)} file{'s' if len(paths) != 1 else ''} to the team Drive: {HOME_TOOL[kind]}/{time.strftime('%Y-%m-%d')} …")
+        job.setdefault("result", {})["home_link"] = d.folder_link(run)
+        shutil.rmtree(tmp, ignore_errors=True)
+    except Exception as e:
+        log(f"⚠ Couldn't save to the team Drive folder ({str(e)[:160]}) — the files are still here in the dashboard")
 
 
 def drive_connected() -> bool:
@@ -286,6 +359,7 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
             groq_ai.CALL_HOOK = lambda info: logger(job)(groq_ai.format_call(info))
             try:
                 job["result"] = fn(job)
+                save_home(job)
                 job["status"] = "done"
             except cli_ai.Cancelled:
                 job["status"] = "cancelled"
@@ -393,7 +467,7 @@ def thumb_fn(body):
                                   "readable": rep["readable_small"], "crop": rep["in_grid_crop"], "t": time.time()})
 
         res = thumbnail.generate(
-            {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover,
+            {"source": body.get("source", ""), "idea": body.get("idea", ""), "on_cover": on_cover, "home": team_home(),
              "engine": body.get("engine") or "designer", **extra},
             log=logger(job), step=lambda i: set_step(job, i))
         files = {}
@@ -711,6 +785,13 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(400, {"error": "Bad JSON"})
         if u.path == "/drive":
+            if "home" in body:      # the team's Drive folder: every output from this computer is saved there
+                try:
+                    set_home(str(body.get("home") or ""))
+                except Exception as e:
+                    return self._send(400, {"error": str(e)})
+                if not body.get("key") and not body.get("remove"):
+                    return self._send(200, {"ok": True, "drive": drive_connected(), "home": bool(team_home())})
             if body.get("remove"):
                 for k in ("GDRIVE_OAUTH_JSON", "GDRIVE_SA_JSON"):
                     os.environ.pop(k, None)
@@ -762,7 +843,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def worker_health() -> dict:
-    return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "version": VERSION,
+    return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "home": bool(team_home()), "version": VERSION,
             "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"], "asr": _asr_ok(),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
@@ -924,6 +1005,11 @@ def compress_fn(body):
         relay.log(f"Found {len(files)} video{'s' if len(files) != 1 else ''} — compressing on this computer"
                   + (" with the Apple chip" if settings.get("hw") == "apple" else ""))
         set_step(job, 1)
+        out_link = str(body.get("output") or "")
+        if not out_link and drive and team_home():      # no folder chosen: the team's Drive folder → Compressed
+            from agent.drive import folder_id_from_link
+            out_link = drive.folder_link(drive.ensure_folder(folder_id_from_link(team_home()), "Compressed"))
+            relay.log("Saving into the team Drive folder → Compressed")
         done, bad = 0, 0
         for i, f in enumerate(files):
             try:
@@ -932,7 +1018,7 @@ def compress_fn(body):
                     if res.get("link"):
                         remember_file(job, f"o{i}", res["link"])
                 else:
-                    res = cmp.compress_one(i, f, settings, relay, str(body.get("output") or ""), drive, keep_dir=out_dir)
+                    res = cmp.compress_one(i, f, settings, relay, out_link, drive, keep_dir=out_dir)
                 done += 1
             except cli_ai.Cancelled:
                 raise

@@ -283,13 +283,18 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     saved_to = str(out_dir)
     links = {}
     if d:
-        out_root = d.ensure_folder(project_id, "Output")
+        home = str(opts.get("home") or "").strip()
+        if home:     # the team's Drive folder: every output lives there, one folder per tool
+            from .drive import folder_id_from_link
+            out_root = d.ensure_folder(folder_id_from_link(home), "Thumbnails")
+        else:
+            out_root = d.ensure_folder(project_id, "Output")
         run_folder = d.ensure_folder(out_root, folder_name)
         for p in pngs + [sheet, out_dir / "summary.json"]:
             mime = "image/png" if p.suffix == ".png" else ("image/jpeg" if p.suffix == ".jpg" else "application/json")
             up = d.upload(run_folder, p, mime)
             links[p.name] = up.get("webViewLink", "")
-        saved_to = f"Drive: Output/{folder_name}"
+        saved_to = f"Drive: {'team folder/Thumbnails' if home else 'Output'}/{folder_name}"
         say(f"Uploaded {len(pngs)} thumbnails + preview to {saved_to}")
     else:
         say(f"Saved to {saved_to}")

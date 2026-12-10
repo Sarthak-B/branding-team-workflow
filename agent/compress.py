@@ -552,9 +552,12 @@ def download(drive, f: dict, dest: Path, on_frac):
                 on_frac(st.progress())
 
 
+HOME_SUB = ""   # set when the output is the team's Drive folder: results go into this subfolder of it ("Compressed")
+
+
 def output_folder(drive, f: dict, out_link: str) -> str:
     if out_link.strip():
-        return drive_id(out_link)
+        return drive.ensure_folder(drive_id(out_link), HOME_SUB) if HOME_SUB else drive_id(out_link)
     parent = (f.get("parents") or [None])[0]
     try:
         if parent:
@@ -1011,6 +1014,11 @@ def main():
     inp = _event_inputs() if a.from_event else {}
     relay = Relay(inp.get("progress_channel"))
     settings = norm_settings(inp.get("settings") or a.settings)
+    global HOME_SUB
+    try:
+        HOME_SUB = re.sub(r"[^\w .-]", "", str(json.loads(inp.get("settings") or a.settings or "{}").get("sub") or ""))[:40]
+    except Exception:
+        HOME_SUB = ""
     key = re.sub(r"[^A-Za-z0-9]", "", inp.get("job_key") or "batch")[:24] or "batch"
     out_link = inp.get("output", "")
     code = 0
@@ -1063,6 +1071,8 @@ def main():
                     fh.write("matrix=[]\ncount=0\nmerge=false\n")
             return
         plan_n = [1 if settings.get("profile") == "aisensy" or f.get("upload") else parts_for(f) for f in files]
+        if a.list and HOME_SUB and out_link.strip() and drive:
+            output_folder(drive, files[0], out_link)   # made once here so the parallel machines find it, not race to make it
         if a.list:
             for f, n in zip(files, plan_n):
                 if n > 1:

@@ -2019,6 +2019,10 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .pv-blk.now span.now{color:#111;background:#ffd400;box-shadow:0 0 18px rgba(255,212,0,.35)}
 .trc-acts .btn-dl.play{background:linear-gradient(135deg,#1fb86b,#12a865)}
 @media (max-width:860px){.pv-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.pv .ced-right{height:46vh;padding:10px}.pv-side{border-left:0;border-top:1px solid var(--line-2)}.pv .ced-sub{display:none}}
+.tgd-step{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line-2)}
+.tgd-step>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#fff;font-size:13px}
+.tgd-h{font-weight:600;font-size:13.5px;margin-bottom:4px}.tgd-h em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}.tgd-s{font-size:12.5px;color:var(--muted)}
+.tgd-step .btn{margin-left:auto;flex:none}.tgd-adv{margin-top:14px;font-size:13px}.tgd-adv summary{cursor:pointer;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2738,22 +2742,28 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
     </section>
     <section class="adm-sec" data-adm="drive">
       <div class="adm-card">
-        <h4>Google Drive key · this computer</h4>
-        <p>Lets this computer's runner read Drive links and upload videos for the compressor. It's checked with Google, then saved only on this computer (never uploaded). Cloud runs use the <code>GDRIVE_OAUTH_JSON</code> repository secret instead.</p>
-    <div class="field"><label>Google Drive access <em>only needed for Drive links · stays on this computer</em></label>
-      <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea></div>
-    <p style="font-size:12.5px;margin:-4px 0 10px">Paste the same Drive key you used for Cloud run setup. It's checked with Google, then saved only on your Mac (never uploaded). Prefer no key? Use a local folder path instead — e.g. a folder synced by Google Drive for desktop.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="connectDrive" type="button">Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect</button></div>
-    <div class="test-out" id="driveOut"></div>
+        <h4>Team Google Drive</h4>
+        <p>Connect once, pick one folder — and every dashboard uses it. Every output from every tool is saved there, in a folder per tool (Thumbnails, Scripts, B-roll, Captions, Compressed). Teammates only need the access code.</p>
+        <div class="tgd-step"><b>1</b><div><div class="tgd-h">Google Drive access</div><div class="tgd-s" id="tgdAcc">Not connected</div></div>
+          <button class="btn" id="tgdConnect" type="button"><span class="lbl">Connect Google Drive</span></button></div>
+        <div class="tgd-step"><b>2</b><div style="flex:1;min-width:0"><div class="tgd-h">Team folder <em>every output is saved here</em></div>
+          <input class="input" id="tgdHome" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…"></div></div>
+        <div class="tgd-step"><b>3</b><div style="flex:1;min-width:0"><div class="tgd-h">Access code <em>the one the team already uses — it stays the same</em></div>
+          <input class="input" id="tgdCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div></div>
+        <div class="adm-row"><button class="btn" id="tgdSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
+        <div class="test-out" id="tgdOut"></div>
+        <details class="tgd-adv"><summary>Advanced · paste a Drive key by hand</summary>
+          <p style="font-size:12.5px">Only if the cloud has no Drive secret yet. The JSON with client_id, client_secret and refresh_token.</p>
+          <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="small-btn" id="tgdUseKey" type="button">Use this key</button><button class="small-btn" id="connectDrive" type="button" hidden>Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect this computer</button></div>
+          <div class="test-out" id="driveOut"></div>
+        </details>
       </div>
     </section>
     <section class="adm-sec" data-adm="team">
       <div class="adm-card">
         <h4>Access code</h4>
-        <p>One code is all anyone needs: it unlocks every tool on any device and <b>connects Google Drive on every computer automatically</b> (the Drive key travels inside the code, encrypted). It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
-        <div class="field"><label>Team Drive key <em>the same JSON as the GDRIVE_OAUTH_JSON secret · paste once</em></label>
-          <textarea class="input" id="admTeamDrive" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea>
-          <div class="tr-hint" id="admTeamDriveNote"></div></div>
+        <p>One code is all anyone needs: it unlocks every tool on any device and connects the <b>team Google Drive</b> on every computer automatically (set it up in the Google Drive tab). It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
         <div class="field"><label>Keep the current code <em>optional · type it to keep sharing the same code, or leave empty for a new one</em></label>
           <input class="input" id="admKeepCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div>
         <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Save the access code</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
@@ -4749,7 +4759,7 @@ function renderCmpForm(){
   $('#cDriveBlock').hidden = up; $('#cUpBlock').hidden = !up;
   $('#cPickHint').textContent = 'sent to the cloud machines — no Drive or setup needed';
   $('#cOut').closest('.field').hidden = false;
-  $('#cOutHint').textContent = up ? 'optional · leave empty to download the results right here' : 'optional · default: a “Compressed” folder next to the videos';
+  $('#cOutHint').textContent = cfg.teamHome && isUnlocked() ? 'optional · default: the team Drive folder → Compressed' : up ? 'optional · leave empty to download the results right here' : 'optional · default: a “Compressed” folder next to the videos';
   if (window.__browseReady){ renderLock(); }
   if (st.profile === 'aisensy'){
     const n = up ? cmpPicked.length : 0, total = cmpPicked.reduce((a, f) => a + f.size, 0);
@@ -5299,7 +5309,8 @@ $('#cGo').addEventListener('click', async () => {
       job.rjob = j.job; job.status = 'starting'; cmpLog(job, `Sent to ${lap.name}`); cmpSave(); cmpLaptopPoll(job);
       return;
     }
-    const res = {status: await cmpDispatch({source: source.slice(0, 60000), output: out, settings: JSON.stringify(st), progress_channel: job.ch, job_key: key})};
+    const toHome = !out && !!cfg.teamHome;   // no folder typed: the team's Drive folder → Compressed
+    const res = {status: await cmpDispatch({source: source.slice(0, 60000), output: toHome ? cfg.teamHome : out, settings: JSON.stringify(toHome ? {...st, sub: 'Compressed'} : st), progress_channel: job.ch, job_key: key})};
     if (res.status !== 204) throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`);
     cmpLog(job, 'Sent to the cloud — waiting for a machine'); cmpSave(); cmpWatch(job);
   }catch(err){
@@ -6752,19 +6763,19 @@ async function accessFile(){
 }
 /* Google Drive on every computer: the team's Drive key comes inside the access code, so once a computer is
    unlocked its runner is handed the key automatically — nobody pastes keys or asks the admin. */
-let driveAutoAt = 0, driveAutoBusy = false;
+let driveAutoAt = 0, driveAutoBusy = false, driveHomeSent = null;
 async function driveAuto(force){
-  if (!cfg.teamDrive || !cfg.runnerToken || driveAutoBusy) return false;
+  if ((!cfg.teamDrive && !cfg.teamHome) || !cfg.runnerToken || driveAutoBusy) return false;
   if (!force && Date.now() - driveAutoAt < 120000) return false;
   driveAutoBusy = true; driveAutoAt = Date.now();
   try{
     const h = await runnerHealth();
     if (!h || !h.paired) return false;
-    if (h.drive){ localDrive = true; return true; }
-    const r = await fetch(runnerBase() + '/drive', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: cfg.teamDrive})});
+    if (h.drive && (h.home === !!cfg.teamHome || h.home === undefined) && driveHomeSent === cfg.teamHome){ localDrive = true; return true; }
+    const r = await fetch(runnerBase() + '/drive', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify(h.drive ? {home: cfg.teamHome || ''} : {key: cfg.teamDrive, home: cfg.teamHome || ''})});
     if (!r.ok) return false;
-    localDrive = true; renderMode(); try{ renderCloudState(); }catch(_){}
-    toast('Google Drive is connected on this computer.', 'ok');
+    const was = localDrive; driveHomeSent = cfg.teamHome; localDrive = true; renderMode(); try{ renderCloudState(); }catch(_){}
+    if (!h.drive || !was) toast('Google Drive is connected on this computer — outputs save to the team folder.', 'ok');
     return true;
   }catch(_){ return false; }
   finally{ driveAutoBusy = false; }
@@ -6781,7 +6792,8 @@ async function unlockWith(code){
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(a.iv)}, await codeKey(code, unb64u(a.salt), a.iter || 300000), unb64u(a.ct));
     j = JSON.parse(new TextDecoder().decode(plain));
   }catch(_){ throw new Error('That code isn’t right.'); }
-  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || ''});
+  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || ''});
+  try{ sessionStorage.setItem('fsa_code', normCode(code)); }catch(_){}
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
   if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
   store.set('fsa_cfg', cfg);
@@ -6872,15 +6884,10 @@ async function admMakeAccess(){
   if (!cfg.token || cfg.managed){ out.innerHTML = '<div class="test-out"><span class="bad">Do this from the admin browser that holds the GitHub access key.</span></div>'; return; }
   const keep = normCode($('#admKeepCode').value);
   if (keep && (keep.length !== 6 || [...keep].some(ch => !CODE_ABC.includes(ch)))){ out.innerHTML = '<div class="test-out"><span class="bad">The code to keep must be the 6 characters you share now (letters and digits, no 0 / O / 1 / I).</span></div>'; return; }
-  let drive = $('#admTeamDrive').value.trim();
-  if (drive){
-    let dj = null; try{ dj = JSON.parse(drive); }catch(_){}
-    if (!dj || !dj.refresh_token || !dj.client_id){ out.innerHTML = '<div class="test-out"><span class="bad">That Drive key isn’t right — it should be JSON with client_id, client_secret and refresh_token.</span></div>'; return; }
-    drive = JSON.stringify(dj);
-  } else drive = cfg.teamDrive || '';
+  const drive = cfg.teamDrive || '', home = cfg.teamHome || '';
   const code = keep || rnd(6, CODE_ABC), iter = 300000;
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, at: Date.now()}));
+  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, at: Date.now()}));
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await codeKey(code, salt, iter), body));
   const file = {v: 2, iter, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: new Date().toISOString()};
   const content = JSON.stringify(file, null, 2) + '\n';
@@ -6895,12 +6902,75 @@ async function admMakeAccess(){
   }catch(_){}
   const show = `<div class="adm-code big"><span>Access code</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
   out.innerHTML = saved
-    ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ' <span class="bad">No Drive key inside</span> — paste it above and save again so Drive works everywhere.'}</p>`
+    ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ' No team Drive yet — set it up in the Google Drive tab.'}</p>`
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
 }
-$('#admMakeAccess').onclick = async () => { await admMakeAccess(); const d = $('#admTeamDrive').value.trim(); if (d && /✓ Live/.test($('#admCodeOut').innerHTML)){ cfg.teamDrive = JSON.stringify(JSON.parse(d)); store.set('fsa_cfg', cfg); $('#admTeamDrive').value = ''; driveAuto(true); } admDriveNote(); };
-function admDriveNote(){ const n = $('#admTeamDriveNote'); if (n) n.innerHTML = cfg.teamDrive ? '<span class="ok">✓ The current code already carries a Drive key</span> — leave this empty to keep it.' : 'Not in the code yet — paste it once and every computer gets Drive.'; }
-admDriveNote();
+$('#admMakeAccess').onclick = async () => { await admMakeAccess(); tgdRender(); };
+function admDriveNote(){ try{ tgdRender(); }catch(_){} }
+/* ---- Team Google Drive: connect with one button (the cloud hands its Drive access to this browser, encrypted),
+   pick the team folder, save — the access code carries both, so every dashboard gets them. ---- */
+let TGD_KEY = null;     // Drive access fetched this session, not saved yet
+function tgdRender(){
+  const acc = $('#tgdAcc'); if (!acc) return;
+  const k = TGD_KEY || cfg.teamDrive;
+  acc.innerHTML = TGD_KEY ? '<span class="ok">✓ Connected</span> — press Save to share it with the team' : cfg.teamDrive ? '<span class="ok">✓ Connected for the whole team</span>' : 'Not connected yet';
+  $('#tgdConnect').querySelector('.lbl').textContent = k ? 'Connect again' : 'Connect Google Drive';
+  if (!$('#tgdHome').value && cfg.teamHome) $('#tgdHome').value = cfg.teamHome;
+  if (!$('#tgdCode').value){ try{ const c = sessionStorage.getItem('fsa_code'); if (c) $('#tgdCode').value = c.slice(0, 3) + ' ' + c.slice(3); }catch(_){} }
+}
+async function tgdFromCloud(){
+  const out = $('#tgdOut'), btn = $('#tgdConnect');
+  if (!cfg.token || cfg.managed){ out.innerHTML = '<span class="bad">Do this from the admin browser that holds the GitHub access key.</span>'; return; }
+  busy(btn, true); out.textContent = 'Asking the cloud for the team’s Drive access (about a minute)…';
+  const kp = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']);
+  const pub = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
+  const ch = 'ffd' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), key = 'd' + Date.now().toString(36);
+  let es = null;
+  const finish = (html) => { if (es) es.close(); clearTimeout(timer); busy(btn, false); out.innerHTML = html; tgdRender(); };
+  const timer = setTimeout(() => finish('<span class="bad">The cloud didn’t answer in 4 minutes.</span> Try again — or use Advanced below.'), 240000);
+  try{
+    es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+    es.onmessage = async e => { try{
+      const m = JSON.parse(e.data); if (m.event !== 'message') return;
+      const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
+      if (!p || p.t !== 'dk') return;
+      if (p.error){ finish(`<span class="bad">${esc(p.error)}</span>`); return; }
+      const epk = await crypto.subtle.importKey('raw', unb64u(p.epk), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: epk}, kp.privateKey, 256));
+      const kk = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new Uint8Array([...bits, ...te.encode('flexi-drive-v1')])), 'AES-GCM', false, ['decrypt']);
+      const plain = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(p.iv)}, kk, unb64u(p.ct)));
+      JSON.parse(plain);
+      TGD_KEY = plain;
+      finish('<span class="ok">✓ Google Drive connected.</span> Now paste the team folder and press <b>Save for the whole team</b>.');
+    }catch(err){ finish(`<span class="bad">Couldn’t read the cloud’s answer (${esc(err.message)}).</span> Try again.`); } };
+    const r = await gh('/actions/workflows/drive-share.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {pubkey: pub, progress_channel: ch, job_key: key}})});
+    if (r.status !== 204) finish(`<span class="bad">GitHub didn’t start the cloud step (${r.status}).</span> The access key needs “Actions: Read and write”.`);
+  }catch(err){ finish(`<span class="bad">${esc(err.message)}</span>`); }
+}
+async function tgdSave(){
+  const out = $('#tgdOut');
+  const home = $('#tgdHome').value.trim(), code = normCode($('#tgdCode').value);
+  const drive = TGD_KEY || cfg.teamDrive || '';
+  if (!drive){ out.innerHTML = '<span class="bad">Press Connect Google Drive first.</span>'; return; }
+  if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[\w-]{10,}/.test(home)){ out.innerHTML = '<span class="bad">Paste a Drive <b>folder</b> link (drive.google.com/drive/folders/…).</span>'; $('#tgdHome').focus(); return; }
+  if (code.length !== 6){ out.innerHTML = '<span class="bad">Type the team’s 6-character access code — it stays the same.</span>'; $('#tgdCode').focus(); return; }
+  try{ await unlockWith(code); }catch(_){ out.innerHTML = '<span class="bad">That isn’t the current access code.</span> Type the one the team uses (or make a new code in the Team tab).'; return; }
+  cfg.teamDrive = drive; cfg.teamHome = home; store.set('fsa_cfg', cfg);
+  $('#admKeepCode').value = code;
+  out.textContent = 'Saving for the whole team…';
+  await admMakeAccess();
+  const ok = /✓ Live/.test($('#admCodeOut').innerHTML);
+  out.innerHTML = ok ? '<span class="ok">✓ Saved.</span> Every dashboard gets Google Drive and this folder the next time it unlocks — same code as before. Outputs go into Thumbnails / Scripts / B-roll / Captions / Compressed inside it.'
+    : $('#admCodeOut').innerHTML;
+  if (ok){ TGD_KEY = null; driveAuto(true); }
+  tgdRender();
+}
+$('#tgdConnect').onclick = tgdFromCloud;
+$('#tgdSave').onclick = tgdSave;
+$('#tgdUseKey').onclick = () => { const v = $('#cDriveKey').value.trim(); let j = null; try{ j = JSON.parse(v); }catch(_){}
+  if (!j || !(j.refresh_token || j.private_key)){ $('#driveOut').innerHTML = '<span class="bad">That isn’t a Drive key (JSON with client_id, client_secret and refresh_token).</span>'; return; }
+  TGD_KEY = JSON.stringify(j); $('#cDriveKey').value = ''; $('#driveOut').innerHTML = '<span class="ok">✓ Key ready</span> — press Save for the whole team above.'; tgdRender(); };
+tgdRender();
 $('#admLockNow') && ($('#admLockNow').onclick = () => { gateLock(); toast('Locked on this device.', 'ok'); });
 window.__gateReady = true;
 
