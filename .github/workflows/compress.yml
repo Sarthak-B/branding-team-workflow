@@ -69,8 +69,8 @@ jobs:
           cache: pip                                    # libraries come from the cache, not a fresh install
           cache-dependency-path: .github/cloud-requirements.txt
       - run: pip install -q -r .github/cloud-requirements.txt
-      - name: Install FFmpeg (Captions sound only)
-        if: contains(inputs.settings, 'fetch_audio')
+      - name: Install FFmpeg (Captions sound / preview only)
+        if: contains(inputs.settings, 'fetch_audio') || contains(inputs.settings, 'fetch_preview')
         run: |
           echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
           sudo rm -f /var/lib/man-db/auto-update

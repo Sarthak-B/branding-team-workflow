@@ -978,7 +978,7 @@ def _event_inputs() -> dict:
     return (json.load(open(path)).get("inputs") or {}) if path else {}
 
 
-def fetch_audio_for_runner(drive, files: list[dict], relay) -> None:
+def fetch_audio_for_runner(drive, files: list[dict], relay, preview: bool = False) -> None:
     """Download each Drive video here, keep only its sound (small mono MP3) and store it as GitHub blobs —
     the computer's runner then transcribes it like an upload, without Google Drive on that computer."""
     import subprocess
@@ -988,14 +988,17 @@ def fetch_audio_for_runner(drive, files: list[dict], relay) -> None:
                 continue
             work = work_dir() / f"fa{i}"
             work.mkdir(parents=True, exist_ok=True)
-            src, mp3 = work / ("src" + (Path(f["name"]).suffix or ".mp4")), work / "speech.mp3"
+            src, mp3 = work / ("src" + (Path(f["name"]).suffix or ".mp4")), work / ("preview.mp4" if preview else "speech.mp3")
             relay.event({"t": "cmp", "k": "fa", "i": i, "st": "download", "name": f["name"]})
             download(drive, f, src, lambda x: None)
             relay.event({"t": "cmp", "k": "fa", "i": i, "st": "sound", "name": f["name"]})
-            r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k", str(mp3)], capture_output=True, text=True)
+            enc = (["-vf", "scale=-2:'min(480,ih)'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-movflags", "+faststart"] if preview
+                   else ["-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k"])
+            r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), *enc, str(mp3)], capture_output=True, text=True)
             src.unlink(missing_ok=True)
             if r.returncode != 0 or not mp3.exists():
-                raise CompressError("This file has no sound track the cloud could read.")
+                raise CompressError("The cloud couldn't read this video." if preview else "This file has no sound track the cloud could read.")
             blobs = gh_store(mp3, lambda x: None)
             relay.event({"t": "cmp", "k": "fa", "i": i, "st": "done", "name": f["name"], "blobs": blobs,
                          "size": mp3.stat().st_size, "repo": os.environ.get("GITHUB_REPOSITORY", "")})
@@ -1055,8 +1058,16 @@ def main():
             browse = False
         try:
             fetch_audio = bool(json.loads(raw).get("fetch_audio")) if raw else False
+            fetch_preview = bool(json.loads(raw).get("fetch_preview")) if raw else False
         except Exception:
-            fetch_audio = False
+            fetch_audio = fetch_preview = False
+        if a.list and fetch_preview:   # watching a Drive video on a computer without Drive: a small 480p copy
+            out = os.environ.get("GITHUB_OUTPUT")
+            if out:
+                with open(out, "a") as fh:
+                    fh.write("matrix=[]\ncount=0\nmerge=false\n")
+            fetch_audio_for_runner(drive, files, relay, preview=True)
+            return
         if a.list and fetch_audio:     # Captions on a computer without Drive: the cloud fetches just the sound
             out = os.environ.get("GITHUB_OUTPUT")
             if out:

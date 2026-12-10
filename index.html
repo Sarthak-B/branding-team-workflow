@@ -2035,6 +2035,8 @@ body.light aside,body.light .hud,body.light .thumb-card,body.light .shot,body.li
 .cio-where{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}.cio-where b{color:var(--text)}
 .cio-arrow{text-align:center;color:var(--muted);font-size:16px;line-height:1;margin:2px 0}
 body.light .cio{background:rgba(255,255,255,.4)}body.light .cio-out{background:linear-gradient(135deg,rgba(31,184,107,.12),rgba(255,255,255,.5))}
+.vph{position:relative;z-index:2;display:grid;justify-items:center;gap:10px;text-align:center;padding:16px;max-width:90%}
+.vph-note{font-size:12.5px;color:#d9d6e8;text-shadow:0 1px 6px rgba(0,0,0,.6)}.vph .ced-addv{position:static}
 </style>
 </head>
 <body>
@@ -5897,13 +5899,14 @@ function cedTiming(){
   cs.forEach((c, i) => { const n = cs[i + 1], lastB = c.words.length ? c.words[c.words.length - 1].b : c.b;
     let b = Math.max(lastB, c.a + Math.max(0, s.minDur), c.a + 0.2); if (n) b = Math.min(b, n.a - gap); c.b = Math.max(c.a + 0.1, b); });
 }
+function cedReopen(job, f, t){ const C = CED; if (!C) return; const {undo, redo, tab} = C; cedSave(); openCaptionEditor(job, f); if (CED){ CED.undo = undo; CED.redo = redo; cedTab(tab, true); cedSeek(t || 0); } }
 function openCaptionEditor(job, f){
   const res = trResult(job, f); let p = null;
   try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
   if (!p){ toast('This transcript was made on another device — open it there to edit.', 'err'); return; }
-  const drv = f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : '';
+  const drv = pvUrl(job, f);
   let tab = 'caps'; try{ tab = localStorage.getItem('fsa_ced_tab') || 'caps'; }catch(_){}
-  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, url: TR_VIDEO[`${job.key}:${f.i}`] || drv, tab};
+  CED = {job, f, p, undo: [], redo: [], sel: null, clip: null, t: 0, playing: false, vw: p.vw || 1080, vh: p.vh || 1920, url: drv, tab};
   CED_FONTS.forEach(cedLoadFont);
   let el = $('#ced'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
@@ -5920,7 +5923,7 @@ function openCaptionEditor(job, f){
             <label class="small-btn" title="Replace the captions with an SRT or VTT file (Undo brings them back)">Import SRT / VTT<input type="file" id="cedImport" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label></div>
             <div class="ced-list" id="cedList"></div></div></div></div>
       <div class="ced-right"><div class="ced-stage" id="cedStage"><div class="ced-frame" id="cedFrame">
-          ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to preview<input type="file" accept="video/*" hidden id="cedAddV"></label></div>`}
+          ${CED.url ? `<video id="cedVid" src="${CED.url}" playsinline preload="metadata"></video>` : vidPlaceholder(f, 'cedAddV', 'data-ced="cloudvid"')}
           <div class="ced-cap" id="cedCap"></div></div></div>
         <div class="ced-ctl"><button class="ced-play" type="button" data-ced="play" aria-label="Play">▶</button><span class="ced-time" id="cedTime">0:00.0</span>
           <input type="range" id="cedSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="cedDur"></span></div></div>
@@ -5928,7 +5931,10 @@ function openCaptionEditor(job, f){
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
   const v = $('#cedVid');
-  if (v){ v.addEventListener('error', () => { if (!CED) return; if (!TR_VIDEO[`${job.key}:${f.i}`]){ toast('Couldn’t stream this video from Drive — add the file to preview.', 'err'); CED.url = ''; TR_VIDEO[`${job.key}:${f.i}`] = ''; } }, {once: true});
+  if (v){ const k = `${job.key}:${f.i}`, failed = () => { if (!CED || CED.f !== f || CED.vok) return; NO_STREAM.add(k); if (TR_VIDEO[k] && !/^blob:/.test(TR_VIDEO[k])) delete TR_VIDEO[k]; const t = CED.t; cedReopen(job, f, t); };
+    v.addEventListener('error', failed, {once: true});
+    setTimeout(() => { if (CED && CED.f === f && $('#cedVid') === v && !(v.readyState >= 1)) failed(); }, 9000);
+    v.addEventListener('loadeddata', () => { if (CED) CED.vok = true; }, {once: true});
     v.addEventListener('loadedmetadata', () => { if (!CED) return; CED.vw = v.videoWidth || CED.vw; CED.vh = v.videoHeight || CED.vh; cedSave(); cedSizeFrame(); });
     v.addEventListener('play', () => { if (!CED) return; CED.playing = true; cedTick(); const b = $('[data-ced="play"]'); if (b) b.textContent = '❚❚'; });
     v.addEventListener('pause', () => { if (!CED) return; CED.playing = false; const b = $('[data-ced="play"]'); if (b) b.textContent = '▶'; });
@@ -6228,6 +6234,9 @@ document.addEventListener('click', e => {
   if (act === 'close') cedClose();
   else if (act === 'undo') cedRestore(C.undo, C.redo);
   else if (act === 'redo') cedRestore(C.redo, C.undo);
+  else if (act === 'cloudvid'){ const {job, f} = C, nt = $('#ced .vph-note'); busy(b, true);
+    cloudPreview(job, f, txt => { if (nt) nt.textContent = txt; }).then(() => { if (CED && CED.f === f) cedReopen(job, f, CED.t); toast('The video is ready.', 'ok'); })
+      .catch(err => { busy(b, false); if (nt) nt.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }); }
   else if (act === 'play'){ const v = $('#cedVid'); if (v){ if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => toast('This video can’t play here — add the file to preview.', 'err')); } else v.pause(); } else { C.playing = !C.playing; C.last = performance.now(); b.textContent = C.playing ? '❚❚' : '▶'; cedTick(); } }
   else if (act === 'tplsave'){
     const inp = $('#cedTplName'), name = (inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -6362,7 +6371,55 @@ edRender();
    Before editing: play the video, watch each word light up as it is spoken (with the caption's real look and
    animation on the video), and follow along in the caption list. Click any word to jump there. */
 let PV = null;
-function pvUrl(job, f){ return TR_VIDEO[`${job.key}:${f.i}`] || (f.did && cfg.runnerToken ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : ''); }
+/* Where a transcript's video plays from: the file picked this session → this computer's Drive stream (only when
+   its runner really has Drive) → otherwise nothing yet: the player offers "Load the video from Drive" (the cloud
+   makes a small 480p copy) or "Add the file". */
+const NO_STREAM = new Set();
+function pvUrl(job, f){
+  const k = `${job.key}:${f.i}`;
+  if (TR_VIDEO[k]) return TR_VIDEO[k];
+  return f.did && cfg.runnerToken && localDrive === true && !NO_STREAM.has(k) ? `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.did)}&token=${encodeURIComponent(cfg.runnerToken)}` : '';
+}
+const vidPlaceholder = (f, idIn, act) => `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<div class="vph">
+    ${f.did && cfg.token ? `<button type="button" class="btn vph-go" ${act}><span class="lbl">▶ Load the video from Drive</span></button><small class="vph-note">The cloud makes a small copy to watch here · about a minute</small>` : ''}
+    <label class="small-btn ced-addv">${f.did && cfg.token ? 'or add the file from this computer' : 'Add the video to watch it with the captions'}<input type="file" accept="video/*" hidden id="${idIn}"></label></div></div>`;
+const CLOUD_VID = {};      // one cloud copy per video at a time
+async function cloudPreview(job, f, note){
+  const k = `${job.key}:${f.i}`;
+  if (TR_VIDEO[k]) return TR_VIDEO[k];
+  if (CLOUD_VID[k]) return CLOUD_VID[k];
+  return (CLOUD_VID[k] = new Promise(async (resolve, reject) => {
+    const ch = 'ffv' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), key = 'pv' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    let es = null, done = false;
+    const end = (fn, v) => { if (done) return; done = true; clearTimeout(timer); if (es) es.close(); if (fn === reject) delete CLOUD_VID[k]; fn(v); };
+    const timer = setTimeout(() => end(reject, new Error('The cloud took too long. Try again, or add the file.')), 20 * 60 * 1000);
+    try{
+      es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+      es.onmessage = async e => { try{
+        const m = JSON.parse(e.data); if (m.event !== 'message') return;
+        const ev = JSON.parse(m.message || '{}');
+        if (ev.k === 'fa'){
+          if (ev.st === 'download') note('The cloud is getting the video from Drive…');
+          else if (ev.st === 'sound') note('Making a small copy to watch here…');
+          else if (ev.st === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t read that video.'));
+          else if (ev.st === 'done' && Array.isArray(ev.blobs)){
+            note('Downloading the copy…');
+            const parts = [];
+            for (const [n, sha] of ev.blobs.entries()){
+              const r = await gh(`/git/blobs/${sha}`, {headers: {Accept: 'application/vnd.github.raw+json'}});
+              if (!r.ok) throw new Error(`Couldn’t download the copy (${r.status}).`);
+              parts.push(await r.blob()); note(`Downloading the copy… ${n + 1} of ${ev.blobs.length}`);
+            }
+            const url = URL.createObjectURL(new Blob(parts, {type: 'video/mp4'}));
+            TR_VIDEO[k] = url; end(resolve, url);
+          }
+        } else if (ev.t === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t open that video.'));
+      }catch(err){ end(reject, err); } };
+      const st = await cmpDispatch({source: `https://drive.google.com/file/d/${f.did}/view`, output: '', settings: JSON.stringify({fetch_preview: true}), progress_channel: ch, job_key: key});
+      if (st !== 204) end(reject, new Error(`Couldn't ask the cloud (${st}). Add the file instead.`));
+    }catch(err){ end(reject, err); }
+  }));
+}
 function openPlayer(job, f){
   const res = trResult(job, f); let p = null;
   try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); }
@@ -6375,7 +6432,7 @@ function openPlayer(job, f){
       <button class="btn-dl" type="button" data-pv="edit">✎ Edit captions</button><button class="ced-x" type="button" data-pv="close" aria-label="Close">✕</button></div>
     <div class="pv-main">
       <div class="ced-right"><div class="ced-stage" id="pvStage"><div class="ced-frame" id="pvFrame">
-          ${url ? `<video id="pvVid" src="${url}" playsinline preload="auto"></video>` : `<div class="ced-ph">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<label class="small-btn ced-addv">Add the video to watch it with the captions<input type="file" accept="video/*" hidden id="pvAddV"></label></div>`}
+          ${url ? `<video id="pvVid" src="${url}" playsinline preload="auto"></video>` : vidPlaceholder(f, 'pvAddV', 'data-pv="cloudvid"')}
           <div class="ced-cap" id="pvCap"></div></div></div>
         <div class="ced-ctl"><button class="ced-play" type="button" data-pv="play" aria-label="Play">▶</button><span class="ced-time" id="pvTime">0:00.0</span>
           <input type="range" id="pvSeek" min="0" max="1000" value="0" aria-label="Seek"><span class="ced-time" id="pvDur"></span></div></div>
@@ -6386,7 +6443,10 @@ function openPlayer(job, f){
   requestAnimationFrame(() => el.classList.add('in'));
   const v = $('#pvVid');
   if (v){
-    v.addEventListener('error', () => { if (!PV) return; toast('Couldn’t load the video — add the file to watch it with the captions.', 'err'); TR_VIDEO[`${job.key}:${f.i}`] = ''; }, {once: true});
+    const k = `${job.key}:${f.i}`, failed = () => { if (!PV || PV.f !== f || PV.vok) return; NO_STREAM.add(k); if (TR_VIDEO[k] && !/^blob:/.test(TR_VIDEO[k])) delete TR_VIDEO[k]; const t = PV.t; openPlayer(job, f); if (PV) PV.t = t; };
+    v.addEventListener('error', failed, {once: true});
+    setTimeout(() => { if (PV && PV.f === f && $('#pvVid') === v && !(v.readyState >= 1)) failed(); }, 9000);   // a stream that never starts counts as failed
+    v.addEventListener('loadeddata', () => { if (PV) PV.vok = true; }, {once: true});
     v.addEventListener('loadedmetadata', () => { if (!PV) return; PV.vw = v.videoWidth || PV.vw; PV.vh = v.videoHeight || PV.vh; pvSize(); });
     v.addEventListener('play', () => { if (!PV) return; PV.playing = true; pvTick(); $('[data-pv="play"]').textContent = '❚❚'; });
     v.addEventListener('pause', () => { if (!PV) return; PV.playing = false; $('[data-pv="play"]').textContent = '▶'; });
@@ -6439,6 +6499,9 @@ document.addEventListener('click', e => {
   if (act === 'close') pvClose();
   else if (act === 'play'){ const v = $('#pvVid'); if (v){ if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => toast('This video can’t play here — add the file instead.', 'err')); } else v.pause(); } else { PV.playing = !PV.playing; PV.last = performance.now(); b.textContent = PV.playing ? '❚❚' : '▶'; pvTick(); } }
   else if (act === 'edit'){ const {job, f, t} = PV; pvClose(); openCaptionEditor(job, f); if (CED) cedSeek(t); }
+  else if (act === 'cloudvid'){ const {job, f} = PV, nt = $('#pv .vph-note'); busy(b, true);
+    cloudPreview(job, f, txt => { if (nt) nt.textContent = txt; }).then(() => { if (PV && PV.f === f){ const t = PV.t; openPlayer(job, f); if (PV) pvSeek(t); } toast('The video is ready.', 'ok'); })
+      .catch(err => { busy(b, false); if (nt) nt.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }); }
 });
 document.addEventListener('keydown', e => {
   if (!PV || CED) return;
