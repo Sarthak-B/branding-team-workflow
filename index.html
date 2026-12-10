@@ -2296,6 +2296,7 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
 .cf-paused{border:1.5px solid rgba(255,193,69,.45);background:linear-gradient(135deg,rgba(255,193,69,.10),rgba(255,193,69,.02));border-radius:14px}
 .cf-paused .cf-pct{color:#ffc145;font-size:12px}.cf-acts{display:flex;gap:8px;align-items:center;margin-top:10px}.cf-resume{cursor:pointer;padding:9px 16px!important}
 .cj[data-status=paused] .jr-dot{background:#ffc145!important;box-shadow:0 0 8px rgba(255,193,69,.7)!important}
+.cj-retry{border-color:rgba(139,108,255,.6)!important;color:#fff!important;background:linear-gradient(180deg,rgba(139,108,255,.5),rgba(109,79,240,.35))!important}
 </style>
 </head>
 <body>
@@ -5160,7 +5161,7 @@ function renderCmpOut(){
       : `<div class="cf"><div class="cf-stats bad">${esc(job.error || 'Nothing was compressed.')}</div></div>`;
     return `<div class="cj" data-key="${esc(job.key)}" data-status="${job.status}">
       <div class="cj-h"><span class="jr-dot"></span><div class="cj-tt"><b>${esc(job.title)}</b><small>${CJ_ST[job.status] || job.status} · ${fmtDur(el)}${summary}${job.mode === 'demo' ? ' · demo' : job.mode === 'laptop' ? ` · on ${esc(job.on || 'a laptop')}` : ''}</small></div>
-        <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-cmp-cancel="${job.key}">Cancel</button>` : ''}${folder ? `<a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Drive folder</a>` : ''}${job.runUrl ? `<a class="linkish" href="${esc(job.runUrl)}" target="_blank" rel="noopener">Cloud run ↗</a>` : ''}</div></div>
+        <div class="cj-acts">${live ? `<button class="small-btn lv-cancel" type="button" data-cmp-cancel="${job.key}">Cancel</button>` : ''}${!live && job.mode === 'cloud' && job.src && job.src.source && job.status === 'error' ? `<button class="small-btn cj-retry" type="button" data-cmp-retry="${esc(job.key)}">Try again</button>` : ''}${folder ? `<a class="small-btn" href="${esc(folder)}" target="_blank" rel="noopener">Drive folder</a>` : ''}${job.runUrl ? `<a class="linkish" href="${esc(job.runUrl)}" target="_blank" rel="noopener">Cloud run ↗</a>` : ''}</div></div>
       ${files.length > 1 || live ? `<div class="cj-bar"><i style="width:${pct}%"></i></div>` : ''}
       ${job.error && files.length ? `<div class="cf-note bad">${esc(job.error)}</div>` : ''}
       <div class="cj-files">${body}</div></div>`;
@@ -5240,7 +5241,7 @@ function cmpWatch(job){
   const poll = async () => {
     try{
       if (!job.runId){
-        const run = await cmpFindRun(job.key, job.started);
+        const run = await cmpFindRun(job.key, job.sentAt || job.started);
         if (run){ job.runId = run.id; job.runUrl = run.html_url; if (job.wantCancel) cmpCancel(job); }
       }
       if (job.runId){
@@ -5250,7 +5251,13 @@ function cmpWatch(job){
           if (run.status === 'in_progress' && ['starting', 'queued'].includes(job.status)) job.status = 'running';
           if (run.status === 'completed') setTimeout(() => cmpFinish(job, run.conclusion), 4000);  // let the last progress events land
         }
-      } else if (Date.now() - job.started > 10 * 60 * 1000 && job.status === 'starting'){ job.error = "The cloud run didn't start. Ask your admin to check the cloud connection."; cmpFinish(job, 'failure'); }
+      } else if (job.status === 'starting' && job.inputs && !job.reasked && Date.now() - (job.sentAt || job.started) > 3 * 60 * 1000){
+        // GitHub occasionally drops a start request: nothing has appeared after 3 minutes, so ask once more
+        job.reasked = true; cmpLog(job, 'No cloud machine yet — asking GitHub again');
+        try{ const st = await cmpDispatch({...job.inputs}); if (st === 204) job.sentAt = Date.now(); }catch(_){}
+      } else if (job.status === 'starting' && Date.now() - (job.sentAt || job.started) > 10 * 60 * 1000){
+        job.error = "GitHub didn't start the cloud run. Press Try again — your upload is kept, nothing is sent twice."; cmpFinish(job, 'failure');
+      }
       cmpSave(); renderCmpOut();
     }catch(_){}
   };
@@ -5623,14 +5630,21 @@ async function cmpUploadAll(job, files){
 async function cmpToCloud(job, source, out, st){
   const toHome = !out && !!cfg.teamHome;   // no folder typed: the team's Drive folder → Compressed
   let status = 0;
-  for (let k = 0; k < 4 && status !== 204; k++){   // a hiccup while asking GitHub to start: try again
-    if (k){ if (!navigator.onLine) await onlineAgain(); await sleep(3000 * k); }
-    try{ status = await cmpDispatch({source: source.slice(0, 60000), output: toHome ? cfg.teamHome : out, settings: JSON.stringify(toHome ? {...st, sub: 'Compressed'} : st), progress_channel: job.ch, job_key: job.key}); }
+  if (!job.src || !job.src.source) job.src = {source, out, st, label: job.title};   // kept for an automatic re-ask and for Try again
+  job.inputs = {source: source.slice(0, 60000), output: toHome ? cfg.teamHome : out, settings: JSON.stringify(toHome ? {...st, sub: 'Compressed'} : st), progress_channel: job.ch, job_key: job.key};
+  const t0 = Date.now();
+  for (let k = 0; k < 5 && status !== 204; k++){   // a hiccup while asking GitHub to start: try again — but never start it twice
+    if (k){
+      if (!navigator.onLine) await onlineAgain();
+      await sleep(3000 * k);
+      try{ const run = await cmpFindRun(job.key, t0); if (run){ job.runId = run.id; job.runUrl = run.html_url; status = 204; break; } }catch(_){}
+    }
+    try{ status = await Promise.race([cmpDispatch({...job.inputs}), sleep(30000).then(() => 0)]); }
     catch(_){ status = 0; }
     if ([401, 403, 404].includes(status)) break;
   }
   if (status !== 204) throw new Error([401, 403, 404].includes(status) ? `Couldn't start the cloud run (${status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${status || 'no connection'}). Try again in a minute.`);
-  job.mode = 'cloud'; job.status = 'starting'; delete job.pending;
+  job.mode = 'cloud'; job.status = 'starting'; job.sentAt = Date.now(); delete job.pending; delete job.error;
   cmpLog(job, 'Sent to the cloud — waiting for a machine'); cmpSave(); cmpWatch(job);
 }
 /* a paused upload continues with the same file(s) */
@@ -5647,6 +5661,16 @@ async function cmpResume(job, files){
   }
   renderCmpOut();
 }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cmp-retry]'); if (!b) return;
+  const old = cmpJobs.find(j => j.key === b.dataset.cmpRetry); if (!old || !old.src) return;
+  if (!isUnlocked() && !CMP_GATEWAY){ gateOpen(); return; }
+  const key = 'r' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  const job = Object.assign(old, {key, ch: 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), status: 'starting', files: [], runId: 0, runUrl: '', reasked: false, ended: null, lastId: null});
+  delete job.error; cmpLog(job, 'Trying again with the same upload'); cmpSave(); renderCmpOut();
+  try{ await cmpToCloud(job, job.src.source, job.src.out, job.src.st); }catch(err){ job.error = err.message; cmpFinish(job, 'failure'); }
+  renderCmpOut();
+});
 document.addEventListener('click', e => { const b = e.target.closest('[data-cmp-drop]'); if (!b) return; const job = cmpJobs.find(j => j.key === b.dataset.cmpDrop); if (!job) return;
   delete job.pending; job.status = 'cancelled'; job.error = 'Upload discarded.'; cmpFinish(job, 'cancelled'); renderCmpOut(); });
 document.addEventListener('change', e => {
