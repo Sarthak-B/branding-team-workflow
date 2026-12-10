@@ -72,8 +72,9 @@ a{color:inherit}
 
 /* =============== LAYOUT =============== */
 .app{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr;height:100vh}
-/* cursor trail: a dark "nothingness" carved through the background glow, brand colour blooming from its edges */
-#fxTrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;filter:blur(14px) saturate(1.3);opacity:.95}
+/* cursor: the background's own colours are pushed around like liquid and flow back (WebGL); nothing new is added */
+#fxTrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s}
+body.fx-gl #fxTrail{opacity:1}
 #fxRing{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
   transition:width .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1),margin .25s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0}
 #fxRing i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--neon) 80%,#fff);animation:fxSpin 6s linear infinite,fxBreathe 2.4s ease-in-out infinite;
@@ -5749,51 +5750,116 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tr-e
 window.__cedReady = true;
 
 
-/* ---------- cursor trail + animated ring (off on touch screens, with reduced motion, or in Settings) ---------- */
+/* ---------- liquid background + animated ring ----------
+   The dashboard's background (the same colour blobs as .sky) is drawn in WebGL and pushed around by the pointer:
+   a small flow field remembers the push, smears the colours along it (self-advection) and slowly lets go, so the
+   gradient scatters like liquid and flows back. No colours are added. Off on touch screens, with reduced motion,
+   without WebGL, or from Settings. */
 (() => {
   const cv = document.getElementById('fxTrail'), ring = document.getElementById('fxRing');
   if (!cv || !ring || matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const tg = document.getElementById('fxOn'), on = () => localStorage.getItem('fsa_fx') !== 'off';
-  const apply = () => { document.body.classList.toggle('fx-off', !on()); if (tg) tg.checked = on(); };
-  apply(); if (tg) tg.addEventListener('change', () => { localStorage.setItem('fsa_fx', tg.checked ? 'on' : 'off'); apply(); });
-  const ctx = cv.getContext('2d'), S = 0.5;   // half resolution: it is blurred anyway
-  let W = 0, H = 0;
-  const size = () => { W = cv.width = Math.ceil(innerWidth * S); H = cv.height = Math.ceil(innerHeight * S); };
-  size(); addEventListener('resize', size);
-  const cols = ['136,86,235', '169,139,255', '159,216,255', '255,43,214'];
-  const pts = []; let mx = -999, my = -999, rx = -999, ry = -999, lx = null, ly = null, hue = 0, seen = false, raf = 0;
+  let gl = null;
+  const apply = () => { document.body.classList.toggle('fx-off', !on()); document.body.classList.toggle('fx-gl', !!gl && on()); if (tg) tg.checked = on(); if (gl && on()) kick(); };
+  if (tg) tg.addEventListener('change', () => { localStorage.setItem('fsa_fx', tg.checked ? 'on' : 'off'); apply(); });
+  gl = cv.getContext('webgl', {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false});
+  if (!gl){ apply(); return; }
+  /* the wallpaper, painted exactly like the CSS: base colour, then the blobs (last-listed CSS layer first) */
+  const WALL = {
+    dark: {base: '#0b0a14', blobs: [[30, 86, 30, 34, 'rgba(60,180,255,.22)'], [78, 92, 40, 44, 'rgba(160,90,255,.40)'], [88, 12, 34, 40, 'rgba(64,120,255,.42)'], [12, 18, 38, 46, 'rgba(123,92,255,.55)']]},
+    light: {base: '#eef0f6', blobs: [[78, 92, 40, 44, 'rgba(190,140,255,.3)'], [88, 12, 34, 40, 'rgba(90,150,255,.3)'], [12, 18, 38, 46, 'rgba(140,110,255,.35)']]}
+  };
+  const wall = document.createElement('canvas'), wx = wall.getContext('2d');
+  function paintWall(){
+    const W = wall.width = Math.max(320, Math.round(innerWidth / 2)), H = wall.height = Math.max(200, Math.round(innerHeight / 2));
+    const t = WALL[document.body.classList.contains('light') ? 'light' : 'dark'];
+    wx.fillStyle = t.base; wx.fillRect(0, 0, W, H);
+    t.blobs.forEach(([x, y, rx, ry, col]) => {
+      wx.save(); wx.translate(W * x / 100, H * y / 100); wx.scale(W * rx / 100, H * ry / 100);
+      const g = wx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, col); g.addColorStop(0.7, col.replace(/[\d.]+\)$/, '0)'));
+      wx.fillStyle = g; wx.fillRect(-3, -3, 6, 6); wx.restore();
+    });
+    gl.bindTexture(gl.TEXTURE_2D, texBg); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wall);
+  }
+  const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const DEC = 'vec2 dec(vec4 c){return (c.xy-.5)*2.;}';
+  const FS_SIM = `precision highp float;varying vec2 uv;uniform sampler2D vel;uniform vec2 mouse,force;uniform float aspect,radius;${DEC}
+    void main(){vec2 v=dec(texture2D(vel,uv));vec2 va=dec(texture2D(vel,uv-v*.018));
+      va=va*.982-sign(va)*.0018*step(.004,abs(va));
+      vec2 d=uv-mouse;d.x*=aspect;va+=force*exp(-dot(d,d)/radius);
+      gl_FragColor=vec4(clamp(va*.5+.5,0.,1.),0.,1.);}`;
+  const FS_SHOW = `precision highp float;varying vec2 uv;uniform sampler2D bg,vel;${DEC}
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){vec2 v=dec(texture2D(vel,uv));float m=length(v);
+      vec3 c=texture2D(bg,clamp(uv-v*.42,0.,1.)).rgb;
+      c*=1.-.78*smoothstep(.12,.85,m);
+      c+=(h(gl_FragCoord.xy)-.5)*.018;
+      gl_FragColor=vec4(c,1.);}`;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader'); return p; };
+  let pSim, pShow;
+  try{ pSim = prog(FS_SIM); pShow = prog(FS_SHOW); }catch(_){ gl = null; apply(); return; }
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const tex = (w, h, data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); return t; };
+  const texBg = tex();
+  let SW = 0, SH = 0, ping = [], aspect = 1;
+  function setup(){
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); aspect = innerWidth / innerHeight;
+    SW = 160; SH = Math.max(60, Math.round(160 / aspect));
+    const zero = new Uint8Array(SW * SH * 4); for (let i = 0; i < zero.length; i += 4){ zero[i] = zero[i + 1] = 128; zero[i + 3] = 255; }
+    ping = [0, 1].map(() => { const t = tex(SW, SH, zero), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, fb}; });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    paintWall(); draw(0, 0);
+  }
+  const use = p => { gl.useProgram(p); const loc = gl.getAttribLocation(p, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); };
+  let mx = 0.5, my = 0.5, fx = 0, fy = 0, energy = 0, raf = 0;
+  function draw(){
+    // 1) flow field: smear itself along, let go a little, add the pointer's push
+    use(pSim); gl.bindFramebuffer(gl.FRAMEBUFFER, ping[1].fb); gl.viewport(0, 0, SW, SH);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ping[0].t); gl.uniform1i(gl.getUniformLocation(pSim, 'vel'), 0);
+    gl.uniform2f(gl.getUniformLocation(pSim, 'mouse'), mx, my); gl.uniform2f(gl.getUniformLocation(pSim, 'force'), fx, fy);
+    gl.uniform1f(gl.getUniformLocation(pSim, 'aspect'), aspect); gl.uniform1f(gl.getUniformLocation(pSim, 'radius'), 0.011);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ping.reverse(); fx *= 0.5; fy *= 0.5;
+    // 2) the wallpaper, sampled through the flow
+    use(pShow); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texBg); gl.uniform1i(gl.getUniformLocation(pShow, 'bg'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ping[0].t); gl.uniform1i(gl.getUniformLocation(pShow, 'vel'), 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function frame(){
+    raf = 0; if (document.hidden || !on()) return;
+    draw(); energy *= 0.985;
+    rx += (px - rx) * 0.2; ry += (py - ry) * 0.2; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    if (energy > 0.002 || Math.abs(px - rx) + Math.abs(py - ry) > 0.5) raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  let px = -99, py = -99, rx = -99, ry = -99, lpx = null, lpy = null, seen = false;
   addEventListener('pointermove', e => {
-    mx = e.clientX; my = e.clientY;
-    if (!seen){ seen = true; rx = mx; ry = my; ring.style.opacity = 1; }
-    if (lx !== null){ const d = Math.hypot(mx - lx, my - ly), n = Math.min(8, Math.ceil(d / 14));
-      for (let k = 1; k <= n; k++){ const x = lx + (mx - lx) * k / n, y = ly + (my - ly) * k / n; pts.push({x, y, r: 10 + Math.min(26, d * 0.25), life: 1, c: cols[(hue++ >> 3) % cols.length]}); } }
-    lx = mx; ly = my;
+    px = e.clientX; py = e.clientY;
+    if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; }
+    if (lpx !== null){
+      const dx = (px - lpx) / innerWidth, dy = (py - lpy) / innerHeight;
+      mx = px / innerWidth; my = 1 - py / innerHeight;
+      fx = Math.max(-1, Math.min(1, fx + dx * 16)); fy = Math.max(-1, Math.min(1, fy - dy * 16));
+      energy = Math.min(1, energy + Math.hypot(dx, dy) * 6 + 0.05);
+    }
+    lpx = px; lpy = py;
     const hot = e.target.closest && e.target.closest('a, button, [role=button], input, select, textarea, label, .dv-card, .nav-btn, .ch');
     ring.classList.toggle('hot', !!hot);
-    if (pts.length > 420) pts.splice(0, pts.length - 420);
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (on()) kick();
   }, {passive: true});
   addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
-  document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; lx = null; });
-  function frame(){
-    raf = 0;
-    if (document.hidden || !on()) return;
-    ctx.clearRect(0, 0, W, H);
-    for (let i = pts.length - 1; i >= 0; i--){
-      const p = pts[i]; p.life -= 0.012; p.r += 0.9;          // spreads out while it fades
-      if (p.life <= 0){ pts.splice(i, 1); continue; }
-      const x = p.x * S, y = p.y * S, r = p.r * S * 2.2;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(4,3,10,${0.85 * p.life})`);     // the "nothingness" core
-      g.addColorStop(0.45, `rgba(4,3,10,${0.35 * p.life})`);
-      g.addColorStop(0.7, `rgba(${p.c},${0.42 * p.life})`);   // colour blooming at the edge
-      g.addColorStop(1, `rgba(${p.c},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
-    }
-    rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;              // the ring trails the pointer a little
-    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-    if (pts.length || Math.abs(mx - rx) + Math.abs(my - ry) > 0.5) raf = requestAnimationFrame(frame);
-  }
+  document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; lpx = null; });
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 150); });
+  let wasLight = document.body.classList.contains('light');
+  new MutationObserver(() => { const l = document.body.classList.contains('light'); if (l !== wasLight){ wasLight = l; paintWall(); draw(); } })
+    .observe(document.body, {attributes: true, attributeFilter: ['class']});
+  setup(); apply();
 })();
 
 /* =========================================================
