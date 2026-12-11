@@ -50,7 +50,8 @@ def norm_settings(raw) -> dict:
     return {"output": s.get("output") if s.get("output") in OUTPUTS else "hinglish",
             "engine": s.get("engine") if s.get("engine") in ENGINES else "captik",
             "style": "reels" if s.get("style") == "reels" else "subtitles",
-            "context": str(s.get("context") or "")[:2000]}
+            "context": str(s.get("context") or "")[:2000],
+            "verify": s.get("verify") is not False}      # Claude verifies the finished transcript before it is shown (default on)
 
 
 def fmt_dur(s: float) -> str:
@@ -197,7 +198,64 @@ def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
             last = sg.end
             log(f"listened to {fmt_dur(sg.end)} of {fmt_dur(total)}")
     log(f"speech model: {len(segs)} lines in {fmt_dur(time.time() - t0)} · language {getattr(info, 'language', '?')}")
-    return {"segments": segs, "language": getattr(info, "language", "") or ""}
+    reheard = 0
+    if s.get("verify") and lang is None and s["output"] in ("auto", "hinglish"):
+        segs, reheard = rehear_hindi(_ASR[ASR_MODEL], pcm, segs, s, log)
+    return {"segments": segs, "language": getattr(info, "language", "") or "", "reheard": reheard}
+
+
+def rehear_hindi(model, pcm, segs: list[dict], s: dict, log, win: int = 30) -> tuple[list[dict], int]:
+    """Verification by ear, for Auto / Hinglish: the speech model may have heard a stretch of Hindi as English and
+    translated it. Every 30 seconds written in English letters is checked for Hindi speech; where it is Hindi, that
+    stretch is listened to again as Hindi (written as heard), so Claude gets the speaker's real words to put in English letters."""
+    SR = 16000
+    groups, i = [], 0
+    while i < len(segs):                                 # ~30-second groups of whole lines
+        j, a = i, segs[i]["start"]
+        while j < len(segs) and segs[j]["end"] - a <= win:
+            j += 1
+        j = max(j, i + 1)
+        groups.append((i, j)); i = j
+    redo = []
+    for i, j in groups:
+        if any(DEVANAGARI.search(x["text"]) for x in segs[i:j]):
+            continue                                     # already written as heard
+        a, b = max(0.0, segs[i]["start"] - 0.2), segs[j - 1]["end"] + 0.2
+        chunk = pcm[int(a * SR):int(b * SR)]
+        if len(chunk) < SR:
+            continue
+        try:
+            top, _, probs = model.detect_language(chunk)
+            d = dict(probs or [])
+            hi = float(d.get("hi", 0)) + float(d.get("ur", 0))
+        except Exception:
+            continue
+        if top in ("hi", "ur") or hi >= 0.35:
+            redo.append((i, j, a, b))
+    if not redo:
+        log("checked by ear: no part was translated — every line is as spoken")
+        return segs, 0
+    log(f"checked by ear: {len(redo)} part{'s' if len(redo) != 1 else ''} sounded Hindi but came out in English — listening again as Hindi")
+    out, done = list(segs), 0
+    for i, j, a, b in reversed(redo):
+        cli_ai.check_cancel()
+        try:
+            it, _ = model.transcribe(pcm[int(a * SR):int(b * SR)], beam_size=5, vad_filter=True, word_timestamps=True, language="hi",
+                                     initial_prompt=(s["context"][:220] or None))
+            new = []
+            for sg in it:
+                t = " ".join(str(sg.text).split())
+                if t:
+                    words = [[round(a + float(w.start), 3), round(a + float(w.end), 3), str(w.word).strip()]
+                             for w in (getattr(sg, "words", None) or []) if str(w.word).strip()]
+                    new.append({"start": round(a + float(sg.start), 3), "end": round(a + float(sg.end), 3), "text": t, **({"words": words} if words else {})})
+            if new:
+                out[i:j] = new; done += 1
+        except cli_ai.Cancelled:
+            raise
+        except Exception as e:
+            log(f"⚠ couldn't listen again at {fmt_dur(a)} ({str(e)[:80]}) — kept that part as it was")
+    return out, done
 
 
 # ---------------------------------------------------------------- step 1: Captik (through Claude Code)
@@ -422,6 +480,76 @@ Reply with JSON only: {{"lines": {{"<number>": "<line>", ... every number below,
     return out, changes
 
 
+VERIFY_BATCH = 80
+VERIFY_RULES = {
+    "auto": ("- Any Hindi or Urdu letters left → the same words in English letters (Hindi sound for sound, English words as English).\n"
+             "- An English word spelled the Hindi way (\"webinaar\", \"bijness\") → its normal English spelling.\n"
+             "- A brand, product or person's name spelled wrong → the right spelling.\n"
+             "- Nothing else: Auto keeps every word exactly as said."),
+    "hinglish": ("- Any Hindi or Urdu letters left → Hindi words in English letters as people type on WhatsApp, English words as English.\n"
+                 "- An English word spelled the Hindi way (\"webinaar\", \"bijness\") → its normal English spelling.\n"
+                 "- A word the speech-to-text clearly misheard (sounds alike, makes no sense here) → the word that was said.\n"
+                 "- A brand, product or person's name spelled wrong → the right spelling.\n"
+                 "- Never translate Hindi into English and never translate English into Hindi."),
+    "english": ("- Any Hindi words — in Hindi letters or in English letters (\"main aapko batata hoon\") → translated into plain English, "
+                "word for word as closely as possible, keeping the speaker's order and tone.\n"
+                "- A word the speech-to-text clearly misheard (sounds alike, makes no sense here) → the word that was said.\n"
+                "- A brand, product or person's name spelled wrong → the right spelling.\n"
+                "- English the speaker said stays exactly as said — no grammar fixes."),
+}
+
+
+def verify_lines(lines: list[str], s: dict, log) -> tuple[list[str], list[str], int]:
+    """The last check before the captions are shown: Claude reads the finished transcript against the option that was
+    chosen (Auto / Hinglish / English) and fixes only the lines that break it — a selection that didn't work (Hindi left
+    in Hindi letters, Hindi left untranslated in English), misheard words, misspelled names. Same number of lines, so
+    every timing stays exact."""
+    mode, out, notes, fixed = s["output"], list(lines), [], 0
+    label = {"auto": "Auto · exact words in the language spoken", "hinglish": "Hinglish", "english": "English"}[mode]
+    for b in range(0, len(lines), VERIFY_BATCH):
+        part = {str(i): out[i] for i in range(b, min(len(lines), b + VERIFY_BATCH))}
+        prompt = f"""You are the final checker of a video transcript before its captions are shown to the team.
+The team chose: {label}.
+{OUT_HOW[mode]}
+
+{VERBATIM}
+
+Go through every line and find ONLY the lines that are wrong for this choice:
+{VERIFY_RULES[mode]}
+- Any punctuation left → remove it.
+Lines that are already right must NOT be listed. Do not reword, polish or "improve" anything.
+
+Brand and product names (for spelling only):
+{brand_context()[:1000]}
+
+Context from the team (trust it for names and terms):
+{s['context'] or '(none given)'}
+
+Reply with JSON only: {{"fixes": [{{"n": "<line number>", "line": "<the corrected line>", "why": "<a few words>"}}, ...]}}
+— an empty list if every line is right.
+
+{json.dumps(part, ensure_ascii=False)}"""
+        try:
+            got = cli_ai.chat_json(prompt, provider="claude")
+            for fx in (got.get("fixes") if isinstance(got, dict) else None) or []:
+                k, v = str(fx.get("n", "")).strip(), " ".join(str(fx.get("line") or "").split())
+                if k not in part or not v or v == part[k]:
+                    continue
+                orig = part[k]
+                if mode in ("auto", "hinglish") and not DEVANAGARI.search(orig) and _same_words(orig, v) < 0.5:
+                    continue                           # the word-for-word rule wins: never rewrite a whole line
+                out[int(k)] = no_punct(v) if not DEVANAGARI.search(v) else v
+                fixed += 1
+                why = str(fx.get("why") or "").strip()
+                notes.append(f"{orig[:50]} → {out[int(k)][:50]}" + (f" ({why[:40]})" if why else ""))
+        except cli_ai.Cancelled:
+            raise
+        except Exception as e:
+            log(f"⚠ Claude couldn't verify lines {b + 1}–{b + len(part)} ({str(e)[:120]}) — kept them as they were")
+        log(f"verified {min(len(lines), b + VERIFY_BATCH)} of {len(lines)} lines")
+    return out, notes, fixed
+
+
 # ---------------------------------------------------------------- captions
 
 def wrap2(text: str, width: int = 42) -> str:
@@ -598,6 +726,7 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         log(f"{fmt_dur(total)} of sound")
 
         set_step(1)
+        r = None
         if captic_file:
             segs, lang = parse_captic(captic_file)
         elif s["engine"] == "claude":
@@ -627,17 +756,34 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
                 fixed[i] = t
             changes += more
         n_fixed = sum(1 for a, b in zip(segs, fixed) if a["text"] != b)
-        segs = [{**x, "text": t} for x, t in zip(segs, fixed)]   # keeps each line's word timings for the captions
         log(f"✓ Claude fixed {n_fixed} line{'s' if n_fixed != 1 else ''}" + (f" — e.g. {changes[0]}" if changes else ""))
 
         set_step(3)
+        verified = None
+        if s["verify"]:
+            log(f"Claude is verifying all {len(fixed)} lines against “{label}” before showing the captions")
+            fixed2, notes, n_ver = verify_lines(fixed, s, log)
+            still = [i for i, t in enumerate(fixed2) if DEVANAGARI.search(t)]
+            if still:   # verification found Hindi letters it couldn't clear: one strict conversion pass
+                again, _ = fix_lines([fixed2[i] for i in still], s, log, strict=True)
+                for i, t in zip(still, again):
+                    if t != fixed2[i]:
+                        fixed2[i] = t; n_ver += 1
+            fixed = fixed2
+            verified = {"lines": len(fixed), "fixed": n_ver, "reheard": int(r.get("reheard") or 0) if r else 0, "notes": notes[:20]}
+            log(f"✓ verified by Claude — {n_ver} more line{'s' if n_ver != 1 else ''} fixed" if n_ver else "✓ verified by Claude — every line is right for " + label)
+            changes += notes
+            n_fixed = sum(1 for a, b in zip(segs, fixed) if a["text"] != b)
+        segs = [{**x, "text": t} for x, t in zip(segs, fixed)]   # keeps each line's word timings for the captions
+
+        set_step(4)
         cues = build_cues(segs, s["style"])
         text = to_text(segs)
         stem = Path(name).stem
         return {"name": name, "stem": stem, "duration": round(total, 2), "language": lang, "output": s["output"], "engine": s["engine"],
                 "style": s["style"], "text": text, "srt": to_srt(cues), "vtt": to_vtt(cues), "cues": len(cues),
                 "cue_data": [{"a": c["start"], "b": c["end"], "w": c.get("w") or []} for c in cues],
-                "words": len(text.split()), "fixed": n_fixed, "changes": changes[:20]}
+                "words": len(text.split()), "fixed": n_fixed, "changes": changes[:30], "verified": verified}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

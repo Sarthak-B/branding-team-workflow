@@ -570,7 +570,7 @@ def broll_fn(body):
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
-CAPTION_STEPS = ["Get the file", "Transcribe", "Claude checks", "Captions"]
+CAPTION_STEPS = ["Get the file", "Transcribe", "Claude checks", "Claude verifies", "Captions"]
 CAPTIC = {"server": "", "checked": False, "checking": False, "names": []}   # Claude Code's Captik connector here
 
 
