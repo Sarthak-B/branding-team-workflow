@@ -275,6 +275,12 @@ Install the Antigravity CLI on the Mac (`curl -fsSL https://antigravity.google/c
 and sign in. Restart the runner; Antigravity then appears next to Claude Code and Codex in Run settings, with its
 models (from `agy models`) and Low/Medium/High effort. Headless calls use `agy -p … --output-format json`.
 
+### Stock library (Pixabay)
+B-roll Lab has a **Stock library** panel that searches the whole Pixabay library: photos, videos, illustrations and vectors. You can filter by type and by shape (9:16, Any, 16:9). Video previews play on hover, and each result has **Download**, **Open** and **Link** buttons.
+- Every shot in the shot list has a 🔍 button that searches with that shot's stock keywords. **Find stock for every shot** puts three matches (vertical videos first, then photos) under each shot. This also happens automatically after a run when Source is *Stock* or *Both*.
+- **Key:** the admin types the secret word, opens Admin settings → **GitHub & cloud** → **Stock library**, pastes the Pixabay API key and presses **Save for the whole team**. The key is stored inside the encrypted `config/access.json` (the same file as the GitHub and Drive keys), so every dashboard gets it when it unlocks with the access code. It is never kept in the repo in plain text.
+- Searches go from the browser straight to Pixabay and are cached on the device for 24 hours, which is what Pixabay's API terms ask for. "Find stock for every shot" spaces out its requests to stay under Pixabay's limit of 100 searches a minute.
+
 ### Google Flow (cover images + B-roll clips)
 Flow has no API, so the runner drives it in your own Google Chrome with a separate profile
 (`~/.flexi-studio/flow-chrome`). Dashboard → Settings → Local run → Google Flow → **Connect Flow** opens Chrome on

@@ -1133,6 +1133,32 @@ body.light .bedit{background:#fff}
 .vid-card{border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--glass)}
 .vid-card video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
 .vid-card .g-m b{color:var(--text)}
+/* stock library (Pixabay) */
+.px-lib{margin-top:22px}
+.px-lib .panel-h h3 em.px-src{font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px;letter-spacing:0}
+.px-bar{display:flex;gap:10px;margin:4px 0 12px}
+.px-bar .input{flex:1;min-width:0}
+.px-bar .btn{flex:0 0 auto;width:auto;padding-left:18px;padding-right:18px}
+.px-opts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.px-opts .seg:first-child{flex:1 1 420px}
+.px-opts .seg:last-child{flex:0 1 220px}
+.px-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.px-card{position:relative;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--glass);display:flex;flex-direction:column}
+.px-media{position:relative;aspect-ratio:9/16;background:#000;overflow:hidden}
+.px-grid.wide .px-media{aspect-ratio:16/9}
+.px-media img,.px-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.px-media video{opacity:0;transition:opacity .2s}
+.px-card:hover .px-media video,.px-card.playing .px-media video{opacity:1}
+.px-kind{position:absolute;left:8px;top:8px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;backdrop-filter:blur(6px)}
+.px-dur{position:absolute;right:8px;bottom:8px;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+.px-acts{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
+.px-acts .small-btn{padding:6px 10px;font-size:11.5px}
+.px-more{display:flex;justify-content:center;margin-top:16px}
+.shot-px{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.shot-px a{display:block;width:54px;aspect-ratio:9/16;border-radius:8px;overflow:hidden;border:1px solid var(--line-2);background:#000;position:relative}
+.shot-px a img{width:100%;height:100%;object-fit:cover;display:block}
+.shot-px a.v::after{content:'▶';position:absolute;right:3px;bottom:2px;font-size:9px;color:#fff;text-shadow:0 1px 3px #000}
+.shot-acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .script-doc{display:grid;gap:12px}
 .sd-sec{border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);padding:14px 16px 16px}
 .sd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -2586,6 +2612,20 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
           </div>
         </div>
       </div>
+      <!-- Stock library: the whole Pixabay library (photos, illustrations, vectors, videos), free to use -->
+      <div class="panel rise px-lib" id="pxLib">
+        <div class="panel-h"><h3>Stock library <em class="px-src">Pixabay · free to use, no attribution needed</em></h3><span class="ph-r"><span class="tag" id="pxStatus">READY</span></span></div>
+        <form class="px-bar" id="pxForm" autocomplete="off">
+          <input class="input" id="pxQ" type="search" spellcheck="false" placeholder="Search photos, videos, illustrations… e.g. laptop sales growth" aria-label="Search the stock library">
+          <button class="btn" type="submit" id="pxGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Search</span></button>
+        </form>
+        <div class="px-opts">
+          <div class="seg" data-seg="pxType"><div class="seg-pill"></div><button type="button" data-v="all" class="on">All</button><button type="button" data-v="video">Videos</button><button type="button" data-v="photo">Photos</button><button type="button" data-v="illustration">Illustrations</button><button type="button" data-v="vector">Vectors</button></div>
+          <div class="seg" data-seg="pxOri"><div class="seg-pill"></div><button type="button" data-v="vertical" class="on">9:16</button><button type="button" data-v="all">Any</button><button type="button" data-v="horizontal">16:9</button></div>
+        </div>
+        <div id="pxOut"><div class="empty"><h4>Search the whole Pixabay library</h4>Over 5 million free photos, videos, illustrations and vectors. Use <b>Find stock</b> on any shot above to search with its keywords.</div></div>
+        <div class="px-more" id="pxMoreWrap" hidden><button class="small-btn" type="button" id="pxMore">Load more</button></div>
+      </div>
     </section>
 
     <!-- ========== 04 SCRIPT ========== -->
@@ -2996,6 +3036,13 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
         <div class="field"><input class="input" id="admGwUrl" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
         <div class="adm-row"><button class="small-btn" id="admGwCheck" type="button">Check</button><button class="btn" id="admGwOn" type="button"><span class="lbl">Open the compressor to everyone</span></button></div>
         <div class="test-out" id="admGwOut"></div>
+      </div>
+      <div class="adm-card">
+        <h4>Stock library (Pixabay)</h4>
+        <p>Lets B-roll Lab search the whole Pixabay library — photos, videos, illustrations, vectors. Get the key at <b>pixabay.com/api/docs</b> (signed in, it’s shown under “key”). It’s saved inside the encrypted access file, so every dashboard gets it when it unlocks with the team code — it’s never written into the repo in plain text.</p>
+        <div class="field"><label>Pixabay API key <em id="admPxState">not set</em></label><input class="input" id="admPxKey" type="password" autocomplete="off" spellcheck="false" placeholder="12345678-abcdef…"></div>
+        <div class="adm-row"><button class="small-btn" id="admPxTest" type="button">Test key</button><button class="btn" id="admPxSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
+        <div class="test-out" id="admPxOut"></div>
       </div>
     </section>
     <section class="adm-sec" data-adm="drive">
@@ -4831,8 +4878,9 @@ function shotHTML(s, i){
   const copy = s.source === 'stock' ? s.stock : s.ai;
   return `<div class="shot" style="animation-delay:${Math.min(i,12)*0.05}s">
     <div><div class="time">${fmt(s.start)}–${fmt(s.end)}</div><span class="type">${s.type}</span></div>
-    <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${prompt}</div>${s.clipUrl ? `<video class="shot-clip" src="${esc(s.clipUrl)}" controls muted playsinline preload="metadata"></video>` : ''}</div>
-    <button class="icon-btn" title="Copy prompt" aria-label="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${prompt}</div>${s.clipUrl ? `<video class="shot-clip" src="${esc(s.clipUrl)}" controls muted playsinline preload="metadata"></video>` : ''}${pxShotThumbs(s)}</div>
+    <div class="shot-acts"><button class="icon-btn" title="Copy prompt" aria-label="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+      <button class="icon-btn" title="Find stock on Pixabay" aria-label="Find stock on Pixabay" data-px-q="${esc(pxShotQuery(s))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
   </div>`;
 }
 let lastShots = [];
@@ -4856,8 +4904,9 @@ function renderBrollOut(shots){
     return;
   }
   $('#bOut').innerHTML = `<div class="g-top"><span>${shots.length} shots · ${fmt(shots.at(-1).end)} — ${cfg.mode === 'local' ? 'turn on Google Flow clips to get the videos here' : 'videos need Local run with Google Flow clips'}</span>
-      <span class="g-acts"><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
+      <span class="g-acts"><button class="small-btn" id="bPxAll" type="button" title="Search Pixabay for every shot">Find stock for every shot</button><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
     <div class="shot-list">${shots.map(shotHTML).join('')}</div>`;
+  $('#bPxAll').onclick = () => pxFindAll(shots);
   $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source === 'stock' ? s.stock : s.ai}`).join('\n'));
   $('#bCsv').onclick = () => {
     const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(shots.map(s => [fmt(s.start), fmt(s.end), s.type, s.line, s.ai, s.stock]));
@@ -4897,6 +4946,7 @@ $('#bGo').addEventListener('click', async () => {
         lastShots = buildShots(script, style, aspect, source, pace);
       }
       renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots);
+      if (source !== 'ai' && pxKey() && !lastShots.some(x => x.clipUrl)) pxFindAll(lastShots, true);
       const vids = lastShots.filter(x => x.clipUrl).map(x => ({kind: 'video', label: x.clip.name, name: x.clip.name, url: x.clipUrl}));
       jEnd(jr, 'done', vids);
       $('#bStatus').textContent = vids.length ? `${vids.length} CLIPS` : `${lastShots.length} SHOTS`;
@@ -4912,6 +4962,150 @@ function copyText(t){
     try{ document.execCommand('copy'); toast('Copied to clipboard.', 'ok'); }catch(e){ toast('Copy failed — select the text manually.', 'err'); }
     ta.remove();
   });
+}
+
+/* =========================================================
+   STOCK LIBRARY — Pixabay (photos, illustrations, vectors and videos; free to use, no attribution needed)
+   The API key is never in this file: the admin saves it once in Admin settings → GitHub & cloud,
+   and it travels to the team inside the encrypted access file, like the Drive key.
+   Pixabay asks API users to cache results for 24 hours, so every search is cached on this device.
+   ========================================================= */
+const PX = {q: '', type: 'all', ori: 'vertical', page: 1, hits: [], busy: false, more: false};
+const PX_TTL = 24 * 60 * 60 * 1000;
+const pxKey = () => (cfg && cfg.pixabay) || '';
+function pxShotQuery(s){ return String(s.stock || s.line || '').replace(/\b(b-roll|broll)\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 90); }
+function pxShotThumbs(s){
+  if (!s.px || !s.px.length) return '';
+  return `<div class="shot-px">${s.px.map(h => `<a href="${esc(h.page)}" target="_blank" rel="noopener" class="${h.kind === 'video' ? 'v' : ''}" title="${esc(h.tags)} · open on Pixabay"><img src="${esc(h.thumb)}" alt="" loading="lazy"></a>`).join('')}</div>`;
+}
+function pxCacheGet(k){
+  try{ const all = JSON.parse(localStorage.getItem('fsa_px') || '{}'); const e = all[k]; return e && Date.now() - e.at < PX_TTL ? e.d : null; }catch(_){ return null; }
+}
+function pxCachePut(k, d){
+  try{
+    const all = JSON.parse(localStorage.getItem('fsa_px') || '{}'); all[k] = {at: Date.now(), d};
+    const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
+    keys.slice(60).forEach(x => delete all[x]);                       // keep the 60 newest searches
+    keys.forEach(x => { if (all[x] && Date.now() - all[x].at > PX_TTL) delete all[x]; });
+    localStorage.setItem('fsa_px', JSON.stringify(all));
+  }catch(_){ try{ localStorage.removeItem('fsa_px'); }catch(__){} }
+}
+async function pxGet(path, params){
+  const key = pxKey();
+  if (!key) throw new Error('NOKEY');
+  const qs = new URLSearchParams({...params, safesearch: 'true'});
+  const ck = path + '?' + qs.toString();
+  const hit = pxCacheGet(ck); if (hit) return hit;
+  qs.set('key', key);
+  const r = await fetch(`https://pixabay.com/api/${path}?${qs}`, {cache: 'no-store'});
+  if (r.status === 429) throw new Error('Pixabay says too many searches this minute — wait a moment and try again.');
+  if (!r.ok){ const t = (await r.text().catch(() => '')).replace(/\[ERROR \d+\]\s*/, ''); throw new Error(/key/i.test(t) ? 'The Pixabay key isn’t valid — check it in Admin settings.' : (t || `Pixabay error ${r.status}`)); }
+  const d = await r.json(); pxCachePut(ck, d); return d;
+}
+/* one result shape for images and videos */
+function pxNormImg(h){ return {id: 'i' + h.id, kind: h.type === 'photo' ? 'photo' : h.type, page: h.pageURL, tags: h.tags || '', user: h.user || '',
+  thumb: h.webformatURL || h.previewURL, preview: '', w: h.imageWidth, h: h.imageHeight, url: h.largeImageURL || h.webformatURL, dur: 0}; }
+function pxNormVid(h){
+  const v = h.videos || {}, best = v.large && v.large.url ? v.large : v.medium && v.medium.url ? v.medium : v.small || v.tiny || {}, tiny = v.tiny && v.tiny.url ? v.tiny : v.small || best;
+  return {id: 'v' + h.id, kind: 'video', page: h.pageURL, tags: h.tags || '', user: h.user || '', thumb: tiny.thumbnail || best.thumbnail || '',
+    preview: tiny.url || '', w: best.width || 0, h: best.height || 0, url: best.url || '', dur: h.duration || 0};
+}
+async function pxSearch(q, type, ori, page, per = 30){
+  q = String(q || '').trim().slice(0, 100);
+  const img = type === 'video' ? null : pxGet('', {q, image_type: type === 'all' ? 'all' : type, orientation: ori, page, per_page: type === 'all' ? Math.ceil(per / 2) : per});
+  const vid = type === 'all' || type === 'video' ? pxGet('videos/', {q, video_type: 'all', page, per_page: type === 'all' ? Math.ceil(per / 2) : per}) : null;
+  const [a, b] = await Promise.all([img ? img.catch(e => { if (!vid) throw e; return {hits: [], totalHits: 0, err: e}; }) : null, vid ? vid.catch(e => { if (!img) throw e; return {hits: [], totalHits: 0, err: e}; }) : null]);
+  if (a && a.err && b && b.err) throw a.err;
+  let vids = b ? b.hits.map(pxNormVid).filter(x => x.url) : [];
+  if (ori !== 'all' && vids.length){                       // the video API has no orientation filter: keep the right shape first
+    const want = x => ori === 'vertical' ? x.h > x.w : x.w >= x.h;
+    const ok = vids.filter(want); vids = ok.length >= 4 ? ok : ok.concat(vids.filter(x => !want(x)));
+  }
+  const imgs = a ? a.hits.map(pxNormImg) : [];
+  const out = []; for (let i = 0; i < Math.max(imgs.length, vids.length); i++){ if (vids[i]) out.push(vids[i]); if (imgs[i]) out.push(imgs[i]); }
+  const total = (a ? Math.min(a.totalHits || 0, 500) : 0) + (b ? Math.min(b.totalHits || 0, 500) : 0);
+  return {hits: out, more: page * per < total};
+}
+const pxDur = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+function pxCard(h, i){
+  const label = h.kind === 'video' ? 'Video' : h.kind === 'illustration' ? 'Illustration' : h.kind.startsWith('vector') ? 'Vector' : 'Photo';
+  return `<div class="px-card" style="animation:rise .45s ${Math.min(i % 30, 14) * .03}s var(--ease) both" data-px-i="${i}">
+    <div class="px-media">${h.thumb ? `<img src="${esc(h.thumb)}" alt="${esc(h.tags)}" loading="lazy">` : ''}${h.kind === 'video' && h.preview ? `<video data-src="${esc(h.preview)}" muted loop playsinline preload="none"></video>` : ''}
+      <span class="px-kind">${label}</span>${h.dur ? `<span class="px-dur">${pxDur(h.dur)}</span>` : ''}</div>
+    <span class="g-m"><b>${esc((h.tags.split(',')[0] || label).trim())}</b><small>${h.w && h.h ? `${h.w}×${h.h}` : ''}${h.user ? ` · by ${esc(h.user)}` : ''}</small></span>
+    <div class="px-acts"><button class="small-btn" type="button" data-px-dl="${i}">${ICON_DOWN}Download</button><a class="small-btn" href="${esc(h.page)}" target="_blank" rel="noopener">Open</a><button class="small-btn" type="button" data-copy="${esc(h.url)}">${ICON_COPY}Link</button></div>
+  </div>`;
+}
+function pxRender(){
+  const out = $('#pxOut');
+  if (!PX.hits.length){ out.innerHTML = `<div class="empty"><h4>Nothing found for “${esc(PX.q)}”</h4>Try fewer or simpler words (English works best), or switch to Any shape.</div>`; $('#pxMoreWrap').hidden = true; return; }
+  out.innerHTML = `<div class="g-top"><span>${PX.hits.length} results for “${esc(PX.q)}”</span><span class="g-acts"><a class="small-btn" href="https://pixabay.com/" target="_blank" rel="noopener">Media from Pixabay</a></span></div>
+    <div class="px-grid${PX.ori === 'horizontal' ? ' wide' : ''}">${PX.hits.map(pxCard).join('')}</div>`;
+  $('#pxMoreWrap').hidden = !PX.more;
+}
+function pxNoKey(){
+  $('#pxOut').innerHTML = '<div class="empty"><h4>Pixabay isn’t connected yet</h4>Admin: type the secret word → Admin settings → <b>GitHub &amp; cloud</b> → <b>Stock library</b>, paste the Pixabay key and save it for the team.</div>';
+  $('#pxStatus').textContent = 'NOT CONNECTED';
+}
+async function pxRun(q, add){
+  if (PX.busy) return;
+  q = String(q || '').trim(); if (!q){ $('#pxQ').focus(); return; }
+  if (!pxKey()) return pxNoKey();
+  if (!add){ PX.q = q; PX.type = segVal('pxType'); PX.ori = segVal('pxOri'); PX.page = 1; PX.hits = []; $('#pxOut').innerHTML = '<div class="empty"><h4>Searching Pixabay…</h4>Photos, videos, illustrations and vectors.</div>'; }
+  else PX.page++;
+  PX.busy = true; busy($('#pxGo'), true); busy($('#pxMore'), true); $('#pxStatus').textContent = 'SEARCHING';
+  try{
+    const r = await pxSearch(PX.q, PX.type, PX.ori, PX.page);
+    const seen = new Set(PX.hits.map(h => h.id)); PX.hits = PX.hits.concat(r.hits.filter(h => !seen.has(h.id))); PX.more = r.more && r.hits.length > 0;
+    pxRender(); $('#pxStatus').textContent = `${PX.hits.length} RESULTS`;
+  }catch(err){
+    if (err.message === 'NOKEY') pxNoKey();
+    else { $('#pxOut').innerHTML = `<div class="empty"><h4>Search didn’t work</h4>${esc(/fetch|network/i.test(err.message) ? 'Couldn’t reach Pixabay — check the internet connection.' : err.message)}</div>`; $('#pxStatus').textContent = 'FAILED'; }
+  }
+  PX.busy = false; busy($('#pxGo'), false); busy($('#pxMore'), false);
+}
+$('#pxForm').addEventListener('submit', e => { e.preventDefault(); pxRun($('#pxQ').value); });
+$('#pxMore').addEventListener('click', () => pxRun(PX.q, true));
+['pxType', 'pxOri'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', e => { if (e.target.closest('button') && PX.q) setTimeout(() => pxRun(PX.q), 0); }));
+/* videos play on hover (or tap) — sources load only then */
+$('#pxOut').addEventListener('pointerover', e => { const c = e.target.closest('.px-card'); const v = c && c.querySelector('video[data-src]'); if (v){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } });
+$('#pxOut').addEventListener('pointerout', e => { const c = e.target.closest('.px-card'); if (c && !c.contains(e.relatedTarget)){ const v = c.querySelector('video'); if (v) v.pause(); } });
+$('#pxOut').addEventListener('click', async e => {
+  const b = e.target.closest('[data-px-dl]'); if (!b) return;
+  const h = PX.hits[+b.dataset.pxDl]; if (!h) return;
+  const ext = (h.url.split('?')[0].match(/\.(\w{3,4})$/) || [, h.kind === 'video' ? 'mp4' : 'jpg'])[1];
+  const name = `pixabay-${h.id.slice(1)}-${(h.tags.split(',')[0] || h.kind).trim().replace(/[^\w]+/g, '-')}.${ext}`;
+  busy(b, true);
+  try{
+    const r = await fetch(h.url); if (!r.ok) throw 0;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }catch(_){ window.open(h.url, '_blank', 'noopener'); }        // some files only open in a new tab — save from there
+  busy(b, false);
+});
+/* shot list → Pixabay */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-px-q]'); if (!b) return;
+  $('#pxQ').value = b.dataset.pxQ; $('#pxLib').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); pxRun(b.dataset.pxQ);
+});
+let pxAllBusy = false;
+async function pxFindAll(shots, quiet){
+  if (pxAllBusy) return;
+  if (!pxKey()){ if (!quiet){ pxNoKey(); toast('Pixabay isn’t connected yet — ask the admin.', 'err'); } return; }
+  pxAllBusy = true; const btn = $('#bPxAll'); if (btn){ busy(btn, true); btn.textContent = 'Finding stock…'; }
+  let found = 0;
+  for (const s of shots){
+    const q = pxShotQuery(s); if (!q || (s.px && s.px.length)){ if (s.px && s.px.length) found++; continue; }
+    try{
+      let r = await pxSearch(q, 'video', 'vertical', 1, 6);
+      if (r.hits.length < 3){ const p = await pxSearch(q, 'photo', 'vertical', 1, 6); r = {hits: r.hits.concat(p.hits)}; }
+      s.px = r.hits.slice(0, 3).map(h => ({kind: h.kind, thumb: h.thumb, page: h.page, tags: h.tags, url: h.url}));
+      if (s.px.length) found++;
+    }catch(err){ if (!quiet) toast(esc(err.message === 'NOKEY' ? 'Pixabay isn’t connected.' : err.message), 'err'); break; }
+    await sleep(350);                                           // stays well under Pixabay's 100 searches a minute
+  }
+  pxAllBusy = false;
+  if (shots === lastShots){ renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots); }
+  if (!quiet) toast(`Stock found for ${found} of ${shots.length} shots.`, 'ok');
 }
 
 /* =========================================================
@@ -7562,7 +7756,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-open-admin
 function admFill(){
   $('#admCloudOut').innerHTML = ''; $('#admWordOut').innerHTML = '';
   $('#admWho').innerHTML = cfg.token ? (cfg.managed ? 'Unlocked with the access code.' : 'Connected with your own access key — this is the admin browser.') : 'Not connected to the cloud yet.';
-  renderAdmWeak();
+  renderAdmWeak(); try{ admPxRender(); }catch(_){}
 }
 async function renderAdmWeak(){
   const el = $('#admWeak'); if (!el) return;
@@ -7695,7 +7889,7 @@ async function unlockWith(code){
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(a.iv)}, await codeKey(code, unb64u(a.salt), a.iter || 300000), unb64u(a.ct));
     j = JSON.parse(new TextDecoder().decode(plain));
   }catch(_){ throw new Error('That code isn’t right.'); }
-  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || ''});
+  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || '', pixabay: j.px || (cfg.managed === false ? cfg.pixabay : '') || ''});
   try{ sessionStorage.setItem('fsa_code', normCode(code)); }catch(_){}
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
   if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
@@ -7795,7 +7989,7 @@ async function admMakeAccess(){
   const drive = cfg.teamDrive || '', home = cfg.teamHome || '';
   const code = keep || rnd(6, CODE_ABC), iter = 300000;
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, at: Date.now()}));
+  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, px: cfg.pixabay || '', at: Date.now()}));
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await codeKey(code, salt, iter), body));
   const file = {v: 2, iter, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: new Date().toISOString()};
   const content = JSON.stringify(file, null, 2) + '\n';
@@ -7814,6 +8008,32 @@ async function admMakeAccess(){
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
 }
 $('#admMakeAccess').onclick = async () => { await admMakeAccess(); tgdRender(); };
+/* ---- Stock library: the Pixabay key rides in the encrypted access file ---- */
+function admPxRender(){ const st = $('#admPxState'); if (st) st.textContent = cfg.pixabay ? 'set · ••••' + cfg.pixabay.slice(-4) : 'not set'; }
+async function admPxCheck(key){
+  const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=laptop&per_page=3`, {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status === 400 ? 'Pixabay rejected this key.' : `Pixabay answered ${r.status}.`);
+  const d = await r.json(); return d.totalHits || 0;
+}
+$('#admPxTest').onclick = async () => {
+  const out = $('#admPxOut'), key = $('#admPxKey').value.trim() || cfg.pixabay || '';
+  if (!key){ out.innerHTML = '<span class="bad">Paste the key first.</span>'; return; }
+  out.textContent = 'Testing…';
+  try{ const n = await admPxCheck(key); out.innerHTML = `<span class="ok">✓ Key works</span> — ${n.toLocaleString()} results for a test search.`; }
+  catch(err){ out.innerHTML = `<span class="bad">${esc(/fetch/i.test(err.message) ? 'Couldn’t reach Pixabay from this browser.' : err.message)}</span>`; }
+};
+$('#admPxSave').onclick = async () => {
+  const out = $('#admPxOut'), key = $('#admPxKey').value.trim();
+  if (!/^\d{5,12}-[a-f0-9]{20,40}$/i.test(key)){ out.innerHTML = '<span class="bad">That doesn’t look like a Pixabay key (numbers-dash-letters, e.g. 12345678-abc…).</span>'; return; }
+  try{ await admPxCheck(key); }catch(err){ if (!/fetch/i.test(err.message)){ out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; return; } }
+  cfg.pixabay = key; store.set('fsa_cfg', cfg); $('#admPxKey').value = ''; admPxRender();
+  let code = ''; try{ code = sessionStorage.getItem('fsa_code') || ''; }catch(_){}
+  if (!code){ out.innerHTML = '<span class="ok">✓ Saved on this browser.</span> To give it to the team: Team access tab → type the current code in “code to keep” → <b>Save the access code</b>.'; return; }
+  $('#admKeepCode').value = code; out.textContent = 'Saving for the whole team…';
+  await admMakeAccess();
+  out.innerHTML = /✓ Live/.test($('#admCodeOut').innerHTML) ? '<span class="ok">✓ Saved for the whole team.</span> Every dashboard gets the stock library the next time it unlocks — same access code as before.' : $('#admCodeOut').innerHTML;
+};
+admPxRender();
 function admDriveNote(){ try{ tgdRender(); }catch(_){} }
 /* ---- Team Google Drive: connect with one button (the cloud hands its Drive access to this browser, encrypted),
    pick the team folder, save — the access code carries both, so every dashboard gets them. ---- */
