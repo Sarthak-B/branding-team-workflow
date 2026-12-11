@@ -4,7 +4,8 @@
  * Lets ANYONE use the dashboard's Compressor without a team code, while the GitHub token stays here
  * (Script Properties), never in the browser. It can only do compressor things:
  *   ping      → is it connected?
- *   dispatch  → start compress.yml (inputs checked: Drive links only, known settings only)
+ *   blob      → store one upload piece (≤ 8 MB) for a video from someone's computer
+ *   dispatch  → start compress.yml (inputs checked: Drive links / uploaded pieces only, known settings only)
  *   findRun   → find the run for a job key (compress.yml only)
  *   run       → status of one compress.yml run
  *   cancel    → cancel one compress.yml run
@@ -31,6 +32,7 @@ function handle_(b) {
     switch (String(b.action || 'ping')) {
       case 'ping': return { ok: true, ready: !!token_() };
       case 'dispatch': return dispatch_(b.inputs || {});
+      case 'blob': return blob_(String(b.content || ''));
       case 'findRun': return findRun_(String(b.key || ''), Number(b.since) || 0);
       case 'run': return run_(String(b.id || ''));
       case 'cancel': return cancel_(String(b.id || ''));
@@ -67,7 +69,8 @@ function cleanSource_(s) {
   const lines = String(s || '').split(/[\s,]+/).filter(Boolean);
   if (!lines.length || lines.length > 100) throw new Error('Paste 1–100 Google Drive links.');
   lines.forEach(function (l) {
-    if (!/^https:\/\/(drive|docs)\.google\.com\/[A-Za-z0-9_\-\/?=&.%#:]+$/.test(l) || l.length > 400) throw new Error('Only Google Drive links can be compressed.');
+    if (/^ghup:[A-Za-z0-9_\-]{10,40000}$/.test(l)) return;   // a video uploaded through blob_ (name, size, piece ids)
+    if (!/^https:\/\/(drive|docs)\.google\.com\/[A-Za-z0-9_\-\/?=&.%#:]+$/.test(l) || l.length > 400) throw new Error('Only Google Drive links or uploaded videos can be compressed.');
   });
   return lines.join('\n');
 }
@@ -89,6 +92,16 @@ function dispatch_(inp) {
   const r = gh_('/actions/workflows/' + WF + '/dispatches', 'post', { ref: 'main', inputs: { source: source, output: output, settings: JSON.stringify(clean), progress_channel: ch, job_key: key } });
   if (r.code !== 204) throw new Error('GitHub refused the run (' + r.code + ').');
   return { ok: true, status: 204 };
+}
+
+/* one upload piece (base64, at most 8 MB) → a git blob the cloud machine joins back into the video */
+function blob_(b64) {
+  if (!b64 || b64.length > 11200000 || !/^[A-Za-z0-9+\/=\s]+$/.test(b64.slice(0, 2000))) throw new Error('Upload pieces must be under 8 MB.');
+  limit_('blobmin', 90, 60);
+  limit_('blobhour', 1500, 3600);
+  const r = gh_('/git/blobs', 'post', { content: b64, encoding: 'base64' });
+  if (r.code !== 201 || !r.json || !/^[0-9a-f]{40}$/.test(r.json.sha || '')) throw new Error('GitHub refused the upload (' + r.code + ').');
+  return { ok: true, sha: r.json.sha };
 }
 
 function slimRun_(x) { return { id: x.id, status: x.status, conclusion: x.conclusion, name: x.name || x.display_title, html_url: x.html_url, created_at: x.created_at }; }

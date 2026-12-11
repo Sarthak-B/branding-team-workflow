@@ -568,7 +568,7 @@ def output_folder(drive, f: dict, out_link: str) -> str:
 
 
 def share_link(drive, file_id: str):
-    """Public compressor: people without a team login can still open and download their result from the link."""
+    """Every result: anyone with the link can view and download it (the Compressor is open to everyone)."""
     try:
         drive.svc.permissions().create(fileId=file_id, body={"type": "anyone", "role": "reader"}, supportsAllDrives=True).execute()
     except Exception:
@@ -662,8 +662,7 @@ def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, s
         try:
             name = unique_name(drive, folder, out_name)
             res = upload(drive, folder, path, name, on_frac)
-            if settings.get("public"):
-                share_link(drive, res["id"])
+            share_link(drive, res["id"])   # anyone with the link can view and download — whoever ran the compressor
             if k:
                 relay.log(f"[{i + 1}] saved to “FlexiFunnels Compressed” in the cloud's Drive instead")
             elif name != out_name:

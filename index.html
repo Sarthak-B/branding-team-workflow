@@ -2305,6 +2305,7 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
 .field label.tr-verify,.field label.tr-verify *{letter-spacing:normal!important;text-transform:none!important}.field label.tr-verify{flex-wrap:nowrap!important;align-items:flex-start!important}.field label.tr-verify span{flex:1;min-width:0}
 .trc-ver{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,#34c759 10%,transparent);border:.5px solid color-mix(in srgb,#34c759 35%,transparent)}
 .trc-ver b{color:#34c759;font-weight:650}.trc-ver svg{width:15px;height:15px;color:#34c759;flex:none}
+.adm-steps{margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--muted)}.adm-steps b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -2991,6 +2992,8 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
       <div class="adm-card">
         <h4>Public compressor</h4>
         <p>Lets anyone use the Compressor without the access code. The access key goes to a small Google gateway that can <b>only</b> start, watch and stop compressor runs — it’s never shown in anyone’s browser. Thumbnails, B-roll and Script Studio stay team-only.</p>
+        <ol class="adm-steps"><li>Open <b>script.google.com</b> → New project → paste <b>compress-gateway/Code.gs</b> from the repo → Save.</li><li>Deploy → New deployment → <b>Web app</b> · Execute as: <b>Me</b> · Who has access: <b>Anyone</b> → Deploy, and allow it.</li><li>Paste the Web app URL here and press the button.</li></ol>
+        <div class="field"><input class="input" id="admGwUrl" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
         <div class="adm-row"><button class="small-btn" id="admGwCheck" type="button">Check</button><button class="btn" id="admGwOn" type="button"><span class="lbl">Open the compressor to everyone</span></button></div>
         <div class="test-out" id="admGwOut"></div>
       </div>
@@ -3513,7 +3516,17 @@ const fileUrl = (job, id) => /^w[a-f0-9]{11}$/.test(String(job)) ? ((window.__st
 /* GitHub workflow_dispatch + polling */
 /* Public Compressor: people without the access code reach GitHub through a small Google Apps Script gateway that keeps
    the token server-side and can only start, watch and stop compressor runs (compress-gateway/Code.gs). */
-const CMP_GATEWAY = window.FSA_CMP_GATEWAY || '';
+let CMP_GATEWAY = window.FSA_CMP_GATEWAY || localStorage.getItem('fsa_gw') || '';
+(async () => {   // the admin saves the gateway once (config/gateway.json); every browser picks it up — no code, no PIN
+  try{
+    const r = await fetch(`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/config/gateway.json?t=${Date.now()}`, {cache: 'no-store'});
+    const j = r.ok ? await r.json() : null, u = j && String(j.url || '');
+    if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) && !window.FSA_CMP_GATEWAY){
+      CMP_GATEWAY = u; try{ localStorage.setItem('fsa_gw', u); }catch(_){}
+      try{ renderCmpForm(); renderCmpOut(); }catch(_){}
+    }
+  }catch(_){}
+})();
 const teamOK = () => !!(cfg.token && cfg.mode !== 'demo' && isUnlocked());
 const hasKey = () => !!(cfg.token && cfg.mode !== 'demo');   // the Compressor only needs the key, not the code
 const cmpPublic = () => !hasKey() && !!CMP_GATEWAY;
@@ -3525,7 +3538,7 @@ async function gw(action, data = {}){
 }
 async function cmpDispatch(inputs){   // → 204 on success
   if (hasKey()) return (await gh('/actions/workflows/compress.yml/dispatches', {method: 'POST', cache: 'no-store', body: JSON.stringify({ref: cfg.ref, inputs})})).status;
-  if (!CMP_GATEWAY) throw new Error('The compressor isn’t open to everyone yet — enter the access code once on this device.');
+  if (!CMP_GATEWAY) throw new Error('The compressor isn’t switched on for everyone yet — the admin does it once in Admin settings → Public compressor.');
   return (await gw('dispatch', {inputs})).status;
 }
 async function cmpFindRun(key, since){
@@ -5090,11 +5103,11 @@ function renderCmpWhere(){
   }
   let h;
   if (cfg.mode === 'demo') h = `<b>Demo</b> — a simulated run so you can see how it works. <button class="linkish" type="button" data-open-settings>Set up Cloud run</button> to compress real videos.`;
-  else if (!cfg.token && CMP_GATEWAY) h = `Open to everyone — runs on <b>cloud machines</b>, nothing to install. Share your Drive videos as <b>“Anyone with the link”</b>; you get a link to each compressed video.`;
-  else if (!cfg.token) h = `<span class="bad">Cloud isn’t connected on this browser.</span> Compression runs on cloud machines — <button class="linkish" type="button" data-unlock>enter the access code once on this device</button> (or the admin opens it to everyone).`;
+  else if (!cfg.token && CMP_GATEWAY) h = `Open to everyone — runs on <b>cloud machines</b>, no code and nothing to install. For Drive links, share the videos as <b>“Anyone with the link”</b>. Every result gets a link anyone can open and download.`;
+  else if (!cfg.token) h = `<span class="bad">The compressor isn’t switched on for everyone yet.</span> The admin does it once: Admin settings → <b>Public compressor</b>.`;
   else h = `Runs on <b>cloud machines</b> (FFmpeg · 4 CPU cores each, several videos at once). Your computer does no encoding.`;
-  if (up && cfg.mode !== 'demo') h += cfg.token ? ` <span class="ok">Your videos upload straight to the cloud machines — no Drive needed. Each result gets a Download button here.</span>`
-    : ` <span class="bad">Uploading needs the access code on this device</span> — or put the videos in Drive and use “Google Drive”.`;
+  if (up && cfg.mode !== 'demo') h += cfg.token || CMP_GATEWAY ? ` <span class="ok">Your videos upload straight to the cloud machines — no Drive needed. Each result gets a Download button here.</span>`
+    : '';
   el.innerHTML = h;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud]')){ openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); } });
@@ -5305,17 +5318,23 @@ function cmpUploadOne(job, file, folder){
 /* Uploads with nothing set up: the video goes to the repo's git object store in 40 MB pieces (blobs are only
    reachable by their random ids, never listed). The cloud run joins them; results come back the same way. */
 const UP_PIECE = 16 * 1024 * 1024, UP_MAX = 4 * 1024 ** 3;   // 16 MB pieces: a drop loses at most a few seconds
+const GW_PIECE = 6 * 1024 * 1024;   // through the public gateway (Google Apps Script) pieces stay small
+const upPiece = () => hasKey() ? UP_PIECE : GW_PIECE;
 const pieceB64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).slice(String(r.result).indexOf(',') + 1)); r.onerror = () => bad(new Error('Couldn’t read the video file.')); r.readAsDataURL(blob); });
 /* Upload to the cloud in 16 MB pieces. A dropped connection never fails the job: each piece is retried until the
    internet is back (the card says so), pieces already sent are kept, and `done` (if given) lets a later visit carry
    on from the last piece — onPiece(shas) is called after every piece so the caller can save the progress. */
 const onlineAgain = () => navigator.onLine ? Promise.resolve() : new Promise(r => { const f = () => { removeEventListener('online', f); r(); }; addEventListener('online', f); setTimeout(f, 60000); });
 async function ghUpload(job, file, redraw = renderCmpOut, done = [], onPiece = null){
-  const shas = done.slice(), t0 = Date.now(), n = Math.max(1, Math.ceil(file.size / UP_PIECE));
-  let sent0 = shas.length * UP_PIECE;
+  const PS = upPiece(), viaGw = !hasKey();
+  if (done.length && job.pieceSize && job.pieceSize !== PS) done = [];   // pieces of another size can't be mixed
+  job.pieceSize = PS;
+  const shas = done.slice(), t0 = Date.now(), n = Math.max(1, Math.ceil(file.size / PS));
+  let sent0 = shas.length * PS;
   for (let k = shas.length; k < n; k++){
-    const body = JSON.stringify({content: await pieceB64(file.slice(k * UP_PIECE, (k + 1) * UP_PIECE)), encoding: 'base64'});
-    const done0 = k * UP_PIECE, len = Math.min(UP_PIECE, file.size - done0);
+    const b64 = await pieceB64(file.slice(k * PS, (k + 1) * PS));
+    const body = viaGw ? JSON.stringify({action: 'blob', content: b64}) : JSON.stringify({content: b64, encoding: 'base64'});
+    const done0 = k * PS, len = Math.min(PS, file.size - done0);
     let sha = null, last = '', tries = 0, waitedSince = 0;
     while (!sha){
       if (job.status === 'cancelled') throw new Error('Upload stopped.');
@@ -5328,14 +5347,16 @@ async function ghUpload(job, file, redraw = renderCmpOut, done = [], onPiece = n
       tries++;
       sha = await new Promise(resolve => {
         const x = new XMLHttpRequest();
-        x.open('POST', `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs`);
+        x.open('POST', viaGw ? CMP_GATEWAY : `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs`);
         x.timeout = 15 * 60 * 1000;
-        x.setRequestHeader('Authorization', `Bearer ${cfg.token}`); x.setRequestHeader('Accept', 'application/vnd.github+json');
-        x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-GitHub-Api-Version', '2022-11-28');
+        if (viaGw) x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   // a simple request: no CORS pre-check
+        else { x.setRequestHeader('Authorization', `Bearer ${cfg.token}`); x.setRequestHeader('Accept', 'application/vnd.github+json');
+          x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-GitHub-Api-Version', '2022-11-28'); }
         x.upload.onprogress = e => { if (!e.lengthComputable) return; const sent = done0 + len * e.loaded / e.total, sp = (sent - sent0) / Math.max(1, (Date.now() - t0) / 1000);
           job.upPct = sent / file.size * 100; job.upNote = `${fmtBytes(sent)} of ${fmtBytes(file.size)} · ${fmtBytes(sp)}/s · ${fmtDur((file.size - sent) / Math.max(1, sp))} left`; redraw(); };
         x.onload = () => { let j = {}; try{ j = JSON.parse(x.responseText); }catch(_){}
-          if (x.status === 201 && /^[0-9a-f]{40}$/.test(j.sha || '')) return resolve(j.sha);
+          if ((x.status === 201 || viaGw && x.status === 200 && j.ok) && /^[0-9a-f]{40}$/.test(j.sha || '')) return resolve(j.sha);
+          if (viaGw && x.status === 200){ last = j.error || 'The compressor gateway didn’t answer properly.'; return resolve(/busy/.test(last) ? null : 'stop'); }
           const hard = x.status === 401 || x.status === 404 || (x.status === 403 && x.getResponseHeader('x-ratelimit-remaining') !== '0');
           last = hard ? `GitHub refused the upload (${x.status}) — the GitHub key needs “Contents: Read and write”. Ask your admin.` : `Upload failed (${x.status}).`;
           resolve(hard ? 'stop' : null); };
@@ -5440,7 +5461,7 @@ function makePicker(opts){
       if (got && got.files){ brCache(cacheKey(link), got.files); P.setFiles(got.files); return; }
       if (got && got.error){ P.status = 'error'; P.err = got.error; P.render(); return; }
     }
-    if (!hasKey() && !CMP_GATEWAY){ P.status = 'error'; P.err = 'Enter the access code once on this device to open Drive links.'; P.render(); return; }
+    if (!hasKey() && !CMP_GATEWAY){ P.status = 'error'; P.err = 'The compressor isn’t switched on for everyone yet — the admin does it once in Admin settings → Public compressor.'; P.render(); return; }
     P.via = 'cloud'; P.status = 'loading'; P.t0 = Date.now(); P.ch = 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'); P.key = 'b' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
     P.render();
     const me = P.key;
@@ -5562,7 +5583,7 @@ $('#cGo').addEventListener('click', async () => {
   if (st.mode === 'size' && st.unit === '%' && st.target >= 100) { toast('Pick a percentage under 100.', 'err'); return; }
   const eng = cmpEngine(), lap = eng === 'cloud' ? null : cmpLaptop();
   if (up && eng === 'studio') { toast('Files on this device can’t reach a Studio laptop — paste Google Drive links instead, or pick “This computer”.', 'err'); return; }
-  if (eng === 'cloud' && !hasKey() && !CMP_GATEWAY) { toast('The compressor isn’t open to everyone yet — enter the access code once on this device.', 'err'); gateOpen(); openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); return; }
+  if (eng === 'cloud' && !hasKey() && !CMP_GATEWAY) { toast('The compressor isn’t switched on for everyone yet — the admin does it once in Admin settings → Public compressor.', 'err'); return; }
   if (lap && !lap.ok && !(lap.drive === false && lap.ffmpeg && up && eng === 'local')) { toast(esc(lap.why) + '.', 'err'); return; }
   if (lap && lap.apple && $('#cApple').checked && st.codec !== 'av1') st.hw = 'apple';
   if (!demo && !up && eng !== 'cloud' && lap && !lap.drive) { toast(`Drive links need Google Drive connected on ${esc(lap.name)} — or pick “Upload from this computer”.`, 'err'); return; }
@@ -5570,7 +5591,7 @@ $('#cGo').addEventListener('click', async () => {
   if (up && eng === 'local') { if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; } }
   else if (!demo && up){
     if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; }
-    if (!hasKey()) { toast('Uploading needs the access code on this device — or use Google Drive links.', 'err'); gateOpen(); return; }
+    if (!hasKey() && !CMP_GATEWAY) { toast('The compressor isn’t switched on for everyone yet — the admin does it once in Admin settings → Public compressor.', 'err'); return; }
     const big = cmpPicked.find(f => f.size > UP_MAX);
     if (big) { toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
     if (out && !/\/folders\/[\w-]{10,}/.test(out)) { toast('That isn’t a Drive folder link (…/drive/folders/…). Leave it empty to download the results here.', 'err'); $('#cOut').focus(); return; }
@@ -5627,7 +5648,7 @@ async function cmpUploadAll(job, files){
     const f = files.find(x => x.name === pf.name && x.size === pf.size);
     if (!pf.done){
       if (!f) throw Object.assign(new Error(`Choose “${pf.name}” again to continue the upload.`), {resumable: true});
-      job.status = 'uploading'; job.upName = `${pf.name} (${n + 1} of ${P.files.length})`; job.upPct = pf.shas.length * UP_PIECE / Math.max(1, pf.size) * 100; renderCmpOut();
+      job.status = 'uploading'; job.upName = `${pf.name} (${n + 1} of ${P.files.length})`; job.upPct = pf.shas.length * (job.pieceSize || upPiece()) / Math.max(1, pf.size) * 100; renderCmpOut();
       pf.shas = await ghUpload(job, f, renderCmpOut, pf.shas, shas => { pf.shas = shas; cmpSave(); });
       pf.done = true; cmpSave(); cmpLog(job, `✓ Uploaded ${pf.name}`);
     }
@@ -5673,7 +5694,7 @@ async function cmpResume(job, files){
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-cmp-retry]'); if (!b) return;
   const old = cmpJobs.find(j => j.key === b.dataset.cmpRetry); if (!old || !old.src) return;
-  if (!isUnlocked() && !CMP_GATEWAY){ gateOpen(); return; }
+  if (!hasKey() && !CMP_GATEWAY){ toast('The compressor isn’t switched on for everyone yet.', 'err'); return; }
   const key = 'r' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = Object.assign(old, {key, ch: 'ffc' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), started: Date.now(), status: 'starting', files: [], runId: 0, runUrl: '', reasked: false, ended: null, lastId: null});
   delete job.error; cmpLog(job, 'Trying again with the same upload'); cmpSave(); renderCmpOut();
@@ -7567,17 +7588,27 @@ $('#admTest').onclick = async () => {
 };
 async function admGwStatus(){
   const out = $('#admGwOut'); if (!out) return;
-  if (!CMP_GATEWAY){ out.innerHTML = '<span class="bad">No gateway address in the dashboard yet.</span>'; return; }
-  try{ const j = await gw('ping'); out.innerHTML = j.ready ? '<span class="ok">● Open to everyone</span> — anyone can compress with Drive links.' : '<span class="bad">● Not connected yet</span> — press “Open the compressor to everyone”.'; }
-  catch(err){ out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
+  const typed = ($('#admGwUrl') && $('#admGwUrl').value.trim()) || '';
+  if (!CMP_GATEWAY && !typed){ out.innerHTML = '<span class="bad">Not switched on yet — follow the 3 steps above.</span>'; return; }
+  const was = CMP_GATEWAY; if (typed) CMP_GATEWAY = typed;
+  try{ const j = await gw('ping'); CMP_GATEWAY = was; out.innerHTML = j.ready ? '<span class="ok">● Open to everyone</span> — anyone can compress Drive links and videos from their computer, no code.' : '<span class="bad">● Not connected yet</span> — press “Open the compressor to everyone”.'; }
+  catch(err){ CMP_GATEWAY = was; out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
 }
 $('#admGwCheck').onclick = admGwStatus;
 $('#admGwOn').onclick = async () => {
-  const out = $('#admGwOut');
+  const out = $('#admGwOut'), url = ($('#admGwUrl').value || CMP_GATEWAY).trim();
   if (!cfg.token || cfg.managed) { out.innerHTML = '<span class="bad">Do this from the admin browser that holds the GitHub access key.</span>'; return; }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { out.innerHTML = '<span class="bad">Paste the Web app URL — it looks like https://script.google.com/macros/s/…/exec</span>'; return; }
   out.innerHTML = 'Connecting…';
-  try{ await gw('setToken', {token: cfg.token}); out.innerHTML = '<span class="ok">✓ The compressor is now open to everyone.</span>'; }
-  catch(err){ out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
+  const was = CMP_GATEWAY; CMP_GATEWAY = url;
+  try{
+    await gw('setToken', {token: cfg.token});          // the key goes to the gateway only, never into the repo
+    const api = '/contents/config/gateway.json', cur = await gh(api + '?ref=main').then(r => r.ok ? r.json() : null).catch(() => null);
+    const r = await gh(api, {method: 'PUT', body: JSON.stringify({message: 'Public compressor gateway', branch: 'main', content: btoa(JSON.stringify({url}, null, 1)), ...(cur && cur.sha ? {sha: cur.sha} : {})})});
+    if (!r.ok) throw new Error(`Couldn’t save the gateway address (${r.status}).`);
+    try{ localStorage.setItem('fsa_gw', url); }catch(_){}
+    out.innerHTML = '<span class="ok">✓ The compressor is now open to everyone — no code, no PIN, on every device.</span>';
+  }catch(err){ CMP_GATEWAY = was; out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
 };
 function renderCloudState(){
   const el = $('#cloudState'); if (!el) return;
