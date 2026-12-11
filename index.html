@@ -3531,7 +3531,9 @@ const teamOK = () => !!(cfg.token && cfg.mode !== 'demo' && isUnlocked());
 const hasKey = () => !!(cfg.token && cfg.mode !== 'demo');   // the Compressor only needs the key, not the code
 const cmpPublic = () => !hasKey() && !!CMP_GATEWAY;
 async function gw(action, data = {}){
-  const r = await fetch(CMP_GATEWAY, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action, ...data})});
+  let r;
+  try{ r = await fetch(CMP_GATEWAY, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action, ...data})}); }
+  catch(_){ throw new Error(navigator.onLine ? 'The gateway didn’t answer. Open its /exec link in a new tab: a Google sign-in page means Deploy → Manage deployments → Who has access must be “Anyone” (then deploy a New version).' : 'No internet connection.'); }
   const j = await r.json().catch(() => ({ok: false, error: 'The compressor service didn’t answer.'}));
   if (!j.ok) throw new Error(j.error || 'The compressor service refused that.');
   return j;
