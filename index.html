@@ -1934,6 +1934,8 @@ body.no-team .team-lock{display:grid;place-items:start center;position:absolute;
 .tl-card b{display:block;font-size:18px;font-weight:700}
 .tl-card p{font-size:13.5px;line-height:1.55;color:var(--muted);margin:8px 0 16px}
 .tl-acts{display:flex;flex-direction:column;gap:10px;align-items:center}
+.tl-acts .gate-go{min-width:200px}.tl-card.shake{animation:gateShake .42s}.tl-card.ok .tl-ic{background:#34c759;color:#fff;transform:scale(1.1);transition:.3s}
+@media (max-width:420px){.tl-acts .gate-boxes input{width:38px;height:48px;font-size:19px}}
 body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.team-lock), body.no-team #page-script > :not(.team-lock), body.no-team #page-captions > :not(.team-lock){pointer-events:none;user-select:none;filter:blur(6px) saturate(.6);opacity:.55}
 
 /* access code gate */
@@ -2451,8 +2453,8 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
     <!-- ========== 02 THUMBNAIL ========== -->
     <section class="page" id="page-thumb">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Locked</b><p>Thumbnails, B-roll Lab, Script Studio and Captions need the team’s access code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts"><button class="btn" type="button" data-unlock><span class="lbl">Enter the access code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
+      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -2524,8 +2526,8 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
     <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Locked</b><p>Thumbnails, B-roll Lab, Script Studio and Captions need the team’s access code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts"><button class="btn" type="button" data-unlock><span class="lbl">Enter the access code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
+      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -2582,8 +2584,8 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
     <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Locked</b><p>Thumbnails, B-roll Lab, Script Studio and Captions need the team’s access code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts"><button class="btn" type="button" data-unlock><span class="lbl">Enter the access code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
+      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -2768,8 +2770,8 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
     </section>
     <section class="page" id="page-captions">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Locked</b><p>Thumbnails, B-roll Lab, Script Studio and Captions need the team’s access code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts"><button class="btn" type="button" data-unlock><span class="lbl">Enter the access code</span></button><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
+      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
@@ -7664,31 +7666,18 @@ async function unlockWith(code){
 function gateLock(why){
   try{ localStorage.removeItem('fsa_unlock'); }catch(_){}
   renderMode();
-  if (why) gateOpen(why);
+  if (why) document.querySelectorAll('.tl-why').forEach(p => p.textContent = why + ' Type the code to open Thumbnails, B-roll Lab, Script Studio and Captions again.');
 }
 let gateBusy = false;
-function gateOpen(note){
-  if ($('#gate')) return;
-  const el = document.createElement('div');
-  el.id = 'gate'; el.className = 'gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Enter the access code');
-  el.innerHTML = `<div class="gate-card">
-      <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>${note ? 'Locked' : 'Enter the access code'}</b>
-      <p>${note ? esc(note) + ' ' : ''}Type the 6-character code from your admin to use Thumbnails, B-roll and Script Studio.</p>
-      <div class="gate-boxes">${Array.from({length: 6}, (_, i) => `<input inputmode="text" autocomplete="one-time-code" maxlength="1" aria-label="Character ${i + 1}" data-gi="${i}">`).join('')}</div>
-      <div class="gate-err" role="alert"></div>
-      <button class="btn gate-go" type="button"><span class="lbl">Unlock</span></button>
-      <button class="linkish gate-skip" type="button">Just use the Compressor →</button>
-    </div>`;
-  document.body.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('show'));
-  const boxes = [...el.querySelectorAll('.gate-boxes input')], err = el.querySelector('.gate-err');
+/* six boxes + Unlock button, wired to unlockWith(); used by the lock card on each team tool and by the dialog */
+function pinWire(scope, card, done){
+  const boxes = [...scope.querySelectorAll('.gate-boxes input')], err = scope.querySelector('.gate-err'), lbl = scope.querySelector('.gate-go .lbl');
   const val = () => boxes.map(b => b.value).join('');
   const submit = async () => {
-    if (gateBusy) return; gateBusy = true; err.textContent = ''; el.querySelector('.gate-go .lbl').textContent = 'Checking…';
-    try{ await unlockWith(val()); el.querySelector('.gate-card').classList.add('ok'); toast('Unlocked — every tool is open on this device.', 'ok'); setTimeout(gateClose, 550); }
-    catch(e){ err.textContent = e.message; el.querySelector('.gate-card').classList.remove('shake'); void el.offsetWidth; el.querySelector('.gate-card').classList.add('shake'); boxes.forEach(b => b.value = ''); boxes[0].focus(); }
-    gateBusy = false; el.querySelector('.gate-go .lbl').textContent = 'Unlock';
+    if (gateBusy) return; gateBusy = true; err.textContent = ''; lbl.textContent = 'Checking…';
+    try{ await unlockWith(val()); card.classList.add('ok'); toast('Unlocked — every tool is open on this device.', 'ok'); done && done(); boxes.forEach(b => b.value = ''); }
+    catch(e){ err.textContent = e.message; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); boxes.forEach(b => b.value = ''); boxes[0].focus(); }
+    gateBusy = false; lbl.textContent = 'Unlock';
   };
   boxes.forEach((b, i) => {
     b.addEventListener('input', () => {
@@ -7700,7 +7689,33 @@ function gateOpen(note){
     b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && i) boxes[i - 1].focus(); if (e.key === 'Enter') submit(); });
     b.addEventListener('paste', e => { const t = normCode((e.clipboardData || window.clipboardData).getData('text')); if (t){ e.preventDefault(); [...t].slice(0, 6).forEach((ch, k) => boxes[k] && (boxes[k].value = ch)); if (val().length === 6) submit(); } });
   });
-  el.querySelector('.gate-go').onclick = submit;
+  scope.querySelector('.gate-go').onclick = submit;
+  return boxes;
+}
+const PIN_HTML = `<div class="gate-boxes">${Array.from({length: 6}, (_, i) => `<input inputmode="text" autocomplete="one-time-code" maxlength="1" aria-label="Character ${i + 1}" data-gi="${i}">`).join('')}</div>
+      <div class="gate-err" role="alert"></div>
+      <button class="btn gate-go" type="button"><span class="lbl">Unlock</span></button>`;
+document.querySelectorAll('[data-pin-here]').forEach(acts => {
+  acts.insertAdjacentHTML('afterbegin', PIN_HTML);
+  const card = acts.closest('.tl-card');
+  pinWire(acts, card, () => setTimeout(() => card.classList.remove('ok'), 900));
+});
+function pinFocus(){ const pg = document.querySelector('.page.active'), b = pg && pg.querySelector('[data-pin-here] .gate-boxes input'); if (b && document.body.classList.contains('no-team')){ b.focus(); const c = b.closest('.tl-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return true; } return false; }
+function gateOpen(note){
+  if ($('#gate')) return;
+  if (pinFocus()) return;   // on a locked tool the code is typed right there — no pop-up
+  const el = document.createElement('div');
+  el.id = 'gate'; el.className = 'gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Enter the access code');
+  el.innerHTML = `<div class="gate-card">
+      <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>${note ? 'Locked' : 'Enter the access code'}</b>
+      <p>${note ? esc(note) + ' ' : ''}Type the 6-character code from your admin to use Thumbnails, B-roll and Script Studio.</p>
+      ${PIN_HTML}
+      <button class="linkish gate-skip" type="button">Just use the Compressor →</button>
+    </div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  const boxes = pinWire(el, el.querySelector('.gate-card'), () => setTimeout(gateClose, 550));
   el.querySelector('.gate-skip').onclick = () => { gateClose(); go('compress'); };
   el.addEventListener('keydown', e => { if (e.key === 'Escape') gateClose(); });
   setTimeout(() => boxes[0].focus(), 200);
@@ -7728,14 +7743,6 @@ function idleCheck(){
 }
 setInterval(idleCheck, 20000);
 addEventListener('storage', e => { if (e.key === 'fsa_unlock') { wasOpen = isUnlocked(); renderMode(); if (wasOpen) gateClose(); } });
-/* on open: ask for the code once per visit (the Compressor works without it) */
-setTimeout(() => {
-  if (isUnlocked() || /[?&]nogate\b/.test(location.search) || document.querySelector('.tour, .adm:not([hidden])')) return;
-  let seen = null; try{ seen = sessionStorage.getItem('fsa_gate_seen'); }catch(_){}
-  if (seen) return;
-  try{ sessionStorage.setItem('fsa_gate_seen', '1'); }catch(_){}
-  gateOpen();
-}, 1800);
 /* admin: make a new access code → config/access.json */
 async function admMakeAccess(){
   const out = $('#admCodeOut');

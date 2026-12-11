@@ -305,7 +305,7 @@ balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
 
 ## Access code
 
-Thumbnails, B-roll Lab and Script Studio need the team's short **access code** (6 characters). Anyone opening the dashboard is asked for it once; it unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**
+Thumbnails, B-roll Lab, Script Studio and Captions need the team's short **access code** (6 characters). Nothing pops up when the dashboard opens: the code boxes are on those four pages, and Home and the Compressor stay open. Typing it on any of them unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**
 
 **Team Google Drive (no JSON, no keys to copy).** Admin: type the secret word → Admin settings → **Google Drive**:
 1. **Connect Google Drive.** A short cloud step (`drive-share.yml`) hands the repository's Drive secret to this browser, encrypted with a one-time key only the browser holds (ECDH P-256 + AES-GCM). The log and relay only ever see ciphertext.
