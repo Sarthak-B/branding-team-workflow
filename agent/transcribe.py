@@ -183,8 +183,10 @@ def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
         except Exception as e:
             raise TranscribeError(f"Couldn't load the speech model ({str(e)[:160]}) — check this computer's internet for the first download.")
     t0, last, segs = time.time(), 0.0, []
-    it, info = _ASR[ASR_MODEL].transcribe(pcm16k(audio), beam_size=5, vad_filter=True, word_timestamps=True,
-                                          initial_prompt=(s["context"][:220] or None))   # language: detected; Claude writes Hinglish/English
+    pcm = pcm16k(audio)
+    lang = speech_language(_ASR[ASR_MODEL], pcm, s["output"], log)
+    it, info = _ASR[ASR_MODEL].transcribe(pcm, beam_size=5, vad_filter=True, word_timestamps=True, language=lang,
+                                          initial_prompt=(s["context"][:220] or None))
     for sg in it:
         cli_ai.check_cancel()
         t = " ".join(str(sg.text).split())
@@ -297,6 +299,28 @@ def parse_captic(path: Path) -> tuple[list[dict], str]:
     return segs, ""
 
 
+def speech_language(model, pcm, output: str, log) -> str | None:
+    """Which language the speech model should write in.
+    Whisper guesses one language for the whole file, and Hinglish talk is often guessed as English — then it quietly
+    TRANSLATES every Hindi sentence into English, and the speaker's real words are lost before Claude ever sees them.
+    So for Auto and Hinglish, any real sign of Hindi makes it write Hindi as heard (Hindi letters); Claude then puts
+    those in English letters, and English words back in English. English output keeps Whisper's own guess."""
+    if output not in ("auto", "hinglish"):
+        return None
+    try:
+        top, _, probs = model.detect_language(pcm, vad_filter=True, language_detection_segments=6)
+        d = dict(probs or [])
+        hi = float(d.get("hi", 0)) + float(d.get("ur", 0))
+    except Exception as e:
+        log(f"⚠ couldn't check the spoken language ({str(e)[:80]}) — writing it as Hindi to keep every word as said")
+        return "hi"
+    if top in ("hi", "ur") or hi >= (0.08 if output == "hinglish" else 0.2):
+        log(f"spoken language: Hindi / Hinglish (Hindi {hi:.0%}) — writing every word as said, nothing translated")
+        return "hi"
+    log(f"spoken language: {top} (Hindi {hi:.0%})")
+    return None
+
+
 # ---------------------------------------------------------------- step 2: Claude checks and fixes
 
 def brand_context() -> str:
@@ -307,7 +331,7 @@ def brand_context() -> str:
         return "FlexiFunnels — an AI platform that builds complete online sales systems (funnels, pages, checkout, CRM, automation)."
 
 
-DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+DEVANAGARI = re.compile(r"[\u0900-\u097F\u0600-\u06FF\u0750-\u077F]")   # Hindi letters (and Urdu, which Whisper sometimes uses)
 
 
 VERBATIM = """HARD RULE — WORD FOR WORD: write exactly what the speaker says, nothing else.
@@ -325,6 +349,9 @@ OUT_HOW = {
                 "those Hindi words into plain English, word for word as closely as possible, keeping the speaker's order and tone. "
                 "Never use Devanagari."),
 }
+SCRIPT_NOTE = ("The speech model may write the WHOLE line in Hindi (or Urdu) letters, including the English words the speaker used. "
+               "Write each Hindi word in English letters, and each English word back as the normal English word "
+               "(वेबिनार → webinar, बिज़नेस → business, सेल्स → sales, एजेंटिक → agentic). Do not translate anything into English.")
 
 
 def _same_words(a: str, b: str) -> float:
@@ -340,7 +367,8 @@ def fix_lines(lines: list[str], s: dict, log, strict: bool = False) -> tuple[lis
     out, changes = list(lines), []
     mode = s["output"]
     if mode == "auto":
-        task = ("Your ONLY job: lines written in Devanagari (Hindi letters) must be rewritten in English letters, sound for sound. "
+        task = ("Your ONLY job: lines written in Devanagari (Hindi letters) must be rewritten in English letters — Hindi words sound "
+                "for sound, English words as the English word. "
                 "Lines already in English letters must come back EXACTLY unchanged, character for character, except removing punctuation.")
     else:
         task = ("Fix ONLY words the speech-to-text clearly misheard (a different word that sounds alike) and the spelling of names, "
@@ -353,7 +381,8 @@ line per caption.
 {VERBATIM}
 
 - {task}
-- {OUT_HOW[mode]}{chr(10) + "- THESE LINES STILL CONTAIN DEVANAGARI: write every Hindi word in English letters" + (" (or plain English for the English option)" if mode == "english" else "") + ". No Devanagari characters may remain." if strict else ""}
+- {OUT_HOW[mode]}
+{"- " + SCRIPT_NOTE if mode != "english" else "- English words the speech model wrote in Hindi letters go back to the normal English word (वेबिनार → webinar)."}{chr(10) + "- THESE LINES STILL CONTAIN DEVANAGARI: write every Hindi word in English letters" + (" (or plain English for the English option)" if mode == "english" else "") + ". No Devanagari characters may remain." if strict else ""}
 
 Brand and product names (only to spell them right — do not change the speaker's words to sound more on-brand):
 {brand_context()[:1200]}
@@ -420,6 +449,9 @@ def timed_words(seg: dict) -> list[tuple[float, float, str]]:
     if not fw:
         return []
     ow = [w for w in (seg.get("words") or []) if len(w) >= 2]
+    if ow and len(ow) == len(fw) and any(DEVANAGARI.search(str(w[2])) for w in ow if len(w) > 2):
+        # the line was heard in Hindi letters and written in English letters word for word: same words, same times
+        return [(w[0], max(w[1], w[0] + 0.05), t) for w, t in zip(ow, fw)]
     if ow:
         heard = [_norm(w[2]) if len(w) > 2 else "" for w in ow]
         times: list = [None] * len(fw)
