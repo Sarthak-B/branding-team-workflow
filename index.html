@@ -2784,7 +2784,7 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
             <label>Pick videos <em id="cPickHint">sent to the cloud machines — no Drive or setup needed</em></label>
             <label class="cmp-drop" id="cDrop"><input type="file" id="cFiles" accept="video/*,.mkv,.mov,.mts,.m2ts" multiple hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
-              <b>Choose videos</b><small>or drop them here · up to 4 GB each</small></label>
+              <b>Choose videos</b><small>or drop them here · any size</small></label>
             <div class="cmp-picked" id="cPicked"></div>
           </div>
           </div>
@@ -5983,8 +5983,6 @@ $('#cGo').addEventListener('click', async () => {
   else if (!demo && up){
     if (!cmpPicked.length) { toast('Choose the videos to compress.', 'err'); return; }
     if (!hasKey() && !CMP_GATEWAY) { toast('The compressor isn’t switched on for everyone yet — the admin does it once in Admin settings → Public compressor.', 'err'); return; }
-    const big = cmpPicked.find(f => f.size > UP_MAX);
-    if (big) { toast(`${esc(big.name)} is over 4 GB — put it in Google Drive and paste the link instead.`, 'err'); return; }
     if (out && !/\/folders\/[\w-]{10,}/.test(out)) { toast('That isn’t a Drive folder link (…/drive/folders/…). Leave it empty to download the results here.', 'err'); $('#cOut').focus(); return; }
   }
   if (cmpJobs.some(j => CMP_ACTIVE.includes(j.status) && j.mode !== 'demo' && !j.remote) && !confirm('A batch is still compressing. Start another one at the same time?')) return;
