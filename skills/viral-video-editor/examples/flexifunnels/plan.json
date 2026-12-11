@@ -1,0 +1,466 @@
+{
+ "fps": 30,
+ "theme": {
+  "style": "kallaway",
+  "accent": "#7ED321",
+  "accentDeep": "#2F6B0F"
+ },
+ "aroll": {
+  "src": "src.mp4",
+  "track": "src.faces.json"
+ },
+ "words": "raw.words.json",
+ "duration": 107.5,
+ "scenes": [
+  {
+   "type": "kfull",
+   "title": "Mega Workshop *Tonight*",
+   "zoom": 1.0,
+   "start": 0.0
+  },
+  {
+   "type": "kstack",
+   "title": "[7:30 PM] Today",
+   "visual": "calendar",
+   "month": "TONIGHT",
+   "year": "7:30 PM",
+   "days": 7,
+   "startDay": 0,
+   "highlight": [
+    5
+   ],
+   "color": "#8BD13F",
+   "enter": "blur",
+   "start": 2.09
+  },
+  {
+   "type": "kstack",
+   "title": "3 Mega *AI Agentic* Platforms",
+   "visual": "list",
+   "items": [
+    "AI Voice Calling Agent",
+    "AI Sales Chat Agent",
+    "AI Support Chat Agent"
+   ],
+   "active": "all",
+   "step": 0.3,
+   "start": 6.04
+  },
+  {
+   "type": "kstack",
+   "title": "Yesterday's *Rundown*",
+   "visual": "phone",
+   "src": "assets/screen_clip.mp4",
+   "enter": "whip",
+   "start": 9.65
+  },
+  {
+   "type": "kstack",
+   "title": "3 Minutes. *3 Platforms.*",
+   "visual": "pipeline",
+   "nodes": [
+    {
+     "icon": "phone-call",
+     "label": "Voice"
+    },
+    {
+     "icon": "message-circle",
+     "label": "Sales chat"
+    },
+    {
+     "icon": "headphones",
+     "label": "Support"
+    }
+   ],
+   "hub": {
+    "label": "Your business",
+    "icon": "building-2"
+   },
+   "start": 12.03
+  },
+  {
+   "type": "kstack",
+   "title": "Multiply Your *Revenue*",
+   "visual": "linegraph",
+   "points": [
+    1,
+    1.2,
+    1.1,
+    1.6,
+    2.2,
+    3.1,
+    4.6,
+    7.4
+   ],
+   "label": "Business revenue",
+   "drawDur": 1.4,
+   "enter": "blur",
+   "start": 15.54
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.12,
+   "start": 18.08
+  },
+  {
+   "type": "kstack",
+   "title": "A Real *Case Study*",
+   "visual": "image",
+   "src": "assets/dashboard.jpg",
+   "w": 900,
+   "h": 500,
+   "tilt": 8,
+   "enter": "whip",
+   "start": 19.62
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.18,
+   "enter": "flash",
+   "emph": [
+    "powerful",
+    "hack"
+   ],
+   "start": 24.44
+  },
+  {
+   "type": "kstack",
+   "title": "Listen *Carefully*",
+   "visual": "neon",
+   "icon": "ear",
+   "mode": "light",
+   "start": 25.64
+  },
+  {
+   "type": "kstack",
+   "title": "29th *November*",
+   "visual": "calendar",
+   "month": "NOVEMBER",
+   "year": "2026",
+   "days": 30,
+   "startDay": 6,
+   "highlight": [
+    29
+   ],
+   "mode": "light",
+   "enter": "push",
+   "start": 28.27
+  },
+  {
+   "type": "kstack",
+   "title": "Registrations Were *Too Low*",
+   "visual": "users",
+   "highlight": 0.08,
+   "at": 0.25,
+   "hotColor": "#8BD13F",
+   "percent": null,
+   "mode": "light",
+   "start": 32.58
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.0,
+   "enter": "blur",
+   "start": 33.49
+  },
+  {
+   "type": "kstack",
+   "title": "Our [AI Voice] Agent",
+   "visual": "selector",
+   "options": [
+    {
+     "label": "AI Voice Calling Agent",
+     "icon": "phone-call"
+    },
+    {
+     "label": "AI Sales Chat Agent",
+     "icon": "message-circle"
+    },
+    {
+     "label": "AI Support Chat Agent",
+     "icon": "headphones"
+    }
+   ],
+   "selected": 0,
+   "select_at": 0.45,
+   "enter": "whip",
+   "start": 36.28
+  },
+  {
+   "type": "kstack",
+   "title": "Old *Hot Leads* Database",
+   "visual": "users",
+   "layout": "circle",
+   "count": 110,
+   "highlight": 0.35,
+   "at": 0.2,
+   "center": "HOT LEADS",
+   "start": 37.59
+  },
+  {
+   "type": "kstack",
+   "title": "Call. Qualify. *Register.*",
+   "visual": "radar",
+   "centerLabel": "AI agent",
+   "dots": [
+    {
+     "angle": 20,
+     "r": 0.85
+    },
+    {
+     "angle": 110,
+     "r": 0.7
+    },
+    {
+     "angle": 200,
+     "r": 0.9
+    },
+    {
+     "angle": 290,
+     "r": 0.75
+    }
+   ],
+   "start": 39.46
+  },
+  {
+   "type": "kstack",
+   "title": "Just An *8-Hour* Timeline",
+   "visual": "counter",
+   "from": 0,
+   "to": 8,
+   "suffix": " hrs",
+   "label": "Timeline given to the AI",
+   "countDur": 0.8,
+   "enter": "blur",
+   "start": 43.11
+  },
+  {
+   "type": "kstack",
+   "title": "[Calls Made] By The AI",
+   "visual": "counter",
+   "from": 0,
+   "to": 19567,
+   "countDur": 1.4,
+   "label": "One AI agent",
+   "enter": "flash",
+   "start": 45.85
+  },
+  {
+   "type": "kstack",
+   "title": "Every Square = *One Call*",
+   "visual": "phone",
+   "src": "assets/grid_fill.mp4",
+   "h": 780,
+   "start": 48.41
+  },
+  {
+   "type": "kstack",
+   "title": "Registered *Same Day*",
+   "visual": "counter",
+   "from": 0,
+   "to": 4792,
+   "countDur": 1.2,
+   "label": "Registered",
+   "enter": "zoomout",
+   "start": 49.3
+  },
+  {
+   "type": "kstack",
+   "title": "The Real *Dashboard*",
+   "visual": "image",
+   "src": "assets/card_registered.jpg",
+   "w": 880,
+   "h": 250,
+   "fit": "contain",
+   "start": 53.03
+  },
+  {
+   "type": "kstack",
+   "title": "Showed Up *Live*",
+   "visual": "counter",
+   "from": 0,
+   "to": 2345,
+   "countDur": 1.0,
+   "label": "Showed up live",
+   "enter": "blur",
+   "start": 55.03
+  },
+  {
+   "type": "kstack",
+   "title": "[Bought] Live",
+   "visual": "counter",
+   "from": 0,
+   "to": 138,
+   "countDur": 0.9,
+   "label": "Sales on the webinar",
+   "enter": "flash",
+   "start": 58.28
+  },
+  {
+   "type": "kstack",
+   "title": "The AI *Calling* Funnel",
+   "visual": "funnel",
+   "items": [
+    "19,567 Called",
+    "4,792 Registered",
+    "2,345 Showed Up"
+   ],
+   "badge": "138 Bought",
+   "active": "all",
+   "start": 60.67
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.15,
+   "enter": "blur",
+   "emph": [
+    "138"
+   ],
+   "start": 62.2
+  },
+  {
+   "type": "kstack",
+   "title": "Sales We *Never* Had",
+   "visual": "split",
+   "a": {
+    "icon": "phone-off",
+    "value": "0",
+    "label": "No calls"
+   },
+   "b": {
+    "icon": "phone-call",
+    "value": "138",
+    "label": "AI calls"
+   },
+   "enter": "whip",
+   "start": 66.24
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.0,
+   "start": 69.07
+  },
+  {
+   "type": "kstack",
+   "title": "Nobody Is *Talking* About It",
+   "visual": "users",
+   "highlight": 0.03,
+   "at": 0.3,
+   "percent": null,
+   "start": 70.9
+  },
+  {
+   "type": "kstack",
+   "title": "Brand *New* To The Market",
+   "visual": "bigword",
+   "word": "NEW",
+   "mode": "light",
+   "enter": "blur",
+   "start": 74.37
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.12,
+   "enter": "flash",
+   "emph": [
+    "one"
+   ],
+   "start": 76.83
+  },
+  {
+   "type": "kstack",
+   "title": "Watch Yesterday's *Video*",
+   "visual": "phone",
+   "src": "assets/screen_clip.mp4",
+   "enter": "whip",
+   "start": 78.5
+  },
+  {
+   "type": "kstack",
+   "title": "More *Use Cases*",
+   "visual": "cluster",
+   "center": "Your|Business",
+   "count": 8,
+   "start": 82.58
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.0,
+   "start": 86.78
+  },
+  {
+   "type": "kstack",
+   "title": "[01] Watch The Video",
+   "visual": "list",
+   "items": [
+    "Watch yesterday's video",
+    "Join today's workshop"
+   ],
+   "active": 0,
+   "enter": "push",
+   "start": 88.23
+  },
+  {
+   "type": "kstack",
+   "title": "[02] Join The Workshop",
+   "visual": "list",
+   "items": [
+    "Watch yesterday's video",
+    "Join today's workshop"
+   ],
+   "active": 1,
+   "start": 89.78
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.12,
+   "enter": "blur",
+   "start": 93.16
+  },
+  {
+   "type": "kstack",
+   "title": "Get Them *Free Of Cost*",
+   "visual": "selector",
+   "options": [
+    {
+     "label": "AI Voice Calling Agent",
+     "icon": "phone-call"
+    },
+    {
+     "label": "AI Sales Chat Agent",
+     "icon": "message-circle"
+    },
+    {
+     "label": "AI Support Chat Agent",
+     "icon": "headphones"
+    }
+   ],
+   "selected": 0,
+   "select_at": 9,
+   "cols": 1,
+   "enter": "zoomout",
+   "start": 96.35
+  },
+  {
+   "type": "kfull",
+   "zoom": 1.0,
+   "start": 99.46
+  },
+  {
+   "type": "kend",
+   "title": "See You At *7:30 PM*|Tonight",
+   "cardText": "MEGA WORKSHOP \u00b7 7:30 PM",
+   "cardColor": "#2E7D12",
+   "enter": "blur",
+   "start": 101.93
+  },
+  {
+   "type": "kend",
+   "title": "Link In Your *Email*|& WhatsApp",
+   "cardText": "Check your Email + WhatsApp",
+   "cardColor": "#2E7D12",
+   "enter": "push",
+   "start": 104.68
+  }
+ ]
+}

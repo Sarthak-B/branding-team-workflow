@@ -85,6 +85,41 @@ if [ ! -f "$STATE/cutout.ok" ]; then
   "$PY" -c "from rembg import new_session; new_session('u2net_human_seg')" >"$STATE/cutout.log" 2>&1 && touch "$STATE/cutout.ok" && say "✓ Cutout model ready" \
     || say "⚠ Cutout model didn't download — it will retry on the first thumbnail run"
 fi
+# ---- Node.js 22 for HyperFrames video edits (portable, no admin password) ---------------------
+NODE_OK=0
+if command -v node >/dev/null 2>&1; then
+  node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)' >/dev/null 2>&1 && NODE_OK=1
+fi
+if [ "$NODE_OK" = 0 ] && [ -x "$STATE/node/bin/node" ]; then NODE_OK=1; fi
+if [ "$NODE_OK" = 0 ]; then
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) NP=darwin-arm64 ;; Darwin-x86_64) NP=darwin-x64 ;; Linux-x86_64) NP=linux-x64 ;; Linux-aarch64) NP=linux-arm64 ;; *) NP="" ;;
+  esac
+  if [ -n "$NP" ]; then
+    say "Installing Node.js 22 for video edits (one time, ~50 MB)…"
+    BASE="https://nodejs.org/dist/latest-v22.x"
+    SUMS="$(curl -fsSL -m 30 "$BASE/SHASUMS256.txt" 2>/dev/null)"
+    FILE="$(printf '%s\n' "$SUMS" | grep -oE "node-v22\.[0-9]+\.[0-9]+-$NP\.tar\.gz" | head -n 1)"
+    WANT="$(printf '%s\n' "$SUMS" | grep " $FILE\$" | cut -d' ' -f1)"
+    TMP="$(mktemp -d)"
+    if [ -n "$FILE" ] && curl -fsSL -m 300 "$BASE/$FILE" -o "$TMP/n.tgz" \
+       && [ "$( (shasum -a 256 "$TMP/n.tgz" 2>/dev/null || sha256sum "$TMP/n.tgz") | cut -d' ' -f1)" = "$WANT" ]; then
+      rm -rf "$STATE/node" && mkdir -p "$STATE/node" && tar xzf "$TMP/n.tgz" -C "$STATE/node" --strip-components 1 \
+        && say "✓ Node.js $("$STATE/node/bin/node" --version) ready" || say "⚠ Node.js didn't unpack — video edits stay off; setup retries next time"
+    else
+      say "⚠ Node.js didn't download — video edits stay off until it does (or: brew install node)"
+    fi
+    rm -rf "$TMP"
+  fi
+fi
+[ -x "$STATE/node/bin/node" ] && export PATH="$STATE/node/bin:$PATH"
+if command -v npm >/dev/null 2>&1 && [ ! -f "$STATE/hyperframes-0.10.33.ok" ]; then
+  say "Installing HyperFrames 0.10.33 (video renderer, one time)…"
+  npm i -g --prefix "$( [ -x "$STATE/node/bin/node" ] && echo "$STATE/node" || npm config get prefix)" hyperframes@0.10.33 >"$STATE/hf-install.log" 2>&1 \
+    && touch "$STATE/hyperframes-0.10.33.ok" && say "✓ HyperFrames installed" \
+    || say "⚠ HyperFrames didn't install ($(tail -n 1 "$STATE/hf-install.log")) — edits use npx instead"
+  command -v hyperframes >/dev/null 2>&1 && hyperframes telemetry disable >/dev/null 2>&1
+fi
 return 0
 }
 main "$@"

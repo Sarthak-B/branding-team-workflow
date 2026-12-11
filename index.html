@@ -1133,6 +1133,19 @@ body.light .bedit{background:#fff}
 .vid-card{border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--glass)}
 .vid-card video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
 .vid-card .g-m b{color:var(--text)}
+/* B-roll Lab · Edit a video */
+.be-video{display:flex;gap:12px;align-items:center;border:1px solid var(--line-2);border-radius:var(--r);background:var(--glass);padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.be-video b{display:block;color:var(--text);font-size:14px;margin-bottom:2px;word-break:break-word}
+.be-video .ic{width:28px;height:28px;flex:0 0 auto;color:var(--neon-2,var(--neon))}
+.be-video.none{border-style:dashed}
+.be-check{display:flex;gap:9px;align-items:center;font-size:13.5px;margin:2px 0 12px;cursor:pointer}
+.be-where{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+.be-where .bad{color:var(--red)}
+.be-out{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:18px;align-items:start}
+.be-out video{width:100%;aspect-ratio:9/16;background:#000;border-radius:var(--r);display:block}
+.be-out ul{margin:8px 0 14px 18px;padding:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.be-out .be-acts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:720px){.be-out{grid-template-columns:1fr}}
 /* stock library (Pixabay) */
 .px-lib{margin-top:22px}
 .px-lib .panel-h h3 em.px-src{font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px;letter-spacing:0}
@@ -2576,6 +2589,33 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
           <div class="credit" data-tool="broll"></div>
           <div class="form-sep"></div>
           <div class="field">
+            <label>What to make</label>
+            <div class="seg" data-seg="bMode"><div class="seg-pill"></div><button type="button" data-v="list" class="on">Shot list</button><button type="button" data-v="edit">Edit a video</button></div>
+          </div>
+          <div id="beBox" hidden>
+            <div class="be-video" id="beVideo"></div>
+            <div class="field"><label>Video link <em>if it didn’t come from Captions · Google Drive</em></label>
+              <input class="input" id="beDrive" spellcheck="false" placeholder="https://drive.google.com/file/d/…"></div>
+            <div class="field"><label>Transcript <em id="beWords">from Captions — word timings drive the cuts and captions</em></label>
+              <textarea id="beText" style="min-height:110px" readonly placeholder="Make the captions first, then press “Send to B-roll Lab” on the transcript."></textarea></div>
+            <div class="field"><label>Prompt <em>what this edit should do</em></label>
+              <textarea id="bePrompt" style="min-height:80px" placeholder="e.g. Kallaway style, FlexiFunnels green. Show the AI calling dashboard when he talks about results, end with “Comment WEBINAR”."></textarea></div>
+            <div class="field"><label>Context <em>offer, audience, names, numbers</em></label>
+              <textarea id="beCtx" style="min-height:70px" placeholder="e.g. Mega workshop today 7:30 pm · speaker Saurabh Bhatnagar, founder of FlexiFunnels"></textarea></div>
+            <div class="field"><label>Links <em>one per line · pages for context &amp; graphics, image/video files or Drive links as reference B-roll</em></label>
+              <textarea id="beLinks" style="min-height:70px" spellcheck="false" placeholder="https://sb.flexifunnels.com/business-live&#10;https://drive.google.com/file/d/…  (reference B-roll)"></textarea></div>
+            <div class="row2">
+              <div class="field"><label>Style</label>
+                <div class="seg" data-seg="beStyle"><div class="seg-pill"></div><button type="button" data-v="auto" class="on">Auto</button><button type="button" data-v="kallaway">Kallaway</button><button type="button" data-v="premium">Premium</button></div></div>
+              <div class="field"><label>Render</label>
+                <div class="seg" data-seg="beRender"><div class="seg-pill"></div><button type="button" data-v="local" class="on">Free (local)</button><button type="button" data-v="cloud">HeyGen cloud</button></div></div>
+            </div>
+            <label class="be-check"><input type="checkbox" id="bePx" checked> Find Pixabay clips &amp; images for what’s said</label>
+            <div class="be-where" id="beWhere"></div>
+            <button class="btn full" id="beGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span class="lbl">Edit the video</span></button>
+          </div>
+          <div id="bListBox">
+          <div class="field">
             <label>Reel script <em id="bCount">0 words</em></label>
             <textarea id="bScript" style="min-height:180px" placeholder="Paste the reel script. Every line becomes a timed B-roll shot with a ready-to-use prompt."></textarea>
           </div>
@@ -2602,6 +2642,7 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
             <div class="seg" data-seg="bClips"><div class="seg-pill"></div><button data-v="0" class="on">Off</button><button data-v="3">3 clips</button><button data-v="6">6 clips</button><button data-v="12">12 clips</button></div>
           </div>
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
+          </div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Your B-roll</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="broll" title="Clear these results">Clear</button><span class="tag" id="bStatus">IDLE</span></span></div>
@@ -3528,25 +3569,25 @@ $('#runMode').addEventListener('click', e => {
 
 /* Local runner: start a job and stream its progress into a pipeline + log */
 const runner = (path, opts = {}, via = cfg.via) => via === 'studio' && window.__studioReady ? studioFetch(path, opts) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
-async function runLocalJob(kind, body, pipeEl, log, statusEl, jr){
+async function runLocalJob(kind, body, pipeEl, log, statusEl, jr, via){
   runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
-  try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr); }
+  try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via); }
   finally{ runningTool[kind] = 0; if (window.__credReady) setTimeout(pollCredits, 800); }
 }
-async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr){
+async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg.via){
   let r;
-  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}); }
-  catch(e){ if (cfg.via === 'studio') throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
+  try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}, via); }
+  catch(e){ if (via === 'studio') throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
-  log(cfg.via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
+  log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
   while (true){
     await sleep(1200);
     let st;
-    try{ st = await (await runner(`/jobs/${j.job}?since=${since}`)).json(); misses = 0; }
+    try{ st = await (await runner(`/jobs/${j.job}?since=${since}`, {}, via)).json(); misses = 0; }
     catch(e){ if (++misses > 8) { timer.stop(); throw new Error('Lost contact with the local runner.'); } continue; }
     if (st.status === 'cancelled'){ timer.stop(); throw new Error(st.error || 'Stopped'); }
     (st.log || []).forEach((l, k) => { log(prettyLine(l)); if (jr) jEvent(jr, l, (st.log_step || [])[k] ?? st.step ?? -1, ((st.log_t || [])[k] || Date.now() / 1000) * 1000); });
@@ -5109,6 +5150,160 @@ async function pxFindAll(shots, quiet){
 }
 
 /* =========================================================
+   B-ROLL LAB · EDIT A VIDEO — Captions hands over the video + word-timed transcript + context; you add a prompt,
+   context and links. The job goes to this computer's runner, the Studio device or the first free Studio laptop
+   (agent/edit.py): the viral-video-editor skill plans it with Claude Code, Pixabay and the links supply the assets, and
+   HyperFrames renders it (free on that machine, or on HeyGen's cloud). The finished video comes back here and goes to
+   the team Drive folder.
+   ========================================================= */
+const BE_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
+const BE_MIN = '1.15';
+let BE = store.get('fsa_be', null);
+const beMode = () => segVal('bMode') || 'list';
+function beApplyMode(){
+  const ed = beMode() === 'edit';
+  $('#beBox').hidden = !ed; $('#bListBox').hidden = ed;
+  buildPipe($('#bPipe'), ed ? BE_STEPS : ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords','Flow clips']);
+  $('#bPipe').style.setProperty('--n', ed ? BE_STEPS.length : 6);
+  if (ed){ beRender(); beWhere(); }
+  setTimeout(() => $$('#page-broll .seg').forEach(placeSeg), 0);
+}
+function beRender(){
+  const v = $('#beVideo');
+  if (BE && BE.video){
+    v.className = 'be-video';
+    v.innerHTML = `${IC.film}<div><b>${esc(BE.name || 'Video')}</b>${BE.duration ? fmt(BE.duration) + ' · ' : ''}${(BE.words || []).length} timed words · from Captions${BE.video.drive ? ' (Drive)' : ' (upload)'}</div>
+      <button class="small-btn" type="button" id="beClear" style="margin-left:auto">Clear</button>`;
+    $('#beClear').onclick = () => { BE = null; store.set('fsa_be', null); $('#beText').value = ''; beRender(); };
+  } else {
+    v.className = 'be-video none';
+    v.innerHTML = `${IC.film}<div><b>No video yet</b>Captions → transcribe the video → <b>Send to B-roll Lab</b>. That brings the video, the word timings and its context here.</div>
+      <button class="small-btn" type="button" data-go="captions" style="margin-left:auto">Open Captions</button>`;
+  }
+  $('#beText').value = BE ? (BE.text || '') : '';
+  $('#beWords').textContent = BE && BE.words && BE.words.length ? `${BE.words.length} words with timings from Captions` : 'from Captions — word timings drive the cuts and captions';
+  if (BE && BE.context && !$('#beCtx').value) $('#beCtx').value = BE.context;
+  $('#beDrive').closest('.field').hidden = !!(BE && BE.video);
+}
+/* where the edit will run, and whether that machine can do it */
+function beTarget(){
+  const via = cfg.mode === 'cloud' || cfg.via === 'studio' ? 'studio' : 'this';
+  if (via === 'studio'){
+    if (!window.__studioReady || !TEAM.ch) return {via, ok: false, why: 'Enter the access code to reach the team’s Studio machines.'};
+    const t = studioTarget();
+    if (!t) return {via, ok: false, why: 'No Studio device or Studio laptop is online. Turn on “Team Studio device” on the office Mac (Settings → This computer).'};
+    const w = t.w || {};
+    if (t.online && w.version && verLess(w.version, BE_MIN)) return {via, ok: false, why: `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and update it.`};
+    if (t.online && w.edit && !w.edit.ok) return {via, ok: false, why: `<b>${esc(t.name)}</b> can’t edit videos yet: ${esc(w.edit.why || '')}`};
+    return {via, ok: true, name: t.name, online: t.online};
+  }
+  if (!cfg.runnerToken) return {via, ok: false, why: 'This device has no runner. Choose <b>Studio device</b> in Settings to send edits to the office Mac, or set this computer up in Settings → This computer.'};
+  return {via, ok: true, name: 'this computer'};
+}
+let beHealth = null, beHealthAt = 0;
+async function beWhere(){
+  const el = $('#beWhere'), t = beTarget();
+  if (!t.ok){ el.innerHTML = `<span class="bad">${t.why}</span>`; return; }
+  if (t.via === 'this' && Date.now() - beHealthAt > 15000){ beHealthAt = Date.now(); beHealth = await runnerHealth(); }
+  if (t.via === 'this' && beHealth && beHealth.paired){
+    if (verLess(beHealth.version || '0', BE_MIN)){ el.innerHTML = `<span class="bad">This computer’s runner is ${esc(beHealth.version)} — video edits need ${BE_MIN}.</span> Restart the runner once and it updates itself.`; return; }
+    if (beHealth.edit && !beHealth.edit.ok){ el.innerHTML = `<span class="bad">This computer can’t edit videos yet: ${esc(beHealth.edit.why || '')}</span>`; return; }
+  }
+  const r = segVal('beRender') === 'cloud' ? 'renders on HeyGen’s cloud (uses your HyperFrames credits)' : 'renders free on that machine with HyperFrames';
+  el.innerHTML = `Runs on <b>${esc(t.name)}</b>${t.online === false ? ' (offline — waits in its queue up to 3 h)' : ''} · Claude Code + the video skill plan it · ${r}.`;
+}
+$('.seg[data-seg="bMode"]').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => { beApplyMode(); store.set('fsa_bmode', beMode()); }); });
+$('.seg[data-seg="beRender"]').addEventListener('click', () => setTimeout(beWhere));
+/* Pixabay clips for what's said: searched here (the key never leaves the dashboard), downloaded by the machine */
+async function beStock(text, prompt){
+  if (!$('#bePx').checked || !pxKey()) return {stock: [], queries: []};
+  const shots = buildShots(text, '', '9:16', 'stock', 2.6);
+  const qs = [...new Set(shots.map(pxShotQuery).filter(q => q.split(' ').length >= 2))];
+  const step = Math.max(1, Math.ceil(qs.length / 10)), pick = qs.filter((_, i) => i % step === 0).slice(0, 10);
+  const stock = [];
+  for (const q of pick){
+    try{
+      let r = await pxSearch(q, 'video', 'vertical', 1, 6);
+      if (r.hits.length < 2){ const p = await pxSearch(q, 'photo', 'vertical', 1, 4); r = {hits: r.hits.concat(p.hits)}; }
+      r.hits.slice(0, 2).forEach(h => stock.push({kind: h.kind, url: h.url, tags: h.tags, page: h.page, w: h.w, h: h.h, dur: h.dur, query: q}));
+    }catch(_){ break; }
+    await sleep(300);
+  }
+  return {stock, queries: pick};
+}
+$('#beGo').addEventListener('click', async () => {
+  if (!teamOK()){ gateOpen(); return; }
+  const drive = $('#beDrive').value.trim();
+  const video = BE && BE.video ? BE.video : /drive\.google\.com\/(file\/d\/|open\?id=)/.test(drive) ? {drive, name: 'Drive video'} : null;
+  if (!video){ toast('Send a video from Captions first (or paste its Google Drive link).', 'err'); return; }
+  if (!BE || !(BE.words || []).length){ toast('The edit needs the word-timed transcript — make the captions, then press “Send to B-roll Lab”.', 'err'); return; }
+  const t = beTarget(); await beWhere();
+  if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
+  const links = $('#beLinks').value.split(/\s+/).filter(l => /^https?:\/\//.test(l)).slice(0, 12);
+  const prompt = $('#bePrompt').value.trim(), context = $('#beCtx').value.trim();
+  const title = (BE.name || 'Video').replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 60);
+  const btn = $('#beGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
+  const jr = jStart('broll', 'Video edit · ' + title); if (jr){ jr.ai = 'Claude Code + video skill · HyperFrames'; jSave(); }
+  $('#bOut').innerHTML = `<div class="empty"><h4>Editing “${esc(title)}”…</h4>Getting the video, then the context, stock and plan — the render comes last. A one-minute reel usually takes 10–25 minutes.</div>`;
+  const feed = liveFeed($('#bOut'));
+  try{
+    let px = {stock: [], queries: []};
+    if ($('#bePx').checked && pxKey()){ feed('Finding Pixabay clips for what’s said…'); px = await beStock(BE.text || '', prompt); feed(`✓ ${px.stock.length} Pixabay clips and images picked`); }
+    const body = {engine: 'edit', title, video, words: BE.words, text: BE.text || '', prompt, context, links, style: segVal('beStyle'),
+                  render: segVal('beRender'), pixabay: $('#bePx').checked, stock: px.stock, queries: px.queries, provider: 'claude'};
+    const res = await runLocalJob('broll', body, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
+    const out = res.result || {}, jid = res.job;
+    const prev = out.preview ? fileUrl(jid, out.preview.id) : '', full = out.video ? fileUrl(jid, out.video.id) : '';
+    BE.last = {job: jid, out, at: Date.now()}; store.set('fsa_be', BE);
+    beShowResult(jid, out, prev, full);
+    jEnd(jr, 'done', full || prev ? [{kind: 'video', label: out.video ? out.video.name : 'edit.mp4', name: out.video ? out.video.name : 'edit.mp4', url: full || prev}] : []);
+    $('#bStatus').textContent = 'DONE'; record('broll', 'Edit · ' + title, 'success', 1);
+  }catch(err){
+    $('#bStatus').textContent = 'FAILED'; $('#bOut').innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', 'Edit · ' + title, 'failure', 0);
+  }
+  busy(btn, false);
+});
+function beShowResult(jid, out, prev, full){
+  const src = prev || full;
+  $('#bOut').innerHTML = `<div class="be-out">
+      ${src ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : '<div class="empty"><h4>Finished</h4>The video is too big to send through the team channel — it’s in the team Drive folder.</div>'}
+      <div><div class="g-top"><span><b>${esc(out.video ? out.video.name : 'Edit')}</b> · ${out.duration ? fmt(out.duration) : ''} · ${out.scenes || 0} scenes · ${esc(out.style || '')}</span></div>
+        <ul><li>Rendered ${out.render === 'cloud' ? 'on HeyGen’s cloud' : 'free with HyperFrames'}${out.video ? ` · ${out.video.mb} MB, 1080×1920` : ''}</li>
+          <li>Assets: ${(out.assets || {}).stock || 0} Pixabay · ${(out.assets || {}).refs || 0} reference files · ${(out.assets || {}).sites || 0} pages read</li>
+          ${out.home_link ? `<li>Saved to the team Drive folder</li>` : ''}${out.saved_to ? `<li>Project on that machine: <code>${esc(out.saved_to)}</code> (open in HyperFrames Studio to fine-tune)</li>` : ''}</ul>
+        <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(out.video.name)}">${ICON_DOWN}Download full quality</a>` : ''}
+          ${prev && !full ? `<a class="small-btn" href="${esc(prev)}" download="preview.mp4">${ICON_DOWN}Download preview</a>` : ''}
+          ${out.home_link ? `<a class="small-btn" href="${esc(out.home_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}
+          ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}</div></div></div>`;
+}
+/* Captions → B-roll Lab */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tr-broll]'); if (!b) return;
+  const {job, f, res} = trPickFile(b.dataset.trBroll);
+  if (!job || !f || !res) return;
+  if (f.audio){ toast('That file is audio only — the edit needs the video. Transcribe the video file instead.', 'err'); return; }
+  const video = f.blobs && f.blobs.length ? {blobs: f.blobs, repo: f.repo, name: f.name} : f.did ? {drive: `https://drive.google.com/file/d/${f.did}/view`, name: f.name} : null;
+  if (!video){ toast('This transcript was made before edits were possible — transcribe the video again, then send it.', 'err'); return; }
+  const words = (res.cue_data || []).flatMap(c => (c.w || []).map(w => [+w[0], +w[1], String(w[2])]));
+  BE = {name: f.name, video, words, text: res.text || '', duration: res.duration || 0, context: (job.settings && job.settings.context) || ''};
+  store.set('fsa_be', BE);
+  setSeg('bMode', 'edit'); store.set('fsa_bmode', 'edit');
+  go('broll'); beApplyMode();
+  toast('Sent to B-roll Lab — add a prompt and links, then press Edit the video.', 'ok');
+});
+/* the team's Pixabay key goes to this computer's own runner over localhost, so its edit jobs can search too */
+let pxSentKey = '';
+async function pxToRunner(){
+  if (!cfg.runnerToken || !pxKey() || pxSentKey === pxKey()) return;
+  try{ const r = await fetch(runnerBase() + '/pixabay/key', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: pxKey()})});
+    if (r.ok) pxSentKey = pxKey(); }catch(_){}
+}
+setInterval(() => { if (isUnlocked()) pxToRunner(); }, 60000); setTimeout(pxToRunner, 5000);
+if (store.get('fsa_bmode', 'list') === 'edit') setSeg('bMode', 'edit');
+beApplyMode();
+setInterval(() => { if (beMode() === 'edit' && document.visibilityState === 'visible' && $('#page-broll').classList.contains('active')) beWhere(); }, 8000);
+
+/* =========================================================
    04 SCRIPT STUDIO
    ========================================================= */
 buildPipe($('#sPipe'), ['Angle & hook','Outline','Write draft','Tone pass']);
@@ -6147,7 +6342,8 @@ function trFileCard(job, f, single){
         : `<div class="tr-text" data-tr-scroll="${id}">${esc(trClean(res.text, 'txt'))}</div>`}
       <div class="trc-acts"><button class="btn-dl play" type="button" data-tr-play="${id}" ${dis}>${IC.play}Play with captions</button><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>${IC.edit}Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
         <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
-        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
+        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button>
+        <button class="btn-dl" type="button" data-tr-broll="${id}" ${dis} title="Send this video, its transcript and context to B-roll Lab to edit it with the video skill">${IC.film}Send to B-roll Lab</button></div>`;
   }
   const cancel = single && TR_ACTIVE.includes(job.status) ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : '';
   return `<div class="trc" data-key="${esc(job.key)}:${f.i}" data-status="${st}">
@@ -6251,6 +6447,7 @@ $('#trGo').addEventListener('click', async () => {
         job.status = 'uploading'; job.upPct = 0; renderTrOut();
         TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file); TR_ORIG[`${job.key}:${n}`] = x.file;
         body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
+        f.blobs = body.blobs; f.repo = body.repo; trSave();   // B-roll Lab can edit this same video later without a new upload
         trLog(job, f, '✓ uploaded');
       } else if (job.via === 'this' && trLocal && !trLocal.drive && !(await driveAuto(true))){
         // this computer has no Google Drive: the cloud (which has it) fetches just the sound and hands it over like an upload

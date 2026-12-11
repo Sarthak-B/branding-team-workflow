@@ -302,6 +302,8 @@ def _can_do(j: dict, h: dict) -> bool:
         st = (j.get("body") or {}).get("settings") or {}
         engine = st.get("engine", "captik") if isinstance(st, dict) else "captik"
         return bool((h.get("providers") or {}).get("claude") and (h.get("asr") if engine == "claude" else h.get("captic")))
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":   # video edits: Claude Code + Node 22 + FFmpeg
+        return bool((h.get("edit") or {}).get("ok"))
     prov = (j.get("body") or {}).get("provider") or "claude"
     return bool((h.get("providers") or {}).get(prov))
 

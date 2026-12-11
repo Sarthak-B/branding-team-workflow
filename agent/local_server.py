@@ -27,9 +27,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit
 
-VERSION = "1.14"
+VERSION = "1.15"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -96,7 +96,7 @@ def save_home(job: dict):
         title = re.sub(r'[\\/:*?"<>|\n]+', " ", str((job.get("meta") or {}).get("brief", {}).get("title") or
                        (job.get("meta") or {}).get("brief", {}).get("topic") or kind)).strip()[:60] or kind
         stem = re.sub(r"\s+", " ", title)
-        paths = [Path(p) for p in (job.get("files") or {}).values() if Path(p).exists()]
+        paths = [Path(p) for p in (job.get("files") or {}).values() if Path(p).exists() and Path(p).name != "preview.mp4"]
         if kind == "captions":
             stem = res.get("stem") or stem
             for ext, key in (("srt", "srt"), ("vtt", "vtt"), ("txt", "text")):
@@ -567,6 +567,26 @@ def broll_fn(body):
     return fn
 
 
+# ---- video edit (Captions → B-roll Lab → viral-video-editor skill → HyperFrames)
+_EDIT_READY = {"t": 0.0, "v": {}}
+
+
+def edit_ready() -> dict:
+    if time.time() - _EDIT_READY["t"] > 60:
+        try:
+            _EDIT_READY["v"] = edit.ready()
+        except Exception as e:
+            _EDIT_READY["v"] = {"ok": False, "why": str(e)[:200]}
+        _EDIT_READY["t"] = time.time()
+    return _EDIT_READY["v"]
+
+
+def edit_fn(body):
+    def fn(job):
+        return edit.run(body, job, logger(job), lambda i: set_step(job, i), lambda fid, path: remember_file(job, fid, path))
+    return fn
+
+
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
@@ -664,7 +684,7 @@ class Handler(BaseHTTPRequestHandler):
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
-                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok())
+                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready())
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -810,6 +830,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such job"})
             cancel_job(job)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/pixabay/key":   # this computer's own dashboard hands over the team's Pixabay key (never via the relay)
+            try:
+                edit.save_pixabay_key(str(body.get("key") or ""))
+                _EDIT_READY["t"] = 0
+                return self._send(200, {"ok": True})
+            except Exception as e:
+                return self._send(400, {"error": str(e)[:200]})
         if u.path == "/worker":
             return self._send(200, worker.configure(body))
         if u.path == "/credits/probe":
@@ -848,7 +875,7 @@ def worker_health() -> dict:
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
-            "platform": platform.system()}
+            "platform": platform.system(), "edit": {k: v for k, v in edit_ready().items() if k in ("ok", "why")}}
 
 
 def job_view(job: dict, since: int = 0, ev_since: int = 0) -> dict:
@@ -902,6 +929,18 @@ def start_tool(path: str, body: dict):
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
         run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "")
+        return 202, {"job": job["id"]}
+    if path == "/run/broll" and body.get("engine") == "edit":
+        _EDIT_READY["t"] = 0
+        st = edit_ready()
+        if not st.get("ok"):
+            return 400, {"error": "This computer can't edit videos yet: " + (st.get("why") or "update the runner")}
+        model = str(body.get("model") or "").strip() if (body.get("provider") or "claude") == "claude" else ""
+        if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+            model = ""
+        job = new_job("broll", edit.STEPS, {"brief": {"title": str(body.get("title") or "Video edit")[:80], "source": "edit"},
+                                            "provider": "claude", "model": model, "effort": ""})
+        run_job(job, "claude", edit_fn(body), model, "")
         return 202, {"job": job["id"]}
     provider = (body.get("provider") or "claude").lower()
     if provider not in cli_ai.LOCAL_PROVIDERS:
@@ -1042,7 +1081,7 @@ ACTIVE = {"id": None}
 def _extend_path():
     """The background service starts with a bare PATH: add the places Claude Code, Codex and Antigravity install to."""
     h = Path.home()
-    extra = [h / ".local/bin", h / ".npm-global/bin", h / ".bun/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
+    extra = [HOME / "node" / "bin", HOME / "node", h / ".local/bin", h / ".npm-global/bin", h / ".bun/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
     extra += sorted((h / ".nvm/versions/node").glob("*/bin"), reverse=True)
     if platform.system() == "Windows":
         extra += [h / ".local" / "bin", Path(os.environ.get("APPDATA", "")) / "npm",

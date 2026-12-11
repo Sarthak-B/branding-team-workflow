@@ -275,6 +275,30 @@ Install the Antigravity CLI on the Mac (`curl -fsSL https://antigravity.google/c
 and sign in. Restart the runner; Antigravity then appears next to Claude Code and Codex in Run settings, with its
 models (from `agy models`) and Low/Medium/High effort. Headless calls use `agy -p … --output-format json`.
 
+### Video edits (Captions → B-roll Lab → HyperFrames)
+Captions can send a finished transcript straight into B-roll Lab, and B-roll Lab edits the whole video with the **viral-video-editor** skill (`skills/viral-video-editor/`).
+1. **Captions:** transcribe the video and press **Send to B-roll Lab** on the result. This sends the video (the same upload or Drive file), the word timings and the context.
+2. **B-roll Lab → Edit a video:** add a **prompt**, more **context** and **links**:
+   - pages are read for text, images and colours (`hyperframes capture`);
+   - image/video files and Drive links are used as reference B-roll.
+3. Pick a style (Auto / Kallaway / Premium) and where to render, then press **Edit the video**.
+   - **Free (local):** renders on the machine that runs the job.
+   - **HeyGen cloud:** uses HyperFrames credits.
+4. The job runs on **this computer**, the **Studio device**, or **the first free Studio laptop**, the same as the other tools. In Cloud mode it goes to the Studio machines. On that machine (`agent/edit.py`):
+   - it gets the video, tracks the face and downloads the Pixabay clips;
+   - **Claude Code** plans the edit with the skill, and the plan passes `hyperframes check`;
+   - **HyperFrames** renders it.
+5. A light preview comes back to the dashboard. The full 1080×1920 file goes to the team Drive folder (B-roll) and stays on that machine in `~/Movies/FlexiFunnels Edits/`, together with the HyperFrames project for fine-tuning in HyperFrames Studio.
+
+**Pixabay inside edits:** the dashboard searches Pixabay for what's said and sends only the clip links, so the key never travels with the job. A runner on the same computer as the dashboard also gets the key over localhost (`POST /pixabay/key`, saved in `~/.flexi-studio/pixabay.key`), so it can search more on its own.
+
+**Needs on the machine:**
+- Runner **1.15+**, Claude Code, FFmpeg, and **Node.js 22.19+**.
+- The Mac/Linux updater installs a portable Node 22 and `hyperframes@0.10.33` on its own the next time the runner starts.
+- On Windows: `winget install OpenJS.NodeJS.LTS` once.
+
+**HeyGen cloud renders:** sign in once on that machine with `npx hyperframes auth login`, or set `HEYGEN_API_KEY` for the runner.
+
 ### Stock library (Pixabay)
 B-roll Lab has a **Stock library** panel that searches the whole Pixabay library: photos, videos, illustrations and vectors. You can filter by type and by shape (9:16, Any, 16:9). Video previews play on hover, and each result has **Download**, **Open** and **Link** buttons.
 - Every shot in the shot list has a 🔍 button that searches with that shot's stock keywords. **Find stock for every shot** puts three matches (vertical videos first, then photos) under each shot. This also happens automatically after a run when Source is *Stock* or *Both*.

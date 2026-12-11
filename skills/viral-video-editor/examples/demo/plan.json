@@ -1,0 +1,164 @@
+{
+ "fps": 30,
+ "duration": 12,
+ "theme": {
+  "style": "kallaway"
+ },
+ "aroll": {
+  "src": "raw.mp4",
+  "faceY": 30
+ },
+ "words": [
+  {
+   "w": "Most",
+   "s": 0.3,
+   "e": 0.65
+  },
+  {
+   "w": "creators",
+   "s": 0.72,
+   "e": 1.07
+  },
+  {
+   "w": "fail",
+   "s": 1.14,
+   "e": 1.49
+  },
+  {
+   "w": "because",
+   "s": 1.56,
+   "e": 1.91
+  },
+  {
+   "w": "they",
+   "s": 1.98,
+   "e": 2.33
+  },
+  {
+   "w": "skip",
+   "s": 2.4,
+   "e": 2.75
+  },
+  {
+   "w": "this",
+   "s": 2.82,
+   "e": 3.17
+  },
+  {
+   "w": "one",
+   "s": 3.24,
+   "e": 3.59
+  },
+  {
+   "w": "step.",
+   "s": 3.66,
+   "e": 4.01
+  },
+  {
+   "w": "Here",
+   "s": 4.08,
+   "e": 4.43
+  },
+  {
+   "w": "is",
+   "s": 4.5,
+   "e": 4.85
+  },
+  {
+   "w": "the",
+   "s": 4.92,
+   "e": 5.27
+  },
+  {
+   "w": "funnel",
+   "s": 5.34,
+   "e": 5.69
+  },
+  {
+   "w": "that",
+   "s": 5.76,
+   "e": 6.11
+  },
+  {
+   "w": "turns",
+   "s": 6.18,
+   "e": 6.53
+  },
+  {
+   "w": "viewers",
+   "s": 6.6,
+   "e": 6.95
+  },
+  {
+   "w": "into",
+   "s": 7.02,
+   "e": 7.37
+  },
+  {
+   "w": "fans.",
+   "s": 7.44,
+   "e": 7.79
+  },
+  {
+   "w": "Comment",
+   "s": 7.86,
+   "e": 8.21
+  },
+  {
+   "w": "guide.",
+   "s": 8.28,
+   "e": 8.63
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0,
+   "type": "kfull",
+   "title": "Most Creators *Fail*",
+   "zoom": 1.1
+  },
+  {
+   "start": 2.4,
+   "type": "kstack",
+   "title": "The Missing *Step*",
+   "visual": "list",
+   "items": [
+    "Hook",
+    "Story",
+    "Payoff"
+   ],
+   "active": 1,
+   "enter": "blur"
+  },
+  {
+   "start": 5.2,
+   "type": "kstack",
+   "title": "The Fandom *Progression*",
+   "visual": "funnel",
+   "items": [
+    "New Viewers",
+    "Casual Watchers",
+    "Followers"
+   ],
+   "badge": "Super Fan",
+   "enter": "whip"
+  },
+  {
+   "start": 8.6,
+   "type": "kstack",
+   "title": "[Simplify] Your Language",
+   "visual": "users",
+   "highlight": 0.9,
+   "percent": 91,
+   "percentLabel": "fully understand",
+   "mode": "light"
+  },
+  {
+   "start": 10.4,
+   "type": "kend",
+   "word": "GUIDE",
+   "cardText": "The Viral Script Guide",
+   "enter": "blur"
+  }
+ ]
+}

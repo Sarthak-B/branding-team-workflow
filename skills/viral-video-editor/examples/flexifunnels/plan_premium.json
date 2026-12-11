@@ -1,0 +1,127 @@
+{
+ "fps": 30,
+ "theme": {
+  "style": "premium",
+  "vibrant": "#8bdc2b",
+  "deep": "#295e0e",
+  "white": "#f9fdf4",
+  "black": "#0c0f0b"
+ },
+ "aroll": {
+  "src": "src.mp4",
+  "track": "src.faces.json",
+  "matte": "matte"
+ },
+ "words": "raw.words.json",
+ "duration": 33.5,
+ "scenes": [
+  {
+   "start": 0,
+   "type": "phook",
+   "text": "I hope you are super excited for the mega workshop today",
+   "special": "mega workshop",
+   "name": "Saurabh Bhatnagar",
+   "role": "Co-founder & CEO, FlexiFunnels"
+  },
+  {
+   "start": 4.97,
+   "type": "paroll",
+   "text": "you will get 3 mega AI agentic platforms",
+   "special": "3 mega AI",
+   "zoom": 1.12
+  },
+  {
+   "start": 9.65,
+   "type": "pbroll",
+   "src": "assets/dashboard.jpg",
+   "fx": "select",
+   "track": [
+    [
+     0,
+     40,
+     560,
+     520,
+     240
+    ],
+    [
+     1.5,
+     520,
+     560,
+     520,
+     240
+    ]
+   ],
+   "label": "Live AI calls",
+   "lead": "yesterday's",
+   "big": "rundown",
+   "enter": "blur"
+  },
+  {
+   "start": 15.54,
+   "type": "pfull",
+   "mode": "light",
+   "layout": "upper",
+   "headline": "MULTIPLY|your *revenue*",
+   "upper": true,
+   "visual": "linegraph",
+   "points": [
+    1,
+    1.3,
+    1.2,
+    2,
+    2.8,
+    4.4,
+    7
+   ],
+   "label": "Business revenue",
+   "enter": "fade"
+  },
+  {
+   "start": 18.08,
+   "type": "paroll",
+   "text": "they are extremely great",
+   "special": "extremely great"
+  },
+  {
+   "start": 19.62,
+   "type": "pfull",
+   "layout": "side",
+   "visual": "image",
+   "src": "assets/card_called.jpg",
+   "headline": "A *real*|case study",
+   "side": "left",
+   "enter": "whip",
+   "w": 480,
+   "h": 180,
+   "fit": "contain"
+  },
+  {
+   "start": 24.44,
+   "type": "pcutout",
+   "big": "HACK",
+   "text": "a very very powerful hack",
+   "special": "powerful hack",
+   "outline": true
+  },
+  {
+   "start": 25.64,
+   "type": "pbroll",
+   "src": "assets/grid_fill.mp4",
+   "fx": "lines",
+   "lead": "listen",
+   "big": "very carefully"
+  },
+  {
+   "start": 28.27,
+   "type": "pfull",
+   "mode": "light",
+   "layout": "center",
+   "headline": "29th *November*",
+   "kicker": "we recently had a webinar",
+   "visual": "counter",
+   "from": 0,
+   "to": 19567,
+   "label": "Calls by one AI agent"
+  }
+ ]
+}
