@@ -66,7 +66,7 @@ def ready() -> dict:
            "Node.js 22.19 or newer is missing — restart the runner once (it installs it), or `brew install node`" if not node_ok else
            "FFmpeg is missing — Mac: brew install ffmpeg" if not ff else "Claude Code isn't installed on this computer")
     return {"ok": node_ok and ff and claude and SKILL.exists(), "why": why, "node": ".".join(map(str, nv)), "hyperframes": HF_VERSION,
-            "pixabay": bool(pixabay_key()), "heygen": bool(os.environ.get("HEYGEN_API_KEY") or (Path.home() / ".hyperframes").exists())}
+            "pixabay": bool(pixabay_key()), "heygen": bool(heygen_key() or (Path.home() / ".hyperframes").exists())}
 
 
 def hf_cmd() -> list[str]:
@@ -85,6 +85,33 @@ def pixabay_key() -> str:
         except Exception:
             k = ""
     return k
+
+
+def heygen_key() -> str:
+    """HyperFrames cloud renders on HeyGen with this key: HEYGEN_API_KEY, or the team key the dashboard handed over."""
+    k = os.environ.get("HEYGEN_API_KEY", "").strip()
+    if not k:
+        try:
+            k = (HOME / "heygen.key").read_text().strip()
+        except Exception:
+            k = ""
+    return k
+
+
+def save_heygen_key(key: str):
+    key = key.strip()
+    if key and not re.fullmatch(r"[A-Za-z0-9_\-=.]{16,200}", key):
+        raise ValueError("That isn't a HeyGen API key")
+    HOME.mkdir(parents=True, exist_ok=True)
+    f = HOME / "heygen.key"
+    if not key:
+        f.unlink(missing_ok=True)
+        return
+    f.write_text(key)
+    try:
+        f.chmod(0o600)
+    except Exception:
+        pass
 
 
 def save_pixabay_key(key: str):
@@ -427,11 +454,14 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
             HOME.mkdir(parents=True, exist_ok=True)
             (HOME / "hf-browser.ok").touch()
     log("Rendering on HeyGen's cloud (uses HyperFrames credits)…" if mode == "cloud" else f"Rendering on this computer with HyperFrames (free) — about {max(1, round(dur / 15))}–{max(2, round(dur / 6))} min…")
+    env = None
+    if mode == "cloud" and heygen_key():
+        env = {**os.environ, "HEYGEN_API_KEY": heygen_key()}   # the team's HeyGen key (never logged)
     r = _run([py, str(SKILL / "scripts" / "plan_to_hf.py"), "plan.json", "-o", "project", "--render", mode, "--output", str(final)],
-             work, log=log, timeout=3 * 3600)
+             work, log=log, timeout=3 * 3600, env=env)
     if r.returncode != 0 or not final.exists():
         tail = r.stdout.strip().splitlines()[-3:]
-        hint = " — sign in once on this computer: `npx hyperframes auth login` (or set HEYGEN_API_KEY)" if mode == "cloud" and re.search(r"auth|401|sign", r.stdout, re.I) else ""
+        hint = " — the HeyGen key was refused or is missing: Admin → Cloud rendering (HeyGen) → save the key, then open the dashboard on this machine once" if mode == "cloud" and re.search(r"auth|401|sign", r.stdout, re.I) else ""
         raise EditError("Render failed: " + " ".join(tail)[:300] + hint)
     mb = final.stat().st_size / 1e6
     log(f"✓ rendered {final.name} · {mb:.1f} MB")

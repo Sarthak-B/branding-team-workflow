@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit
 
-VERSION = "1.16"
+VERSION = "1.17"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -830,6 +830,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such job"})
             cancel_job(job)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/heygen/key":   # same as Pixabay: only this computer's own dashboard, over localhost
+            try:
+                edit.save_heygen_key(str(body.get("key") or ""))
+                _EDIT_READY["t"] = 0
+                return self._send(200, {"ok": True})
+            except Exception as e:
+                return self._send(400, {"error": str(e)[:200]})
         if u.path == "/pixabay/key":   # this computer's own dashboard hands over the team's Pixabay key (never via the relay)
             try:
                 edit.save_pixabay_key(str(body.get("key") or ""))

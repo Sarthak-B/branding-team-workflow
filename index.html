@@ -2511,6 +2511,7 @@ body.light .mic-bar{background:#fff}
 .be-kind[hidden]{display:none!important}
 .be-kind{display:grid;gap:0}
 [data-chips="beContent"]{display:flex;flex-wrap:wrap;gap:6px}
+.adm-key{display:flex;gap:6px;align-items:center}.adm-key .input{flex:1;min-width:0;font-family:var(--mono)}.adm-key .small-btn{flex:none;padding:8px 11px}
 </style>
 </head>
 <body>
@@ -2802,7 +2803,7 @@ body.light .mic-bar{background:#fff}
               <div class="field"><label>Style</label>
                 <div class="seg" data-seg="beStyle"><div class="seg-pill"></div><button type="button" data-v="auto" class="on">Auto</button><button type="button" data-v="kallaway">Kallaway</button><button type="button" data-v="premium">Premium</button></div></div>
               <div class="field"><label>Render</label>
-                <div class="seg" data-seg="beRender"><div class="seg-pill"></div><button type="button" data-v="local" class="on">Free (local)</button><button type="button" data-v="cloud">HeyGen cloud</button></div></div>
+                <div class="seg" data-seg="beRender"><div class="seg-pill"></div><button type="button" data-v="local">Free (local)</button><button type="button" data-v="cloud" class="on">HeyGen cloud</button></div></div>
             </div>
             <label class="be-check"><input type="checkbox" id="bePx" checked> Find Pixabay clips &amp; images for what’s said</label>
             <div class="be-where" id="beWhere"></div>
@@ -3275,9 +3276,16 @@ body.light .mic-bar{background:#fff}
       <div class="adm-card">
         <h4>Stock library (Pixabay)</h4>
         <p>Lets B-roll Lab search the whole Pixabay library — photos, videos, illustrations, vectors. Get the key at <b>pixabay.com/api/docs</b> (signed in, it’s shown under “key”). It’s saved inside the encrypted access file, so every dashboard gets it when it unlocks with the team code — it’s never written into the repo in plain text.</p>
-        <div class="field"><label>Pixabay API key <em id="admPxState">not set</em></label><input class="input" id="admPxKey" type="password" autocomplete="off" spellcheck="false" placeholder="12345678-abcdef…"></div>
+        <div class="field"><label>Pixabay API key <em id="admPxState">not set</em></label><div class="adm-key"><input class="input" id="admPxKey" type="password" autocomplete="off" spellcheck="false" placeholder="12345678-abcdef…"><button type="button" class="small-btn" data-key-show="admPxKey" data-key-of="pixabay">Show</button><button type="button" class="small-btn" data-key-copy="pixabay">Copy</button></div></div>
         <div class="adm-row"><button class="small-btn" id="admPxTest" type="button">Test key</button><button class="btn" id="admPxSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
         <div class="test-out" id="admPxOut"></div>
+      </div>
+      <div class="adm-card">
+        <h4>Cloud rendering (HeyGen)</h4>
+        <p>B-roll Lab edits render on HeyGen’s cloud through HyperFrames: faster, and the laptop stays free, but it uses your HeyGen / HyperFrames credits per render minute. The key is hidden and travels only inside the encrypted access file. Each laptop’s own dashboard hands it straight to its runner on that computer (never through the team channel or a job), so every Studio laptop can render in the cloud without signing in. Get it in HeyGen → Settings → API.</p>
+        <div class="field"><label>HeyGen API key <em id="admHgState">not set</em></label><div class="adm-key"><input class="input" id="admHgKey" type="password" autocomplete="off" spellcheck="false" placeholder="paste the HeyGen API key"><button type="button" class="small-btn" data-key-show="admHgKey" data-key-of="heygen">Show</button><button type="button" class="small-btn" data-key-copy="heygen">Copy</button></div></div>
+        <div class="adm-row"><button class="small-btn" id="admHgClear" type="button">Remove</button><button class="btn" id="admHgSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
+        <div class="test-out" id="admHgOut"></div>
       </div>
     </section>
     <section class="adm-sec" data-adm="drive">
@@ -5445,7 +5453,7 @@ async function pxFindAll(shots, quiet){
    the team Drive folder.
    ========================================================= */
 const BE_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
-const BE_MIN = '1.16';
+const BE_MIN = '1.17';
 let BE = store.get('fsa_be', null);
 const beMode = () => segVal('bMode') || 'list';
 function beApplyMode(){
@@ -5497,7 +5505,10 @@ async function beWhere(){
     if (verLess(beHealth.version || '0', BE_MIN)){ el.innerHTML = `<span class="bad">This computer’s runner is ${esc(beHealth.version)} — video edits need ${BE_MIN}.</span> Restart the runner once and it updates itself.`; return; }
     if (beHealth.edit && !beHealth.edit.ok){ el.innerHTML = `<span class="bad">This computer can’t edit videos yet: ${esc(beHealth.edit.why || '')}</span>`; return; }
   }
-  const r = segVal('beRender') === 'cloud' ? 'renders on HeyGen’s cloud (uses your HyperFrames credits)' : 'renders free on that machine with HyperFrames';
+  const cloud = segVal('beRender') === 'cloud';
+  if (cloud && t.via === 'this' && beHealth && beHealth.edit && beHealth.edit.heygen === false && !(cfg && cfg.heygen)){
+    el.innerHTML = `<span class="bad">HeyGen cloud rendering has no key on this computer.</span> Admin → Cloud rendering (HeyGen) → save the key, or pick <b>Free (local)</b>.`; return; }
+  const r = cloud ? 'renders on HeyGen’s cloud (uses HeyGen / HyperFrames credits)' : 'renders free on that machine with HyperFrames';
   el.innerHTML = `Runs on <b>${esc(t.name)}</b>${t.online === false ? ' (offline — waits in its queue up to 3 h)' : ''} · Claude Code + the video skill plan it · ${r}.`;
 }
 $('.seg[data-seg="bMode"]').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => { beApplyMode(); store.set('fsa_bmode', beMode()); }); });
@@ -5595,6 +5606,13 @@ document.addEventListener('click', e => {
   toast('Sent to B-roll Lab — add a prompt and links, then press Edit the video.', 'ok');
 });
 /* the team's Pixabay key goes to this computer's own runner over localhost, so its edit jobs can search too */
+let hgSentKey = '';
+async function hgToRunner(){
+  const k = (cfg && cfg.heygen) || ''; if (!cfg.runnerToken || !k || hgSentKey === k) return;
+  try{ const r = await fetch(runnerBase() + '/heygen/key', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: k})});
+    if (r.ok) hgSentKey = k; }catch(_){}
+}
+setInterval(() => { if (isUnlocked()) hgToRunner(); }, 60000); setTimeout(hgToRunner, 5500);
 let pxSentKey = '';
 async function pxToRunner(){
   if (!cfg.runnerToken || !pxKey() || pxSentKey === pxKey()) return;
@@ -8396,7 +8414,7 @@ async function unlockWith(code){
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(a.iv)}, await codeKey(code, unb64u(a.salt), a.iter || 300000), unb64u(a.ct));
     j = JSON.parse(new TextDecoder().decode(plain));
   }catch(_){ throw new Error('That code isn’t right.'); }
-  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || '', pixabay: j.px || (cfg.managed === false ? cfg.pixabay : '') || ''});
+  cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || '', pixabay: j.px || (cfg.managed === false ? cfg.pixabay : '') || '', heygen: j.hg || (cfg.managed === false ? cfg.heygen : '') || ''});
   try{ sessionStorage.setItem('fsa_code', normCode(code)); }catch(_){}
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
   if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
@@ -8496,7 +8514,7 @@ async function admMakeAccess(){
   const drive = cfg.teamDrive || '', home = cfg.teamHome || '';
   const code = keep || rnd(6, CODE_ABC), iter = 300000;
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, px: cfg.pixabay || '', at: Date.now()}));
+  const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, px: cfg.pixabay || '', hg: cfg.heygen || '', at: Date.now()}));
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await codeKey(code, salt, iter), body));
   const file = {v: 2, iter, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: new Date().toISOString()};
   const content = JSON.stringify(file, null, 2) + '\n';
@@ -9787,6 +9805,41 @@ BE_KIND_FIELDS.forEach(id => $('#' + id).addEventListener(id === 'beEvType' ? 'c
 { const gl = asGoLabel; asGoLabel = function(){ gl(); const b = $('#beGo .lbl'); if (!b || $('#beGo').disabled) return; const p = pjA(), n = p.be && p.assets ? asCount(p) : 0, base = BE_KIND_GO[segVal('beKind') || 'reel'];
   b.textContent = n ? `${base} · ${n} asset${n > 1 ? 's' : ''}` : base; }; }
 beKindLoad(pjA());
+
+/* ---- Admin: HeyGen key for cloud rendering (rides in the encrypted access file, like Pixabay) + show / copy for saved keys ---- */
+function admHgRender(){ const st = $('#admHgState'); if (st) st.textContent = cfg.heygen ? 'set · ••••' + cfg.heygen.slice(-4) : 'not set'; }
+async function admSaveTeam(out, what){
+  let code = ''; try{ code = sessionStorage.getItem('fsa_code') || ''; }catch(_){}
+  if (!code){ out.innerHTML = `<span class="ok">✓ Saved on this browser.</span> To give it to the team: Team access tab → type the current code in “code to keep” → <b>Save the access code</b>.`; return; }
+  $('#admKeepCode').value = code; out.textContent = 'Saving for the whole team…';
+  await admMakeAccess();
+  out.innerHTML = /✓ Live/.test($('#admCodeOut').innerHTML) ? `<span class="ok">✓ ${what} saved for the whole team.</span> Every dashboard gets it the next time it unlocks — same access code as before.` : $('#admCodeOut').innerHTML;
+}
+$('#admHgSave').onclick = async () => {
+  const out = $('#admHgOut'), key = $('#admHgKey').value.trim();
+  if (!/^[A-Za-z0-9_\-=.]{16,200}$/.test(key)){ out.innerHTML = '<span class="bad">That doesn’t look like a HeyGen API key — copy it again from HeyGen → Settings → API.</span>'; return; }
+  cfg.heygen = key; store.set('fsa_cfg', cfg); $('#admHgKey').value = ''; $('#admHgKey').type = 'password'; admHgRender(); hgSentKey = ''; hgToRunner();
+  await admSaveTeam(out, 'HeyGen key');
+};
+$('#admHgClear').onclick = async () => {
+  const b = $('#admHgClear'); if (!cfg.heygen) return;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Remove'; }, 3000); return; }
+  cfg.heygen = ''; store.set('fsa_cfg', cfg); admHgRender(); await admSaveTeam($('#admHgOut'), 'Removal');
+};
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-key-show]'))){
+    const inp = $('#' + b.dataset.keyShow), saved = (cfg && cfg[b.dataset.keyOf]) || '';
+    if (inp.type === 'password'){ if (!inp.value && saved) inp.value = saved; inp.type = 'text'; b.textContent = 'Hide'; }
+    else { if (inp.value === saved) inp.value = ''; inp.type = 'password'; b.textContent = 'Show'; }
+  } else if ((b = e.target.closest('[data-key-copy]'))){
+    const k = (cfg && cfg[b.dataset.keyCopy]) || ''; if (!k){ toast('No key saved yet — paste it and save first.', 'err'); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => toast('Key copied.', 'ok'), () => toast('Couldn’t copy — press Show and copy it from the box.', 'err'));
+  }
+});
+// a key left visible is hidden again when the admin panel closes
+{ const ac = admClose; admClose = function(){ $$('[data-key-show]').forEach(b => { const inp = $('#' + b.dataset.keyShow); if (inp.type === 'text'){ if (inp.value === ((cfg && cfg[b.dataset.keyOf]) || '')) inp.value = ''; inp.type = 'password'; b.textContent = 'Show'; } }); return ac.apply(this, arguments); }; $('#admX').onclick = admClose; $('#admVeil').onclick = admClose; }
+admHgRender();
 </script>
 </body>
 </html>

@@ -39,6 +39,14 @@ Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its
   Each type has its own guide in `skills/viral-video-editor/references/` (`reel-edit.md`, `ad-edit.md`,
   `event-edit.md`), which Claude follows before the style guide. Edit types need runner 1.16 or later; restart a
   runner once and it updates itself.
+- **Rendering:** B-roll Lab renders on **HeyGen cloud** by default, which uses HeyGen / HyperFrames credits per render
+  minute; **Free (local)** is still one tap away.
+  - **The key:** the HeyGen API key goes in Admin → GitHub & cloud → **Cloud rendering (HeyGen)**. It's hidden, kept
+    inside the encrypted access file like the Pixabay key, and each laptop's own dashboard hands it to its runner over
+    localhost (`/heygen/key` → `~/.flexi-studio/heygen.key`). It never goes through the team channel or into a job.
+  - **Showing or copying keys:** both key fields have **Show** and **Copy** for the admin, and they hide again when
+    Admin closes.
+  - **Runner version:** this needs runner 1.17.
 - Script Studio's visual notes never name the speaker. They say "the speaker" or "face-cam".
 - **Assets** are pulled automatically once B-roll Lab has a project's video. For every moment of the video (from the
   word timings and the script's visual notes), plus one search from your prompt, it finds stock clips and images, and it
