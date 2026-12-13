@@ -5473,7 +5473,7 @@ function beRender(){
     $('#beClear').onclick = () => { BE = null; store.set('fsa_be', null); $('#beText').value = ''; beRender(); };
   } else {
     v.className = 'be-video none';
-    v.innerHTML = `${IC.film}<div><b>No video yet</b>Captions → transcribe the video → <b>Send to B-roll Lab</b>. That brings the video, the word timings and its context here.</div>
+    v.innerHTML = `${IC.film}<div><b>No video yet</b>Transcribe it in Captions and it comes here by itself — video, word timings and context. Or paste a Drive video link below.</div>
       <button class="small-btn" type="button" data-go="captions" style="margin-left:auto">Open Captions</button>`;
   }
   $('#beText').value = BE ? (BE.text || '') : '';
@@ -5511,7 +5511,7 @@ async function beWhere(){
   const r = cloud ? 'renders on HeyGen’s cloud (uses HeyGen / HyperFrames credits)' : 'renders free on that machine with HyperFrames';
   el.innerHTML = `Runs on <b>${esc(t.name)}</b>${t.online === false ? ' (offline — waits in its queue up to 3 h)' : ''} · Claude Code + the video skill plan it · ${r}.`;
 }
-$('.seg[data-seg="bMode"]').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => { beApplyMode(); store.set('fsa_bmode', beMode()); }); });
+$('.seg[data-seg="bMode"]').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => { beApplyMode(); store.set('fsa_bmode', beMode()); try{ const p = pjA(); p.bf.mode = beMode(); pjSave(); }catch(_){} }); });
 $('.seg[data-seg="beRender"]').addEventListener('click', () => setTimeout(beWhere));
 /* Pixabay clips for what's said: searched here (the key never leaves the dashboard), downloaded by the machine */
 async function beStock(text, prompt){
@@ -9455,7 +9455,8 @@ function pjApply(){
   if (!ctx.value.trim() || ctx.value === pjAutoCtx){ ctx.value = auto; pjAutoCtx = auto; }
   // B-roll Lab: the captioned video + timings, the script, and this project's prompt / context / links
   BE = p.be || null; store.set('fsa_be', BE);
-  setSeg('bMode', p.be && p.be.video ? 'edit' : 'list'); store.set('fsa_bmode', beMode()); beApplyMode();
+  // B-roll Lab opens on "Edit a video" (edit types, assets, render) unless this project was switched to Shot list
+  setSeg('bMode', p.be && p.be.video ? 'edit' : (p.bf.mode || 'edit')); store.set('fsa_bmode', beMode()); beApplyMode();
   const bs = p.bScript != null ? p.bScript : pjSpoken(p).split('\n').filter(Boolean).join(' ');
   $('#bScript').value = bs; pjAutoB = p.bScript != null ? null : bs; $('#bScript').dispatchEvent(new Event('input'));
   $('#bePrompt').value = p.bf.prompt || ''; $('#beCtx').value = p.bf.ctx || (p.be && p.be.context) || ''; $('#beLinks').value = p.bf.links || '';
