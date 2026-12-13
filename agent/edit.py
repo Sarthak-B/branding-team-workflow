@@ -258,7 +258,7 @@ def gather(body: dict, work: Path, log) -> dict:
     # Pixabay: what the dashboard picked + more searches here when this computer has the key
     stock = [s for s in (body.get("stock") or []) if isinstance(s, dict) and re.match(r"https://(cdn\.)?pixabay\.com/", str(s.get("url") or ""))]
     key = pixabay_key()
-    if key and body.get("pixabay", True):
+    if key and body.get("pixabay", True) and not body.get("picked"):   # the team picked its assets by hand: use exactly those
         extra = [q for q in (body.get("queries") or []) if isinstance(q, str)][:8]
         have = {s.get("query") for s in stock}
         for q in extra:
@@ -275,7 +275,8 @@ def gather(body: dict, work: Path, log) -> dict:
         try:
             _download(s["url"], A / "stock" / name, 120)
             found["stock"].append({"file": f"assets/stock/{name}", "kind": s.get("kind"), "tags": s.get("tags", ""), "query": s.get("query", ""),
-                                   "w": s.get("w"), "h": s.get("h"), "dur": s.get("dur"), "pixabay": s.get("page", "")})
+                                   "w": s.get("w"), "h": s.get("h"), "dur": s.get("dur"), "pixabay": s.get("page", ""),
+                                   "moment": s.get("moment", ""), "at": s.get("at")})
         except cli_ai.Cancelled:
             raise
         except Exception:
@@ -288,12 +289,28 @@ def gather(body: dict, work: Path, log) -> dict:
     return found
 
 
+EDIT_KINDS = {"reel": ("Make Reel", "reel-edit.md"), "ad": ("Edit Ad", "ad-edit.md"), "event": ("Event Edit", "event-edit.md")}
+OPT_NAMES = {"content": "Content type", "offer": "Offer / product", "goal": "Goal", "length": "Target length", "cta": "CTA text",
+             "event": "Event name", "etype": "Event type", "when": "Date & time", "where": "Where", "register": "How to register"}
+
+
+def edit_kind(body: dict) -> str:
+    k = str(body.get("edit_kind") or "").lower()
+    return k if k in EDIT_KINDS else ""
+
+
 def brief(body: dict, work: Path, found: dict, n_words: int, dur: float):
+    kind = edit_kind(body)
     lines = [f"# Edit request: {body.get('title') or 'Untitled'}", "",
              f"- Video: raw.mp4 ({dur:.1f} s), face track raw.faces.json, transcript raw.words.json ({n_words} words) and raw.txt",
              f"- Style: {body.get('style') or 'auto'} (auto = you choose: Kallaway for explainers, Premium for talking-head/story)",
-             f"- Brand accent: {body.get('accent') or 'FlexiFunnels green #00C16A unless the context says otherwise'}",
+             f"- Brand accent: {body.get('accent') or ('from the footage unless the context names a colour' if kind == 'reel' else 'FlexiFunnels green #00C16A unless the context says otherwise')}",
              f"- Render: {body.get('render') or 'local'} (the runner renders after you finish)", ""]
+    if kind:
+        name, ref = EDIT_KINDS[kind]
+        opts = body.get("edit_opts") if isinstance(body.get("edit_opts"), dict) else {}
+        lines += [f"## Edit type: {name}", f"Follow .claude/skills/viral-video-editor/references/{ref} — its structure and rules come before the style guide."]
+        lines += [f"- {OPT_NAMES.get(k, k)}: {str(v).strip()[:300]}" for k, v in opts.items() if str(v or "").strip()] + [""]
     if body.get("prompt"):
         lines += ["## What the team wants (follow this first)", str(body["prompt"]).strip(), ""]
     if body.get("context"):
@@ -304,7 +321,8 @@ def brief(body: dict, work: Path, found: dict, n_words: int, dur: float):
         lines += ["## Reference B-roll from the team (use them, or match their look)"] + [f"- {r['file']} ← {r['from']}" for r in found["refs"]] + [""]
     if found["stock"]:
         lines += ["## Pixabay stock (free to use; see assets/stock/stock.json)"] + [
-            f"- {s['file']} · {s['kind']} · {s.get('w')}×{s.get('h')}{' · ' + str(s['dur']) + 's' if s.get('dur') else ''} · tags: {s['tags']} · searched: {s['query']}" for s in found["stock"]] + [""]
+            f"- {s['file']} · {s['kind']} · {s.get('w')}×{s.get('h')}{' · ' + str(s['dur']) + 's' if s.get('dur') else ''} · tags: {s['tags']} · searched: {s['query']}"
+            + (f" · picked for: {s['moment']}" if s.get('moment') else "") + (f" (at {s['at']} s)" if s.get('at') not in (None, '') else "") for s in found["stock"]] + [""]
     words = json.loads((work / "raw.words.json").read_text())
     text = str(body.get("text") or "").strip() or " ".join(w["w"] for w in words)
     lines += ["## Transcript", text]
@@ -315,7 +333,8 @@ def plan_prompt(py: str) -> str:
     return (
         "You are editing a short-form video, unattended, for the FlexiFunnels team dashboard. Nobody will answer questions.\n"
         "Use the viral-video-editor skill: read .claude/skills/viral-video-editor/SKILL.md and the references it points to "
-        "(lessons-learned.md and plan-schema.md first, then the style guide you choose).\n"
+        "(lessons-learned.md and plan-schema.md first; if brief.md has an 'Edit type', read that edit-type file next "
+        "(reel-edit.md, ad-edit.md or event-edit.md) and follow its structure; then the style guide you choose).\n"
         "Inputs in this folder: brief.md (the request — follow its 'What the team wants' first), raw.mp4 + raw.faces.json, "
         "raw.words.json + raw.txt, assets/ (stock/ with stock.json, refs/, site_*/ captures).\n"
         "1. Read brief.md and the whole transcript. Look at the stock, reference and site images you may use.\n"

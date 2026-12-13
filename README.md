@@ -29,6 +29,17 @@ Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its
 - **Captions** gets the script as context for Claude. When the video is transcribed it joins its project by itself.
 - **B-roll Lab** opens with the project's video, transcript, word timings and script already loaded. The script is sent
   with every edit; the prompt, context and links you add are kept per project.
+- **Edit types** in B-roll Lab:
+  - **Make Reel**: a creator's own content. Pick the content type (educational, story, listicle, tutorial, news, vlog).
+  - **Edit Ad**: the SB Sir / FlexiFunnels ad structure (Hook → Problem → Solution → Proof → Offer + CTA). It adds a
+    Saurabh Bhatnagar name call-out and uses FlexiFunnels green. Set the offer, goal, target length and CTA.
+  - **Event Edit**: a promo for a webinar, workshop, summit, launch or meetup. Fill in the event name, type, date and
+    time, where, and how to register.
+
+  Each type has its own guide in `skills/viral-video-editor/references/` (`reel-edit.md`, `ad-edit.md`,
+  `event-edit.md`), which Claude follows before the style guide. Edit types need runner 1.16 or later; restart a
+  runner once and it updates itself.
+- Script Studio's visual notes never name the speaker. They say "the speaker" or "face-cam".
 - **Assets** are pulled automatically once B-roll Lab has a project's video. For every moment of the video (from the
   word timings and the script's visual notes), plus one search from your prompt, it finds stock clips and images, and it
   lists your reference links. The best two per moment start ticked; tick or untick anything, change a moment's search

@@ -148,7 +148,8 @@ def build_prompt(body: dict) -> tuple[str, dict]:
     words = int(secs * WPS)
     beats = {"cooked": 4, "system": 3, "list": 6 if secs >= 90 else 5, "money": 3}[style]
     info = {"style": style, "secs": secs, "words": words, "lang": lang, "keyword": kw}
-    prompt = f"""You are the reel scriptwriter for FlexiFunnels' Instagram (vertical Reels, spoken to camera by SB / the creator).
+    prompt = f"""You are the reel scriptwriter for FlexiFunnels' Instagram (vertical Reels, spoken to camera by the creator).
+In every "visual", never name or abbreviate the speaker (no "SB", no names) — write "the speaker", "face-cam" or "talking to camera".
 You only write scripts in the team's proven reel formats. Copy the rhythm, sentence length, structure and energy of the reference
 example below — but write completely new lines for this topic (never reuse a reference sentence word-for-word).
 
@@ -183,13 +184,20 @@ Return JSON only:
     return prompt, info
 
 
+def unname(t: str) -> str:
+    """Visual notes describe the shot, not who's in it: 'SB talking to camera' → 'The speaker talking to camera'."""
+    t = re.sub(r"\b(SB|S\.B\.?|Saurabh(?: Bhatnagar)?|Saurabh sir|SB sir)'s\b", "the speaker's", t, flags=re.I)
+    t = re.sub(r"\b(SB sir|Saurabh sir|Saurabh Bhatnagar|Saurabh|S\.B\.?|SB)\b", "the speaker", t, flags=re.I)
+    return re.sub(r"(^|[.!?]\s+)the speaker", lambda m: m.group(1) + "The speaker", t)
+
+
 def normalize(res: dict, info: dict) -> dict:
     secs = []
     for s in (res.get("sections") or []):
         if not isinstance(s, dict) or not str(s.get("body", "")).strip():
             continue
         secs.append({"title": str(s.get("title", ""))[:60] or "Part", "body": str(s.get("body", "")).strip(),
-                     "on_screen": str(s.get("on_screen", "")).strip()[:200], "visual": str(s.get("visual", "")).strip()[:400]})
+                     "on_screen": str(s.get("on_screen", "")).strip()[:200], "visual": unname(str(s.get("visual", "")).strip())[:400]})
     if not secs:
         raise ValueError("The AI reply had no script sections.")
     return {"sections": secs, "style": info["style"], "style_name": STYLES[info["style"]],

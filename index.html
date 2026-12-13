@@ -2506,6 +2506,11 @@ body.light .mic-bar{background:#fff}
 .as-ref.on{color:var(--text);border-color:color-mix(in srgb,var(--neon) 55%,transparent)}
 .as-empty{display:flex}
 @media (max-width:640px){.as-qf{margin-left:0;flex:1 1 100%}.as-it{width:68px}.be-assets{padding:14px!important}}
+
+.be-kind-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.be-kind[hidden]{display:none!important}
+.be-kind{display:grid;gap:0}
+[data-chips="beContent"]{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -2759,6 +2764,34 @@ body.light .mic-bar{background:#fff}
               <input class="input" id="beDrive" spellcheck="false" placeholder="https://drive.google.com/file/d/…"></div>
             <div class="field"><label>Transcript <em id="beWords">from Captions — word timings drive the cuts and captions</em></label>
               <textarea id="beText" style="min-height:110px" readonly placeholder="Make the captions first, then press “Send to B-roll Lab” on the transcript."></textarea></div>
+            <div class="field"><label>Edit type</label>
+              <div class="seg" data-seg="beKind"><div class="seg-pill"></div><button type="button" data-v="reel" class="on">Make Reel</button><button type="button" data-v="ad">Edit Ad</button><button type="button" data-v="event">Event Edit</button></div>
+              <div class="be-kind-note" id="beKindNote"></div></div>
+            <div class="be-kind" data-kind="reel">
+              <div class="field"><label>Content type <em>the editor cuts it for this</em></label>
+                <div class="chips" data-chips="beContent"><button type="button" class="ch on" data-v="auto">Auto</button><button type="button" class="ch" data-v="educational">Educational</button><button type="button" class="ch" data-v="story">Storytelling</button><button type="button" class="ch" data-v="listicle">Listicle / tips</button><button type="button" class="ch" data-v="tutorial">Tutorial / demo</button><button type="button" class="ch" data-v="news">News / trend</button><button type="button" class="ch" data-v="vlog">Personal brand / vlog</button></div></div>
+            </div>
+            <div class="be-kind" data-kind="ad" hidden>
+              <div class="row2">
+                <div class="field"><label>Offer / product</label><input class="input" id="beOffer" data-mic maxlength="120" placeholder="FlexiFunnels — AI funnel builder"></div>
+                <div class="field"><label>CTA text <em>optional</em></label><input class="input" id="beAdCta" data-mic maxlength="80" placeholder="e.g. Comment FUNNEL · Start your 14-day free trial"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Goal</label><div class="seg" data-seg="beGoal"><div class="seg-pill"></div><button type="button" data-v="leads" class="on">Leads</button><button type="button" data-v="sales">Sales</button><button type="button" data-v="webinar">Webinar</button></div></div>
+                <div class="field"><label>Target length</label><div class="seg" data-seg="beLen"><div class="seg-pill"></div><button type="button" data-v="15">15s</button><button type="button" data-v="30" class="on">30s</button><button type="button" data-v="45">45s</button><button type="button" data-v="60">60s</button></div></div>
+              </div>
+            </div>
+            <div class="be-kind" data-kind="event" hidden>
+              <div class="row2">
+                <div class="field"><label>Event name</label><input class="input" id="beEvName" data-mic maxlength="100" placeholder="e.g. 1 Lakh Business Live"></div>
+                <div class="field"><label>Event type</label><select id="beEvType"><option>Webinar</option><option>Live workshop</option><option>Summit</option><option>Launch</option><option>Challenge</option><option>Offline meetup</option></select></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label>Date &amp; time <em>shown as you write it</em></label><input class="input" id="beEvWhen" data-mic maxlength="80" placeholder="e.g. Sunday 21 Dec · 7:30 PM IST"></div>
+                <div class="field"><label>Where</label><input class="input" id="beEvWhere" data-mic maxlength="80" placeholder="e.g. Live on Zoom · or the venue"></div>
+              </div>
+              <div class="field"><label>How to register <em>link or keyword</em></label><input class="input" id="beEvReg" maxlength="160" placeholder="e.g. Comment LIVE · or https://your-site.com/register"></div>
+            </div>
             <div class="field"><label>Prompt <em>what this edit should do</em></label>
               <textarea id="bePrompt" style="min-height:80px" placeholder="e.g. Kallaway style, brand green. Show the AI calling dashboard when he talks about results, end with “Comment WEBINAR”."></textarea></div>
             <div class="field"><label>Context <em>offer, audience, names, numbers</em></label>
@@ -5412,7 +5445,7 @@ async function pxFindAll(shots, quiet){
    the team Drive folder.
    ========================================================= */
 const BE_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
-const BE_MIN = '1.15';
+const BE_MIN = '1.16';
 let BE = store.get('fsa_be', null);
 const beMode = () => segVal('bMode') || 'list';
 function beApplyMode(){
@@ -5491,6 +5524,7 @@ $('#beGo').addEventListener('click', async () => {
   const drive = $('#beDrive').value.trim();
   const video = BE && BE.video ? BE.video : /drive\.google\.com\/(file\/d\/|open\?id=)/.test(drive) ? {drive, name: 'Drive video'} : null;
   if (!video){ toast('Send a video from Captions first (or paste its Google Drive link).', 'err'); return; }
+  if (segVal('beKind') === 'event' && !$('#beEvName').value.trim()){ toast('Add the event name — Event Edit shows it on screen.', 'err'); $('#beEvName').focus(); return; }
   if (!BE || !(BE.words || []).length){ toast('The edit needs the word-timed transcript — make the captions, then press “Send to B-roll Lab”.', 'err'); return; }
   const t = beTarget(); await beWhere();
   if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
@@ -5508,7 +5542,8 @@ $('#beGo').addEventListener('click', async () => {
     if (px) feed(px.stock.length ? `✓ Using the ${px.stock.length} assets you picked for ${px.queries.length} moments` : 'No stock assets picked — the edit uses the video, your links and graphics only');
     px = px || {stock: [], queries: []};
     if (!P0.assets && $('#bePx').checked && pxKey()){ feed('Finding Pixabay clips for what’s said…'); px = await beStock(B0.text || '', prompt); feed(`✓ ${px.stock.length} Pixabay clips and images picked`); }
-    const body = {engine: 'edit', title, video, words: B0.words, text: B0.text || '', prompt, context: fullCtx, script, links, style: segVal('beStyle'),
+    const ek = beKindOpts();
+    const body = {engine: 'edit', title, video, words: B0.words, text: B0.text || '', prompt, context: fullCtx, script, links, edit_kind: ek.kind, edit_opts: ek.opts, picked: !!P0.assets && !P0.assets.err, style: segVal('beStyle'),
                   render: segVal('beRender'), pixabay: $('#bePx').checked, stock: px.stock, queries: px.queries, provider: 'claude'};
     const res = await runLocalJob('broll', body, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
     const out = res.result || {}, jid = res.job;
@@ -5587,6 +5622,8 @@ document.addEventListener('click', e => { if (e.target.closest('[data-chips="sSt
 renderStyleNote();
 /* a script = {sections:[{title, body, on_screen, visual}], style_name, angle, title_text, alt_hooks, keyword} */
 function scriptFromStore(v){ if (!v) return null; if (Array.isArray(v)) return {sections: v.map(([title, body]) => ({title, body}))}; return v; }
+function unname(t){ return String(t || '').replace(/\b(SB sir|Saurabh sir|Saurabh Bhatnagar|Saurabh|S\.B\.?|SB)'s\b/gi, 'the speaker’s').replace(/\b(SB sir|Saurabh sir|Saurabh Bhatnagar|Saurabh|S\.B\.?|SB)\b/gi, 'the speaker').replace(/(^|[.!?]\s+)the speaker/g, (m, a) => a + 'The speaker'); }
+function scriptFix(sc){ if (sc && sc.sections) sc.sections.forEach(x => { if (x.visual) x.visual = unname(x.visual); }); return sc; }
 function scriptText(sc){
   const head = [sc.style_name && `FORMAT: ${sc.style_name}${sc.angle ? ' · ' + sc.angle : ''}`, sc.title_text && `TITLE: ${sc.title_text}`].filter(Boolean).join('\n');
   const body = sc.sections.map(x => [x.title.toUpperCase(), x.body, x.on_screen && `On screen: ${x.on_screen}`, x.visual && `Visual: ${x.visual}`].filter(Boolean).join('\n')).join('\n\n');
@@ -5594,6 +5631,7 @@ function scriptText(sc){
   return (head ? head + '\n\n' : '') + body + alts;
 }
 function showScript(sc){
+  scriptFix(sc);
   lastScript = scriptText(sc); lastSpoken = sc.sections.map(x => x.body).join('\n');
   renderScript(sc);
   const words = lastSpoken.split(/\s+/).filter(Boolean).length;
@@ -9710,6 +9748,45 @@ function asAuto(){ if (beMode() === 'edit' && $('#page-broll').classList.contain
 { const box = $('#beAssets'); if (box) box.hidden = beMode() !== 'edit'; }
 { const g1 = go; go = function(page, opts){ const r = g1(page, opts); if (page === 'broll') setTimeout(asAuto, 120); return r; }; }
 asRender();
+
+/* ---- B-roll Lab edit types: Make Reel (creators), Edit Ad (SB Sir / FlexiFunnels ads), Event Edit (event promos) ----
+   Each sends edit_kind + its options; the runner hands Claude the matching guide in skills/viral-video-editor/references. */
+const BE_KIND_NOTE = {
+  reel: 'For a creator’s own content — cut for the content type you pick: hooks, captions, B-roll that shows what’s said. No brand colours assumed.',
+  ad: 'The SB Sir / FlexiFunnels ad structure: Hook → Problem → Solution → Proof → Offer + CTA, with Saurabh Bhatnagar’s name call-out and FlexiFunnels green.',
+  event: 'Event promo: the event card, date and time shown twice, speaker call-out, 3 takeaways and a register CTA. Only the details you fill in are shown.'};
+const BE_KIND_GO = {reel: 'Make the reel', ad: 'Edit the ad', event: 'Make the event promo'};
+function beKindOpts(){
+  const kind = segVal('beKind') || 'reel', o = {};
+  if (kind === 'reel') o.content = chipVal('beContent') || 'auto';
+  if (kind === 'ad'){ o.offer = $('#beOffer').value.trim() || 'FlexiFunnels — AI funnel builder'; o.goal = segVal('beGoal'); o.length = segVal('beLen') + ' s'; o.cta = $('#beAdCta').value.trim(); }
+  if (kind === 'event'){ o.event = $('#beEvName').value.trim(); o.etype = $('#beEvType').value; o.when = $('#beEvWhen').value.trim(); o.where = $('#beEvWhere').value.trim(); o.register = $('#beEvReg').value.trim(); }
+  return {kind, opts: o};
+}
+function beKindShow(){
+  const k = segVal('beKind') || 'reel';
+  $$('#beBox .be-kind').forEach(el => { el.hidden = el.dataset.kind !== k; });
+  $('#beKindNote').textContent = BE_KIND_NOTE[k];
+  setTimeout(() => $$('#beBox .seg').forEach(placeSeg), 0);
+  asGoLabel();
+}
+const BE_KIND_FIELDS = ['beOffer', 'beAdCta', 'beEvName', 'beEvType', 'beEvWhen', 'beEvWhere', 'beEvReg'];
+function beKindSave(){ const p = pjA(); p.bf.kind = segVal('beKind'); p.bf.kopt = {content: chipVal('beContent'), goal: segVal('beGoal'), len: segVal('beLen')};
+  BE_KIND_FIELDS.forEach(id => { p.bf.kopt[id] = $('#' + id).value; }); pjSave(); }
+function beKindLoad(p){ const k = p.bf.kind || 'reel', o = p.bf.kopt || {};
+  setSeg('beKind', k); setSeg('beGoal', o.goal || 'leads'); setSeg('beLen', o.len || '30');
+  $$('[data-chips="beContent"] .ch').forEach(c => c.classList.toggle('on', c.dataset.v === (o.content || 'auto')));
+  BE_KIND_FIELDS.forEach(id => { const el = $('#' + id); el.value = o[id] != null ? o[id] : (id === 'beEvType' ? 'Webinar' : ''); });
+  beKindShow(); }
+document.addEventListener('click', e => {
+  if (e.target.closest('.seg[data-seg="beKind"] button')) setTimeout(() => { beKindShow(); beKindSave(); });
+  else if (e.target.closest('.seg[data-seg="beGoal"] button, .seg[data-seg="beLen"] button, [data-chips="beContent"] .ch')) setTimeout(beKindSave);
+});
+BE_KIND_FIELDS.forEach(id => $('#' + id).addEventListener(id === 'beEvType' ? 'change' : 'input', beKindSave));
+{ const ap = pjApply; pjApply = function(){ ap(); beKindLoad(pjA()); }; }
+{ const gl = asGoLabel; asGoLabel = function(){ gl(); const b = $('#beGo .lbl'); if (!b || $('#beGo').disabled) return; const p = pjA(), n = p.be && p.assets ? asCount(p) : 0, base = BE_KIND_GO[segVal('beKind') || 'reel'];
+  b.textContent = n ? `${base} · ${n} asset${n > 1 ? 's' : ''}` : base; }; }
+beKindLoad(pjA());
 </script>
 </body>
 </html>

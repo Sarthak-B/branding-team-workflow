@@ -19,7 +19,15 @@ then checks it and renders it. Before every edit, read `references/lessons-learn
   - `GROQ_API_KEY` for vision ranking of B-roll.
 - `HYPERFRAMES_BIN` overrides how the CLI is called.
 
-## 1. Pick the style
+## 1. Edit type, then style
+If `brief.md` names an **Edit type**, read its file first and follow its structure and rules. The style below is how it looks.
+| Edit type (dashboard) | Read | What it is |
+|---|---|---|
+| **Make Reel** | references/reel-edit.md | A creator's own reel, cut for its content type (educational, story, listicle, tutorial, news, vlog) |
+| **Edit Ad** | references/ad-edit.md | SB Sir / FlexiFunnels ad: Hook → Problem → Solution → Proof → Offer + CTA, Saurabh Bhatnagar name call-out |
+| **Event Edit** | references/event-edit.md | Promo for a webinar, workshop, summit, launch or meetup: event card, date twice, speaker, takeaways, register CTA |
+
+### Pick the style
 | Ask / footage | Style | Read |
 |---|---|---|
 | Explainer, business/education, "Kallaway", lots of animation, max retention | **Kallaway** (`kstack`/`kfull`/`kend`) | references/kallaway-style.md |
@@ -84,4 +92,4 @@ python3 $SKILL/scripts/plan_to_hf.py plan.json -o project --render cloud        
   - face_track.py, transcribe.py, align_script.py
   - fetch_assets.py (site crawl), broll.py (library + Pixabay/Pexels), cutout_image.py, matte_video.py
   - track_object.py, palette.py, podcast_cut.py, analyze_reference.py
-- `references/`: plan-schema, kallaway-style, premium-talking-head, podcast-clipper, broll, lessons-learned, train-new-style, style-template.
+- `references/`: reel-edit, ad-edit, event-edit (edit types), plan-schema, kallaway-style, premium-talking-head, podcast-clipper, broll, lessons-learned, train-new-style, style-template.
