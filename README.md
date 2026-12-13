@@ -386,3 +386,44 @@ Admin: type the secret word → Admin settings → **Access code**.
 Everything you do inside a tool (forms, uploads, results, caption edits) stays on your own device.
 
 Keep in mind: anyone with the code gets both the team's GitHub key and its Drive access, and 6 characters can be guessed by a determined attacker, since `config/access.json` is public. Make a new code if it leaks, and prefer a fine-grained GitHub key limited to this repo.
+
+## Error codes
+
+Every error in the dashboard shows a code like `CAP-NET-01`, the exact message, **why** it happened and the **fix**,
+with a Copy button. These places all show it: pop-ups, result panels, Captions and Compressor cards, Thumbnails, the
+Runs log, the Drive picker, and red status lines (tap the red code for the reason). The last 40 errors are kept in this
+browser under `fsa_errlog`.
+
+**Format:** `AREA-KIND-NN`.
+- **AREA** is the section: `SCR` Script, `CAP` Captions, `BRL` B-roll, `THB` Thumbnails, `CMP` Compressor, `RUN` Runs,
+  `HOM` Home, `SET` Settings, `APP` the page itself.
+- **KIND-NN** says what went wrong:
+
+| Kind | Why it happens | Fix |
+| --- | --- | --- |
+| `CAN-01` | You (or someone on the team) stopped this run before it finished. | Start it again when you're ready. |
+| `AUTH-01` | This tool needs the team's access code and this device is locked (no code yet, or 15 minutes without activity). | Enter the 6-character access code. |
+| `GH-401` | GitHub refused the key saved in this dashboard — it is wrong, expired or was revoked. | Admin → set a new GitHub key, then make a new access file. |
+| `GH-429` | Too many requests to GitHub in a short time, so GitHub is pausing this key. | Wait a few minutes, then try again. |
+| `GH-403` | The service understood the request but this key or account isn't allowed to do it. | Check the key's permissions (Actions + Contents: write) or ask the admin. |
+| `GH-422` | GitHub rejected the run's inputs — usually the workflow file and the dashboard are out of step. | Refresh the page (it loads the latest version) and try again. |
+| `DRV-02` | Google Drive isn't connected on the machine doing this job. | Settings → connect Google Drive, or upload the file instead of a Drive link. |
+| `DRV-03` | The link points to the wrong kind of Drive item — a Doc, Sheet, Slides or single file — but this tool reads a folder. | Open the folder in Drive and copy its link (drive.google.com/drive/folders/…). |
+| `DRV-01` | The Drive link can't be opened by the team's Drive account — it's private, deleted, or the wrong kind of link. | Share it with “Anyone with the link” (or the team account) and paste a folder/file link from drive.google.com. |
+| `RUN-04` | The runner answered but crashed while doing the job (an error inside the runner, not the connection). | Try again. If it repeats, restart the runner and send the code + message to the admin. |
+| `RUN-03` | The runner on that machine is an older version than this feature needs. | Restart the runner once (Settings → This computer) — it updates itself. |
+| `RUN-02` | The machine's runner restarted in the middle of the job, so the job was lost. | Run it again. If it keeps happening, check that machine's power and sleep settings. |
+| `STU-01` | None of the team's Studio machines answered — they are off, asleep, offline or the runner is closed. | Wake the Studio laptop / office Mac and open the dashboard there, or switch Run on to This computer. |
+| `RUN-01` | The runner on this computer isn't answering — it isn't installed, isn't running, or isn't paired with this browser. | Settings → This computer → run the setup command (or restart the runner), then try again. |
+| `NET-02` | The job didn't answer in time — the machine or the network was too slow, or it got stuck. | Try again. For very long videos, split them or use a Drive link. |
+| `NET-01` | The browser couldn't reach the server — the internet dropped, a firewall/ad-blocker stopped it, or the service is down. | Check the internet connection, turn off blockers for this site, then try again. |
+| `AI-01` | The AI service has no room right now — the plan's limit is used up or the service is overloaded. | Wait a bit, switch the AI/model in run settings, or check the plan's credits. |
+| `AI-02` | The AI answered, but not in the shape the tool needs (empty, cut off or broken). | Run it again — a second try usually works. Shorter inputs help. |
+| `CLD-01` | The cloud machine (GitHub Actions) stopped with a failure. | Open Runs → the run → see the last step. Try again in a minute. |
+| `FILE-02` | The file can't be read as a video — wrong type, damaged, or a codec FFmpeg can't open. | Export it again from the phone/editor as MP4 (H.264) and retry. |
+| `FILE-01` | The file is bigger than this path allows. | Put it in Google Drive and paste the link instead, or compress it first. |
+| `SRV-404` | What was asked for doesn't exist (anymore) at that address. | Check the link or name, then try again. |
+| `SRV-5XX` | The service had a problem on its side. | Try again in a minute. |
+| `IN-01` | Something the tool needs is missing or isn't in the right format. | Fill in what the message asks for, then press the button again. |
+| `JS-01` (APP) | Something inside the dashboard page broke: a bug, not the user's input | Refresh; send the code + message to the admin |
+| `UNK-00` | No specific reason is known; the exact machine message is shown | Try again; send the code + message to the admin |

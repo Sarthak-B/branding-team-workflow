@@ -3378,6 +3378,7 @@ function toast(msg, type='', area){
     try{ const log = JSON.parse(localStorage.getItem('fsa_errlog') || '[]'); log.unshift({t: Date.now(), code: e.code, msg: e.msg.slice(0, 300)}); localStorage.setItem('fsa_errlog', JSON.stringify(log.slice(0, 40))); }catch(_){}
   } else t.innerHTML = msg;
   $('#toasts').appendChild(t);
+  const all = $$('#toasts .toast:not([data-bye])'); if (all.length > 3) all.slice(0, all.length - 3).forEach(x => x.remove());
   const bye = () => { if (t.dataset.bye) return; t.dataset.bye = 1; t.style.transition='opacity .4s, transform .4s'; t.style.opacity=0; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),400); };
   let tm = setTimeout(bye, life);
   t.addEventListener('mouseenter', () => clearTimeout(tm)); t.addEventListener('mouseleave', () => { tm = setTimeout(bye, 3000); });
