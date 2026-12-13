@@ -19,6 +19,22 @@ To trigger the real workflows, click **Connections & settings**, turn on **Live 
 - Branch: `main`
 - A fine-grained personal access token scoped to **only this repo** with **Actions: Read and write**. It is stored only in your browser. Never commit it or share it.
 
+## Projects — one reel, five connected steps
+
+Every reel is a **project** that moves through **Script → Shoot → Captions → B-roll → Thumbnail**. A bar at the top of
+Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its five steps and what to do next.
+
+- **Script** is saved to the project and named after the topic.
+- **Shoot** happens on the phone; mark it done, then add the video in Captions (Drive link or upload).
+- **Captions** gets the script as context for Claude. When the video is transcribed it joins its project by itself.
+- **B-roll Lab** opens with the project's video, transcript, word timings and script already loaded. The script is sent
+  with every edit; the prompt, context and links you add are kept per project.
+- **Thumbnails** gets the script's hook as the reel idea and remembers the project's folder.
+
+Press **New project** to start another reel while the first is still running. Every run stays tied to the project that
+started it, and its result lands there even if you're looking at a different one (cover runs are one at a time).
+Projects are listed on Home under **Your reels**. The Compressor stays separate.
+
 ## Run modes
 
 Switch in the dashboard's top bar (or Settings):

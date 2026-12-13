@@ -2354,6 +2354,72 @@ body.light .field.key{background:linear-gradient(135deg,rgba(139,108,255,.12),rg
 .trc-ver{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,#34c759 10%,transparent);border:.5px solid color-mix(in srgb,#34c759 35%,transparent)}
 .trc-ver b{color:#34c759;font-weight:650}.trc-ver svg{width:15px;height:15px;color:#34c759;flex:none}
 .adm-steps{margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--muted)}.adm-steps b{color:var(--text)}
+
+/* ---- Projects: Script → Shoot → Captions → B-roll → Thumbnail ---- */
+.pj-bar{padding:16px 18px!important;margin-bottom:18px;display:grid;gap:14px;overflow:visible!important}
+.pj-top{display:flex;align-items:center;gap:10px;min-width:0}
+.pj-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--muted);flex:none}
+.pj-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px;scroll-snap-type:x proximity;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.pj-chips::-webkit-scrollbar{display:none}
+.pj-chip{display:inline-flex;align-items:center;gap:8px;flex:none;max-width:240px;padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass,rgba(255,255,255,.04));cursor:pointer;font-size:12.5px;color:var(--muted);transition:background .2s,border-color .2s,color .2s;scroll-snap-align:start}
+.pj-chip b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pj-chip:hover{color:var(--text);border-color:color-mix(in srgb,var(--neon) 40%,transparent)}
+.pj-chip.on{color:var(--text);border-color:color-mix(in srgb,var(--neon) 70%,transparent);background:color-mix(in srgb,var(--neon) 16%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 12%,transparent)}
+.pj-dots{display:inline-flex;gap:3px;flex:none}
+.pj-dots i,.pj-track i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 35%,transparent)}
+.pj-dots i.done,.pj-track i.done{background:var(--neon)}
+.pj-dots i.run,.pj-track i.run{background:var(--cy);animation:pjPulse 1.2s ease-in-out infinite}
+.pj-dots i.err,.pj-track i.err{background:var(--red)}
+@keyframes pjPulse{50%{opacity:.35}}
+.pj-tools{display:inline-flex;gap:2px;margin-left:2px}
+.pj-tools button{all:unset;cursor:pointer;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.pj-tools button:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.pj-tools button.armed{color:#fff;background:var(--red)}
+.pj-tools svg{width:12px;height:12px}
+.pj-name{all:unset;font:600 12.5px var(--display);color:var(--text);width:150px;border-bottom:1px solid var(--neon)}
+.pj-add{flex:none}.pj-add svg{width:14px;height:14px}
+.pj-spin{width:11px;height:11px;border-radius:50%;border:2px solid color-mix(in srgb,var(--cy) 35%,transparent);border-top-color:var(--cy);animation:pjSpin .8s linear infinite;flex:none;display:inline-block}
+@keyframes pjSpin{to{transform:rotate(360deg)}}
+.pj-steps{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+.pj-steps::-webkit-scrollbar{display:none}
+.pj-step{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:128px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.pj-step:hover{background:rgba(255,255,255,.04)}
+.pj-step:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.pj-n{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--muted);background:rgba(255,255,255,.03)}
+.pj-n svg{width:17px;height:17px}
+.pj-t{display:grid;min-width:0}.pj-t b{font-size:13px;font-weight:600;white-space:nowrap}.pj-t small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-step.done .pj-n{background:color-mix(in srgb,var(--neon) 22%,transparent);border-color:color-mix(in srgb,var(--neon) 60%,transparent);color:var(--text)}
+.pj-step.run .pj-n{border-color:var(--cy)}
+.pj-step.err .pj-n{border-color:var(--red);color:var(--red)}
+.pj-step.next .pj-n{border-color:var(--neon);color:var(--text);box-shadow:0 0 0 4px color-mix(in srgb,var(--neon) 14%,transparent)}
+.pj-step.next .pj-t small{color:var(--text)}
+.pj-step.here{background:color-mix(in srgb,var(--neon) 10%,transparent);border-color:color-mix(in srgb,var(--neon) 35%,transparent)}
+.pj-link{flex:0 0 18px;align-self:center;height:2px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--neon) 50%,transparent),color-mix(in srgb,var(--muted) 25%,transparent))}
+.pj-hint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px dashed var(--line-2);font-size:13px;color:var(--muted)}
+.pj-hint b{color:var(--text)}
+.pj-hint>span:first-child{flex:1 1 260px}
+.pj-acts{display:flex;gap:8px;flex-wrap:wrap}
+.pj-cta{border-color:color-mix(in srgb,var(--neon) 55%,transparent)!important;color:var(--text)}
+.pj-home{margin:22px 0}
+.pj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.pj-card{padding:14px 16px;border-radius:16px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);display:grid;gap:12px}
+.pj-card.on{border-color:color-mix(in srgb,var(--neon) 55%,transparent);background:color-mix(in srgb,var(--neon) 8%,transparent)}
+.pj-card-h{display:flex;align-items:center;gap:8px;min-width:0}.pj-card-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pj-card-h small{color:var(--muted);font-family:var(--mono)}
+.pj-track{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.pj-track i{width:auto;height:5px;border-radius:3px}
+.pj-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px}.pj-card-f small{color:var(--muted)}
+body.light .pj-chip,body.light .pj-n,body.light .pj-hint,body.light .pj-card{background:rgba(255,255,255,.6)}
+@media (max-width:900px){.pj-step{min-width:116px;padding:8px}.pj-link{flex-basis:10px}}
+@media (max-width:640px){
+  .pj-bar{padding:12px!important;gap:10px}
+  .pj-lbl{display:none}
+  .pj-add{padding:0;width:34px;height:34px;justify-content:center}.pj-add-t{display:none}
+  .pj-step{min-width:0;flex:0 0 auto;padding:6px 8px;gap:8px}
+  .pj-step .pj-t small{display:none}
+  .pj-step:not(.here):not(.next) .pj-t{display:none}
+  .pj-n{width:30px;height:30px;border-radius:10px}
+  .pj-hint{font-size:12.5px;padding:9px 11px}
+}
+@media (prefers-reduced-motion:reduce){.pj-spin,.pj-dots i.run,.pj-track i.run{animation:none}}
 </style>
 </head>
 <body>
@@ -4077,7 +4143,7 @@ async function demoRun(){
 /* ---------- start / resume ---------- */
 async function startCovers(mode, drive, idea, boardBody){
   pendingBoard = boardBody || null;
-  newRun(mode, {drive, idea});
+  newRun(mode, {drive, idea}); try{ L.proj = PJ.active; saveL(); }catch(_){}
   if (boardBody) L.prep.push({t: Date.now(), text: `Image board: ${boardBody.nodes.length - 1} images, ${boardBody.edges.length} connections sent with the brief`});
   if (mode === 'local') localStart();
   else if (mode === 'cloud') cloudStart();
@@ -4975,6 +5041,7 @@ $('#bGo').addEventListener('click', async () => {
   const style = $('#bStyle').value, aspect = '9:16', source = segVal('bSource'), pace = +$('#bPace').value;
   const clipsN = cfg.mode === 'local' ? +(segVal('bClips') || 0) : 0;
   const btn = $('#bGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
+  const P0 = pjA(), pid = P0.id; P0.run.broll = true; pjRender();
   const title = script.split(/[.!?]/)[0].slice(0, 60);
   const jr = jStart('broll', 'B-roll · ' + title);
   $('#bOut').innerHTML = working('Making your B-roll…', clipsN ? `Google Flow is making ${clipsN} clips — a few minutes each.` : 'Writing the shot list.');
@@ -4995,15 +5062,17 @@ $('#bGo').addEventListener('click', async () => {
         await demoSteps(jr, ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'], [['Split the script into lines'], ['Timed each line at ' + pace + ' words/sec'], ['Picked a shot type for every line'], ['Wrote an AI prompt and a stock search per shot']]);
         lastShots = buildShots(script, style, aspect, source, pace);
       }
-      renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots);
-      if (source !== 'ai' && pxKey() && !lastShots.some(x => x.clipUrl)) pxFindAll(lastShots, true);
+      P0.shots = lastShots; P0.broll = {kind: 'list', n: lastShots.length, at: Date.now()};
+      if (pid === PJ.active){ renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots);
+        if (source !== 'ai' && pxKey() && !lastShots.some(x => x.clipUrl)) pxFindAll(lastShots, true); } else pjDropStash('broll', pid);
       const vids = lastShots.filter(x => x.clipUrl).map(x => ({kind: 'video', label: x.clip.name, name: x.clip.name, url: x.clipUrl}));
       jEnd(jr, 'done', vids);
       $('#bStatus').textContent = vids.length ? `${vids.length} CLIPS` : `${lastShots.length} SHOTS`;
       record('broll', title, 'success', vids.length || lastShots.length);
     }
-  }catch(err){ $('#bStatus').textContent = 'FAILED'; $('#bOut').innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
-  busy(btn, false);
+  }catch(err){ $('#bStatus').textContent = 'FAILED'; pjBox('broll', pid).innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
+  delete P0.run.broll; pjTouch(P0);
+  if (pid === PJ.active) busy(btn, false);
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
 function copyText(t){
@@ -5252,25 +5321,28 @@ $('#beGo').addEventListener('click', async () => {
   const prompt = $('#bePrompt').value.trim(), context = $('#beCtx').value.trim();
   const title = (BE.name || 'Video').replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 60);
   const btn = $('#beGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
+  const P0 = pjA(), pid = P0.id, B0 = BE; P0.run.broll = true; pjRender();
+  const script = pjSpoken(P0), fullCtx = script ? `${context}${context ? '\n\n' : ''}The reel script this video was shot from (match B-roll to what each line means; the speaker may go off-script — the transcript wins):\n${script}`.slice(0, 8000) : context;
   const jr = jStart('broll', 'Video edit · ' + title); if (jr){ jr.ai = 'Claude Code + video skill · HyperFrames'; jSave(); }
   $('#bOut').innerHTML = `<div class="empty"><h4>Editing “${esc(title)}”…</h4>Getting the video, then the context, stock and plan — the render comes last. A one-minute reel usually takes 10–25 minutes.</div>`;
   const feed = liveFeed($('#bOut'));
   try{
     let px = {stock: [], queries: []};
-    if ($('#bePx').checked && pxKey()){ feed('Finding Pixabay clips for what’s said…'); px = await beStock(BE.text || '', prompt); feed(`✓ ${px.stock.length} Pixabay clips and images picked`); }
-    const body = {engine: 'edit', title, video, words: BE.words, text: BE.text || '', prompt, context, links, style: segVal('beStyle'),
+    if ($('#bePx').checked && pxKey()){ feed('Finding Pixabay clips for what’s said…'); px = await beStock(B0.text || '', prompt); feed(`✓ ${px.stock.length} Pixabay clips and images picked`); }
+    const body = {engine: 'edit', title, video, words: B0.words, text: B0.text || '', prompt, context: fullCtx, script, links, style: segVal('beStyle'),
                   render: segVal('beRender'), pixabay: $('#bePx').checked, stock: px.stock, queries: px.queries, provider: 'claude'};
     const res = await runLocalJob('broll', body, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
     const out = res.result || {}, jid = res.job;
     const prev = out.preview ? fileUrl(jid, out.preview.id) : '', full = out.video ? fileUrl(jid, out.video.id) : '';
-    BE.last = {job: jid, out, at: Date.now()}; store.set('fsa_be', BE);
-    beShowResult(jid, out, prev, full);
+    B0.last = {job: jid, out, at: Date.now()}; P0.be = B0; P0.broll = {kind: 'edit', at: Date.now()};
+    if (pid === PJ.active){ store.set('fsa_be', B0); beShowResult(jid, out, prev, full); } else pjDropStash('broll', pid);
     jEnd(jr, 'done', full || prev ? [{kind: 'video', label: out.video ? out.video.name : 'edit.mp4', name: out.video ? out.video.name : 'edit.mp4', url: full || prev}] : []);
     $('#bStatus').textContent = 'DONE'; record('broll', 'Edit · ' + title, 'success', 1);
   }catch(err){
-    $('#bStatus').textContent = 'FAILED'; $('#bOut').innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', 'Edit · ' + title, 'failure', 0);
+    $('#bStatus').textContent = 'FAILED'; pjBox('broll', pid).innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', 'Edit · ' + title, 'failure', 0);
   }
-  busy(btn, false);
+  delete P0.run.broll; pjTouch(P0);
+  if (pid === PJ.active) busy(btn, false);
 });
 function beShowResult(jid, out, prev, full){
   const src = prev || full;
@@ -5286,16 +5358,24 @@ function beShowResult(jid, out, prev, full){
           ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}</div></div></div>`;
 }
 /* Captions → B-roll Lab */
+function trToBE(job, f, res){
+  const video = f.blobs && f.blobs.length ? {blobs: f.blobs, repo: f.repo, name: f.name} : f.did ? {drive: `https://drive.google.com/file/d/${f.did}/view`, name: f.name} : null;
+  if (!video || !res) return null;
+  const words = (res.cue_data || []).flatMap(c => (c.w || []).map(w => [+w[0], +w[1], String(w[2])]));
+  return {name: f.name, video, words, text: res.text || '', duration: res.duration || 0, context: (job.settings && job.settings.context) || ''};
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tr-broll]'); if (!b) return;
   const {job, f, res} = trPickFile(b.dataset.trBroll);
   if (!job || !f || !res) return;
   if (f.audio){ toast('That file is audio only — the edit needs the video. Transcribe the video file instead.', 'err'); return; }
-  const video = f.blobs && f.blobs.length ? {blobs: f.blobs, repo: f.repo, name: f.name} : f.did ? {drive: `https://drive.google.com/file/d/${f.did}/view`, name: f.name} : null;
-  if (!video){ toast('This transcript was made before edits were possible — transcribe the video again, then send it.', 'err'); return; }
-  const words = (res.cue_data || []).flatMap(c => (c.w || []).map(w => [+w[0], +w[1], String(w[2])]));
-  BE = {name: f.name, video, words, text: res.text || '', duration: res.duration || 0, context: (job.settings && job.settings.context) || ''};
-  store.set('fsa_be', BE);
+  const be = trToBE(job, f, res);
+  if (!be){ toast('This transcript was made before edits were possible — transcribe the video again, then send it.', 'err'); return; }
+  // the video belongs to the project it was captioned for (or the one you're in): switch there, then hand it over
+  const pj = pjGet(job.proj) || pjA();
+  pj.be = be; pj.cap = {key: `${job.key}:${f.i}`, name: f.name}; pj.shot = true; pjTouch(pj);
+  if (pj.id !== PJ.active) pjSwitch(pj.id);
+  BE = be; store.set('fsa_be', BE);
   setSeg('bMode', 'edit'); store.set('fsa_bmode', 'edit');
   go('broll'); beApplyMode();
   toast('Sent to B-roll Lab — add a prompt and links, then press Edit the video.', 'ok');
@@ -5376,6 +5456,7 @@ $('#sGo').addEventListener('click', async () => {
   const cta = ($('#sCta').value.trim() || 'FUNNEL').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 20);
   const inputs = {topic, length, language, style, ai_name: $('#sAi').value, rival: $('#sRival').value, cta};
   const btn = $('#sGo'); busy(btn, true);
+  const P0 = pjA(), pid = P0.id; P0.run.script = true; P0.topic = topic; pjRender();
   const out = $('#sOut'); out.classList.remove('script-doc');
   const jr = jStart('script', 'Script · ' + topic);
   out.innerHTML = working('Writing your script…', `Reel · ${length.replace('s', ' seconds')} · ${style === 'auto' ? 'best format for the topic' : S_NOTES[style].split(':')[0].split('.')[0]}.`);
@@ -5389,12 +5470,14 @@ $('#sGo').addEventListener('click', async () => {
       sc = res.result;
     }
     if (!sc || !sc.sections || !sc.sections.length) throw new Error('The AI reply had no script.');
-    showScript(sc); store.set('fsa_out_script', sc);
-    jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: lastSpoken.slice(0, 300)}]);
-    toast('Script ready.', 'ok');
+    P0.script = sc; pjRename(P0, topic); delete P0.run.script; P0.bScript = null;
+    if (pid === PJ.active){ showScript(sc); store.set('fsa_out_script', sc); pjApply(); } else pjDropStash('script', pid);
+    pjTouch(P0);
+    jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: pjSpoken(P0).slice(0, 300)}]);
+    toast(pid === PJ.active ? 'Script ready — next, shoot it on your phone.' : `Script ready in ${esc(P0.name)}.`, 'ok');
     record('script', topic, 'success', 1);
-  }catch(err){ out.innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); }
-  busy(btn, false);
+  }catch(err){ delete P0.run.script; pjBox('script', pid).innerHTML = failed(err.message); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); pjRender(); }
+  if (pid === PJ.active) busy(btn, false);
 });
 OUT_EMPTY.broll = $('#bOut').innerHTML; OUT_EMPTY.script = $('#sOut').innerHTML;
 (() => {
@@ -6284,7 +6367,7 @@ async function trFollow(job, f){
       if (st.step >= 0) f.step = st.step;
       if (st.status === 'running') f.status = 'running'; else if (st.status === 'queued') f.status = 'queued';
       if (st.status === 'done' && st.result){ try{ localStorage.setItem(trKey(job, f), JSON.stringify(st.result)); }catch(_){} trRes[trKey(job, f)] = st.result;
-        Object.assign(f, {status: 'done', words: st.result.words, cues: st.result.cues, duration: st.result.duration, fixed: st.result.fixed, changes: st.result.changes || [], verified: st.result.verified || null}); }
+        Object.assign(f, {status: 'done', words: st.result.words, cues: st.result.cues, duration: st.result.duration, fixed: st.result.fixed, changes: st.result.changes || [], verified: st.result.verified || null}); try{ pjTrDone(job, f); }catch(_){} }
       else if (st.status === 'error'){ f.status = 'error'; f.err = st.error || 'It stopped.'; }
       else if (st.status === 'cancelled'){ f.status = 'cancelled'; f.err = 'Stopped.'; }
     }catch(_){ if (++misses > 30){ f.status = 'error'; f.err = 'Lost contact with ' + (job.via === 'studio' ? 'the Studio device.' : 'this computer’s runner.'); } }
@@ -6325,7 +6408,7 @@ function trFileCard(job, f, single){
   const st = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : f.status === 'cancelled' ? 'cancelled' : 'live';
   const icon = f.audio ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>';
-  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on] : [];
+  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on, job.proj && pjName(job)] : [];
   const k = f.step ?? -1, base = job.up ? 20 : 3;
   const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
   const badge = st === 'done' ? '✓ Done' : st === 'error' ? 'Failed' : st === 'cancelled' ? 'Stopped' : pct + '%';
@@ -6373,7 +6456,7 @@ function renderTrOut(){
     if (job.files.length === 1) return trFileCard(job, job.files[0], true);
     const live = TR_ACTIVE.includes(job.status), done = job.files.filter(f => f.status === 'done').length;
     return `<div class="trc" data-key="${esc(job.key)}" data-status="${job.status === 'done' ? 'done' : live ? 'live' : job.status}">
-      <div class="trc-group-h"><b>${esc(job.title)}</b><span>${done} of ${job.files.length} done · ${esc(trSetLabel(job.settings))}${job.on ? ' · ' + esc(job.on) : ''}</span>
+      <div class="trc-group-h"><b>${esc(job.title)}</b><span>${done} of ${job.files.length} done · ${esc(trSetLabel(job.settings))}${job.on ? ' · ' + esc(job.on) : ''}${job.proj ? ' · ' + esc(pjName(job)) : ''}</span>
         <span style="margin-left:auto">${live ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel all</button>` : ''}</span></div>
       ${job.files.map(f => trFileCard(job, f, false)).join('')}</div>`;
   }).join(''));
@@ -6441,6 +6524,7 @@ $('#trGo').addEventListener('click', async () => {
   const key = 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
   const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
                title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, did: x.did || ((x.drive || '').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/) || []).slice(1).find(Boolean) || '', thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
+  job.proj = PJ.active; job.projName = pjA().name;
   const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
@@ -8934,6 +9018,290 @@ $('#runsRefresh').onclick = loadRuns;
   hist('replaceState', {page}, SLUG[page]);
   if (page !== 'home') go(page, {push:false, initial:true});
 })();
+
+/* =========================================================
+   PROJECTS — one reel = one project, made in five connected steps:
+   Script → Shoot (on the phone) → Captions → B-roll → Thumbnail.
+   Every tool reads and writes the ACTIVE project, so each step already has what the last one made:
+   Captions gets the script as context, B-roll gets the captioned video + word timings + the script,
+   the thumbnail gets the hook. Projects run side by side — switch any time; every run stays tied to the
+   project that started it, and its result lands there even if you're looking at another one.
+   The Compressor stays on its own.
+   ========================================================= */
+const PJ_KEY = 'fsa_proj', PJ_MAX = 24;
+const PJ_STEPS = [
+  {k: 'script',   n: 'Script',    page: 'script',   ic: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'},
+  {k: 'shoot',    n: 'Shoot',     page: null,       ic: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><circle cx="12" cy="11" r="2.6"/><path d="M11 18.5h2"/>'},
+  {k: 'captions', n: 'Captions',  page: 'captions', ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>'},
+  {k: 'broll',    n: 'B-roll',    page: 'broll',    ic: '<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>'},
+  {k: 'thumb',    n: 'Thumbnail', page: 'thumb',    ic: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'}];
+const PJ_PAGES = ['script', 'captions', 'broll', 'thumb'];
+const pjSvg = ic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
+let PJ = store.get(PJ_KEY, null);
+function pjNew(){ PJ.n = (PJ.n || 0) + 1; return {id: 'p' + Date.now().toString(36) + rnd(3, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: `Reel ${PJ.n}`, auto: true,
+  created: Date.now(), upd: Date.now(), script: null, topic: '', shot: false, cap: null, be: null, bf: {}, bScript: null, shots: null, broll: null, thumb: null, tdrive: '', run: {}}; }
+function pjSave(){ PJ.list = PJ.list.slice(-PJ_MAX); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(_){
+  // too big for this browser: drop the heaviest thing we can re-make (old word timings) and try again
+  PJ.list.filter(p => p.id !== PJ.active && p.be && p.be.words).forEach(p => { p.be.words = []; }); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(__){} } }
+if (!PJ || !Array.isArray(PJ.list) || !PJ.list.length){
+  // first visit with projects: whatever is already on the pages becomes Reel 1
+  PJ = {n: 0, list: []};
+  const p = pjNew(), sc = scriptFromStore(store.get('fsa_out_script', null)), sh = store.get('fsa_out_broll', null);
+  if (sc && sc.sections && sc.sections.length){ p.script = sc; p.topic = $('#sTopic').value.trim(); }
+  if (BE && BE.video){ p.be = BE; p.cap = {key: '', name: BE.name || 'Video'}; p.shot = true; }
+  if (sh && sh.length){ p.shots = sh; p.broll = {kind: 'list', n: sh.length, at: Date.now()}; }
+  if (BE && BE.last) p.broll = {kind: 'edit', at: BE.last.at};
+  PJ.list.push(p); PJ.active = p.id; pjSave();
+}
+PJ.list.forEach(p => { p.run = {}; p.bf = p.bf || {}; });
+if (!PJ.list.some(p => p.id === PJ.active)) PJ.active = PJ.list[PJ.list.length - 1].id;
+const pjGet = id => PJ.list.find(p => p.id === id);
+function pjName(job){ const p = pjGet(job.proj); return '▸ ' + (p ? p.name : job.projName || 'project'); }
+const pjA = () => pjGet(PJ.active);
+const pjSpoken = p => p && p.script && p.script.sections ? p.script.sections.map(x => x.body).join('\n') : '';
+const pjHook = p => { const sc = p && p.script; if (!sc || !sc.sections) return p && p.topic || ''; return (sc.title_text || (sc.sections[0].on_screen) || String(sc.sections[0].body || '').split(/(?<=[.!?])\s/)[0] || p.topic || '').slice(0, 140); };
+function pjTouch(p){ if (!p) return; p.upd = Date.now(); pjSave(); pjRender(); }
+function pjRename(p, topic){ if (p && p.auto && topic){ p.name = topic.replace(/\s+/g, ' ').trim().slice(0, 38) + (topic.length > 38 ? '…' : ''); p.auto = false; } }
+
+/* ---- where each step stands ---- */
+function pjCap(p){
+  if (p.cap) return 'done';
+  if (trJobs.some(j => j.proj === p.id && TR_ACTIVE.includes(j.status))) return 'run';
+  if (trJobs.some(j => j.proj === p.id && j.status === 'error')) return 'err';
+  return 'todo';
+}
+function pjStage(p, k){
+  if (p.run && p.run[k]) return 'run';
+  if (k === 'script') return p.script ? 'done' : 'todo';
+  if (k === 'shoot') return p.shot || pjCap(p) !== 'todo' ? 'done' : 'todo';
+  if (k === 'captions') return pjCap(p);
+  if (k === 'broll') return p.broll ? 'done' : 'todo';
+  if (k === 'thumb'){ if (L && L.proj === p.id && isActive()) return 'run'; return p.thumb ? 'done' : 'todo'; }
+  return 'todo';
+}
+function pjNote(p, k, st){
+  if (st === 'run') return k === 'captions' ? 'Transcribing…' : k === 'thumb' ? 'Making covers…' : k === 'broll' ? 'Working…' : 'Writing…';
+  if (st === 'err') return 'Failed — try again';
+  if (st !== 'done') return k === 'shoot' ? 'On your phone' : 'To do';
+  if (k === 'script'){ const w = pjSpoken(p).split(/\s+/).filter(Boolean).length; return `${w} words · ${fmt(w / 2.7)}`; }
+  if (k === 'shoot') return p.cap ? 'Video added' : 'Shot';
+  if (k === 'captions') return p.cap ? (p.be && p.be.words && p.be.words.length ? `${p.be.words.length} timed words` : 'Captioned') : 'Done';
+  if (k === 'broll') return p.broll && p.broll.kind === 'edit' ? 'Video edited' : p.broll ? `${p.broll.n || ''} shots`.trim() : 'Done';
+  if (k === 'thumb') return `${(p.thumb && p.thumb.n) || 4} covers`;
+  return '';
+}
+const pjBusy = p => PJ_STEPS.some(s => pjStage(p, s.k) === 'run');
+
+/* ---- the bar on Script, Captions, B-roll and Thumbnails ---- */
+function pjHint(p, page){
+  const s = k => pjStage(p, k), btn = (go, label) => `<button class="small-btn pj-cta" type="button" data-go="${go}">${label} →</button>`;
+  if (page === 'script'){
+    if (s('script') === 'run') return ['Writing the script for this project…', ''];
+    if (!p.script) return ['Write this reel’s script first — it flows into Captions (as context for Claude), B-roll and the thumbnail.', ''];
+    if (pjCap(p) === 'todo') return ['Script saved. Next: <b>shoot it on your phone</b>, then add the video in Captions — it links to this project by itself.',
+      (p.shot ? '' : `<button class="small-btn" type="button" data-pj-shot>I’ve shot it</button>`) + btn('captions', 'Add the video')];
+    return ['Script is in this project and already sent along to Captions and B-roll.', btn(p.broll ? 'thumb' : 'broll', p.broll ? 'Thumbnail' : 'B-roll')];
+  }
+  if (page === 'captions'){
+    if (pjCap(p) === 'run') return ['Transcribing this project’s video… you can start another project meanwhile.', ''];
+    if (p.cap) return [`Video linked: <b>${esc(p.cap.name)}</b>. Its transcript and word timings are waiting in B-roll Lab${p.script ? ' together with the script' : ''}.`, btn('broll', 'Open B-roll')];
+    return [`Add the video you shot — Drive link or upload. When it’s transcribed it joins <b>${esc(p.name)}</b> by itself${p.script ? ', and Claude gets the script as context to fix misheard words' : ''}.`, p.script ? '' : btn('script', 'Write a script first')];
+  }
+  if (page === 'broll'){
+    if (s('broll') === 'run') return ['Working on this project’s B-roll… switch projects freely, the result lands here.', ''];
+    if (p.be && p.be.video) return [`Using <b>${esc(p.be.name || 'the video')}</b> + its transcript${p.script ? ' + the script' : ''}. Add your prompt, context, links and references below.`, p.broll ? btn('thumb', 'Thumbnail') : ''];
+    if (p.script) return ['The script is loaded for a shot list. To edit the actual video, transcribe it in Captions first — it comes here with its word timings.', btn('captions', 'Open Captions')];
+    return ['Start with a script, or a captioned video — both come here automatically.', btn('script', 'Write a script')];
+  }
+  if (page === 'thumb'){
+    if (s('thumb') === 'run') return ['Making this project’s covers…', ''];
+    if (p.thumb) return ['Covers made for this project — the last step is done.', ''];
+    return [p.script ? 'The reel idea is filled in from the script’s hook — tweak it if you like.' : 'Write a script first and its hook fills the idea in for you.', ''];
+  }
+  return ['', ''];
+}
+function pjBarHTML(page){
+  const p = pjA(), st = PJ_STEPS.map(s => pjStage(p, s.k)), next = st.findIndex(x => x !== 'done');
+  const chips = PJ.list.slice().reverse().map(q => {
+    const on = q.id === p.id;
+    return `<div class="pj-chip${on ? ' on' : ''}" data-pj="${q.id}" role="button" tabindex="0" title="${esc(q.name)}">
+      <span class="pj-dots">${PJ_STEPS.map(s => `<i class="${pjStage(q, s.k)}"></i>`).join('')}</span><b>${esc(q.name)}</b>${pjBusy(q) ? '<span class="pj-spin" title="Running"></span>' : ''}
+      ${on ? `<span class="pj-tools"><button type="button" data-pj-ren title="Rename" aria-label="Rename">${pjSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}</button>
+        <button type="button" data-pj-del title="Remove this project" aria-label="Remove this project">${pjSvg('<path d="M18 6 6 18M6 6l12 12"/>')}</button></span>` : ''}</div>`;
+  }).join('');
+  const steps = PJ_STEPS.map((s, i) => `<button type="button" class="pj-step ${st[i]}${s.page === page ? ' here' : ''}${i === next ? ' next' : ''}" data-pj-step="${s.k}">
+      <span class="pj-n">${st[i] === 'done' ? pjSvg('<path d="m5 12 5 5 9-10"/>') : st[i] === 'run' ? '<span class="pj-spin"></span>' : pjSvg(s.ic)}</span>
+      <span class="pj-t"><b>${i + 1} · ${s.n}</b><small>${esc(pjNote(p, s.k, st[i]))}</small></span></button>`).join('<span class="pj-link" aria-hidden="true"></span>');
+  const [hint, acts] = pjHint(p, page);
+  return `<div class="pj-top"><span class="pj-lbl">PROJECT</span><div class="pj-chips">${chips}</div>
+      <button class="small-btn pj-add" type="button" data-pj-new title="New project" aria-label="New project">${pjSvg('<path d="M12 5v14M5 12h14"/>')}<span class="pj-add-t">New project</span></button></div>
+    <div class="pj-steps">${steps}</div>
+    ${hint ? `<div class="pj-hint"><span>${hint}</span><span class="pj-acts">${acts}</span></div>` : ''}`;
+}
+function pjHomeHTML(){
+  const cards = PJ.list.slice().reverse().map(q => {
+    const st = PJ_STEPS.map(s => pjStage(q, s.k)), done = st.filter(x => x === 'done').length, next = PJ_STEPS[st.findIndex(x => x !== 'done')];
+    return `<div class="pj-card${q.id === PJ.active ? ' on' : ''}">
+      <div class="pj-card-h"><b>${esc(q.name)}</b>${pjBusy(q) ? '<span class="pj-spin"></span>' : ''}<small>${done}/5</small></div>
+      <div class="pj-track">${st.map((x, i) => `<i class="${x}" title="${PJ_STEPS[i].n}: ${esc(pjNote(q, PJ_STEPS[i].k, x))}"></i>`).join('')}</div>
+      <div class="pj-card-f"><small>${next ? 'Next: ' + next.n : 'All 5 steps done'}</small>
+        <button class="small-btn" type="button" data-pj-open="${q.id}">${q.id === PJ.active ? 'Continue' : 'Open'} →</button></div></div>`;
+  }).join('');
+  return `<div class="panel-h"><h3>Your reels</h3><span class="ph-r"><button class="small-btn" type="button" data-pj-new>${pjSvg('<path d="M12 5v14M5 12h14"/>')}New project</button></span></div>
+    <p class="hint">Every reel moves through <b>Script → Shoot → Captions → B-roll → Thumbnail</b>. Each step hands its work to the next one by itself, and you can run several reels at once.</p>
+    <div class="pj-cards">${cards}</div>`;
+}
+let pjEditing = false;
+function pjRender(){
+  if (pjEditing) return;
+  PJ_PAGES.forEach(pg => { const el = document.querySelector(`.pj-bar[data-pj-page="${pg}"]`); if (!el) return;
+    const keep = [...el.querySelectorAll('.pj-chips,.pj-steps')].map(x => x.scrollLeft);
+    el.innerHTML = pjBarHTML(pg);
+    // keep the active project and the current step in view on narrow screens
+    [['.pj-chips', '.pj-chip.on'], ['.pj-steps', '.pj-step.here']].forEach(([row, item], n) => { const r = el.querySelector(row), it = el.querySelector(item); if (!r) return;
+      r.scrollLeft = keep[n] || 0; if (it && r.scrollWidth > r.clientWidth){ const l = it.offsetLeft - r.offsetLeft, R = l + it.offsetWidth;
+        if (l < r.scrollLeft || R > r.scrollLeft + r.clientWidth) r.scrollLeft = Math.max(0, l - (r.clientWidth - it.offsetWidth) / 2); } }); });
+  const h = $('#pjHome'); if (h) h.innerHTML = pjHomeHTML();
+}
+PJ_PAGES.forEach(pg => { const head = document.querySelector(`#page-${pg} .page-head`); if (head) head.insertAdjacentHTML('afterend', `<div class="pj-bar panel rise" data-pj-page="${pg}"></div>`); });
+(() => { const g = $('#page-home .launch-grid'); if (g) g.insertAdjacentHTML('beforebegin', '<div class="panel rise pj-home" id="pjHome"></div>'); })();
+
+/* ---- each project keeps its own results on the Script and B-roll pages (runs keep writing while you look at another) ---- */
+const PJ_BOX = {script: '#sOut', broll: '#bOut'}, PJ_STASH = {script: {}, broll: {}};
+const pjShelf = (() => { const d = document.createElement('div'); d.hidden = true; d.id = 'pjShelf'; document.body.appendChild(d); return d; })();
+function pjBox(tool, pid){
+  if (pid === PJ.active) return $(PJ_BOX[tool]);
+  let s = PJ_STASH[tool][pid];
+  if (!s){ s = PJ_STASH[tool][pid] = document.createElement('div'); pjShelf.appendChild(s); }
+  return s;
+}
+function pjOutRender(tool, p){
+  if (tool === 'script'){
+    if (p.script){ showScript(p.script); return; }
+    lastScript = ''; lastSpoken = ''; const o = $('#sOut'); o.classList.remove('script-doc');
+    o.innerHTML = p.run.script ? working('Writing your script…', 'Still going for this project.') : OUT_EMPTY.script;
+    ['#sWords', '#sSecs'].forEach(k => { if ($(k)) $(k).textContent = '0'; }); if ($('#sTime')) $('#sTime').textContent = '0:00';
+    return;
+  }
+  const o = $('#bOut');
+  if (p.run.broll){ o.innerHTML = working('Working on this project’s B-roll…', 'The result shows here when it’s done.'); return; }
+  const last = p.be && p.be.last;
+  if (p.broll && p.broll.kind === 'edit' && last && last.out){
+    const out = last.out, jid = last.job; beShowResult(jid, out, out.preview ? fileUrl(jid, out.preview.id) : '', out.video ? fileUrl(jid, out.video.id) : ''); $('#bStatus').textContent = 'LAST RUN'; return;
+  }
+  if (p.shots && p.shots.length){ lastShots = p.shots; try{ renderBrollOut(p.shots); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} return; }
+  lastShots = []; o.innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE';
+}
+function pjSwapOut(from, to){
+  ['script', 'broll'].forEach(tool => {
+    const box = $(PJ_BOX[tool]);
+    const s = PJ_STASH[tool][from] || (PJ_STASH[tool][from] = document.createElement('div'));
+    if (!s.isConnected) pjShelf.appendChild(s);
+    s.innerHTML = ''; s.dataset.cls = box.className; while (box.firstChild) s.appendChild(box.firstChild);
+    const t = PJ_STASH[tool][to], q = pjGet(to);
+    // a live run keeps its own feed; everything else is drawn fresh from the project's saved result
+    if (t && t.firstChild && q.run[tool]){ box.className = t.dataset.cls || box.className; while (t.firstChild) box.appendChild(t.firstChild); t.remove(); delete PJ_STASH[tool][to]; }
+    else { if (t){ t.remove(); delete PJ_STASH[tool][to]; } pjOutRender(tool, q); }
+  });
+}
+/* a run finished for a project you're not looking at: its saved result is shown when you come back */
+const pjDropStash = (tool, pid) => { const s = PJ_STASH[tool][pid]; if (s){ s.remove(); delete PJ_STASH[tool][pid]; } };
+
+/* ---- load the active project into every tool ---- */
+let pjAutoCtx = '', pjAutoIdea = '', pjAutoB = '';
+function pjApply(){
+  const p = pjA();
+  // Script Studio
+  $('#sTopic').value = p.topic || '';
+  busy($('#sGo'), !!p.run.script);
+  if (p.script) store.set('fsa_out_script', p.script);
+  // Captions: the script rides along as context for Claude (only while the box holds our own text)
+  const ctx = $('#trContext'), auto = p.script ? `Reel: ${p.topic || p.name}\nThe script the speaker planned (they may go off-script):\n${pjSpoken(p)}`.slice(0, 2000) : '';
+  if (!ctx.value.trim() || ctx.value === pjAutoCtx){ ctx.value = auto; pjAutoCtx = auto; }
+  // B-roll Lab: the captioned video + timings, the script, and this project's prompt / context / links
+  BE = p.be || null; store.set('fsa_be', BE);
+  setSeg('bMode', p.be && p.be.video ? 'edit' : 'list'); store.set('fsa_bmode', beMode()); beApplyMode();
+  const bs = p.bScript != null ? p.bScript : pjSpoken(p).split('\n').filter(Boolean).join(' ');
+  $('#bScript').value = bs; pjAutoB = p.bScript != null ? null : bs; $('#bScript').dispatchEvent(new Event('input'));
+  $('#bePrompt').value = p.bf.prompt || ''; $('#beCtx').value = p.bf.ctx || (p.be && p.be.context) || ''; $('#beLinks').value = p.bf.links || '';
+  const running = !!p.run.broll; busy($('#beGo'), running); busy($('#bGo'), running);
+  // Thumbnails: the hook as the reel idea, this project's folder
+  const idea = $('#tIdea'), hook = pjHook(p);
+  if (!idea.value.trim() || idea.value === pjAutoIdea){ idea.value = hook; pjAutoIdea = hook; }
+  if (p.tdrive) $('#tDrive').value = p.tdrive;
+  pjRender();
+}
+function pjSwitch(id){
+  if (!pjGet(id) || id === PJ.active) return;
+  const from = PJ.active; PJ.active = id; pjSave(); pjSwapOut(from, id); pjApply();
+}
+function pjCreate(){
+  const p = pjNew(); PJ.list.push(p);
+  if (PJ.list.length > PJ_MAX){ const old = PJ.list.find(q => q.id !== p.id && !pjBusy(q)); if (old) PJ.list.splice(PJ.list.indexOf(old), 1); }
+  pjSwitch(p.id); pjSave(); return p;
+}
+
+/* ---- clicks ---- */
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-pj-new]'))){ const p = pjCreate(); toast(`${esc(p.name)} started — begin with its script, or bring a video straight to Captions.`, 'ok');
+    if ($('#page-home').classList.contains('active')) go('script'); return; }
+  if ((b = e.target.closest('[data-pj-open]'))){ pjSwitch(b.dataset.pjOpen); const p = pjA(), st = PJ_STEPS.map(s => pjStage(p, s.k)), nx = PJ_STEPS[st.findIndex(x => x !== 'done')];
+    go(nx ? (nx.page || 'captions') : 'thumb'); return; }
+  if ((b = e.target.closest('[data-pj-ren]'))){ e.stopPropagation(); pjEditStart(); return; }
+  if ((b = e.target.closest('[data-pj-del]'))){
+    e.stopPropagation();
+    const p = pjA();
+    if (pjBusy(p)){ toast('This project is still running — wait for it to finish first.', 'err'); return; }
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.classList.add('armed'); b.title = 'Tap again to remove'; toast(`Tap ✕ again to remove ${esc(p.name)} from the list (its files stay in Drive).`); setTimeout(() => { b.dataset.armed = ''; b.classList.remove('armed'); }, 3000); return; }
+    const i = PJ.list.indexOf(p); PJ.list.splice(i, 1); pjDropStash('script', p.id); pjDropStash('broll', p.id);
+    if (!PJ.list.length) PJ.list.push(pjNew());
+    const to = PJ.list[Math.min(i, PJ.list.length - 1)]; PJ.active = to.id; pjSave();
+    pjOutRender('script', to); pjOutRender('broll', to); pjApply(); toast('Project removed.', 'ok'); return;
+  }
+  if ((b = e.target.closest('[data-pj]'))){ if (e.target.closest('input')) return; pjSwitch(b.dataset.pj); return; }
+  if ((b = e.target.closest('[data-pj-shot]'))){ const p = pjA(); p.shot = true; pjTouch(p); go('captions'); toast('Nice — now add that video here. It links to this project by itself.', 'ok'); return; }
+  if ((b = e.target.closest('[data-pj-step]'))){
+    const k = b.dataset.pjStep, s = PJ_STEPS.find(x => x.k === k), p = pjA();
+    if (k === 'shoot'){ if (!p.shot && !p.cap){ p.shot = true; pjTouch(p); toast('Marked as shot — add the video in Captions.', 'ok'); } go('captions'); return; }
+    go(s.page);
+  }
+});
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.pj-chip[data-pj]'); if (c && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('input')){ e.preventDefault(); pjSwitch(c.dataset.pj); } });
+function pjEditStart(){
+  const p = pjA(), chip = document.querySelector('.page.active .pj-chip.on b') || document.querySelector('.pj-chip.on b'); if (!chip) return;
+  pjEditing = true;
+  const inp = document.createElement('input'); inp.className = 'pj-name'; inp.value = p.name; inp.maxLength = 48; inp.setAttribute('aria-label', 'Project name');
+  chip.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const end = ok => { if (done) return; done = true; pjEditing = false; const v = inp.value.replace(/\s+/g, ' ').trim(); if (ok && v){ p.name = v; p.auto = false; } pjTouch(p); };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') end(true); else if (ev.key === 'Escape') end(false); });
+  inp.addEventListener('blur', () => end(true));
+}
+/* this project's own inputs stay with it */
+$('#bScript').addEventListener('input', e => { const p = pjA(); if (e.isTrusted){ p.bScript = e.target.value; pjSave(); } });
+[['bePrompt', 'prompt'], ['beCtx', 'ctx'], ['beLinks', 'links']].forEach(([id, k]) => $('#' + id).addEventListener('input', e => { const p = pjA(); p.bf[k] = e.target.value; pjSave(); }));
+$('#tDrive').addEventListener('input', e => { const p = pjA(); p.tdrive = e.target.value.trim(); pjSave(); });
+$('#sTopic').addEventListener('input', e => { const p = pjA(); p.topic = e.target.value; pjSave(); });
+
+/* ---- Captions finished → the video joins its project ---- */
+function pjTrDone(job, f){
+  const p = pjGet(job.proj); if (!p || f.audio || p.cap) return;
+  const res = trResult(job, f), be = res && trToBE(job, f, res); if (!be) return;
+  p.be = be; p.cap = {key: `${job.key}:${f.i}`, name: f.name}; p.shot = true;
+  if (p.auto) pjRename(p, f.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_-]+/g, ' '));
+  pjTouch(p);
+  if (p.id === PJ.active){ BE = p.be; store.set('fsa_be', BE); setSeg('bMode', 'edit'); store.set('fsa_bmode', 'edit'); beApplyMode(); if (!$('#beCtx').value) $('#beCtx').value = BE.context || ''; }
+  toast(`${esc(f.name)} is captioned and linked to ${esc(p.name)} — B-roll Lab already has it.`, 'ok');
+}
+/* the cover run ended → mark the project */
+function pjThumbDone(){ if (!L || !L.proj || L.pjMarked) return; const p = pjGet(L.proj);
+  if (L.status === 'done' && p){ p.thumb = {n: (L.covers || []).length || 4, at: Date.now(), key: L.key}; pjTouch(p); }
+  if (!ACTIVE_ST.includes(L.status)){ L.pjMarked = true; saveL(); pjRender(); } }
+['script', 'broll'].forEach(t => pjOutRender(t, pjA()));
+{ const go0 = go; go = function(page, opts){ const r = go0(page, opts); setTimeout(pjRender, 80); return r; }; }   // bars re-measure once their page is visible
+setInterval(() => { if (document.visibilityState === 'visible'){ pjThumbDone(); if (!pjEditing && PJ.list.some(pjBusy)) pjRender(); } }, 2500);
+pjApply();
 </script>
 </body>
 </html>
