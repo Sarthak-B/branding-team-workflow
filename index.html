@@ -2512,6 +2512,14 @@ body.light .mic-bar{background:#fff}
 .be-kind{display:grid;gap:0}
 [data-chips="beContent"]{display:flex;flex-wrap:wrap;gap:6px}
 .adm-key{display:flex;gap:6px;align-items:center}.adm-key .input{flex:1;min-width:0;font-family:var(--mono)}.adm-key .small-btn{flex:none;padding:8px 11px}
+
+.hk-check{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--neon) 40%,transparent);background:color-mix(in srgb,var(--neon) 8%,transparent);display:grid;gap:6px}
+.hk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hk-h small{color:var(--muted);font-size:11.5px}
+.hk-badge{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--neon);color:#fff}
+.hk-row{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:13px;line-height:1.45}
+.hk-row i{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.hk-emo{display:inline-block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;margin-right:8px;border-radius:5px;background:color-mix(in srgb,var(--neon) 25%,transparent);color:var(--text);vertical-align:1px}
+@media (max-width:640px){.hk-row{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -9841,6 +9849,19 @@ document.addEventListener('click', e => {
 // a key left visible is hidden again when the admin panel closes
 { const ac = admClose; admClose = function(){ $$('[data-key-show]').forEach(b => { const inp = $('#' + b.dataset.keyShow); if (inp.type === 'text'){ if (inp.value === ((cfg && cfg[b.dataset.keyOf]) || '')) inp.value = ''; inp.type = 'password'; b.textContent = 'Show'; } }); return ac.apply(this, arguments); }; $('#admX').onclick = admClose; $('#admVeil').onclick = admClose; }
 admHgRender();
+
+/* ---- the hook law, made visible: what gap the hook opens, which emotion it hits, the sound-off first frame ---- */
+{ const rs0 = renderScript; renderScript = function(sc){ rs0(sc); sc = scriptFromStore(sc); const hc = sc && sc.hook_check, first = $('#sOut .sd-sec');
+    if (first && hc && (hc.curiosity_gap || hc.emotion)){
+      const row = (k, label) => hc[k] ? `<div class="hk-row"><i>${label}</i><span>${esc(hc[k])}</span></div>` : '';
+      first.insertAdjacentHTML('beforeend', `<div class="hk-check"><div class="hk-h"><span class="hk-badge">Hook check</span><small>a curiosity gap + one emotion in the first second</small></div>
+        ${row('curiosity_gap', 'Curiosity gap')}${row('emotion', 'Emotion')}${row('first_frame', 'First frame · sound off')}${row('payoff', 'Gap pays off in')}</div>`);
+    }
+    $$('#sOut .sd-alt').forEach(b => { const m = b.textContent.match(/^\s*\[([^\]]{2,20})\]\s*/); if (m && !b.querySelector('.hk-emo')){ b.innerHTML = `<span class="hk-emo">${esc(m[1])}</span>` + esc(b.textContent.slice(m[0].length)); } });
+  }; }
+{ const st0 = scriptText; scriptText = function(sc){ const t = st0(sc), hc = sc && sc.hook_check; if (!hc || !(hc.curiosity_gap || hc.emotion)) return t;
+    const hk = ['HOOK CHECK', hc.curiosity_gap && `Curiosity gap: ${hc.curiosity_gap}`, hc.emotion && `Emotion: ${hc.emotion}`, hc.first_frame && `First frame (sound off): ${hc.first_frame}`, hc.payoff && `Pays off in: ${hc.payoff}`].filter(Boolean).join('\n');
+    return t + '\n\n' + hk; }; }
 </script>
 </body>
 </html>

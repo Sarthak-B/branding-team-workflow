@@ -136,6 +136,40 @@ def pick_style(topic: str) -> str:
     return "system"
 
 
+HOOK_LAW = """THE HOOK LAW (non-negotiable — it outranks every other rule, including the format's usual opener)
+Assume the viewer just watched a cute puppy video and their thumb is already moving. All we are preventing is a thumb scroll:
+half a second of disinterest. The opening line, the opening visual and the first-frame title must together do BOTH, in the first second:
+  1. OPEN A CURIOSITY GAP: plant one specific question the viewer now NEEDS answered. Use a surprising claim, a hidden mistake they're
+     making, a result without the "how", a "why does…", or a "this changes…". Do NOT answer it in the hook. The answer is paid off
+     later, just before the CTA, so they stay to find out.
+  2. CAUSE AN EMOTION: make them feel something real at once: fear of losing money or falling behind, shock or surprise, desire or envy,
+     anger at something unfair, relief, or pride / identity ("people like me"). Pick ONE dominant emotion and hit it hard and
+     specifically (rupees, time, a named rival, their exact situation), not vaguely.
+A hook FAILS if it greets ("hi guys", "namaste", "aaj hum"), announces a topic ("in this video…", "today I'll tell you…"), is neutral or
+generic, or answers its own question. A failed hook gets rewritten before you return anything.
+The first frame must work with the SOUND OFF: title_text plus the HOOK's visual must create the same gap and emotion on their own.
+
+RETENTION: at every moment the viewer must believe "this is the best thing I could possibly be watching right now".
+  - Re-hook every 5–8 seconds: each section pays something off AND opens the next loop ("but here's the catch…", "aur yahin pe game
+    change hota hai…"), in the format's voice.
+  - No warm-up, no filler, no repeating a point. Delete any line whose removal loses nothing.
+  - Close the main curiosity gap only near the end, right before the CTA."""
+
+
+def hook_fails(out: dict) -> str:
+    """Why the hook breaks the hook law ('' = it passes the checks we can make without the AI)."""
+    hook = out["sections"][0]["body"].strip() if out.get("sections") else ""
+    hc = out.get("hook_check") or {}
+    low = hook.lower()
+    if re.match(r"^(hi|hello|hey|namaste|namaskar|what'?s up|welcome)\b|^(aaj|today)\b.{0,40}\b(hum|i|we)\b|\bin (this|today'?s) (video|reel)\b|^is (video|reel) (mein|me)\b", low):
+        return "it opens with a greeting or a topic announcement instead of a curiosity gap"
+    if len(hook.split()) < 6:
+        return "it's too thin to open a curiosity gap and land an emotion"
+    if not str(hc.get("curiosity_gap", "")).strip() or not str(hc.get("emotion", "")).strip():
+        return "it doesn't name the curiosity gap it opens and the emotion it causes"
+    return ""
+
+
 def build_prompt(body: dict) -> tuple[str, dict]:
     topic = str(body.get("topic", "")).strip()
     secs = {"30s": 30, "45s": 45, "60s": 60, "90s": 90}.get(str(body.get("length", "60s")), 60)
@@ -152,6 +186,8 @@ def build_prompt(body: dict) -> tuple[str, dict]:
 In every "visual", never name or abbreviate the speaker (no "SB", no names) — write "the speaker", "face-cam" or "talking to camera".
 You only write scripts in the team's proven reel formats. Copy the rhythm, sentence length, structure and energy of the reference
 example below — but write completely new lines for this topic (never reuse a reference sentence word-for-word).
+
+{HOOK_LAW}
 
 {PRODUCT}
 
@@ -176,11 +212,14 @@ RULES
   fake tweets or fake testimonials. If a proof line would help, write it as a placeholder like "[your real result]".
 - Name FlexiFunnels at least once unless the style is "cooked" (there the platform can stay unnamed as "a new funnel platform").
 - Timings in the titles must add up to about {secs} seconds.
+- Before you answer, test your HOOK against THE HOOK LAW: name the exact question it plants and the emotion it causes. If either is
+  weak, rewrite the hook — never return a hook that fails.
 
 Return JSON only:
 {{"style":"{style}","angle":"<marketing angle in 2-5 words>","title_text":"<big on-screen title for the first frame>",
  "sections":[{{"title":"HOOK · 0–<n>s","body":"<spoken words>","on_screen":"<caption / title text>","visual":"<what the camera / screen shows>"}}, ... {beats} sections in the order of the beats above],
- "alt_hooks":["<3 alternative hooks in the same style>"]}}"""
+ "hook_check":{{"curiosity_gap":"<the exact question the hook plants in the viewer's head>","emotion":"<the one emotion it causes, and how>","first_frame":"<what the viewer sees in frame 1 with the sound off, and why it stops the thumb>","payoff":"<which section answers the gap>"}},
+ "alt_hooks":["<3 alternative hooks in the same style — each opens a curiosity gap and targets a DIFFERENT emotion; start each with the emotion in brackets, e.g. [Fear] …>"]}}"""
     return prompt, info
 
 
@@ -203,6 +242,8 @@ def normalize(res: dict, info: dict) -> dict:
     return {"sections": secs, "style": info["style"], "style_name": STYLES[info["style"]],
             "angle": str(res.get("angle", "")).strip()[:80], "title_text": str(res.get("title_text", "")).strip()[:120],
             "alt_hooks": [str(h).strip() for h in (res.get("alt_hooks") or []) if str(h).strip()][:4],
+            "hook_check": {k: str((res.get("hook_check") or {}).get(k, "")).strip()[:240] for k in ("curiosity_gap", "emotion", "first_frame", "payoff")
+                           if str((res.get("hook_check") or {}).get(k, "")).strip()},
             "keyword": info["keyword"], "words": sum(len(s["body"].split()) for s in secs)}
 
 
@@ -215,6 +256,21 @@ def write(body: dict, chat_json, log=print) -> dict:
         log(f"Draft is {out['words']} words — tightening to ~{info['words']}")
         res = chat_json(prompt + f"\n\nYour last draft was {out['words']} words — too long. Rewrite it at about {info['words']} words, same JSON.")
         out = normalize(res, info)
+    why = hook_fails(out)
+    if why:      # the hook law is non-negotiable: one rewrite pass aimed only at the hook
+        log(f"Hook check failed ({why}) — rewriting the hook")
+        try:
+            res2 = chat_json(prompt + f"\n\nYour last HOOK broke THE HOOK LAW because {why}. Your last hook was: \"{out['sections'][0]['body']}\". "
+                             "Write a new hook that plants a specific curiosity gap and causes one strong emotion in the first second, and a first-frame "
+                             "title that works with the sound off. Keep every other section as it was. Same JSON, with a filled hook_check.")
+            out2 = normalize(res2, info)
+            if not hook_fails(out2) or len(out2.get("hook_check") or {}) >= len(out.get("hook_check") or {}):
+                out = out2
+        except Exception as e:
+            log(f"Hook rewrite didn't work ({str(e)[:80]}) — keeping the first draft")
+    hc = out.get("hook_check") or {}
+    if hc.get("emotion"):
+        log(f"Hook: {hc.get('emotion', '')[:60]} · gap: {hc.get('curiosity_gap', '')[:80]}")
     log(f"✓ {len(out['sections'])} sections, {out['words']} words")
     return out
 

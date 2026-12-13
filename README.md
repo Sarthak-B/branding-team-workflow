@@ -450,3 +450,20 @@ browser under `fsa_errlog`.
 | `IN-01` | Something the tool needs is missing or isn't in the right format. | Fill in what the message asks for, then press the button again. |
 | `JS-01` (APP) | Something inside the dashboard page broke: a bug, not the user's input | Refresh; send the code + message to the admin |
 | `UNK-00` | No specific reason is known; the exact machine message is shown | Try again; send the code + message to the admin |
+
+## Script Studio: the hook law
+
+Every script follows a non-negotiable hook rule. Assume the viewer just watched a cute puppy video and their thumb is
+already moving; all we're preventing is half a second of disinterest.
+
+- **What the hook must do:** the opening line, the opening visual and the first-frame title must, in the first second:
+  - open a **curiosity gap**: a specific question the viewer needs answered, paid off only near the end;
+  - cause **one strong emotion**: fear of loss, shock, desire, anger, relief or pride.
+- **Sound off:** the first frame has to work on its own, without sound.
+- **Keeping them watching:** the script re-hooks every 5–8 s, has no warm-up or filler, and closes the main gap right
+  before the CTA.
+- **How it's checked:**
+  - Every script returns a **Hook check** (the gap, the emotion, the sound-off first frame, where the gap pays off),
+    shown under the hook and included when the script is copied.
+  - A hook that greets, announces a topic or doesn't name its gap and emotion is rewritten automatically once.
+  - Alternative hooks each target a different emotion, tagged like [Fear] or [Shock].
