@@ -1,5 +1,5 @@
 /**
- * FlexiFunnels — public Compressor gateway (Google Apps Script web app)
+ * Creator Studio — public Compressor gateway (Google Apps Script web app)
  * ---------------------------------------------------------------------
  * Lets ANYONE use the dashboard's Compressor without a team code, while the GitHub token stays here
  * (Script Properties), never in the browser. It can only do compressor things:

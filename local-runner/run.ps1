@@ -1,4 +1,4 @@
-# FlexiFunnels Studio - what the background task runs on Windows (hidden window, starts at sign-in).
+# Creator Studio - what the background task runs on Windows (hidden window, starts at sign-in).
 # Updates the project, then runs the runner; if the runner stops, it starts it again after a few seconds.
 $ErrorActionPreference = "Continue"
 $Dir = Split-Path -Parent $PSScriptRoot

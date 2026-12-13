@@ -1,5 +1,5 @@
 #!/bin/bash
-# FlexiFunnels Studio — what the background service runs (Mac LaunchAgent / Linux systemd --user).
+# Creator Studio — what the background service runs (Mac LaunchAgent / Linux systemd --user).
 # Updates the project, then starts the runner. If the runner stops, the service starts this again.
 main() {
   DIR="$(cd "$(dirname "$0")/.." && pwd)"

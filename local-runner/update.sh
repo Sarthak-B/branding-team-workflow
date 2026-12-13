@@ -1,5 +1,5 @@
 #!/bin/bash
-# FlexiFunnels Studio — keep this laptop's copy current (Mac / Linux).
+# Creator Studio — keep this laptop's copy current (Mac / Linux).
 # Run by install.sh and every time the background runner starts. Safe to run any time.
 #   1. newest project files from GitHub (zip — no git or Xcode needed)
 #   2. Python 3.12 + packages through uv (fast, no system Python needed)

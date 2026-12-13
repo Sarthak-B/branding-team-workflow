@@ -336,7 +336,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     if not st["ok"]:
         raise EditError(st["why"] or "This computer can't do video edits yet.")
     title = re.sub(r'[\\/:*?"<>|\n]+', " ", str(body.get("title") or "Edit")).strip()[:50] or "Edit"
-    out_root = Path(body.get("out") or (Path.home() / "Movies" / "FlexiFunnels Edits"))
+    out_root = Path(body.get("out") or (Path.home() / "Movies" / "Creator Studio Edits"))
     work = out_root / f"{time.strftime('%Y-%m-%d %H%M')} {title}"
     work.mkdir(parents=True, exist_ok=True)
     job["out_dir"] = str(work)

@@ -402,7 +402,7 @@ def build_board(board: dict, log) -> dict:
     import base64
     nodes = [n for n in board.get("nodes", []) if isinstance(n, dict)][:24]
     edges = [e for e in board.get("edges", []) if isinstance(e, dict)][:60]
-    root = Path.home() / "Pictures" / "FlexiFunnels Reel Covers" / ("Board " + time.strftime("%Y-%m-%d %H%M%S"))
+    root = Path.home() / "Pictures" / "Creator Studio Reel Covers" / ("Board " + time.strftime("%Y-%m-%d %H%M%S"))
     pin, sb, extra = root / "Pinterest Research", root / "SB Reference", root / "Board extras"
     for d in (pin, sb, extra):
         d.mkdir(parents=True, exist_ok=True)
@@ -541,7 +541,7 @@ def broll_fn(body):
         n = max(0, min(int(body.get("flow_clips") or 0), 12, len(shots)))
         if body.get("engine") == "flow" and n:
             set_step(job, 5)
-            out = Path(body.get("out") or (Path.home() / "Movies" / "FlexiFunnels B-roll")) / time.strftime("%Y-%m-%d %H%M")
+            out = Path(body.get("out") or (Path.home() / "Movies" / "Creator Studio B-roll")) / time.strftime("%Y-%m-%d %H%M")
             job["out_dir"] = str(out)
             # spread the clips over the video: every k-th shot
             pick = [round(i * (len(shots) - 1) / max(n - 1, 1)) for i in range(n)] if n > 1 else [0]
@@ -1024,7 +1024,7 @@ def compress_fn(body):
         cmp.LIMIT_S = 10 ** 9          # no 6-hour cloud limit on a laptop
         relay = _JobRelay(job)
         settings = cmp.norm_settings(body.get("settings") or {})
-        out_dir = Path.home() / ("Videos" if platform.system() == "Windows" else "Movies") / "FlexiFunnels Compressed"
+        out_dir = Path.home() / ("Videos" if platform.system() == "Windows" else "Movies") / "Creator Studio Compressed"
         job["out_dir"] = str(out_dir)
         set_step(job, 0)
         local = [str(x) for x in (body.get("local") or []) if re.fullmatch(r"[a-f0-9]{12}", str(x))]
@@ -1127,7 +1127,7 @@ def main():
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58
-    print(f"\n{line}\n  Flexi Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
+    print(f"\n{line}\n  Creator Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
     print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
     print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
     print(f"  Antigravity CLI : {'found' if tools['antigravity'] else 'not found  (curl -fsSL https://antigravity.google/cli/install.sh | bash, then run agy once to sign in)'}")

@@ -1,4 +1,4 @@
-# FlexiFunnels Studio - keep this PC's copy current (Windows).
+# Creator Studio - keep this PC's copy current (Windows).
 # Run by install.ps1 and every time the background runner starts. Safe to run any time.
 #   1. newest project files from GitHub (zip - no git needed)
 #   2. Python 3.12 + packages through uv (no system Python, no Microsoft Store shortcut problems)

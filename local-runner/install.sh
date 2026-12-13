@@ -1,5 +1,5 @@
 #!/bin/bash
-# FlexiFunnels Studio — one-paste setup for a Mac (or Linux) laptop, started from the dashboard.
+# Creator Studio — one-paste setup for a Mac (or Linux) laptop, started from the dashboard.
 #   curl -fsSL https://raw.githubusercontent.com/Sarthak-B/branding-team-workflow/main/local-runner/install.sh | bash -s -- <pairing-token> <progress-channel>
 # Installs everything this laptop needs, with no admin password:
 #   uv + Python 3.12 + every Python package · the renderer browser · the cutout model · Claude Code · Google Chrome (for B-roll)
@@ -11,7 +11,7 @@ main() {
 TOKEN="${1:-}"
 CHAN="${2:-}"
 REPO="Sarthak-B/branding-team-workflow"
-DIR="${FLEXI_DIR:-$HOME/FlexiFunnels Studio}"
+DIR="${FLEXI_DIR:-$HOME/Creator Studio}"
 STATE="$HOME/.flexi-studio"
 PORT="${FLEXI_RUNNER_PORT:-8787}"
 LABEL="com.flexifunnels.studio"
@@ -30,7 +30,7 @@ fail() { say "✗ $1"; echo; echo "Setup stopped. Fix the problem above and past
 tmo() { perl -e 'alarm shift; exec @ARGV' "$@"; }    # timeout that works on every Mac
 
 echo "──────────────────────────────────────────────"
-echo "  FlexiFunnels Studio · setting up this computer"
+echo "  Creator Studio · setting up this computer"
 echo "──────────────────────────────────────────────"
 say "Setup started on $(scutil --get ComputerName 2>/dev/null || hostname) ($( [ "$OS" = Darwin ] && echo "macOS $(sw_vers -productVersion)" || echo "$OS"))"
 command -v curl >/dev/null 2>&1 || fail "curl is missing."
@@ -39,6 +39,12 @@ command -v curl >/dev/null 2>&1 || fail "curl is missing."
 if [ "$OS" = Darwin ]; then launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1; fi
 command -v systemctl >/dev/null 2>&1 && systemctl --user stop flexi-studio >/dev/null 2>&1
 pkill -f "agent.local_server" >/dev/null 2>&1 && say "Stopped the old runner"
+# the app was renamed: move an older "FlexiFunnels Studio" folder to "Creator Studio" (keeps pairing, models and settings)
+OLD_DIR="$HOME/FlexiFunnels Studio"
+if [ -z "${FLEXI_DIR:-}" ] && [ -d "$OLD_DIR" ] && [ "$OLD_DIR" != "$DIR" ]; then
+  if rmdir "$DIR" 2>/dev/null && mv "$OLD_DIR" "$DIR"; then say "Renamed the “FlexiFunnels Studio” folder to “Creator Studio”"; fi
+  mkdir -p "$DIR"
+fi
 
 # ---- project files + Python + packages + one-time downloads (same script the service uses) --
 if [ ! -f "$DIR/local-runner/update.sh" ]; then
@@ -123,7 +129,7 @@ elif command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >
   mkdir -p "$HOME/.config/systemd/user"
   cat > "$HOME/.config/systemd/user/flexi-studio.service" <<UNIT
 [Unit]
-Description=FlexiFunnels Studio runner
+Description=Creator Studio runner
 [Service]
 ExecStart=/bin/bash "$DIR/local-runner/run.sh"
 Restart=always

@@ -1,6 +1,6 @@
-# branding-team-workflow
+# Creator Studio
 
-Flexi Studio Agent — the FlexiFunnels branding team's content automation dashboard, powered by GitHub Actions.
+Creator Studio — the team's content automation dashboard: reel covers, B-roll, scripts, captions and video compression, powered by GitHub Actions.
 
 | Generator | Workflow | What it does |
 |---|---|---|
@@ -34,7 +34,7 @@ Easiest: dashboard → **Settings → Local run → Set up this computer**. Pick
 - **macOS** — into Terminal (`curl … install.sh | bash …`).
 - **Windows** — into Command Prompt or PowerShell (`powershell … install.ps1 …`). `bash` doesn't exist on Windows, so the Mac command won't work there.
 
-The installer downloads the project to `~/FlexiFunnels Studio`, installs Python packages and Chromium, saves the pairing token and starts the runner; the dashboard shows each step and pairs itself. Afterwards start the runner with `local-runner/start-mac.command` (Mac) or `local-runner/start-windows.bat` (Windows).
+The installer downloads the project to `~/Creator Studio`, installs Python packages and Chromium, saves the pairing token and starts the runner; the dashboard shows each step and pairs itself. Afterwards start the runner with `local-runner/start-mac.command` (Mac) or `local-runner/start-windows.bat` (Windows).
 
 You also need at least one AI CLI signed in: `npm i -g @anthropic-ai/claude-code` then run `claude` once, and/or `npm i -g @openai/codex` then `codex`. Use Chrome; if it asks to let the page reach devices on your local network, allow it.
 
@@ -53,7 +53,7 @@ Dashboard → Settings → Local run → **Start setup**, then paste the command
 
 Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hidden task at sign-in): it starts with the computer, restarts itself if it stops, keeps the laptop awake while a job runs (and on the charger), and updates itself from GitHub when idle. The Terminal window can be closed. If Claude Code isn't signed in, a window opens for a one-time sign-in.
 
-Restart it any time with `start-mac.command` / `start-windows.bat` in the "FlexiFunnels Studio" folder. Logs: `~/.flexi-studio/runner.log`.
+Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creator Studio" folder. Logs: `~/.flexi-studio/runner.log`.
 
 ## Studio device (the office Mac runs everyone's jobs)
 
@@ -85,7 +85,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 - **Laptop / Studio jobs:** if that computer goes offline for about 80 seconds (shut down, asleep, no internet) while compressing Drive videos, the job moves to the cloud automatically and finishes there. Videos that lived only on that laptop can't move, so the card says to run it again.
 - **Open to everyone, no code:** the Compressor never asks for the access code or PIN. Browsers without the team key reach GitHub through a small Google Apps Script gateway (`compress-gateway/Code.gs`). The gateway keeps the GitHub key server-side and can only store upload pieces and start, watch and stop compressor runs. Switch it on once: Admin settings → **Public compressor** → follow the 3 steps → paste the Web app URL → **Open the compressor to everyone**. The address is saved to `config/gateway.json`, so every browser picks it up.
 - **Every result can be opened by anyone with its link:** each compressed video saved to Drive is shared "anyone with the link · viewer", so whoever ran it can open and download it.
-- **Videos from This computer:** with Save to left empty, results go to the team folder → Compressed if one is set, otherwise to **FlexiFunnels Compressed** in the cloud's Drive. Either way the card also has a Download button. The public compressor, for people outside the team, only gives a Download button.
+- **Videos from This computer:** with Save to left empty, results go to the team folder → Compressed if one is set, otherwise to **Creator Studio Compressed** in the cloud's Drive. Either way the card also has a Download button. The public compressor, for people outside the team, only gives a Download button.
 - **Saving to Drive:** the cloud and the runners retry a dropped Drive upload for up to about 10 minutes, picking up where it stopped. Only then does the result fall back to the Download button, so it's never lost.
 - **After it starts:** a cloud job keeps running even if your computer shuts down. Reopen the dashboard to see it.
 
@@ -177,12 +177,12 @@ Sliders and pickers update the preview live, without redrawing the panel, so not
 - The result goes to the "Save to" folder, or to the team Drive folder → **Captioned**. Without Drive, it waits behind a **Download** button.
 - Progress shows live, and the export keeps running if you close the editor.
 
-## Hosting on FlexiFunnels (auto-updates from GitHub)
+## Hosting (auto-updates from GitHub)
 
-Paste the full contents of `embed.html` into a FlexiFunnels custom HTML/code element **once**.
+Paste the full contents of `embed.html` into the hosting page's custom HTML/code element **once**.
 On every page load it fetches the latest `index.html` from `main` and runs it in an isolated frame, so:
 
-- Push to GitHub → the FlexiFunnels page shows the new version on the next refresh. No re-pasting.
+- Push to GitHub → the hosted page shows the new version on the next refresh. No re-pasting.
 - Workflow (backend) changes in `.github/workflows/` take effect on the next run. The page doesn't need updating.
 - Quick temporary UI test: paste the full `index.html` into the element instead of the loader, then switch back to the loader once the change is pushed to GitHub.
 
@@ -288,7 +288,7 @@ Captions can send a finished transcript straight into B-roll Lab, and B-roll Lab
    - it gets the video, tracks the face and downloads the Pixabay clips;
    - **Claude Code** plans the edit with the skill, and the plan passes `hyperframes check`;
    - **HyperFrames** renders it.
-5. A light preview comes back to the dashboard. The full 1080×1920 file goes to the team Drive folder (B-roll) and stays on that machine in `~/Movies/FlexiFunnels Edits/`, together with the HyperFrames project for fine-tuning in HyperFrames Studio.
+5. A light preview comes back to the dashboard. The full 1080×1920 file goes to the team Drive folder (B-roll) and stays on that machine in `~/Movies/Creator Studio Edits/`, together with the HyperFrames project for fine-tuning in HyperFrames Studio.
 
 **Pixabay inside edits:** the dashboard searches Pixabay for what's said and sends only the clip links, so the key never travels with the job. A runner on the same computer as the dashboard also gets the key over localhost (`POST /pixabay/key`, saved in `~/.flexi-studio/pixabay.key`), so it can search more on its own.
 
@@ -312,7 +312,7 @@ Flow: sign in to Google there once, then **Check credits**. After that:
 - Thumbnails → Run settings → Images: **Google Flow** — the AI writes an exact prompt per reference and Flow
   (Nano Banana) renders each cover with the reference, SB's photo and the logo attached.
 - B-roll Lab → **Google Flow clips**: 3/6/12 Veo clips spread across the shot list, saved to
-  `~/Movies/FlexiFunnels B-roll/<date>` and playable in the shot list.
+  `~/Movies/Creator Studio B-roll/<date>` and playable in the shot list.
 Every Flow failure saves a screenshot + page HTML to `~/.flexi-studio/flow-debug` so the automation can be tuned.
 Automating Flow uses your own account at normal volume; Google's terms for Labs tools apply.
 

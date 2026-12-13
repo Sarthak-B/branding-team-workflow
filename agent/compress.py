@@ -564,7 +564,7 @@ def output_folder(drive, f: dict, out_link: str) -> str:
             return drive.ensure_folder(parent, "Compressed")
     except Exception:
         pass
-    return drive.ensure_folder("root", "FlexiFunnels Compressed")
+    return drive.ensure_folder("root", "Creator Studio Compressed")
 
 
 def share_link(drive, file_id: str):
@@ -643,7 +643,7 @@ def friendly_drive_error(e) -> str:
 
 def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, settings: dict, relay: Relay, i: int) -> dict:
     """Save a finished video: the chosen / default Drive folder → if the cloud's account may not add files there,
-    a 'FlexiFunnels Compressed' folder in its own Drive → if that fails too, keep it on GitHub for the dashboard's
+    a 'Creator Studio Compressed' folder in its own Drive → if that fails too, keep it on GitHub for the dashboard's
     Download button. A finished compression is never thrown away, and names never clash."""
     tries = []
     own_folder = bool(out_link.strip()) and not HOME_SUB    # the person chose where results go: only there, never the main Drive
@@ -653,7 +653,7 @@ def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, s
         relay.log(f"[{i + 1}] ⚠ {friendly_drive_error(e)}")
     if not own_folder:
         try:
-            own = drive.ensure_folder("root", "FlexiFunnels Compressed")
+            own = drive.ensure_folder("root", "Creator Studio Compressed")
             if own not in tries:
                 tries.append(own)
         except Exception:
@@ -664,7 +664,7 @@ def deliver(drive, f: dict, out_link: str, path: Path, out_name: str, on_frac, s
             res = upload(drive, folder, path, name, on_frac)
             share_link(drive, res["id"])   # anyone with the link can view and download — whoever ran the compressor
             if k:
-                relay.log(f"[{i + 1}] saved to “FlexiFunnels Compressed” in the cloud's Drive instead")
+                relay.log(f"[{i + 1}] saved to “Creator Studio Compressed” in the cloud's Drive instead")
             elif name != out_name:
                 relay.log(f"[{i + 1}] a file with that name was already there — saved as “{name}”", public=False)
             relay.log(f"[{i + 1}] uploaded to Drive")
@@ -1064,7 +1064,7 @@ def main():
             public = bool(json.loads(inp.get("settings") or "{}").get("public"))
         except Exception:
             public = False
-        # uploads go to Drive too: the folder typed, else the team folder, else "FlexiFunnels Compressed" in the cloud's Drive.
+        # uploads go to Drive too: the folder typed, else the team folder, else "Creator Studio Compressed" in the cloud's Drive.
         # Only the public compressor (people outside the team) keeps uploads off the team Drive — they get a Download button.
         drive = _drive() if drive_src or (_has_drive_secret() and (out_link.strip() or not public)) else None
         try:

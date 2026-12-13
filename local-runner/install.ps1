@@ -1,4 +1,4 @@
-# FlexiFunnels Studio - one-paste setup for a Windows PC, started from the dashboard.
+# Creator Studio - one-paste setup for a Windows PC, started from the dashboard.
 # Works when pasted into Command Prompt or PowerShell (no admin needed):
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Sarthak-B/branding-team-workflow/main/local-runner/install.ps1))) <pairing-token> <progress-channel>"
 # Installs everything this PC needs: uv + Python 3.12 + every Python package, the renderer browser, the cutout model,
@@ -14,10 +14,10 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 $Repo = "Sarthak-B/branding-team-workflow"
-$Dir = if ($env:FLEXI_DIR) { $env:FLEXI_DIR } else { Join-Path $HOME "FlexiFunnels Studio" }
+$Dir = if ($env:FLEXI_DIR) { $env:FLEXI_DIR } else { Join-Path $HOME "Creator Studio" }
 $State = Join-Path $HOME ".flexi-studio"
 $Port = if ($env:FLEXI_RUNNER_PORT) { $env:FLEXI_RUNNER_PORT } else { "8787" }
-$TaskName = "FlexiFunnels Studio Runner"
+$TaskName = "Creator Studio Runner"
 New-Item -ItemType Directory -Force -Path $State, $Dir, (Join-Path $Dir "local-runner") | Out-Null
 $ChanOk = $Chan -match '^ffs[a-z0-9]{8,40}$'
 if ($ChanOk) { $env:FLEXI_CHAN = $Chan }
@@ -39,7 +39,7 @@ function Tail([string]$f, [int]$n = 2) { if (Test-Path $f) { ((Get-Content $f -T
 function Health { try { Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 2 | Out-Null; $true } catch { $false } }
 
 Write-Host "----------------------------------------------"
-Write-Host "  FlexiFunnels Studio - setting up this computer"
+Write-Host "  Creator Studio - setting up this computer"
 Write-Host "----------------------------------------------"
 Say "Setup started on $env:COMPUTERNAME (Windows $([Environment]::OSVersion.Version))"
 
@@ -47,6 +47,18 @@ Say "Setup started on $env:COMPUTERNAME (Windows $([Environment]::OSVersion.Vers
 try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction Stop } catch {}
 $old = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and ($_.CommandLine -like "*agent.local_server*" -or $_.CommandLine -like "*local-runner\run.ps1*") }
 if ($old) { $old | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Say "Stopped the old runner"; Start-Sleep -Seconds 2 }
+# the app was renamed: retire the old background task / startup entry and move the old folder to "Creator Studio"
+try { Stop-ScheduledTask -TaskName "FlexiFunnels Studio Runner" -ErrorAction Stop } catch {}
+try { Unregister-ScheduledTask -TaskName "FlexiFunnels Studio Runner" -Confirm:$false -ErrorAction Stop; Say "Removed the old background task" } catch {}
+Remove-Item -Force (Join-Path ([Environment]::GetFolderPath("Startup")) "FlexiFunnels Studio.vbs") -ErrorAction SilentlyContinue
+$OldDir = Join-Path $HOME "FlexiFunnels Studio"
+if (-not $env:FLEXI_DIR -and (Test-Path $OldDir) -and ($OldDir -ne $Dir)) {
+  $newFiles = @(Get-ChildItem -LiteralPath $Dir -Recurse -File -Force -ErrorAction SilentlyContinue)
+  if ($newFiles.Count -eq 0) {
+    try { Remove-Item -LiteralPath $Dir -Recurse -Force -ErrorAction Stop; Move-Item -LiteralPath $OldDir -Destination $Dir -ErrorAction Stop; Say "Renamed the 'FlexiFunnels Studio' folder to 'Creator Studio'" } catch {}
+  }
+  New-Item -ItemType Directory -Force -Path $Dir, (Join-Path $Dir "local-runner") | Out-Null
+}
 
 # ---- project files + Python + packages + one-time downloads (same script the background task uses) -
 $upd = Join-Path $Dir "local-runner\update.ps1"
@@ -102,7 +114,7 @@ try {
 } catch {
   # some PCs block Task Scheduler for normal users: fall back to the Startup folder
   $startup = [Environment]::GetFolderPath("Startup")
-  $vbs = Join-Path $startup "FlexiFunnels Studio.vbs"
+  $vbs = Join-Path $startup "Creator Studio.vbs"
   $line = 'CreateObject("WScript.Shell").Run "powershell.exe ' + $psArgs.Replace('"', '""') + '", 0, False'
   [IO.File]::WriteAllText($vbs, $line)
   Start-Process -FilePath "wscript.exe" -ArgumentList "`"$vbs`""
