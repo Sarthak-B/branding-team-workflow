@@ -2447,6 +2447,30 @@ body.light .pj-chip,body.light .pj-n,body.light .pj-hint,body.light .pj-card{bac
 .toast .tx-why{color:var(--muted);font-size:12px;margin-top:6px}
 .toast .tx-fix{font-size:12px;margin-top:3px}
 @media (max-width:640px){.toast.err{max-width:none}}
+
+/* ---- voice typing ---- */
+.mic-wrap{position:relative;display:block;min-width:0}
+.px-bar .mic-wrap{flex:1}
+.mic-wrap .mic-field{padding-right:46px!important}
+.mic-btn{all:unset;box-sizing:border-box;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line-2);transition:color .2s,background .2s,border-color .2s;z-index:2}
+.mic-wrap.ta .mic-btn{top:auto;bottom:12px;right:14px;transform:none}
+.mic-btn svg{width:16px;height:16px;position:relative;z-index:1}
+.mic-btn:hover{color:var(--text);border-color:color-mix(in srgb,var(--neon) 60%,transparent);background:color-mix(in srgb,var(--neon) 14%,transparent)}
+.mic-wrap.live .mic-btn{color:#fff;background:var(--red);border-color:var(--red)}
+.mic-ring{position:absolute;inset:-1px;border-radius:50%;pointer-events:none}
+.mic-wrap.live .mic-ring{animation:micRing 1.4s ease-out infinite}
+@keyframes micRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.mic-wrap.live .mic-field{border-color:color-mix(in srgb,var(--red) 60%,transparent)!important}
+.mic-bar[hidden]{display:none!important}
+.mic-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:160;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(22,12,40,.96);border:1px solid var(--line-2);box-shadow:0 18px 40px rgba(0,0,0,.45);backdrop-filter:blur(14px);font-size:13px;max-width:calc(100vw - 24px)}
+body.light .mic-bar{background:#fff}
+.mic-dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;animation:pjPulse 1s ease-in-out infinite}
+.mic-say{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.mic-lang,.mic-done{all:unset;cursor:pointer;flex:none;padding:6px 12px;border-radius:999px;font-size:12px;border:1px solid var(--line-2);color:var(--muted)}
+.mic-lang:hover{color:var(--text)}
+.mic-done{background:var(--neon);border-color:transparent;color:#fff;font-weight:600}
+@media (max-width:640px){.mic-bar{bottom:calc(14px + env(safe-area-inset-bottom));padding:6px 6px 6px 12px;gap:8px}.mic-say{max-width:34vw;min-width:64px}}
+@media (prefers-reduced-motion:reduce){.mic-wrap.live .mic-ring,.mic-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -3307,6 +3331,13 @@ var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', script: 'SCR', compress
 var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP'};
 // most specific first. [kind, test, why, fix]
 var ERR_RULES = [
+  ['MIC-01', /no voice typing/i, 'This browser can’t turn speech into text (Firefox and some in-app browsers don’t have it).', 'Open the dashboard in Chrome, Edge or Safari.'],
+  ['MIC-02', /microphone permission/i, 'The browser — or the page the dashboard sits in — blocked the microphone.', 'Click the lock / mic icon in the address bar → allow Microphone, then reload the page.'],
+  ['MIC-04', /no microphone/i, 'No working microphone was found, or another app is holding it.', 'Plug in or pick a mic in the computer’s sound settings, close apps using it, then try again.'],
+  ['MIC-03', /no speech was heard/i, 'The mic was on but didn’t hear any clear speech.', 'Speak closer or louder, and check the right mic is selected.'],
+  ['MIC-05', /speech service/i, 'Voice typing in Chrome and Edge goes through the browser’s speech service, and it couldn’t be reached.', 'Check the internet; some office networks and VPNs block it.'],
+  ['MIC-06', /voice typing in that language/i, 'This browser can’t recognise speech in the chosen language.', 'Tap the language in the listening bar to switch to English / Hinglish.'],
+  ['MIC-07', /voice typing couldn.t start|voice typing stopped/i, 'The browser refused to start listening — usually another tab or app is using the mic.', 'Close other tabs using the mic, then tap the mic again.'],
   ['CAN-01', /stopped by you|cancel(l)?ed|^stopped\.?$|upload stopped|no more covers will be made/i, 'You (or someone on the team) stopped this run before it finished.', 'Start it again when you’re ready.'],
   ['AUTH-01', /access code|enter the (6-character )?code|locked|team access/i, 'This tool needs the team’s access code and this device is locked (no code yet, or 15 minutes without activity).', 'Enter the 6-character access code.'],
   ['GH-401', /bad credentials|\b401\b|unauthori[sz]ed|token.*(invalid|expired|revoked)/i, 'GitHub refused the key saved in this dashboard — it is wrong, expired or was revoked.', 'Admin → set a new GitHub key, then make a new access file.'],
@@ -9422,6 +9453,101 @@ function pjThumbDone(){ if (!L || !L.proj || L.pjMarked) return; const p = pjGet
 { const go0 = go; go = function(page, opts){ const r = go0(page, opts); setTimeout(pjRender, 80); return r; }; }   // bars re-measure once their page is visible
 setInterval(() => { if (document.visibilityState === 'visible'){ pjThumbDone(); if (!pjEditing && PJ.list.some(pjBusy)) pjRender(); } }, 2500);
 pjApply();
+
+/* =========================================================
+   VOICE TYPING — a mic in every place you write (like Claude's). Tap it, speak, the words appear where the cursor is.
+   Uses the browser's own speech recognition (Chrome, Edge, Safari) — nothing to install, no keys, no cost.
+   English (India) understands Hinglish and writes it in English letters; हिन्दी writes Devanagari; English (US) too.
+   Say "comma", "full stop", "question mark" or "new line" for punctuation. Alt+M toggles it in the focused box.
+   ========================================================= */
+const MIC_SEL = '#tIdea,#bePrompt,#beCtx,#bScript,#sTopic,#trContext,#pxQ,#sCta,#bEdgeNote,[data-mic]';
+const MIC_LANGS = [['en-IN', 'English / Hinglish'], ['hi-IN', 'हिन्दी'], ['en-US', 'English (US)']];
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let micLang = (() => { try{ return localStorage.getItem('fsa_mic_lang') || 'en-IN'; }catch(_){ return 'en-IN'; } })();
+let MIC = null;   // {el, rec, btn, start, end, committed, interim, stopping}
+const MIC_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>';
+function micAttach(el){
+  if (!el || el.dataset.micOn || el.readOnly || el.disabled || el.type === 'password') return;
+  el.dataset.micOn = 1;
+  const wrap = document.createElement('span'); wrap.className = 'mic-wrap' + (el.tagName === 'TEXTAREA' ? ' ta' : '');
+  el.parentNode.insertBefore(wrap, el); wrap.appendChild(el); el.classList.add('mic-field');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mic-btn'; b.innerHTML = MIC_IC + '<span class="mic-ring"></span>';
+  b.title = 'Speak instead of typing (Alt+M)'; b.setAttribute('aria-label', 'Voice typing'); b.tabIndex = -1;
+  b.addEventListener('mousedown', ev => ev.preventDefault());   // keep the cursor where it is in the box
+  b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); MIC && MIC.el === el ? micStop() : micStart(el); });
+  wrap.appendChild(b);
+}
+function micBar(){
+  let bar = $('#micBar'); if (bar) return bar;
+  bar = document.createElement('div'); bar.id = 'micBar'; bar.className = 'mic-bar'; bar.hidden = true; bar.setAttribute('role', 'status');
+  bar.innerHTML = `<span class="mic-dot"></span><span class="mic-say">Listening…</span><button type="button" class="mic-lang" title="Change the spoken language"></button><button type="button" class="mic-done">Done</button>`;
+  document.body.appendChild(bar);
+  bar.querySelector('.mic-done').onclick = () => micStop();
+  bar.querySelector('.mic-lang').onclick = () => {
+    const i = MIC_LANGS.findIndex(l => l[0] === micLang); micLang = MIC_LANGS[(i + 1) % MIC_LANGS.length][0];
+    try{ localStorage.setItem('fsa_mic_lang', micLang); }catch(_){}
+    micLangLabel(); if (MIC){ const el = MIC.el; micStop(true); setTimeout(() => micStart(el), 250); }
+  };
+  return bar;
+}
+function micLangLabel(){ const b = $('#micBar .mic-lang'); if (b) b.textContent = (MIC_LANGS.find(l => l[0] === micLang) || MIC_LANGS[0])[1] + ' ▾'; }
+const MIC_PUNCT = [[/\s*\b(new line|next line|nayi line)\b\s*/gi, '\n'], [/\s*\b(full stop|period|poorn viram)\b/gi, '.'], [/\s*\bcomma\b/gi, ','],
+  [/\s*\bquestion mark\b/gi, '?'], [/\s*\bexclamation (mark|point)\b/gi, '!'], [/\s*\bcolon\b/gi, ':'], [/\s*\b(dash|hyphen)\b/gi, ' —']];
+const micClean = t => MIC_PUNCT.reduce((s, [re, r]) => s.replace(re, r), t);
+function micPut(){
+  const m = MIC; if (!m) return;
+  let add = micClean((m.committed + ' ' + m.interim).replace(/\s+/g, ' ').trim());
+  if (add && m.before && !/[\s(\[“"]$/.test(m.before)) add = ' ' + add;
+  if (add && m.after && !/^[\s.,!?;:)\]”"]/.test(m.after)) add += ' ';
+  const max = m.el.maxLength > 0 ? m.el.maxLength : Infinity;
+  let v = m.before + add + m.after; if (v.length > max) v = v.slice(0, max);
+  m.el.value = v;
+  const pos = Math.min(v.length, (m.before + add).length); try{ m.el.setSelectionRange(pos, pos); }catch(_){}
+  m.el.dispatchEvent(new Event('input', {bubbles: true}));   // projects, word counts, saving all hear it like typing
+  if (m.el.tagName === 'TEXTAREA') m.el.scrollTop = m.el.scrollHeight;
+}
+function micFail(kind, msg){
+  const R = {
+    'not-supported': 'This browser has no voice typing', 'not-allowed': 'Microphone permission was blocked', 'service-not-allowed': 'Microphone permission was blocked',
+    'audio-capture': 'No microphone was found', 'no-speech': 'No speech was heard', 'network': 'Voice typing couldn’t reach the speech service',
+    'language-not-supported': 'This browser can’t do voice typing in that language'};
+  toast(esc(msg || R[kind] || ('Voice typing stopped: ' + kind)), 'err');
+}
+function micStart(el){
+  if (!SR){ micFail('not-supported'); return; }
+  if (MIC) micStop(true);
+  const rec = new SR(); rec.lang = micLang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+  MIC = {el, rec, before: el.value.slice(0, s), after: el.value.slice(e), committed: '', interim: '', heard: false};
+  const m = MIC;
+  rec.onresult = ev => { if (MIC !== m) return; let fin = '', int = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else int += t; }
+    if (fin){ m.committed = (m.committed + ' ' + fin).trim(); } m.interim = int; m.heard = true; micPut();
+    const say = $('#micBar .mic-say'); if (say) say.textContent = int ? '“' + int.slice(-48) + '”' : 'Listening…'; };
+  rec.onerror = ev => { if (MIC !== m) return; if (ev.error === 'aborted') return; if (ev.error === 'no-speech' && m.heard) return; m.err = ev.error; };
+  rec.onend = () => { if (MIC !== m) return;
+    // Chrome ends a session after a pause; keep listening until Done unless something went wrong
+    if (!m.stopping && !m.err && Date.now() - m.t0 < 10 * 60 * 1000){ m.committed = (m.committed + ' ' + m.interim).trim(); m.interim = ''; m.before = m.el.value.slice(0, m.el.selectionStart ?? m.el.value.length); m.after = m.el.value.slice(m.el.selectionEnd ?? m.el.value.length); m.committed = ''; try{ rec.start(); return; }catch(_){} }
+    const err = m.err; micStop(true); if (err) micFail(err); };
+  m.t0 = Date.now();
+  try{ rec.start(); }catch(err){ MIC = null; micFail('start', 'Voice typing couldn’t start: ' + err.message + ''); return; }
+  el.closest('.mic-wrap').classList.add('live'); el.focus();
+  const bar = micBar(); micLangLabel(); bar.querySelector('.mic-say').textContent = 'Listening…'; bar.hidden = false;
+}
+function micStop(quiet){
+  const m = MIC; if (!m) return; m.stopping = true;
+  if (m.interim){ m.committed = (m.committed + ' ' + m.interim).trim(); m.interim = ''; micPut(); }
+  try{ m.rec.stop(); }catch(_){}
+  const w = m.el.closest('.mic-wrap'); if (w) w.classList.remove('live');
+  MIC = null; const bar = $('#micBar'); if (bar) bar.hidden = true;
+}
+document.querySelectorAll(MIC_SEL).forEach(micAttach);
+new MutationObserver(ms => ms.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches(MIC_SEL)) micAttach(n); n.querySelectorAll && n.querySelectorAll(MIC_SEL).forEach(micAttach); })))
+  .observe(document.body, {childList: true, subtree: true});
+document.addEventListener('keydown', ev => { if (ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.key === 'm' || ev.key === 'M' || ev.code === 'KeyM')){
+  const el = document.activeElement; if (el && el.dataset && el.dataset.micOn){ ev.preventDefault(); MIC && MIC.el === el ? micStop() : micStart(el); } }
+  else if (ev.key === 'Escape' && MIC) micStop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && MIC) micStop(true); });
 </script>
 </body>
 </html>
