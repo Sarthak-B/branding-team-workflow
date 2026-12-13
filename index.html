@@ -1617,14 +1617,23 @@ body,.btn,.small-btn,.input,textarea,select,.seg button,.ch,.nav-btn{font-family
 
 /* wallpaper: soft, saturated blobs — what the glass refracts */
 .sky{background:
-  radial-gradient(38% 46% at 12% 18%,rgba(123,92,255,.55),transparent 70%),
-  radial-gradient(34% 40% at 88% 12%,rgba(64,120,255,.42),transparent 70%),
-  radial-gradient(40% 44% at 78% 92%,rgba(160,90,255,.40),transparent 70%),
-  radial-gradient(30% 34% at 30% 86%,rgba(60,180,255,.22),transparent 70%),
+  radial-gradient(38% 46% at 12% 18%,rgba(123,92,255,.55),transparent 70%)
+  ,radial-gradient(34% 40% at 88% 12%,rgba(64,120,255,.42),transparent 70%)
+  ,radial-gradient(40% 44% at 78% 92%,rgba(160,90,255,.40),transparent 70%)
+  ,radial-gradient(30% 34% at 30% 86%,rgba(60,180,255,.22),transparent 70%)
+  ,radial-gradient(36% 40% at 52% 48%,rgba(132,84,255,.30),transparent 70%)
+  ,radial-gradient(26% 22% at 50% 8%,rgba(236,72,200,.20),transparent 70%)
+  ,radial-gradient(24% 30% at 8% 60%,rgba(88,110,255,.30),transparent 70%)
+  ,radial-gradient(22% 30% at 95% 52%,rgba(124,92,255,.30),transparent 70%)
+  ,radial-gradient(26% 26% at 64% 72%,rgba(70,170,255,.22),transparent 70%)
+  ,radial-gradient(22% 26% at 34% 40%,rgba(196,96,255,.22),transparent 70%)
+  ,radial-gradient(20% 22% at 72% 30%,rgba(90,140,255,.22),transparent 70%)
+  ,radial-gradient(20% 22% at 22% 60%,rgba(150,90,255,.24),transparent 70%)
+  ,radial-gradient(18% 20% at 8% 92%,rgba(110,120,255,.22),transparent 70%),
   #0b0a14!important}
 .sky::before{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 .sky::after{background:radial-gradient(circle,rgba(123,92,255,.28),transparent 65%)!important}
-body.light .sky{background:radial-gradient(38% 46% at 12% 18%,rgba(140,110,255,.35),transparent 70%),radial-gradient(34% 40% at 88% 12%,rgba(90,150,255,.3),transparent 70%),radial-gradient(40% 44% at 78% 92%,rgba(190,140,255,.3),transparent 70%),#eef0f6!important}
+body.light .sky{background:radial-gradient(38% 46% at 12% 18%,rgba(140,110,255,.35),transparent 70%),radial-gradient(34% 40% at 88% 12%,rgba(90,150,255,.3),transparent 70%),radial-gradient(40% 44% at 78% 92%,rgba(190,140,255,.3),transparent 70%),radial-gradient(36% 40% at 52% 48%,rgba(160,120,255,.20),transparent 70%),radial-gradient(24% 30% at 8% 60%,rgba(120,150,255,.20),transparent 70%),radial-gradient(22% 30% at 95% 52%,rgba(170,130,255,.20),transparent 70%),radial-gradient(22% 26% at 34% 40%,rgba(220,140,255,.16),transparent 70%),radial-gradient(26% 26% at 64% 72%,rgba(110,180,255,.16),transparent 70%),#eef0f6!important}
 
 /* ---- level 1: real glass (big surfaces only) ---- */
 aside,.hud,.panel,.launch,.drawer,.adm,.adm-ask-card,.toast,.lbox-card{
@@ -7726,8 +7735,8 @@ window.__cedReady = true;
 
   /* ---- the wallpaper, painted exactly like the CSS (base colour, then the blobs; last CSS layer first) ---- */
   const WALL = {
-    dark: {base: '#0b0a14', blobs: [[30, 86, 30, 34, 'rgba(60,180,255,.22)'], [78, 92, 40, 44, 'rgba(160,90,255,.40)'], [88, 12, 34, 40, 'rgba(64,120,255,.42)'], [12, 18, 38, 46, 'rgba(123,92,255,.55)']]},
-    light: {base: '#eef0f6', blobs: [[78, 92, 40, 44, 'rgba(190,140,255,.3)'], [88, 12, 34, 40, 'rgba(90,150,255,.3)'], [12, 18, 38, 46, 'rgba(140,110,255,.35)']]}
+    dark: {base: '#0b0a14', blobs: [[8, 92, 18, 20, 'rgba(110,120,255,.22)'], [22, 60, 20, 22, 'rgba(150,90,255,.24)'], [72, 30, 20, 22, 'rgba(90,140,255,.22)'], [34, 40, 22, 26, 'rgba(196,96,255,.22)'], [64, 72, 26, 26, 'rgba(70,170,255,.22)'], [95, 52, 22, 30, 'rgba(124,92,255,.30)'], [8, 60, 24, 30, 'rgba(88,110,255,.30)'], [50, 8, 26, 22, 'rgba(236,72,200,.20)'], [52, 48, 36, 40, 'rgba(132,84,255,.30)'], [30, 86, 30, 34, 'rgba(60,180,255,.22)'], [78, 92, 40, 44, 'rgba(160,90,255,.40)'], [88, 12, 34, 40, 'rgba(64,120,255,.42)'], [12, 18, 38, 46, 'rgba(123,92,255,.55)']]},
+    light: {base: '#eef0f6', blobs: [[64, 72, 26, 26, 'rgba(110,180,255,.16)'], [34, 40, 22, 26, 'rgba(220,140,255,.16)'], [95, 52, 22, 30, 'rgba(170,130,255,.20)'], [8, 60, 24, 30, 'rgba(120,150,255,.20)'], [52, 48, 36, 40, 'rgba(160,120,255,.20)'], [78, 92, 40, 44, 'rgba(190,140,255,.3)'], [88, 12, 34, 40, 'rgba(90,150,255,.3)'], [12, 18, 38, 46, 'rgba(140,110,255,.35)']]}
   };
   const wall = document.createElement('canvas'), wx = wall.getContext('2d');
   /* ---- GL helpers ---- */
@@ -7802,7 +7811,9 @@ window.__cedReady = true;
     gl.bindTexture(gl.TEXTURE_2D, texW);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);   // canvas rows run top-down, GL rows bottom-up: keep the wallpaper the same way up as the CSS one
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wall);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   }
   function setup(){
     const dpr = 1;   // the background is soft colour, so full device resolution buys nothing but GPU work
