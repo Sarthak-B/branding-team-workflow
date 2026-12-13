@@ -29,6 +29,10 @@ Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its
 - **Captions** gets the script as context for Claude. When the video is transcribed it joins its project by itself.
 - **B-roll Lab** opens with the project's video, transcript, word timings and script already loaded. The script is sent
   with every edit; the prompt, context and links you add are kept per project.
+- **Assets** are pulled automatically once B-roll Lab has a project's video. For every moment of the video (from the
+  word timings and the script's visual notes), plus one search from your prompt, it finds stock clips and images, and it
+  lists your reference links. The best two per moment start ticked; tick or untick anything, change a moment's search
+  and press ↻, then **Edit the video** uses only the ticked assets and links.
 - **Thumbnails** gets the script's hook as the reel idea and remembers the project's folder.
 
 Press **New project** to start another reel while the first is still running. Every run stays tied to the project that
