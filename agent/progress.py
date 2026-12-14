@@ -43,7 +43,7 @@ class Relay:
             body = json.dumps({**event, **({"lines": [l[:200] for l in event.get("lines", [])][:12]} if "lines" in event else {})}, ensure_ascii=False)[:3800]
         # ntfy.sh allows a short burst, then about one message per 5 s per machine. Live progress ticks are
         # throwaway (the next one replaces them); everything else is retried until it gets through.
-        droppable = event.get("k") == "prog" and event.get("pct", 0) < 100
+        droppable = self._droppable(event)
         for attempt in range(2 if droppable else 14):
             try:
                 r = requests.post(f"{RELAY}/{self.channel}", data=body.encode(), timeout=8,
@@ -56,9 +56,17 @@ class Relay:
                 pass
             time.sleep(6 if attempt else 2)
 
+    TICKS = ("prog", "render", "encode")   # live progress: the next tick replaces this one
+
+    def _droppable(self, ev) -> bool:
+        return isinstance(ev, dict) and ev.get("k") in self.TICKS and (ev.get("pct") or 0) < 100
+
     def _sender(self):
         while True:
             ev = self.q.get()
+            if self._droppable(ev) and not self.q.empty():   # something newer is waiting — skip the stale tick
+                self.q.task_done()
+                continue
             if ev is None:
                 self.q.task_done()
                 return
@@ -111,8 +119,8 @@ class Relay:
         """Any small JSON event. Live progress ("prog") is thinned to one tick per 10 s per part, except phase changes."""
         if not self.on:
             return
-        if ev.get("k") == "prog":
-            key = (ev.get("i"), ev.get("p"))
+        if ev.get("k") in self.TICKS:
+            key = (ev.get("k"), ev.get("i"), ev.get("p"))
             last = self._prog_sent.get(key)
             now = time.time()
             if last and now - last[0] < self.PROG_EVERY and last[1] == ev.get("phase") and ev.get("pct", 0) < 100:
@@ -142,7 +150,7 @@ class Relay:
         self.flush_lines()
         self._send({"t": "error", "msg": str(msg)[:400]})
 
-    def close(self, wait: float = 90):
+    def close(self, wait: float = 150):
         """Let queued events go out before the process exits."""
         if not self.on:
             return

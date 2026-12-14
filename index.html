@@ -3475,6 +3475,7 @@ var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', script: 'SCR', compress
 var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP'};
 // most specific first. [kind, test, why, fix]
 var ERR_RULES = [
+  ['NET-03', /download link never reached/i, 'The cloud machine finished, but its last message (with the download link) was lost on the way to this page.', 'Export again — the fix that stops this from happening is already in place.'],
   ['CAN-02', /page closed before it was sent|page closed during the upload|closed before it was sent/i, 'This video was still being sent from this browser tab when the page was refreshed or closed, so the machine never received it.', 'Press Retry. Keep this tab open until the card says “Transcribing” — after that, refreshing is safe.'],
   ['PX-01', /pixabay isn.t connected|NOKEY/i, 'The team’s Pixabay key isn’t saved, so stock clips and images can’t be searched.', 'Admin → Pixabay key → paste it and save (free at pixabay.com/api/docs).'],
   ['MIC-01', /no voice typing/i, 'This browser can’t turn speech into text (Firefox and some in-app browsers don’t have it).', 'Open the dashboard in Chrome, Edge or Safari.'],
@@ -7861,6 +7862,12 @@ async function expStart(){
   }catch(err){ expFail(x, err.message); }
 }
 function expFail(x, msg){ if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; } x.t1 = Date.now(); Object.entries(x.st || {}).forEach(([k, q]) => { if (q.s === 'run') expStep(x, k, 'err'); }); expUpdate(x, {status: 'error', note: msg}); const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'error', null, msg); toast('Export failed: ' + msg, 'err'); }
+function expLost(x){
+  if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; }
+  x.t1 = Date.now(); Object.entries(x.st || {}).forEach(([k, q]) => { if (q.s === 'run') expStep(x, k, 'err'); });
+  expUpdate(x, {status: 'error', lost: true, note: 'Finished on GitHub, but the download link never reached this page. Export again to get the video.'});
+  const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'error', null, 'Result link lost');
+}
 function expListen(x){
   if (EXP_ES[x.key]) return;
   const es = EXP_ES[x.key] = new EventSource(`${NTFY}/${x.ch}/sse?since=all`);
@@ -10054,6 +10061,14 @@ async function expTrack(x){
               const bad = steps.find(s => s.conclusion === 'failure');
               if (job.conclusion === 'failure' && bad && bad.name !== 'Export' && XP_LIVE.includes(x.status)){ expFail(x, `The cloud machine stopped at “${bad.name}” — try exporting again.`); break; }
               if (job.conclusion === 'cancelled' && XP_LIVE.includes(x.status)){ expFail(x, 'The cloud run was cancelled.'); break; }
+              // finished on GitHub but the "done" message never reached this page: don't spin forever
+              if (job.status === 'completed' && XP_LIVE.includes(x.status)){
+                const end = Date.parse(job.completed_at || '') || Date.now();
+                if (Date.now() - end > 120000){
+                  if (job.conclusion === 'success') expLost(x); else expFail(x, 'The cloud run stopped before the video was saved — export again.');
+                  break;
+                }
+              }
               expSave(); expRender(x);
             }
           }
