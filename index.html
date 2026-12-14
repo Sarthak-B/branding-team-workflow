@@ -3921,12 +3921,14 @@ async function runLocalJob(kind, body, pipeEl, log, statusEl, jr, via){
   finally{ runningTool[kind] = 0; if (window.__credReady) setTimeout(pollCredits, 800); }
 }
 async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg.via){
+  const rz = body._rz; if (rz){ body = {...body}; delete body._rz; }
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}, via); }
   catch(e){ if (via === 'studio') throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
+  if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); }
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
   log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
@@ -3935,14 +3937,14 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
     let st;
     try{ st = await (await runner(`/jobs/${j.job}?since=${since}`, {}, via)).json(); misses = 0; }
     catch(e){ if (++misses > 8) { timer.stop(); throw new Error('Lost contact with the local runner.'); } continue; }
-    if (st.status === 'cancelled'){ timer.stop(); throw new Error(st.error || 'Stopped'); }
+    if (st.status === 'cancelled'){ timer.stop(); if (rz) rzDel(rz.id); throw new Error(st.error || 'Stopped'); }
     (st.log || []).forEach((l, k) => { log(prettyLine(l)); if (jr) jEvent(jr, l, (st.log_step || [])[k] ?? st.step ?? -1, ((st.log_t || [])[k] || Date.now() / 1000) * 1000); });
     if (jr && st.steps) jr.steps = st.steps;
     since = st.log_total ?? since;
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (statusEl) statusEl.textContent = st.status.toUpperCase();
-    if (st.status === 'done'){ timer.finish(); return {job: j.job, ...st}; }
-    if (st.status === 'error'){ timer.stop(); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
+    if (st.status === 'done'){ timer.finish(); if (rz) rzDel(rz.id); return {job: j.job, ...st}; }
+    if (st.status === 'error'){ timer.stop(); if (rz) rzDel(rz.id); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
 }
 const fileUrl = (job, id) => /^w[a-f0-9]{11}$/.test(String(job)) ? ((window.__studioReady && STUDIO.jobs[job] && STUDIO.jobs[job].files[id]) || '') : `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
@@ -5327,7 +5329,7 @@ $('#bGo').addEventListener('click', async () => {
       record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
       if (cfg.mode === 'local'){
-        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN}, $('#bPipe'), liveFeed($('#bOut')), $('#bStatus'), jr);
+        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN, _rz: {id: rzId(), kind: 'list', pid, title}}, $('#bPipe'), liveFeed($('#bOut')), $('#bStatus'), jr);
         lastShots = res.result.shots.map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
       } else {
         jEvent(jr, 'Demo run — no AI, sample prompts');
@@ -5610,7 +5612,7 @@ $('#beGo').addEventListener('click', async () => {
     const ek = beKindOpts();
     const body = {engine: 'edit', title, video, words: B0.words, text: B0.text || '', prompt, context: fullCtx, script, links, edit_kind: ek.kind, edit_opts: ek.opts, picked: !!P0.assets && !P0.assets.err, style: segVal('beStyle'),
                   render: segVal('beRender'), pixabay: $('#bePx').checked, stock: px.stock, queries: px.queries, provider: 'claude'};
-    const res = await runLocalJob('broll', body, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
+    const res = await runLocalJob('broll', {...body, _rz: {id: rzId(), kind: 'edit', pid, title}}, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
     const out = res.result || {}, jid = res.job;
     const prev = out.preview ? fileUrl(jid, out.preview.id) : '', full = out.video ? fileUrl(jid, out.video.id) : '';
     B0.last = {job: jid, out, at: Date.now()}; P0.be = B0; P0.broll = {kind: 'edit', at: Date.now()};
@@ -5718,8 +5720,9 @@ function renderScript(sc){
     + (sc.alt_hooks && sc.alt_hooks.length ? `<div class="sd-sec sd-alts" style="animation:rise .5s ${sc.sections.length * .06}s var(--ease) both"><div class="sd-h"><b>Alternative hooks to test</b></div>${sc.alt_hooks.map(h => `<button type="button" class="sd-alt" data-copy="${esc(h)}" title="Copy">${esc(h)}</button>`).join('')}</div>` : '');
 }
 /* Cloud: GitHub runs Groq with the same playbook and sends the script back on a private channel */
-async function cloudScript(inputs, jr){
+async function cloudScript(inputs, jr, rz){
   const ch = 'ffs' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  if (rz) rzAdd({...rz, ch, jr: jr && jr.id});
   let es, got, fail;
   const result = new Promise((res, rej) => { got = res; fail = rej; });
   es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
@@ -5736,7 +5739,7 @@ async function cloudScript(inputs, jr){
       .then(r => { if (!r || r.conclusion !== 'success') fail(new Error('Cloud run ' + (r ? r.conclusion : 'did not start'))); else setTimeout(() => fail(new Error('The cloud finished but the script didn’t arrive — try again.')), 20000); });
     run.catch(fail);
     return await result;
-  } finally { es.close(); }
+  } finally { es.close(); if (rz) rzDel(rz.id); }
 }
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
@@ -5753,9 +5756,9 @@ $('#sGo').addEventListener('click', async () => {
     let sc;
     if (cfg.mode === 'cloud'){
       jEvent(jr, 'Sent to the cloud agent (Groq)');
-      sc = await cloudScript(inputs, jr);
+      sc = await cloudScript(inputs, jr, {id: rzId(), kind: 'script', pid, title: topic});
     } else {
-      const res = await runLocalJob('script', inputs, $('#sPipe'), liveFeed(out), null, jr);
+      const res = await runLocalJob('script', {...inputs, _rz: {id: rzId(), kind: 'script', pid, title: topic}}, $('#sPipe'), liveFeed(out), null, jr);
       sc = res.result;
     }
     if (!sc || !sc.sections || !sc.sections.length) throw new Error('The AI reply had no script.');
@@ -7834,6 +7837,7 @@ function expListen(x){
     const m = JSON.parse(e.data); if (m.event !== 'message') return;
     const ev = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
     if (!ev || ev.t !== 'rx') return;
+    window.__xpAt = m.time ? m.time * 1000 : 0; setTimeout(() => { window.__xpAt = 0; });
     if (ev.k === 'download'){ expStep(x, 'download', 'run'); expUpdate(x, {status: 'running', note: 'The cloud is getting the video…'}); }
     else if (ev.k === 'info'){ x.info = `${ev.w}×${ev.h} · ${ev.fps} fps`; expStep(x, 'render', 'run', 0); expUpdate(x, {note: `Video ${ev.w}×${ev.h} · ${ev.fps} fps — drawing the captions…`}); }
     else if (ev.k === 'render'){ expStep(x, 'render', 'run', ev.pct || 0); expUpdate(x, {status: 'running', note: `Drawing the captions · ${ev.pct || 0}%`}); }
@@ -9331,7 +9335,7 @@ const PJ_STEPS = [
   {k: 'thumb',    n: 'Thumbnail', page: 'thumb',    ic: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'}];
 const PJ_PAGES = ['script', 'captions', 'broll', 'thumb'];
 const pjSvg = ic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
-let PJ = store.get(PJ_KEY, null);
+var PJ = store.get(PJ_KEY, null), PJ_READY = false, PJ_LATER = [];   // var: other parts may ask before this line has run
 function pjNew(){ PJ.n = (PJ.n || 0) + 1; return {id: 'p' + Date.now().toString(36) + rnd(3, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: `Reel ${PJ.n}`, auto: true,
   created: Date.now(), upd: Date.now(), script: null, topic: '', shot: false, cap: null, be: null, bf: {}, bScript: null, shots: null, broll: null, thumb: null, tdrive: '', run: {}}; }
 function pjSave(){ PJ.list = PJ.list.slice(-PJ_MAX); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(_){
@@ -9349,8 +9353,8 @@ if (!PJ || !Array.isArray(PJ.list) || !PJ.list.length){
 }
 PJ.list.forEach(p => { p.run = {}; p.bf = p.bf || {}; });
 if (!PJ.list.some(p => p.id === PJ.active)) PJ.active = PJ.list[PJ.list.length - 1].id;
-const pjGet = id => PJ.list.find(p => p.id === id);
-function pjName(job){ const p = pjGet(job.proj); return '▸ ' + (p ? p.name : job.projName || 'project'); }
+const pjGet = id => PJ && PJ.list ? PJ.list.find(p => p.id === id) : null;
+function pjName(job){ const p = PJ && PJ.list ? PJ.list.find(q => q.id === job.proj) : null; return '▸ ' + (p ? p.name : job.projName || 'project'); }
 const pjA = () => pjGet(PJ.active);
 const pjSpoken = p => p && p.script && p.script.sections ? p.script.sections.map(x => x.body).join('\n') : '';
 const pjHook = p => { const sc = p && p.script; if (!sc || !sc.sections) return p && p.topic || ''; return (sc.title_text || (sc.sections[0].on_screen) || String(sc.sections[0].body || '').split(/(?<=[.!?])\s/)[0] || p.topic || '').slice(0, 140); };
@@ -9581,6 +9585,7 @@ $('#sTopic').addEventListener('input', e => { const p = pjA(); p.topic = e.targe
 
 /* ---- Captions finished → the video joins its project ---- */
 function pjTrDone(job, f){
+  if (!PJ_READY){ PJ_LATER.push(() => pjTrDone(job, f)); return; }   // a caption finished while the page was still starting
   const p = pjGet(job.proj); if (!p || f.audio || p.cap) return;
   const res = trResult(job, f), be = res && trToBE(job, f, res); if (!be) return;
   p.be = be; p.cap = {key: `${job.key}:${f.i}`, name: f.name}; p.shot = true;
@@ -9607,6 +9612,7 @@ function pjThumbDone(){ if (!L || !L.proj || L.pjMarked) return; const p = pjGet
 { const go0 = go; go = function(page, opts){ const r = go0(page, opts); setTimeout(pjRender, 80); return r; }; }   // bars re-measure once their page is visible
 setInterval(() => { if (document.visibilityState === 'visible'){ pjThumbDone(); if (!pjEditing && PJ.list.some(pjBusy)) pjRender(); } }, 2500);
 pjApply();
+PJ_READY = true; PJ_LATER.splice(0).forEach(fn => { try{ fn(); }catch(_){} });
 
 /* =========================================================
    VOICE TYPING — a mic in every place you write (like Claude's). Tap it, speak, the words appear where the cursor is.
@@ -9930,7 +9936,7 @@ const XP_LIVE = ['uploading', 'starting', 'running'];
 const xpKeys = x => (x.up ? ['upload'] : []).concat(['queue', 'tools', 'download', 'render', 'encode', 'save']);
 const xpDur = s => { s = Math.max(0, Math.round(s)); return s < 60 ? s + 's' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function expStep(x, k, s, pct){
-  x.st = x.st || {}; const now = Date.now(), keys = xpKeys(x), i = keys.indexOf(k); if (i < 0) return;
+  x.st = x.st || {}; const now = window.__xpAt || Date.now(), keys = xpKeys(x), i = keys.indexOf(k); if (i < 0) return;
   if (s !== 'err') keys.slice(0, i).forEach(p => { const q = x.st[p] = x.st[p] || {}; if (q.s !== 'done'){ q.s = 'done'; q.t0 = q.t0 || now; q.t1 = now; } });
   const st = x.st[k] = x.st[k] || {};
   if (st.s !== s){ if (s === 'run' && !st.t0) st.t0 = now; if (s === 'done' || s === 'err') st.t1 = now; st.s = s; }
@@ -10115,6 +10121,88 @@ setInterval(() => {
 }, 1000);
 Object.values(EXPORTS).forEach(x => { if (XP_LIVE.includes(x.status) && x.status !== 'uploading') expTrack(x); });
 xpDock();
+
+/* =========================================================
+   NOTHING IS LOST ON REFRESH — every Script / B-roll run is written down when it starts (which project, which
+   machine, which job or channel). The work itself never depended on this page: laptop and Studio jobs run on their
+   machine, cloud scripts on GitHub. After a refresh or closing the tab, the dashboard reconnects to each one, shows it
+   as running in its project, and puts the result where it belongs when it finishes. (Captions, Thumbnails, the
+   Compressor and caption exports already pick up the same way.) Only uploads from this tab can't survive a close —
+   the browser warns before you leave during one.
+   ========================================================= */
+const RZ_KEY = 'fsa_resume';
+const rzAll = () => store.get(RZ_KEY, {}) || {};
+function rzAdd(meta){ const a = rzAll(); a[meta.id] = {...meta, at: meta.at || Date.now()}; store.set(RZ_KEY, a); }
+function rzDel(id){ const a = rzAll(); if (a[id]){ delete a[id]; store.set(RZ_KEY, a); } }
+const rzId = () => 'r' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+const RZ_RUN = {script: 'script', list: 'broll', edit: 'broll'};
+function rzApply(m, res){
+  const p = pjGet(m.pid); rzDel(m.id);
+  const r = m.jr && journal.find(j => j.id === m.jr);
+  if (!p){ if (r) jEnd(r, 'done'); return; }
+  delete p.run[RZ_RUN[m.kind]];
+  const here = p.id === PJ.active;
+  if (m.kind === 'script'){
+    const sc = res && res.sections ? res : res && res.result; if (!sc || !sc.sections) throw new Error('The AI reply had no script.');
+    p.script = sc; pjRename(p, p.topic || m.title); p.bScript = null;
+    if (here){ showScript(sc); store.set('fsa_out_script', sc); pjApply(); } else pjDropStash('script', p.id);
+  } else if (m.kind === 'list'){
+    const shots = ((res.result || {}).shots || []).map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
+    p.shots = shots; p.broll = {kind: 'list', n: shots.length, at: Date.now()};
+    if (here){ lastShots = shots; renderBrollOut(shots); store.set('fsa_out_broll', shots); } else pjDropStash('broll', p.id);
+  } else if (m.kind === 'edit'){
+    const out = res.result || {}, jid = res.job; if (p.be){ p.be.last = {job: jid, out, at: Date.now()}; }
+    p.broll = {kind: 'edit', at: Date.now()};
+    if (here){ BE = p.be; store.set('fsa_be', BE); beShowResult(jid, out, out.preview ? fileUrl(jid, out.preview.id) : '', out.video ? fileUrl(jid, out.video.id) : ''); } else pjDropStash('broll', p.id);
+  }
+  pjTouch(p); if (r) jEnd(r, 'done');
+  toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
+}
+function rzFail(m, msg){
+  const p = pjGet(m.pid); rzDel(m.id); if (p){ delete p.run[RZ_RUN[m.kind]]; pjBox(RZ_RUN[m.kind], p.id).innerHTML = failed(msg, RZ_RUN[m.kind]); pjTouch(p); }
+  const r = m.jr && journal.find(j => j.id === m.jr); if (r) jEnd(r, 'error', null, msg);
+}
+async function rzLaptop(m){
+  let since = 0, misses = 0;
+  while (true){
+    await sleep(2500);
+    let st;
+    try{ st = await (await runner(`/jobs/${m.job}?since=${since}`, {}, m.via)).json(); misses = 0; }
+    catch(_){ if (++misses > 40){ rzFail(m, m.via === 'studio' ? 'Lost contact with the Studio device that was doing this.' : 'Lost contact with the runner on this computer.'); return; } continue; }
+    since = st.log_total ?? since;
+    if (st.status === 'done'){ try{ rzApply(m, {job: m.job, ...st}); }catch(e){ rzFail(m, e.message); } return; }
+    if (st.status === 'error' || st.status === 'cancelled'){ rzFail(m, st.error || (st.status === 'cancelled' ? 'Stopped' : 'Run failed')); return; }
+  }
+}
+function rzCloudScript(m){
+  const es = new EventSource(`${NTFY}/${m.ch}/sse?since=all`);
+  const stop = setTimeout(() => { es.close(); rzFail(m, 'The cloud script didn’t come back — write it again.'); }, Math.max(60000, 40 * 60000 - (Date.now() - m.at)));
+  es.onmessage = async e => { try{
+    const msg = JSON.parse(e.data); if (msg.event !== 'message') return;
+    let ev = JSON.parse(msg.message || '{}');
+    if (ev.t === 'big' && msg.attachment && msg.attachment.url) ev = await (await fetch(msg.attachment.url)).json();
+    if (ev.t === 'script'){ clearTimeout(stop); es.close(); try{ rzApply(m, ev); }catch(err){ rzFail(m, err.message); } }
+    else if (ev.t === 'error'){ clearTimeout(stop); es.close(); rzFail(m, ev.msg || 'The cloud couldn’t write the script.'); }
+  }catch(_){} };
+}
+/* after a refresh: reconnect to everything that was still running */
+function rzResume(){
+  const all = rzAll();
+  Object.values(all).forEach(m => {
+    if (Date.now() - m.at > 6 * 3600 * 1000){ rzDel(m.id); return; }
+    const p = pjGet(m.pid); if (p){ p.run[RZ_RUN[m.kind]] = true; if (p.id === PJ.active) pjOutRender(RZ_RUN[m.kind], p); }
+    if (m.ch) rzCloudScript(m); else if (m.job) rzLaptop(m);
+  });
+  pjRender();
+}
+/* uploads live in this tab only: warn before leaving in the middle of one */
+window.addEventListener('beforeunload', e => {
+  const up = Object.values(EXPORTS).some(x => x.status === 'uploading') || trJobs.some(j => j.status === 'uploading' || (j.files || []).some(f => f.status === 'uploading'));
+  if (up){ e.preventDefault(); e.returnValue = 'A video is still uploading from this tab — leaving now stops the upload.'; return e.returnValue; }
+});
+/* exports that were running before the refresh stay visible in the dock */
+Object.values(EXPORTS).forEach(x => { if (XP_LIVE.includes(x.status) && !x.gone) x.dock = true; }); expSave(); xpDock();
+rzResume();
 </script>
 </body>
 </html>
