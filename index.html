@@ -2576,6 +2576,10 @@ body.light .mic-bar{background:#fff}
 .tr-more-b{border-color:color-mix(in srgb,var(--neon) 55%,transparent)!important;color:var(--text)}
 @media (max-width:640px){.tr-more-row{flex-direction:column}.trm-x{display:none}.tr-more-b{white-space:nowrap}}
 .trc-retry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}.trc-retry small{color:var(--muted);font-size:11.5px}
+.run-stop,.btn.o.run-stop{margin-top:8px;background:rgba(255,59,92,.1)!important;border:1px solid rgba(255,59,92,.55)!important;color:#ff8da2!important;box-shadow:none!important}.run-stop[hidden]{display:none!important}.run-stop:hover{background:rgba(255,59,92,.12)!important}
+.cexp-live.cancelled{border-color:var(--line-2)}
+.xd-bad.xd-stop{background:rgba(255,255,255,.14);font-size:11px}
+.lv-cancel.armed{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
 </style>
 </head>
 <body>
@@ -3940,7 +3944,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
-  if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); }
+  if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); if (STOP_WANT.has(rz.pid + ':' + rz.kind)){ STOP_WANT.delete(rz.pid + ':' + rz.kind); runner(`/jobs/${j.job}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); } }
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
   log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
@@ -5742,6 +5746,7 @@ function renderScript(sc){
 async function cloudScript(inputs, jr, rz){
   const ch = 'ffs' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
   if (rz) rzAdd({...rz, ch, jr: jr && jr.id});
+  if (rz) CLOUD_STOP[ch] = () => fail(new Error('Stopped by you'));
   let es, got, fail;
   const result = new Promise((res, rej) => { got = res; fail = rej; });
   es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
@@ -5758,7 +5763,7 @@ async function cloudScript(inputs, jr, rz){
       .then(r => { if (!r || r.conclusion !== 'success') fail(new Error('Cloud run ' + (r ? r.conclusion : 'did not start'))); else setTimeout(() => fail(new Error('The cloud finished but the script didn’t arrive — try again.')), 20000); });
     run.catch(fail);
     return await result;
-  } finally { es.close(); if (rz) rzDel(rz.id); }
+  } finally { es.close(); if (rz){ rzDel(rz.id); delete CLOUD_STOP[ch]; } }
 }
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
@@ -7840,7 +7845,7 @@ async function expStart(){
     let source = src.link;
     if (src.kind === 'file'){
       expUpdate(x, {note: 'Uploading the video to the cloud…'});
-      const up = {status: 'uploading', upPct: 0};
+      const up = x._up = {status: 'uploading', upPct: 0};
       const tick = setInterval(() => { expStep(x, 'upload', 'run', up.upPct || 0); expUpdate(x, {}); }, 1000);
       try{ const shas = await ghUpload(up, src.file, () => {}); source = 'ghup:' + b64u(te.encode(JSON.stringify({n: src.file.name, s: src.file.size, c: shas}))); }
       finally{ clearInterval(tick); }
@@ -9997,14 +10002,15 @@ function expLiveHTML(x, inDock){
     return `<li class="xp-${s}"><span class="xp-ic">${s === 'done' ? '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>' : s === 'run' ? '<i class="xp-spin"></i>' : s === 'err' ? '!' : ''}</span>
       <span class="xp-n">${label}</span><span class="xp-r">${right}</span>${s === 'run' ? `<span class="xp-mini"><i style="width:${p != null ? p : Math.round(xpFrac(x, k) * 100)}%"></i></span>` : ''}</li>`;
   }).join('');
-  const acts = x.status === 'done' ? `${x.link ? `<a class="small-btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${x.gh ? `<button type="button" class="small-btn" data-expdl="${esc(x.key)}">${ICON_DOWN}Download</button>` : ''}` : '';
-  const head = x.status === 'done' ? '✓ Exported' : x.status === 'error' ? 'Couldn’t export' : 'Exporting…';
+  const armed = (window.XP_ARM || {})[x.key] > Date.now() - 3000;
+  const acts = live ? `<button type="button" class="small-btn lv-cancel${armed ? ' armed' : ''}" data-xp-cancel="${esc(x.key)}">${armed ? 'Tap again to stop' : '■ Stop export'}</button>` : x.status === 'done' ? `${x.link ? `<a class="small-btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${x.gh ? `<button type="button" class="small-btn" data-expdl="${esc(x.key)}">${ICON_DOWN}Download</button>` : ''}` : '';
+  const head = x.status === 'done' ? '✓ Exported' : x.status === 'cancelled' ? 'Stopped' : x.status === 'error' ? 'Couldn’t export' : 'Exporting…';
   return `<div class="cexp-live ${x.status}${inDock ? ' in-dock' : ''}">
       <div class="cexp-top"><b>${head}</b><span>${live ? pct + '%' : x.size ? fmtBytes(x.size) : ''}</span></div>
       ${live || x.status === 'done' ? `<div class="xp-bar${live ? ' live' : ''}"><i style="width:${pct}%"></i></div>` : ''}
       <div class="xp-meta"><span>${xpDur(el / 1000)} ${live ? 'so far' : 'in total'}${eta ? ` · about ${eta} left` : ''}</span>${x.runUrl ? `<a href="${esc(x.runUrl)}" target="_blank" rel="noopener">See the run on GitHub ↗</a>` : ''}</div>
       <ol class="xp-steps">${rows}</ol>
-      ${x.status === 'error' ? errHTML(x.note || 'The export failed.', 'CAP', {small: true}) : ''}
+      ${x.status === 'error' ? errHTML(x.note || 'The export failed.', 'CAP', {small: true}) : x.status === 'cancelled' ? '<div class="cexp-note">Stopped by you — nothing was saved. Export again any time.</div>' : ''}
       ${acts ? `<div class="cexp-acts2">${acts}</div>` : ''}</div>`;
 }
 function expRender(x){
@@ -10072,11 +10078,11 @@ function xpDock(){
   const html = items.map(x => {
     const live = XP_LIVE.includes(x.status), pct = live ? Math.max(1, xpOverall(x)) : 100;
     const cur = xpKeys(x).find(k => (x.st || {})[k] && x.st[k].s === 'run');
-    const sub = x.status === 'done' ? 'Ready' : x.status === 'error' ? 'Couldn’t export' : cur ? `${XP_LABEL[cur]}${(x.st[cur].pct != null) ? ' · ' + Math.round(x.st[cur].pct) + '%' : ''}` : 'Starting…';
+    const sub = x.status === 'done' ? 'Ready' : x.status === 'cancelled' ? 'Stopped by you' : x.status === 'error' ? 'Couldn’t export' : cur ? `${XP_LABEL[cur]}${(x.st[cur].pct != null) ? ' · ' + Math.round(x.st[cur].pct) + '%' : ''}` : 'Starting…';
     return `<div class="xd-item${open === x.key ? ' open' : ''}" data-xd-item="${x.key}">
         ${open === x.key ? `<div class="xd-panel"><div class="xd-ph"><b>${esc(x.name || 'Captioned video')}</b><button type="button" class="xd-btn" data-xd-min="${x.key}" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M6 13h12"/></svg></button></div>${expLiveHTML(x, true)}</div>` : ''}
         <div class="xd-chip ${x.status}" data-xd="${x.key}" role="button" tabindex="0" title="${esc(x.name || '')} — ${esc(sub)}">
-          ${x.status === 'done' ? '<span class="xd-ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>' : x.status === 'error' ? '<span class="xd-bad">!</span>' : ring(pct)}
+          ${x.status === 'done' ? '<span class="xd-ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>' : x.status === 'error' ? '<span class="xd-bad">!</span>' : x.status === 'cancelled' ? '<span class="xd-bad xd-stop">■</span>' : ring(pct)}
           <span class="xd-t"><b>${esc(x.name || 'Captioned video')}</b><small>${esc(sub)}</small></span>
           ${live ? `<span class="xd-pct">${pct}%</span>` : `<button type="button" class="xd-btn" data-xd-x="${x.key}" title="Remove from the dock" aria-label="Remove from the dock"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
         </div></div>`;
@@ -10288,6 +10294,56 @@ async function trRetry(job, f, file){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-retry]'); if (!b) return;
   const {job, f} = trPickFile(b.dataset.trRetry); if (job && f){ b.disabled = true; trRetry(job, f); } });
+
+/* =========================================================
+   STOP — every running job can be stopped: Script Studio, B-roll (shot list and video edit), caption exports
+   (plus the Stop / Cancel that Thumbnails, Captions and the Compressor already had). Stopping ends the work on the
+   machine doing it (laptop / Studio job cancel, GitHub run cancel), not just in this page — and works after a refresh.
+   ========================================================= */
+var STOP_WANT = new Set(), CLOUD_STOP = {};
+async function ghCancelRun(workflow, match, tries = 20){
+  for (let i = 0; i < tries; i++){
+    const r = await gh(`/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=15`);
+    if (r.ok){ const run = ((await r.json()).workflow_runs || []).find(w => w.status !== 'completed' && String(w.display_title || w.name || '').includes(match));
+      if (run){ const c = await gh(`/actions/runs/${run.id}/cancel`, {method: 'POST'}); if (c.status !== 202 && c.status !== 409) await gh(`/actions/runs/${run.id}/force-cancel`, {method: 'POST'}); return true; } }
+    await sleep(3000);
+  }
+  return false;
+}
+async function stopTool(tool){
+  const p = pjA(), kinds = tool === 'script' ? ['script'] : ['list', 'edit'];
+  const m = Object.values(rzAll()).find(r => r.pid === p.id && kinds.includes(r.kind));
+  if (!m){   // still uploading / being accepted: cancel the moment the machine takes it
+    kinds.forEach(k => STOP_WANT.add(p.id + ':' + k)); toast('Stopping — it’ll be cancelled the moment the machine accepts it.', 'ok'); return; }
+  if (m.job){ try{ await runner(`/jobs/${m.job}/cancel`, {method: 'POST', body: '{}'}, m.via); }catch(_){ } }
+  if (m.ch){ if (CLOUD_STOP[m.ch]) CLOUD_STOP[m.ch](); else rzFail(m, 'Stopped by you'); ghCancelRun('script.yml', m.ch); }
+  toast(`Stopped ${tool === 'script' ? 'the script' : 'the B-roll run'} for ${esc(p.name)}.`, 'ok');
+}
+[['sGo', 'script'], ['bGo', 'broll'], ['beGo', 'broll']].forEach(([id, tool]) => {
+  const go = $('#' + id); if (!go) return;
+  go.insertAdjacentHTML('afterend', `<button class="btn o full run-stop" type="button" data-stop-tool="${tool}" data-for="${id}" hidden>■ Stop</button>`);
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-stop-tool]'); if (!b) return; b.disabled = true; stopTool(b.dataset.stopTool).finally(() => { setTimeout(() => { b.disabled = false; }, 1500); }); });
+setInterval(() => { if (!PJ_READY) return; const p = pjA(); if (!p) return;
+  $$('[data-stop-tool]').forEach(b => { const on = !!p.run[b.dataset.stopTool]; if (b.hidden === on) b.hidden = !on; }); }, 600);
+async function expCancel(x){
+  if (!x || !XP_LIVE.includes(x.status)) return;
+  if (x._up) x._up.status = 'cancelled';
+  if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; }
+  const wasUp = x.status === 'uploading';
+  x.t1 = Date.now(); Object.entries(x.st || {}).forEach(([k, q]) => { if (q.s === 'run') expStep(x, k, 'err'); });
+  expUpdate(x, {status: 'cancelled', note: 'Stopped by you.'});
+  const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'cancelled', null, 'Stopped by you');
+  toast('Export stopped.', 'ok');
+  if (!wasUp){
+    if (x.run){ const c = await gh(`/actions/runs/${x.run}/cancel`, {method: 'POST'}); if (c.status !== 202 && c.status !== 409) await gh(`/actions/runs/${x.run}/force-cancel`, {method: 'POST'}); }
+    else ghCancelRun('caption-export.yml', x.key);
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-xp-cancel]'); if (!b) return;
+  const k = b.dataset.xpCancel; window.XP_ARM = window.XP_ARM || {};   // kept outside the button: the card redraws every second
+  if (!(XP_ARM[k] > Date.now() - 3000)){ XP_ARM[k] = Date.now(); b.textContent = 'Tap again to stop'; b.classList.add('armed'); return; }
+  delete XP_ARM[k]; expCancel(EXPORTS[k]); });
 </script>
 </body>
 </html>

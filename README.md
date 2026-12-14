@@ -422,6 +422,17 @@ Press **+ Add another video** in the Transcripts panel at any time, even while o
 - **Editing:** each finished video opens on its own in the caption editor.
 - **Runner version:** needs runner 1.19; older runners do them one after another.
 
+## Stopping a run
+
+Every running job has a Stop control, and it stops the work on the machine doing it, not just in this page.
+- **Script Studio and B-roll Lab** (shot list and video edit): **■ Stop** appears under the button while the
+  project's run is going. It cancels the laptop or Studio job, or the GitHub run for cloud scripts.
+- **Caption exports:** **■ Stop export** (tap twice) in the export card and the dock panel. It stops the upload or
+  cancels the GitHub run.
+- **Thumbnails, Captions and the Compressor:** these already had Stop / Cancel.
+- **Early stops:** stopping before the machine has accepted the job cancels it the moment it does.
+- **After a refresh:** Stop still works on runs that are still going.
+
 ## Error codes
 
 Every error in the dashboard shows a code like `CAP-NET-01`, the exact message, **why** it happened and the **fix**,

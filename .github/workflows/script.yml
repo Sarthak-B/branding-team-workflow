@@ -1,4 +1,5 @@
 name: Script Generator
+run-name: "Script · ${{ inputs.progress_channel || 'manual' }}"
 
 # Started from the dashboard's Script Studio (Cloud run). Groq writes the reel in one of the team's
 # proven formats (agent/script_style.py) and the script goes straight back to the dashboard over the
