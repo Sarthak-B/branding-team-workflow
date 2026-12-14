@@ -2566,6 +2566,15 @@ body.light .mic-bar{background:#fff}
 .xd-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.xd-ph b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xd-panel .cexp-live{margin-top:8px}
 @media (max-width:640px){.xp-dock{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;align-items:stretch}.xd-item{align-items:stretch}.xd-chip{max-width:none;min-width:0}.xd-panel{width:auto}}
+
+.tr-more{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--neon) 45%,transparent);background:color-mix(in srgb,var(--neon) 8%,transparent);display:grid;gap:10px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+.tr-more.in{opacity:1;transform:none}
+.tr-more-h{display:grid;gap:3px}.tr-more-h small{color:var(--muted);font-size:12px}
+.tr-more-file{justify-self:start;cursor:pointer}
+.tr-more-or{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+.tr-more-row{display:flex;gap:8px}.tr-more-row .input{flex:1;min-width:0}
+.tr-more-b{border-color:color-mix(in srgb,var(--neon) 55%,transparent)!important;color:var(--text)}
+@media (max-width:640px){.tr-more-row{flex-direction:column}.trm-x{display:none}.tr-more-b{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -3154,7 +3163,7 @@ body.light .mic-bar{background:#fff}
           <div class="tr-hint">Runs on this computer — or on the Studio device (office Mac) when you choose <b>Studio device</b> in Settings. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
         </div>
         <div class="panel m rise">
-          <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
+          <div class="panel-h"><h3>Transcripts</h3><span class="ph-r"><button class="small-btn tr-more-b" type="button" data-tr-more title="Transcribe another video alongside">+ Add <span class="trm-x">another </span>video</button><button class="small-btn out-clear" type="button" data-tr-clear title="Clear finished transcripts">Clear</button><span class="tag" id="trStatus">IDLE</span></span></div>
           <div id="trOut"></div>
         </div>
       </div>
@@ -3478,6 +3487,7 @@ var ERR_RULES = [
   ['DRV-02', /no google drive|drive (isn.t|is not|not) (connected|set up|in the access)|connect(ing)? google drive|drive key/i, 'Google Drive isn’t connected on the machine doing this job.', 'Settings → connect Google Drive, or upload the file instead of a Drive link.'],
   ['DRV-03', /google (doc|sheet|slides)|opens (a|an) (single file|google)|folder link instead|isn.t a drive folder|not a (drive )?folder/i, 'The link points to the wrong kind of Drive item — a Doc, Sheet, Slides or single file — but this tool reads a folder.', 'Open the folder in Drive and copy its link (drive.google.com/drive/folders/…).'],
   ['DRV-01', /drive.*(not found|404|no access|permission|denied|private|can.?t (read|open))|(file|folder).*(not shared|private)|couldn.?t read that drive/i, 'The Drive link can’t be opened by the team’s Drive account — it’s private, deleted, or the wrong kind of link.', 'Share it with “Anyone with the link” (or the team account) and paste a folder/file link from drive.google.com.'],
+  ['RUN-05', /isn.t installed|not installed|run setup again|missing on (this|that) (computer|machine)/i, 'A tool this step needs (Claude Code, FFmpeg, the speech model…) isn’t installed on the machine doing the job.', 'Settings → This computer → copy the setup command and run it again — it installs whatever is missing.'],
   ['RUN-04', /runner error 5\d\d|runner.*\b5\d\d\b|traceback|exception in|internal error/i, 'The runner answered but crashed while doing the job (an error inside the runner, not the connection).', 'Try again. If it repeats, restart the runner and send the code + message to the admin.'],
   ['RUN-03', /old runner|runner is \d|needs? \d+\.\d+|update(s)? itself|out of date/i, 'The runner on that machine is an older version than this feature needs.', 'Restart the runner once (Settings → This computer) — it updates itself.'],
   ['RUN-02', /runner restarted|lost this job|lost the job|job .*(not found|gone)/i, 'The machine’s runner restarted in the middle of the job, so the job was lost.', 'Run it again. If it keeps happening, check that machine’s power and sleep settings.'],
@@ -6820,14 +6830,17 @@ $('#trGo').addEventListener('click', async () => {
   const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
-  const btn = $('#trGo'); busy(btn, true);
-  try{
-    for (const [n, x] of items.entries()){
-      const f = job.files[n];
-      if (f.status === 'cancelled') continue;
+  // the button is free again at once: start another video while this one uploads / transcribes
+  const btn = $('#trGo'); busy(btn, true); setTimeout(() => busy(btn, false), 700);
+  if (up){ trPicked = []; renderTrForm(); }
+  if (!up){ $('#trSrc').value = ''; $('#trSrc').dispatchEvent(new Event('input', {bubbles: true})); }
+  if (trJobs.filter(j => TR_ACTIVE.includes(j.status)).length > 1) toast('Added — it runs alongside the other video. Open either one in the editor when it’s done.', 'ok');
+  const sendOne = async n => {
+      const x = items[n], f = job.files[n];
+      if (f.status === 'cancelled') return;
       const body = {name: x.name, settings, provider: 'claude', model: cfg.model || ''};
       if (x.file){
-        job.status = 'uploading'; job.upPct = 0; renderTrOut();
+        job.status = 'uploading'; job.upPct = 0; f.status = 'uploading'; renderTrOut();
         TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file); TR_ORIG[`${job.key}:${n}`] = x.file;
         body.blobs = await ghUpload(job, x.file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`;
         f.blobs = body.blobs; f.repo = body.repo; trSave();   // B-roll Lab can edit this same video later without a new upload
@@ -6839,13 +6852,17 @@ $('#trGo').addEventListener('click', async () => {
       job.status = 'starting'; f.status = 'starting'; renderTrOut();
       const r = await runner('/run/captions', {method: 'POST', body: JSON.stringify(body)}, job.via);
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.job){ f.status = 'error'; f.err = j.error || `Couldn't start (${r.status})`; continue; }
+      if (!r.ok || !j.job){ f.status = 'error'; f.err = j.error || `Couldn't start (${r.status})`; return; }
       f.rjob = j.job; f.status = 'queued'; job.status = 'running'; trSave();
       trFollow(job, f);
-    }
-    if (up){ trPicked = []; renderTrForm(); }
+  };
+  try{
+    // send the files two at a time (uploads and starts overlap); the runner transcribes up to two side by side
+    let next = 0;
+    const lane = async () => { while (next < items.length){ const n = next++; await sendOne(n); } };
+    await Promise.all([lane(), lane()]);
   }catch(err){ job.files.forEach(f => { if (TR_ACTIVE.includes(f.status) && !f.rjob){ f.status = job.status === 'cancelled' ? 'cancelled' : 'error'; f.err = f.err || err.message; } }); }
-  finally{ busy(btn, false); if (!job.files.some(f => f.rjob && TR_ACTIVE.includes(f.status))) trFinish(job); renderTrOut(); }
+  finally{ if (!job.files.some(f => f.rjob && TR_ACTIVE.includes(f.status))) trFinish(job); renderTrOut(); }
 });
 (() => { const e = store.get('fsa_tr_engine', 'captik'); if (e === 'claude') setSeg('trEngine', 'claude'); })();
 $('.seg[data-seg="trEngine"]').addEventListener('click', () => setTimeout(() => store.set('fsa_tr_engine', trEngine())));
@@ -10203,6 +10220,35 @@ window.addEventListener('beforeunload', e => {
 /* exports that were running before the refresh stay visible in the dock */
 Object.values(EXPORTS).forEach(x => { if (XP_LIVE.includes(x.status) && !x.gone) x.dock = true; }); expSave(); xpDock();
 rzResume();
+
+/* ---- Captions: add another video while one is transcribing — both run together, each opens on its own in the editor ---- */
+function trMoreOpen(btn){
+  let pop = $('#trMore'); if (pop){ pop.remove(); return; }
+  pop = document.createElement('div'); pop.id = 'trMore'; pop.className = 'tr-more';
+  const running = trJobs.filter(j => TR_ACTIVE.includes(j.status)).length;
+  pop.innerHTML = `<div class="tr-more-h"><b>Add another video</b><small>${running ? `Runs alongside the ${running === 1 ? 'one' : running} already going — same settings as the form.` : 'Same settings as the form on the left.'} Each video opens on its own in the caption editor.</small></div>
+    <label class="small-btn tr-more-file"><input type="file" accept="video/*,audio/*,.mkv,.mov,.mts,.m4a,.mp3,.wav" multiple hidden id="trMoreFile">Choose video file(s)</label>
+    <div class="tr-more-or">or a Google Drive link</div>
+    <form class="tr-more-row" id="trMoreForm"><input class="input" id="trMoreLink" spellcheck="false" placeholder="https://drive.google.com/file/d/… or …/folders/…"><button class="btn" type="submit"><span class="lbl">Start</span></button></form>`;
+  btn.closest('.panel').insertBefore(pop, btn.closest('.panel-h').nextSibling);
+  requestAnimationFrame(() => pop.classList.add('in'));
+  $('#trMoreFile').addEventListener('change', e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    setSeg('trSource', 'upload'); renderTrForm(); TRP.render();
+    trPicked = files; renderTrForm(); pop.remove(); $('#trGo').click();
+  });
+  $('#trMoreForm').addEventListener('submit', e => {
+    e.preventDefault(); const l = $('#trMoreLink').value.trim();
+    if (!/drive\.google\.com|docs\.google\.com/.test(l)){ toast('Paste a Google Drive link to a video or a folder.', 'err'); return; }
+    setSeg('trSource', 'drive'); renderTrForm(); TRP.render();
+    const src = $('#trSrc'); src.value = l; src.dispatchEvent(new Event('input', {bubbles: true})); pop.remove();
+    if (/\/folders\//.test(l)){ toast('Folder opened in the form — tick the videos and press Start. The other video keeps going.', 'ok'); $('#trDriveBlock').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+    else setTimeout(() => $('#trGo').click(), 350);
+  });
+  $('#trMoreLink').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tr-more]'); if (b){ trMoreOpen(b); return; }
+  const pop = $('#trMore'); if (pop && !e.target.closest('#trMore')) pop.remove(); });
 </script>
 </body>
 </html>

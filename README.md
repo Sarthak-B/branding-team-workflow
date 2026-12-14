@@ -411,6 +411,17 @@ Everything you do inside a tool (forms, uploads, results, caption edits) stays o
 
 Keep in mind: anyone with the code gets both the team's GitHub key and its Drive access, and 6 characters can be guessed by a determined attacker, since `config/access.json` is public. Make a new code if it leaks, and prefer a fine-grained GitHub key limited to this repo.
 
+## Captions: several videos at once
+
+Press **+ Add another video** in the Transcripts panel at any time, even while one is uploading or transcribing.
+- **How to add:** choose files, or paste a Drive link. It starts with the form's settings and the Start button is never
+  locked by a running job.
+- **Several files at once:** files in one job are sent two at a time.
+- **On the runner:** up to two caption jobs transcribe side by side (`FLEXI_CAPTION_PARALLEL`, default 2). While
+  captions run, other tools wait their turn. Each job has its own Stop switch, so stopping one never stops the other.
+- **Editing:** each finished video opens on its own in the caption editor.
+- **Runner version:** needs runner 1.19; older runners do them one after another.
+
 ## Error codes
 
 Every error in the dashboard shows a code like `CAP-NET-01`, the exact message, **why** it happened and the **fix**,

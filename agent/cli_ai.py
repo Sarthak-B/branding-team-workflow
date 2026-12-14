@@ -28,7 +28,30 @@ class Cancelled(BaseException):
     """Raised when the user stops a run. BaseException so `except Exception` fallbacks can't swallow it."""
 
 
-CANCEL = threading.Event()   # set by the local runner when the user presses Cancel
+class _Cancel:
+    """Stop switch, one per job: each runner thread binds its own, so stopping one caption job never stops another
+    that runs alongside it. Threads without a binding share the old global switch."""
+    def __init__(self):
+        self._all = threading.Event()
+        self._tl = threading.local()
+
+    def _ev(self):
+        return getattr(self._tl, "ev", None) or self._all
+
+    def bind(self, ev):
+        self._tl.ev = ev
+
+    def is_set(self):
+        return self._ev().is_set()
+
+    def set(self):
+        self._ev().set()
+
+    def clear(self):
+        self._ev().clear()
+
+
+CANCEL = _Cancel()   # set by the local runner when the user presses Cancel
 
 
 def check_cancel():

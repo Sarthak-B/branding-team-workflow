@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit
 
-VERSION = "1.18"
+VERSION = "1.19"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -341,39 +341,75 @@ def probe_quota(provider: str):
     return True
 
 
+CAP_SLOTS = threading.BoundedSemaphore(max(1, min(4, int(os.environ.get("FLEXI_CAPTION_PARALLEL", "2") or 2))))
+CAP_GROUP = {"n": 0}
+CAP_COND = threading.Condition()
+JOB_CANCEL: dict[str, threading.Event] = {}
+
+
+def _cap_enter():
+    """Caption jobs run side by side (up to FLEXI_CAPTION_PARALLEL, default 2); while any runs, other tools wait."""
+    with CAP_COND:
+        if CAP_GROUP["n"] == 0:
+            RUN_LOCK.acquire()
+        CAP_GROUP["n"] += 1
+
+
+def _cap_exit():
+    with CAP_COND:
+        CAP_GROUP["n"] -= 1
+        if CAP_GROUP["n"] == 0:
+            RUN_LOCK.release()
+
+
 def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
+    def body():
+        if job["status"] == "cancelled":
+            return
+        ev = JOB_CANCEL[job["id"]] = threading.Event()
+        cli_ai.CANCEL.bind(ev)
+        ACTIVE["id"] = job["id"]
+        job["status"] = "running"
+        job["started"] = time.time()
+        os.environ["AI_PROVIDER"] = provider
+        usage.CONTEXT.update(tool=job["kind"], job=job["id"])
+        for key, val in ((cli_ai.model_env(provider), model), (cli_ai.effort_env(provider), effort)):
+            if val:
+                os.environ[key] = val
+            else:
+                os.environ.pop(key, None)
+        groq_ai.set_hook(lambda info: logger(job)(groq_ai.format_call(info)))
+        try:
+            job["result"] = fn(job)
+            save_home(job)
+            job["status"] = "done"
+        except cli_ai.Cancelled:
+            job["status"] = "cancelled"
+            job["error"] = "Stopped by you"
+            _append(job, "■ Stopped by you")
+        except Exception as e:
+            job["error"] = str(e) or type(e).__name__
+            _append(job, "✗ " + job["error"])
+            traceback.print_exc()
+            job["status"] = "error"
+        job["ended"] = time.time()
+        job["usage"] = usage.summary(job["id"])
+        usage.CONTEXT.update(tool="", job="")
+        groq_ai.set_hook(None)
+        JOB_CANCEL.pop(job["id"], None)
+        cli_ai.CANCEL.bind(None)
+
     def work():
-        with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
-            if job["status"] == "cancelled":
-                return
-            cli_ai.CANCEL.clear()
-            ACTIVE["id"] = job["id"]
-            job["status"] = "running"
-            os.environ["AI_PROVIDER"] = provider
-            usage.CONTEXT.update(tool=job["kind"], job=job["id"])
-            for key, val in ((cli_ai.model_env(provider), model), (cli_ai.effort_env(provider), effort)):
-                if val:
-                    os.environ[key] = val
-                else:
-                    os.environ.pop(key, None)
-            groq_ai.CALL_HOOK = lambda info: logger(job)(groq_ai.format_call(info))
-            try:
-                job["result"] = fn(job)
-                save_home(job)
-                job["status"] = "done"
-            except cli_ai.Cancelled:
-                job["status"] = "cancelled"
-                job["error"] = "Stopped by you"
-                _append(job, "■ Stopped by you")
-            except Exception as e:
-                job["error"] = str(e) or type(e).__name__
-                _append(job, "✗ " + job["error"])
-                traceback.print_exc()
-                job["status"] = "error"
-            job["ended"] = time.time()
-            job["usage"] = usage.summary(job["id"])
-            usage.CONTEXT.update(tool="", job="")
-            cli_ai.CANCEL.clear()
+        if job["kind"] == "captions":
+            with CAP_SLOTS:
+                _cap_enter()
+                try:
+                    body()
+                finally:
+                    _cap_exit()
+        else:
+            with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
+                body()
     threading.Thread(target=work, daemon=True).start()
 
 
@@ -902,8 +938,9 @@ def cancel_job(job: dict):
         was = job["status"]
         job["status"] = "cancelled"   # dashboard sees it at once
         job["error"] = "Stopped by you"
-        if was == "running" and ACTIVE.get("id") == job["id"]:
-            cli_ai.CANCEL.set()          # kills the running claude/codex/ffmpeg step and unwinds the run
+        ev = JOB_CANCEL.get(job["id"])
+        if was == "running" and ev is not None:
+            ev.set()                     # kills this job's running claude/codex/ffmpeg step and unwinds it (others keep going)
         else:
             _append(job, "■ Stopped by you")
             job["ended"] = time.time()

@@ -16,7 +16,19 @@ from pathlib import Path
 _LOCK = threading.Lock()
 LEDGER: list[dict] = []
 QUOTA: dict[str, dict] = {}
-CONTEXT = {"tool": "", "job": ""}      # set by the runner for each job
+class _Context(threading.local):
+    """Which tool / job an AI call belongs to — per runner thread, so jobs running side by side are counted apart."""
+    def __init__(self):
+        self.d = {"tool": "", "job": ""}
+
+    def update(self, **k):
+        self.d.update(k)
+
+    def get(self, k, default=None):
+        return self.d.get(k, default)
+
+
+CONTEXT = _Context()                    # set by the runner for each job
 HOOK = None                             # cloud: sends records to the dashboard
 _FILE: Path | None = None
 KEEP_DAYS = 35

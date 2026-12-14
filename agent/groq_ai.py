@@ -1,6 +1,7 @@
 """Minimal Groq client (OpenAI-compatible chat completions) with image support and JSON mode."""
 from __future__ import annotations
 
+import threading
 import base64
 import io
 import json
@@ -22,6 +23,12 @@ class GroqError(RuntimeError):
 
 # Called after every AI call with {provider, model, effort, secs, purpose, ok} so the dashboard can show it.
 CALL_HOOK = None
+_TL = threading.local()
+
+
+def set_hook(fn):
+    """Where this thread's AI-call reports go (each runner job logs its own calls)."""
+    _TL.hook = fn
 PURPOSES = [("Score each", "ranking references"), ("measuring a", "reading a reference layout"),
             ("photos of the same presenter", "describing SB photos"), ("Pick the presenter photo", "matching SB poses"),
             ("cover headlines", "writing headlines"), ("thumbnail headlines", "writing headlines"),
@@ -33,9 +40,10 @@ def purpose_of(prompt: str) -> str:
 
 
 def report_call(info: dict):
-    if CALL_HOOK:
+    hook = getattr(_TL, "hook", None) or CALL_HOOK
+    if hook:
         try:
-            CALL_HOOK(info)
+            hook(info)
         except Exception:
             pass
 

@@ -106,7 +106,7 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
     idea, given = (opts.get("idea") or "").strip(), (opts.get("headline") or "").strip()
     source = (opts.get("source") or "").strip()
     work = Path(tempfile.mkdtemp(prefix="thumb_"))
-    groq_ai.CALL_HOOK = lambda info: say(groq_ai.format_call(info))
+    groq_ai.set_hook(lambda info: say(groq_ai.format_call(info)))
     say(f"Settings: 4 reel covers (1080×1920) · angles money, hype, curiosity, authority · AI {groq_ai.describe()}")
 
     # 1. Inputs
