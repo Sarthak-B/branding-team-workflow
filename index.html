@@ -2575,6 +2575,7 @@ body.light .mic-bar{background:#fff}
 .tr-more-row{display:flex;gap:8px}.tr-more-row .input{flex:1;min-width:0}
 .tr-more-b{border-color:color-mix(in srgb,var(--neon) 55%,transparent)!important;color:var(--text)}
 @media (max-width:640px){.tr-more-row{flex-direction:column}.trm-x{display:none}.tr-more-b{white-space:nowrap}}
+.trc-retry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}.trc-retry small{color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -3470,6 +3471,7 @@ var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', script: 'SCR', compress
 var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP'};
 // most specific first. [kind, test, why, fix]
 var ERR_RULES = [
+  ['CAN-02', /page closed before it was sent|page closed during the upload|closed before it was sent/i, 'This video was still being sent from this browser tab when the page was refreshed or closed, so the machine never received it.', 'Press Retry. Keep this tab open until the card says “Transcribing” — after that, refreshing is safe.'],
   ['PX-01', /pixabay isn.t connected|NOKEY/i, 'The team’s Pixabay key isn’t saved, so stock clips and images can’t be searched.', 'Admin → Pixabay key → paste it and save (free at pixabay.com/api/docs).'],
   ['MIC-01', /no voice typing/i, 'This browser can’t turn speech into text (Firefox and some in-app browsers don’t have it).', 'Open the dashboard in Chrome, Edge or Safari.'],
   ['MIC-02', /microphone permission/i, 'The browser — or the page the dashboard sits in — blocked the microphone.', 'Click the lock / mic icon in the address bar → allow Microphone, then reload the page.'],
@@ -5672,6 +5674,13 @@ document.addEventListener('click', e => {
   toast('Sent to B-roll Lab — add a prompt and links, then press Edit the video.', 'ok');
 });
 /* the team's Pixabay key goes to this computer's own runner over localhost, so its edit jobs can search too */
+let ghSentKey = '';
+async function ghToRunner(){   // the runner downloads uploads from GitHub signed in: 5,000 an hour instead of 60 per network
+  const k = (cfg && cfg.token) || ''; if (!cfg.runnerToken || !k || ghSentKey === k) return;
+  try{ const r = await fetch(runnerBase() + '/github/key', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: k})});
+    if (r.ok) ghSentKey = k; }catch(_){}
+}
+setInterval(() => { if (isUnlocked()) ghToRunner(); }, 60000); setTimeout(ghToRunner, 4500);
 let hgSentKey = '';
 async function hgToRunner(){
   const k = (cfg && cfg.heygen) || ''; if (!cfg.runnerToken || !k || hgSentKey === k) return;
@@ -6720,7 +6729,7 @@ function trFileCard(job, f, single){
     const last = (f.log || []).slice(-1)[0];
     body = `<div class="cf-bar live"><i style="width:${pct}%"></i></div><div class="trc-step">${esc(what)}${last ? ` <i>· ${esc(last)}</i>` : ''}</div>`;
   } else if (st !== 'done'){
-    body = `<div class="trc-err">${errHTML(f.err || 'Stopped.', 'CAP', {small: true})}</div>`;
+    body = `<div class="trc-err">${errHTML(f.err || 'Stopped.', 'CAP', {small: true, extra: `<div class="trc-retry"><button type="button" class="small-btn" data-tr-retry="${esc(job.key)}:${f.i}">↻ Retry this video</button>${f.blobs && f.blobs.length ? '<small>already uploaded — no upload needed</small>' : ''}</div>`})}</div>`;
   } else {
     const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled', fixes = f.changes || [];
     const cues = res && view === 'srt' ? trCues(res.srt) : [];
@@ -10214,7 +10223,7 @@ function rzResume(){
 }
 /* uploads live in this tab only: warn before leaving in the middle of one */
 window.addEventListener('beforeunload', e => {
-  const up = Object.values(EXPORTS).some(x => x.status === 'uploading') || trJobs.some(j => j.status === 'uploading' || (j.files || []).some(f => f.status === 'uploading'));
+  const up = Object.values(EXPORTS).some(x => x.status === 'uploading') || trJobs.some(j => j.status === 'uploading' || (j.files || []).some(f => f.status === 'uploading' || (TR_ACTIVE.includes(f.status) && !f.rjob)));
   if (up){ e.preventDefault(); e.returnValue = 'A video is still uploading from this tab — leaving now stops the upload.'; return e.returnValue; }
 });
 /* exports that were running before the refresh stay visible in the dock */
@@ -10249,6 +10258,36 @@ function trMoreOpen(btn){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-more]'); if (b){ trMoreOpen(b); return; }
   const pop = $('#trMore'); if (pop && !e.target.closest('#trMore')) pop.remove(); });
+
+/* ---- Captions: retry one failed or stopped video (no re-upload when its pieces are already on GitHub) ---- */
+async function trRetry(job, f, file){
+  if (!teamOK()){ gateOpen(); return; }
+  const k = `${job.key}:${f.i}`, body = {name: f.name, settings: job.settings || {}, provider: 'claude', model: cfg.model || ''};
+  if (f.blobs && f.blobs.length){ body.blobs = f.blobs; body.repo = f.repo || `${cfg.owner}/${cfg.repo}`; }
+  else if (f.did || f.drive) body.drive = f.drive || `https://drive.google.com/file/d/${f.did}/view`;
+  else {
+    file = file || TR_ORIG[k];
+    if (!file){   // the file only lived in the closed tab: pick it again
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*,audio/*,.mkv,.mov,.mts,.m4a,.mp3,.wav';
+      inp.onchange = () => { const x = inp.files[0]; if (x) trRetry(job, f, x); }; inp.click(); return;
+    }
+    TR_ORIG[k] = file; TR_VIDEO[k] = URL.createObjectURL(file);
+    Object.assign(f, {status: 'uploading', err: ''}); job.status = 'uploading'; job.upPct = 0; renderTrOut();
+    try{ body.blobs = await ghUpload(job, file, renderTrOut); body.repo = `${cfg.owner}/${cfg.repo}`; f.blobs = body.blobs; f.repo = body.repo; trSave(); }
+    catch(err){ Object.assign(f, {status: 'error', err: err.message}); trFinish(job); renderTrOut(); return; }
+  }
+  if (job.via === 'this'){ await ghToRunner(); }
+  Object.assign(f, {status: 'starting', err: '', rjob: '', log: []}); job.status = 'running'; delete job.ended; trSave(); renderTrOut();
+  try{
+    const r = await runner('/run/captions', {method: 'POST', body: JSON.stringify(body)}, job.via);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.job) throw new Error(j.error || `Couldn't start (${r.status})`);
+    f.rjob = j.job; f.status = 'queued'; trSave(); renderTrOut(); trFollow(job, f);
+    toast(`${esc(f.name)} is going again.`, 'ok');
+  }catch(err){ Object.assign(f, {status: 'error', err: err.message}); trFinish(job); renderTrOut(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tr-retry]'); if (!b) return;
+  const {job, f} = trPickFile(b.dataset.trRetry); if (job && f){ b.disabled = true; trRetry(job, f); } });
 </script>
 </body>
 </html>

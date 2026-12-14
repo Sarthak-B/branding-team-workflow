@@ -66,8 +66,14 @@ def fetch_upload(blobs: list[str], repo: str, dest: Path, log):
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo or ""):
         raise TranscribeError("The upload's repository is missing.")
     hdr = {"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}
-    if os.environ.get("GITHUB_TOKEN"):
-        hdr["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not tok:   # the team key this computer's own dashboard handed over: 5,000 downloads an hour instead of 60 per network
+        try:
+            tok = (Path.home() / ".flexi-studio" / "github.key").read_text().strip()
+        except Exception:
+            tok = ""
+    if tok:
+        hdr["Authorization"] = f"Bearer {tok}"
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
     with open(dest, "wb") as fh:
         for k, sha in enumerate(blobs):
@@ -79,16 +85,30 @@ def fetch_upload(blobs: list[str], repo: str, dest: Path, log):
                     with requests.get(f"{api}/repos/{repo}/git/blobs/{sha}", headers=hdr, stream=True, timeout=(15, 120)) as r:
                         if r.status_code == 404:
                             raise TranscribeError("A piece of the upload is missing — upload it again.")
+                        if r.status_code in (403, 429) and (r.headers.get("x-ratelimit-remaining") == "0" or r.headers.get("retry-after")):
+                            reset = int(r.headers.get("x-ratelimit-reset") or 0)
+                            wait = int(r.headers.get("retry-after") or 0) or max(0, reset - int(time.time()))
+                            if wait <= 75 and attempt < 4:
+                                log(f"GitHub asked to slow down — waiting {wait + 2}s")
+                                time.sleep(wait + 2)
+                                continue
+                            when = time.strftime("%H:%M", time.localtime(reset)) if reset else "in a while"
+                            raise TranscribeError(
+                                f"GitHub's rate limit for downloads was reached on this network (it resets at {when})"
+                                + ("" if tok else " — open the dashboard on this computer once so the runner gets the team key (5,000 an hour instead of 60), then press Retry")
+                                + ".")
                         r.raise_for_status()
                         for chunk in r.iter_content(1024 * 1024):
                             fh.write(chunk)
                     break
                 except TranscribeError:
                     raise
-                except Exception:
+                except Exception as e:
                     fh.seek(start); fh.truncate()
                     if attempt == 4:
-                        raise TranscribeError("Couldn't download the upload from GitHub — check this computer's internet.")
+                        st = getattr(getattr(e, "response", None), "status_code", None)
+                        raise TranscribeError(f"GitHub refused the download ({st}) — press Retry; if it repeats, the team key may need “Contents: Read”." if st
+                                              else f"Couldn't download the upload from GitHub — this computer's internet dropped or a firewall blocked it ({type(e).__name__}).")
                     time.sleep(3 * (attempt + 1))
             log(f"downloaded piece {k + 1} of {len(blobs)}")
 

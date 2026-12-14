@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit
 
-VERSION = "1.19"
+VERSION = "1.20"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -866,6 +866,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such job"})
             cancel_job(job)
             return self._send(200, {"ok": True, "status": job["status"]})
+        if u.path == "/github/key":   # the team key, from this computer's own dashboard only (localhost + pairing token)
+            key = str(body.get("key") or "").strip()
+            if key and not re.fullmatch(r"[A-Za-z0-9_]{20,255}", key):
+                return self._send(400, {"error": "That isn't a GitHub key"})
+            f = HOME / "github.key"
+            try:
+                HOME.mkdir(parents=True, exist_ok=True)
+                if key:
+                    f.write_text(key)
+                    try:
+                        f.chmod(0o600)
+                    except Exception:
+                        pass
+                else:
+                    f.unlink(missing_ok=True)
+                return self._send(200, {"ok": True})
+            except Exception as e:
+                return self._send(500, {"error": str(e)[:200]})
         if u.path == "/heygen/key":   # same as Pixabay: only this computer's own dashboard, over localhost
             try:
                 edit.save_heygen_key(str(body.get("key") or ""))
