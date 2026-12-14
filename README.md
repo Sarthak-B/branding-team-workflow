@@ -93,6 +93,7 @@ Dashboard → Settings → Local run → **Start setup**, then paste the command
 Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hidden task at sign-in): it starts with the computer, restarts itself if it stops, keeps the laptop awake while a job runs (and on the charger), and updates itself from GitHub when idle. The Terminal window can be closed. If Claude Code isn't signed in, a window opens for a one-time sign-in.
 
 Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creator Studio" folder. Logs: `~/.flexi-studio/runner.log`.
+`start-windows.bat` checks the PC is set up, unblocks the downloaded scripts, restarts the runner and opens the dashboard when it answers. If it can't start, it says why (not set up, port taken, last log lines) instead of closing.
 
 ## Studio device (the office Mac runs everyone's jobs)
 
