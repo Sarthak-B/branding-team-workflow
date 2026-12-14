@@ -66,50 +66,88 @@ window.ready = async () => {{
 </script></body></html>"""
 
 
-def render_frames(pack: dict, info: dict, work: Path, on_frac, log) -> Path:
-    """Draw the caption layer; returns an FFmpeg concat list of transparent PNGs with their durations."""
+def _launch(pw):
+    """Playwright's Chromium if it's installed, else the computer's Google Chrome (GitHub's machines have it)."""
+    exe = os.environ.get("FLEXI_CHROMIUM", "")
+    try:
+        return pw.chromium.launch(**({"executable_path": exe} if exe else {}))
+    except Exception:
+        return pw.chromium.launch(channel="chrome")
+
+
+_DONE = None
+
+
+def _part_init(done):
+    global _DONE
+    _DONE = done
+
+
+def _render_part(args):
+    """One browser tab draws frames [a, b): returns [[key, png, frames held], ...] and counts into `done`."""
+    html, w, h, fps, a, b, wi, work = args
+    done = _DONE
     from playwright.sync_api import sync_playwright
+    out, seen, prev = [], {}, None
+    with sync_playwright() as pw:
+        br = _launch(pw)
+        page = br.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+        page.goto(Path(html).as_uri(), wait_until="networkidle", timeout=90000)
+        page.evaluate("window.ready()")
+        for i in range(a, b):
+            key = page.evaluate("t => window.draw(t)", i / fps)
+            if key == prev:
+                out[-1][2] += 1
+            else:
+                png = seen.get(key)
+                if png is None:
+                    png = str(Path(work) / f"c{wi}_{len(seen):06d}.png")
+                    page.screenshot(path=png, omit_background=True, type="png")
+                    seen[key] = png
+                out.append([key, png, 1])
+                prev = key
+            if done is not None and (i - a) % 10 == 9:
+                with done.get_lock():
+                    done.value += 10
+        br.close()
+    return out
+
+
+def render_frames(pack: dict, info: dict, work: Path, on_frac, log) -> Path:
+    """Draw the caption layer; returns an FFmpeg concat list of transparent PNGs with their durations.
+    Long videos are split across several browser tabs in parallel (one per spare CPU core, up to 4)."""
+    import multiprocessing as mp
     w, h, dur = info["width"], info["height"], info["duration"]
     fps = info.get("out_fps") or min(60.0, max(10.0, info["fps"] or 30.0))
     k = min(w, h) / 1080          # caption sizes are in pixels of a 1080 short side, same as the editor and ASS
     n = int(dur * fps) + 1
-    frames: list[list] = []        # [png, frames held]
-    seen: dict[str, Path] = {}
     html = work / "cap.html"
     html.write_text(page_html(pack, w, h, k), encoding="utf-8")
-    with sync_playwright() as pw:
-        exe = os.environ.get("FLEXI_CHROMIUM", "")
-        try:
-            br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
-        except Exception:
-            br = pw.chromium.launch(channel="chrome")       # a computer with Google Chrome but no Playwright browser
-        page = br.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
-        page.goto(html.as_uri(), wait_until="networkidle", timeout=90000)
-        page.evaluate("window.ready()")
-        prev, drawn, t0, last = None, 0, time.time(), 0.0
-        for i in range(n):
-            key = page.evaluate("t => window.draw(t)", i / fps)
-            if key == prev:
-                frames[-1][1] += 1
+    parts = max(1, min(4, (os.cpu_count() or 2), n // 450))
+    bounds = [round(n * j / parts) for j in range(parts + 1)]
+    ctx = mp.get_context("spawn")
+    done = ctx.Value("i", 0)
+    t0 = time.time()
+    jobs = [(str(html), w, h, fps, bounds[j], bounds[j + 1], j, str(work)) for j in range(parts)]
+    with ctx.Pool(parts, initializer=_part_init, initargs=(done,)) as pool:
+        res = pool.map_async(_render_part, jobs)
+        while not res.ready():
+            res.wait(3)
+            on_frac(min(0.99, done.value / n))
+        chunks = res.get()
+    frames: list[list] = []
+    for ch in chunks:                                   # join the parts; a caption held across a boundary stays one entry
+        for key, png, held in ch:
+            if frames and frames[-1][0] == key:
+                frames[-1][2] += held
             else:
-                png = seen.get(key)
-                if png is None:
-                    png = work / f"c{len(seen):06d}.png"
-                    page.screenshot(path=str(png), omit_background=True, type="png")
-                    seen[key] = png
-                    drawn += 1
-                frames.append([png, 1])
-                prev = key
-            if time.time() - last > 4:
-                last = time.time()
-                on_frac(i / n)
-        br.close()
-    log(f"caption layer: {n} frames, {drawn} drawn ({time.time() - t0:.0f}s)")
+                frames.append([key, png, held])
+    log(f"caption layer: {n} frames in {parts} part{'s' if parts > 1 else ''}, {len({f[1] for f in frames})} drawn ({time.time() - t0:.0f}s)")
     lst = work / "frames.txt"
     with open(lst, "w") as fh:
-        for png, held in frames:
+        for _, png, held in frames:
             fh.write(f"file '{png}'\nduration {held / fps:.6f}\n")
-        fh.write(f"file '{frames[-1][0]}'\n")
+        fh.write(f"file '{frames[-1][1]}'\n")
     return lst
 
 
@@ -148,8 +186,8 @@ def encode(src: Path, lst: Path, info: dict, out: Path, quality: str, on_frac):
     else:
         pix = "yuv420p10le" if ten_bit else "yuv420p"
         rate = ["-b:v", f"{target}k", "-maxrate", f"{int(target * 2)}k", "-bufsize", f"{int(target * 4)}k"]
-        vcodec = (["-c:v", "libx265", "-preset", "slow", "-tag:v", "hvc1", *rate, "-x265-params", "log-level=error"] if hevc
-                  else ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", *rate])
+        vcodec = (["-c:v", "libx265", "-preset", "medium", "-tag:v", "hvc1", *rate, "-x265-params", "log-level=error"] if hevc
+                  else ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", *rate])   # bitrate sets the quality; medium ≈ 2× faster than slow
         audio = ["-c:a", "copy"] if info.get("acodec") in ("aac", "mp3", "alac") else ["-c:a", "aac", "-b:a", "320k"]
     cmd = ["ffmpeg", "-y", "-v", "error", "-progress", "pipe:1", "-nostats",
            "-i", str(src), "-f", "concat", "-safe", "0", "-i", str(lst),

@@ -2521,6 +2521,51 @@ body.light .mic-bar{background:#fff}
 .hk-row i{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
 .hk-emo{display:inline-block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;margin-right:8px;border-radius:5px;background:color-mix(in srgb,var(--neon) 25%,transparent);color:var(--text);vertical-align:1px}
 @media (max-width:640px){.hk-row{grid-template-columns:1fr;gap:2px}}
+
+/* ---- caption export: steps, bar, dock + genie ---- */
+.cexp-hb{display:flex;gap:6px;align-items:center}
+.xp-minb svg,.xd-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.xp-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 6px}
+.xp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7b5cff,#a58bff);transition:width .8s cubic-bezier(.2,.7,.3,1);position:relative}
+.xp-bar.live i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:xpShine 1.6s linear infinite}
+@keyframes xpShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.cexp-live.done .xp-bar i{background:linear-gradient(90deg,#1fb86b,#5fe3a0)}
+.xp-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.xp-meta a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}.xp-meta a:hover{color:var(--text)}
+.xp-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.xp-steps li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:6px 4px;border-radius:9px;font-size:13px;color:var(--muted)}
+.xp-steps li.xp-run{color:var(--text);background:rgba(255,255,255,.04)}
+.xp-steps li.xp-done{color:var(--text)}
+.xp-steps li.xp-err{color:var(--red)}
+.xp-n em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:6px}
+.xp-r{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.xp-ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-weight:700;font-size:12px}
+.xp-done .xp-ic{background:#1fb86b;border-color:#1fb86b}.xp-ic svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.xp-run .xp-ic{border-color:transparent}
+.xp-err .xp-ic{border-color:var(--red);color:var(--red)}
+.xp-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(165,139,255,.3);border-top-color:#a58bff;animation:pjSpin .8s linear infinite}
+.xp-mini{grid-column:2/4;height:3px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.xp-mini i{display:block;height:100%;background:#a58bff;transition:width .8s}
+.xp-dock{position:fixed;right:18px;bottom:18px;z-index:340;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 36px)}
+.xd-item{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.xd-chip{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:16px;min-width:230px;max-width:320px;cursor:pointer;background:rgba(22,16,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px -10px rgba(0,0,0,.7);backdrop-filter:blur(14px);color:#f4efff;transition:transform .2s,border-color .2s}
+.xd-chip:hover{transform:translateY(-2px);border-color:rgba(165,139,255,.6)}
+.xd-chip.arriving{opacity:0}
+.xd-chip.landed{animation:xdLand .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes xdLand{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.xd-chip.done{border-color:rgba(31,184,107,.6)}.xd-chip.error{border-color:rgba(255,59,92,.6)}
+.xd-ring{width:34px;height:34px;flex:none;transform:rotate(-90deg)}
+.xd-ring circle{fill:none;stroke-width:3.5}.xd-ring .t{stroke:rgba(255,255,255,.12)}.xd-ring .p{stroke:#a58bff;stroke-linecap:round;transition:stroke-dasharray .8s}
+.xd-ok,.xd-bad{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.xd-ok{background:#1fb86b}.xd-ok svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.xd-bad{background:var(--red);color:#fff}
+.xd-t{display:grid;min-width:0;flex:1}.xd-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xd-t small{font-size:11px;color:#a49cbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xd-pct{font:600 12px var(--mono);color:#cfc3ff}
+.xd-btn{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#a49cbf;flex:none}.xd-btn:hover{color:#fff;background:rgba(255,255,255,.1)}
+.xd-panel{width:min(400px,calc(100vw - 36px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px;border-radius:18px;background:rgba(20,16,36,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px -20px rgba(0,0,0,.85);color:#f4efff;--text:#f4efff;--muted:#a49cbf;--line-2:rgba(255,255,255,.13)}
+.xd-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.xd-ph b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xd-panel .cexp-live{margin-top:8px}
+@media (max-width:640px){.xp-dock{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;align-items:stretch}.xd-item{align-items:stretch}.xd-chip{max-width:none;min-width:0}.xd-panel{width:auto}}
 </style>
 </head>
 <body>
@@ -7715,7 +7760,7 @@ function expOpen(){
   const src = expSource(C), q0 = store.get('fsa_exp_q', 'original'), q = ['original', 'max', 'prores'].includes(q0) ? q0 : 'original', fps = String(store.get('fsa_exp_fps', '0'));
   const mine = Object.values(EXPORTS).filter(x => x.ck === `${C.job.key}:${C.f.i}`).sort((a, b) => b.at - a.at)[0];
   el.innerHTML = `<div class="cexp-card" role="dialog" aria-label="Export video">
-      <div class="cexp-h"><b>${IC.export}Export video</b><button type="button" class="ced-x" data-exp="close" aria-label="Close">${IC.x}</button></div>
+      <div class="cexp-h"><b>${IC.export}Export video</b><span class="cexp-hb"><button type="button" class="ced-x xp-minb" data-exp="min" hidden title="Minimize — keeps exporting in the background" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M6 13h12"/></svg></button><button type="button" class="ced-x" data-exp="close" aria-label="Close">${IC.x}</button></span></div>
       <p class="cexp-p">Burns these captions into the video — same font, colours, background and animation as the preview. Made on a cloud machine at full quality; you can keep editing or close the editor.</p>
       <div class="cexp-row"><span>Video</span><div>${src ? `<b>${esc(src.label)}</b>` : `<span class="bad">Add the original video first</span> — <label class="linkish">choose the file<input type="file" accept="video/*" hidden id="expAddV"></label>`}</div></div>
       <div class="cexp-row"><span>Quality</span><div><div class="cs-seg">${[['original', 'Original · no compression'], ['max', 'Maximum'], ['prores', 'ProRes 422 HQ']].map(([v, l]) => `<button type="button" data-expq="${v}" class="${q === v ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -7754,7 +7799,8 @@ async function expStart(){
   if (outTyped && !/\/folders\/[\w-]{10,}/.test(outTyped)){ toast('“Save to” needs a Drive folder link (…/drive/folders/…).', 'err'); return; }
   const q0 = store.get('fsa_exp_q', 'original'), q = ['original', 'max', 'prores'].includes(q0) ? q0 : 'original', fpsPick = +store.get('fsa_exp_fps', '0') || 0;
   const key = 'x' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789'), ch = 'ffx' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  const x = EXPORTS[key] = {key, ch, ck: `${C.job.key}:${C.f.i}`, name: C.p.name, at: Date.now(), status: src.kind === 'file' ? 'uploading' : 'starting', pct: 2, note: 'Getting ready…'};
+  const x = EXPORTS[key] = {key, ch, ck: `${C.job.key}:${C.f.i}`, name: C.p.name, at: Date.now(), status: src.kind === 'file' ? 'uploading' : 'starting', pct: 2, note: 'Getting ready…', up: src.kind === 'file', st: {}};
+  if (x.up) expStep(x, 'upload', 'run', 0); else expStep(x, 'queue', 'run');
   const jr = jStart('captions', 'Export video · ' + (C.p.name || 'captions')); if (jr){ jr.ai = 'Cloud render · FFmpeg'; x.jr = jr.id; jSave(); }
   expSave(); expRender(x);
   try{
@@ -7766,18 +7812,21 @@ async function expStart(){
     if (src.kind === 'file'){
       expUpdate(x, {note: 'Uploading the video to the cloud…'});
       const up = {status: 'uploading', upPct: 0};
-      const tick = setInterval(() => { expUpdate(x, {pct: 2 + (up.upPct || 0) * 0.18}); }, 1500);
+      const tick = setInterval(() => { expStep(x, 'upload', 'run', up.upPct || 0); expUpdate(x, {}); }, 1000);
       try{ const shas = await ghUpload(up, src.file, () => {}); source = 'ghup:' + b64u(te.encode(JSON.stringify({n: src.file.name, s: src.file.size, c: shas}))); }
       finally{ clearInterval(tick); }
     }
     const toHome = !outTyped && !!cfg.teamHome;
+    x.toDrive = !!(outTyped || toHome);
+    if (x.up) expStep(x, 'queue', 'run');
     expListen(x);
     const st = await gh('/actions/workflows/caption-export.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {source: source.slice(0, 60000), project, output: outTyped || (toHome ? cfg.teamHome : ''), settings: JSON.stringify({quality: q, fps: fpsPick, ...(toHome ? {sub: 'Captioned'} : {})}), progress_channel: ch, job_key: key}})});
     if (st.status !== 204) throw new Error(`Couldn’t start the cloud machine (${st.status}).`);
-    if (!['running', 'done', 'error'].includes(x.status)) expUpdate(x, {status: 'starting', pct: Math.max(x.pct, 20), note: 'Waiting for a cloud machine (about a minute)…'});
+    if (!['running', 'done', 'error'].includes(x.status)) expUpdate(x, {status: 'starting', note: 'Waiting for a cloud machine…'});
+    expTrack(x);
   }catch(err){ expFail(x, err.message); }
 }
-function expFail(x, msg){ if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; } expUpdate(x, {status: 'error', note: msg}); const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'error', null, msg); toast('Export failed: ' + msg, 'err'); }
+function expFail(x, msg){ if (EXP_ES[x.key]){ EXP_ES[x.key].close(); delete EXP_ES[x.key]; } x.t1 = Date.now(); Object.entries(x.st || {}).forEach(([k, q]) => { if (q.s === 'run') expStep(x, k, 'err'); }); expUpdate(x, {status: 'error', note: msg}); const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'error', null, msg); toast('Export failed: ' + msg, 'err'); }
 function expListen(x){
   if (EXP_ES[x.key]) return;
   const es = EXP_ES[x.key] = new EventSource(`${NTFY}/${x.ch}/sse?since=all`);
@@ -7785,13 +7834,14 @@ function expListen(x){
     const m = JSON.parse(e.data); if (m.event !== 'message') return;
     const ev = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
     if (!ev || ev.t !== 'rx') return;
-    if (ev.k === 'download') expUpdate(x, {status: 'running', pct: Math.max(x.pct, 24), note: 'The cloud is getting the video…'});
-    else if (ev.k === 'info') expUpdate(x, {note: `Video ${ev.w}×${ev.h} · ${ev.fps} fps — drawing the captions…`, pct: Math.max(x.pct, 28)});
-    else if (ev.k === 'render') expUpdate(x, {status: 'running', pct: 28 + (ev.pct || 0) * 0.37, note: `Drawing the captions frame by frame · ${ev.pct || 0}%`});
-    else if (ev.k === 'encode') expUpdate(x, {pct: 65 + (ev.pct || 0) * 0.3, note: `Encoding the video at full quality · ${ev.pct || 0}%`});
-    else if (ev.k === 'save') expUpdate(x, {pct: 96, size: ev.size, note: 'Saving the result…'});
+    if (ev.k === 'download'){ expStep(x, 'download', 'run'); expUpdate(x, {status: 'running', note: 'The cloud is getting the video…'}); }
+    else if (ev.k === 'info'){ x.info = `${ev.w}×${ev.h} · ${ev.fps} fps`; expStep(x, 'render', 'run', 0); expUpdate(x, {note: `Video ${ev.w}×${ev.h} · ${ev.fps} fps — drawing the captions…`}); }
+    else if (ev.k === 'render'){ expStep(x, 'render', 'run', ev.pct || 0); expUpdate(x, {status: 'running', note: `Drawing the captions · ${ev.pct || 0}%`}); }
+    else if (ev.k === 'encode'){ expStep(x, 'encode', 'run', ev.pct || 0); expUpdate(x, {note: `Encoding the video at full quality · ${ev.pct || 0}%`}); }
+    else if (ev.k === 'save'){ expStep(x, 'save', 'run'); expUpdate(x, {size: ev.size, note: 'Saving the result…'}); }
     else if (ev.k === 'done'){
       es.close(); delete EXP_ES[x.key];
+      expStep(x, 'save', 'done'); x.t1 = Date.now();
       expUpdate(x, {status: 'done', pct: 100, size: ev.size, link: ev.link || '', gh: ev.gh || null, out: ev.size, fname: ev.name, note: ev.link ? 'Saved to Google Drive.' : 'Ready — press Download.'});
       const r = x.jr && journal.find(j => j.id === x.jr); if (r) jEnd(r, 'done', ev.link ? [{kind: 'link', label: 'Captioned video', url: ev.link}] : null);
       toast('Your captioned video is ready.', 'ok');
@@ -9863,6 +9913,208 @@ admHgRender();
 { const st0 = scriptText; scriptText = function(sc){ const t = st0(sc), hc = sc && sc.hook_check; if (!hc || !(hc.curiosity_gap || hc.emotion)) return t;
     const hk = ['HOOK CHECK', hc.curiosity_gap && `Curiosity gap: ${hc.curiosity_gap}`, hc.emotion && `Emotion: ${hc.emotion}`, hc.first_frame && `First frame (sound off): ${hc.first_frame}`, hc.payoff && `Pays off in: ${hc.payoff}`].filter(Boolean).join('\n');
     return t + '\n\n' + hk; }; }
+
+/* =========================================================
+   CAPTION EXPORT — every step of the cloud run, live, and a Mac-style minimize into a dock.
+   Steps come from two places: the GitHub run itself (machine start, installing FFmpeg + the caption renderer —
+   read from the Actions API every few seconds) and the export script's own messages (getting the video, drawing the
+   captions, encoding, saving). The bar is the weighted sum of the steps, with time elapsed and time left.
+   "—" in the card squeezes it into the dock (genie effect) and the export carries on while you edit another video;
+   tap the dock chip to open it again. Exports also keep running if the editor is closed.
+   ========================================================= */
+const XP_LABEL = {upload: 'Upload your video', queue: 'Start a cloud machine', tools: 'Install FFmpeg + caption renderer', download: 'Get the video',
+  render: 'Draw the captions', encode: 'Encode at full quality', save: 'Save the video'};
+const XP_W = {upload: 14, queue: 8, tools: 8, download: 7, render: 27, encode: 32, save: 4};
+const XP_EXPECT = {queue: 25, tools: 35, download: 20, save: 15};            // seconds, for steps without their own %
+const XP_LIVE = ['uploading', 'starting', 'running'];
+const xpKeys = x => (x.up ? ['upload'] : []).concat(['queue', 'tools', 'download', 'render', 'encode', 'save']);
+const xpDur = s => { s = Math.max(0, Math.round(s)); return s < 60 ? s + 's' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function expStep(x, k, s, pct){
+  x.st = x.st || {}; const now = Date.now(), keys = xpKeys(x), i = keys.indexOf(k); if (i < 0) return;
+  if (s !== 'err') keys.slice(0, i).forEach(p => { const q = x.st[p] = x.st[p] || {}; if (q.s !== 'done'){ q.s = 'done'; q.t0 = q.t0 || now; q.t1 = now; } });
+  const st = x.st[k] = x.st[k] || {};
+  if (st.s !== s){ if (s === 'run' && !st.t0) st.t0 = now; if (s === 'done' || s === 'err') st.t1 = now; st.s = s; }
+  if (pct != null) st.pct = Math.max(st.pct || 0, Math.min(100, pct));
+  x.pct = xpOverall(x);
+}
+function xpFrac(x, k){
+  const st = (x.st || {})[k]; if (!st || !st.s) return 0; if (st.s === 'done') return 1;
+  if (st.pct != null) return st.pct / 100;
+  if (st.s === 'run' && XP_EXPECT[k]) return Math.min(0.9, (Date.now() - st.t0) / 1000 / XP_EXPECT[k]);
+  return 0;
+}
+function xpOverall(x){ const keys = xpKeys(x), tot = keys.reduce((s, k) => s + XP_W[k], 0); return Math.round(keys.reduce((s, k) => s + XP_W[k] * xpFrac(x, k), 0) / tot * 100); }
+function xpEta(x){
+  const keys = xpKeys(x), cur = keys.find(k => (x.st || {})[k] && x.st[k].s === 'run'); if (!cur) return '';
+  const st = x.st[cur], el = (Date.now() - st.t0) / 1000;
+  if ((cur === 'render' || cur === 'encode') && st.pct >= 4 && el > 8){
+    let left = el * (100 - st.pct) / st.pct;
+    if (cur === 'render') left += el * (100 / st.pct) * 1.1;                // encoding usually takes about as long again
+    return xpDur(left + 10);
+  }
+  return '';
+}
+function expLiveHTML(x, inDock){
+  const live = XP_LIVE.includes(x.status), pct = live ? Math.max(1, xpOverall(x)) : x.status === 'done' ? 100 : Math.round(x.pct || 0);
+  const now = Date.now(), el = ((x.status === 'done' || x.status === 'error') && x.t1 ? x.t1 : now) - x.at, eta = live ? xpEta(x) : '';
+  const keys = xpKeys(x), st = x.st || {};
+  const rows = keys.map(k => {
+    const s = (st[k] || {}).s || 'todo', p = (st[k] || {}).pct, d = st[k] && st[k].t0 ? ((st[k].t1 || now) - st[k].t0) / 1000 : 0;
+    const label = k === 'save' ? (x.toDrive ? 'Save to Google Drive' : 'Save for Download') : k === 'render' && x.info ? `Draw the captions <em>${x.info}</em>` : XP_LABEL[k];
+    const right = s === 'run' && p != null ? `${Math.round(p)}%` : s === 'done' || s === 'run' ? xpDur(d) : '';
+    return `<li class="xp-${s}"><span class="xp-ic">${s === 'done' ? '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>' : s === 'run' ? '<i class="xp-spin"></i>' : s === 'err' ? '!' : ''}</span>
+      <span class="xp-n">${label}</span><span class="xp-r">${right}</span>${s === 'run' ? `<span class="xp-mini"><i style="width:${p != null ? p : Math.round(xpFrac(x, k) * 100)}%"></i></span>` : ''}</li>`;
+  }).join('');
+  const acts = x.status === 'done' ? `${x.link ? `<a class="small-btn" href="${esc(x.link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}${x.gh ? `<button type="button" class="small-btn" data-expdl="${esc(x.key)}">${ICON_DOWN}Download</button>` : ''}` : '';
+  const head = x.status === 'done' ? '✓ Exported' : x.status === 'error' ? 'Couldn’t export' : 'Exporting…';
+  return `<div class="cexp-live ${x.status}${inDock ? ' in-dock' : ''}">
+      <div class="cexp-top"><b>${head}</b><span>${live ? pct + '%' : x.size ? fmtBytes(x.size) : ''}</span></div>
+      ${live || x.status === 'done' ? `<div class="xp-bar${live ? ' live' : ''}"><i style="width:${pct}%"></i></div>` : ''}
+      <div class="xp-meta"><span>${xpDur(el / 1000)} ${live ? 'so far' : 'in total'}${eta ? ` · about ${eta} left` : ''}</span>${x.runUrl ? `<a href="${esc(x.runUrl)}" target="_blank" rel="noopener">See the run on GitHub ↗</a>` : ''}</div>
+      <ol class="xp-steps">${rows}</ol>
+      ${x.status === 'error' ? errHTML(x.note || 'The export failed.', 'CAP', {small: true}) : ''}
+      ${acts ? `<div class="cexp-acts2">${acts}</div>` : ''}</div>`;
+}
+function expRender(x){
+  xpDock();
+  const box = $('#expLive'); if (!box || !CED || x.ck !== `${CED.job.key}:${CED.f.i}`) return;
+  box.innerHTML = expLiveHTML(x);
+  const live = XP_LIVE.includes(x.status), go = $('[data-exp="go"]');
+  if (go){ go.disabled = live || !expSource(CED); go.querySelector('.lbl').textContent = live ? 'Exporting…' : x.status === 'done' ? 'Export again' : 'Export the video'; }
+  const mn = $('[data-exp="min"]'); if (mn) mn.hidden = !live;
+}
+
+/* ---- the GitHub run's own steps (machine start, installs) ---- */
+const XP_TRACK = {};
+async function expTrack(x){
+  if (XP_TRACK[x.key]) return; XP_TRACK[x.key] = 1;
+  const t0 = Date.now();
+  try{
+    while (XP_LIVE.includes(x.status) && Date.now() - t0 < 6 * 3600 * 1000){
+      if (x.status !== 'uploading' && cfg.token){
+        if (!x.run){
+          const r = await gh(`/actions/workflows/caption-export.yml/runs?event=workflow_dispatch&per_page=15`);
+          if (r.ok){ const run = ((await r.json()).workflow_runs || []).find(w => String(w.display_title || w.name || '').includes(x.key));
+            if (run){ x.run = run.id; x.runUrl = run.html_url; expSave(); } }
+        }
+        if (x.run){
+          const r = await gh(`/actions/runs/${x.run}/jobs`);
+          if (r.ok){
+            const job = ((await r.json()).jobs || [])[0];
+            if (job){
+              const steps = job.steps || [], find = re => steps.find(s => re.test(s.name)), ex = find(/^Export$/);
+              const tools = steps.filter(s => /setup-python|Install FFmpeg|caption renderer|pip install/i.test(s.name));
+              const atDownload = x.st && x.st.download && x.st.download.s;
+              if (!atDownload){
+                if (job.status === 'in_progress'){
+                  if (ex && ex.status !== 'queued') expStep(x, 'download', 'run');
+                  else if (tools.some(s => s.status !== 'queued')) expStep(x, 'tools', 'run');
+                  else expStep(x, 'queue', 'run');
+                }
+                if (x.status === 'starting' && job.status === 'in_progress'){ x.status = 'running'; }
+              }
+              const bad = steps.find(s => s.conclusion === 'failure');
+              if (job.conclusion === 'failure' && bad && bad.name !== 'Export' && XP_LIVE.includes(x.status)){ expFail(x, `The cloud machine stopped at “${bad.name}” — try exporting again.`); break; }
+              if (job.conclusion === 'cancelled' && XP_LIVE.includes(x.status)){ expFail(x, 'The cloud run was cancelled.'); break; }
+              expSave(); expRender(x);
+            }
+          }
+        }
+      }
+      const exRunning = x.st && x.st.download && x.st.download.s;
+      await sleep(exRunning ? 15000 : 4000);      // fast while the machine starts, slow once the script reports by itself
+    }
+  }catch(_){}
+  delete XP_TRACK[x.key];
+}
+
+/* ---- dock: exports keep going in the background ---- */
+function xpDock(){
+  let dock = $('#xpDock');
+  if (dock && dock.dataset.anim) return;   // don't redraw mid-genie
+  const items = Object.values(EXPORTS).filter(x => x.dock && !x.gone).sort((a, b) => a.at - b.at);
+  if (!items.length){ if (dock) dock.remove(); return; }
+  if (!dock){ dock = document.createElement('div'); dock.id = 'xpDock'; dock.className = 'xp-dock'; document.body.appendChild(dock); }
+  const open = dock.dataset.open || '';
+  const ring = p => `<svg class="xd-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="t"/><circle cx="18" cy="18" r="15" class="p" style="stroke-dasharray:${(p / 100 * 94.25).toFixed(1)} 94.25"/></svg>`;
+  const html = items.map(x => {
+    const live = XP_LIVE.includes(x.status), pct = live ? Math.max(1, xpOverall(x)) : 100;
+    const cur = xpKeys(x).find(k => (x.st || {})[k] && x.st[k].s === 'run');
+    const sub = x.status === 'done' ? 'Ready' : x.status === 'error' ? 'Couldn’t export' : cur ? `${XP_LABEL[cur]}${(x.st[cur].pct != null) ? ' · ' + Math.round(x.st[cur].pct) + '%' : ''}` : 'Starting…';
+    return `<div class="xd-item${open === x.key ? ' open' : ''}" data-xd-item="${x.key}">
+        ${open === x.key ? `<div class="xd-panel"><div class="xd-ph"><b>${esc(x.name || 'Captioned video')}</b><button type="button" class="xd-btn" data-xd-min="${x.key}" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M6 13h12"/></svg></button></div>${expLiveHTML(x, true)}</div>` : ''}
+        <div class="xd-chip ${x.status}" data-xd="${x.key}" role="button" tabindex="0" title="${esc(x.name || '')} — ${esc(sub)}">
+          ${x.status === 'done' ? '<span class="xd-ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>' : x.status === 'error' ? '<span class="xd-bad">!</span>' : ring(pct)}
+          <span class="xd-t"><b>${esc(x.name || 'Captioned video')}</b><small>${esc(sub)}</small></span>
+          ${live ? `<span class="xd-pct">${pct}%</span>` : `<button type="button" class="xd-btn" data-xd-x="${x.key}" title="Remove from the dock" aria-label="Remove from the dock"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
+        </div></div>`;
+  }).join('');
+  if (dock.dataset.html !== html){ dock.innerHTML = html; dock.dataset.html = html; }
+}
+/* the genie: the card's bottom edge pinches toward the dock, then the whole card is sucked into it (reverse = out of it) */
+function genie(el, target, reverse){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return Promise.resolve();
+  const r = el.getBoundingClientRect(), t = target.getBoundingClientRect();
+  const tx = t.left + t.width / 2 - (r.left + r.width / 2), ty = t.top + t.height / 2 - (r.top + r.height / 2);
+  const fx = Math.max(4, Math.min(96, (t.left + t.width / 2 - r.left) / r.width * 100)), L = Math.max(0, fx - 7), R = Math.min(100, fx + 7);
+  const sc = Math.max(0.04, t.width / r.width), sy = Math.max(0.03, t.height / r.height);
+  let f = [
+    {offset: 0, clipPath: 'polygon(0% 0%,100% 0%,100% 100%,0% 100%)', transform: 'translate(0,0) scale(1,1)', opacity: 1},
+    {offset: 0.38, clipPath: `polygon(0% 0%,100% 0%,${(R + (100 - R) * 0.3).toFixed(1)}% 100%,${(L * 0.7).toFixed(1)}% 100%)`, transform: `translate(${(tx * 0.06).toFixed(1)}px,${(ty * 0.1).toFixed(1)}px) scale(1,.94)`, opacity: 1},
+    {offset: 0.7, clipPath: `polygon(${(L * 0.45).toFixed(1)}% 0%,${(100 - (100 - R) * 0.45).toFixed(1)}% 0%,${R}% 100%,${L}% 100%)`, transform: `translate(${(tx * 0.6).toFixed(1)}px,${(ty * 0.62).toFixed(1)}px) scale(.62,.5)`, opacity: .95},
+    {offset: 1, clipPath: `polygon(${L}% 0%,${R}% 0%,${R}% 100%,${L}% 100%)`, transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(3)},${sy.toFixed(3)})`, opacity: 0}];
+  if (reverse) f = f.slice().reverse().map((k, i, a) => ({...k, offset: 1 - k.offset}));
+  el.style.transformOrigin = '50% 50%';
+  const dk = $('#xpDock'); if (dk) dk.dataset.anim = '1';
+  return el.animate(f, {duration: reverse ? 480 : 560, easing: reverse ? 'cubic-bezier(.2,.7,.25,1)' : 'cubic-bezier(.55,.05,.45,1)', fill: 'both'}).finished.catch(() => {}).then(() => { const d = $('#xpDock'); if (d) delete d.dataset.anim; });
+}
+function xpChip(key){ return document.querySelector(`#xpDock [data-xd="${key}"]`); }
+async function xpMinimize(x, card, overlay){
+  x.dock = true; x.gone = false; expSave(); xpDock();
+  const chip = xpChip(x.key); if (chip) chip.classList.add('arriving');
+  if (card && chip) await genie(card, chip);
+  if (overlay) overlay.remove();
+  if (chip){ chip.classList.remove('arriving'); chip.classList.add('landed'); setTimeout(() => chip.classList.remove('landed'), 500); }
+}
+document.addEventListener('click', async e => {
+  let b;
+  if ((b = e.target.closest('[data-exp="min"]'))){
+    e.stopImmediatePropagation();
+    const C = CED; if (!C) return;
+    const x = Object.values(EXPORTS).filter(q => q.ck === `${C.job.key}:${C.f.i}` && XP_LIVE.includes(q.status)).sort((a, b) => b.at - a.at)[0];
+    const ov = $('#cedExp'); if (!x){ if (ov) ov.remove(); return; }
+    await xpMinimize(x, ov && ov.querySelector('.cexp-card'), ov);
+    toast('Export minimized — it keeps going. Edit another video meanwhile; tap it at the bottom right to check on it.', 'ok');
+    return;
+  }
+  if ((b = e.target.closest('[data-xd-x]'))){ e.stopPropagation(); const x = EXPORTS[b.dataset.xdX]; if (x){ x.gone = true; expSave(); const d = $('#xpDock'); if (d && d.dataset.open === x.key) d.dataset.open = ''; xpDock(); } return; }
+  if ((b = e.target.closest('[data-xd-min]'))){
+    const d = $('#xpDock'), key = b.dataset.xdMin, panel = b.closest('.xd-panel'), chip = xpChip(key);
+    if (panel && chip) await genie(panel, chip);
+    d.dataset.open = ''; d.dataset.html = ''; xpDock(); return;
+  }
+  if ((b = e.target.closest('[data-xd]'))){
+    const d = $('#xpDock'), key = b.dataset.xd;
+    if (d.dataset.open === key){ const panel = d.querySelector('.xd-panel'); if (panel) await genie(panel, b); d.dataset.open = ''; d.dataset.html = ''; xpDock(); return; }
+    d.dataset.open = key; d.dataset.html = ''; xpDock();
+    const panel = d.querySelector('.xd-panel'), chip = xpChip(key); if (panel && chip) genie(panel, chip, true);
+  }
+});
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-xd]'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.click(); } });
+/* closing the card while it's still exporting docks it too (it never stops) */
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-exp="close"]') || !CED) return;
+  Object.values(EXPORTS).filter(q => q.ck === `${CED.job.key}:${CED.f.i}` && XP_LIVE.includes(q.status)).forEach(q => { q.dock = true; q.gone = false; });
+  expSave(); setTimeout(xpDock, 220);
+}, true);
+/* tick: elapsed time, time left and the dock stay fresh */
+setInterval(() => {
+  const live = Object.values(EXPORTS).filter(x => XP_LIVE.includes(x.status));
+  live.forEach(x => { x.pct = xpOverall(x); expRender(x); });
+  if (!live.length) xpDock();
+}, 1000);
+Object.values(EXPORTS).forEach(x => { if (XP_LIVE.includes(x.status) && x.status !== 'uploading') expTrack(x); });
+xpDock();
 </script>
 </body>
 </html>

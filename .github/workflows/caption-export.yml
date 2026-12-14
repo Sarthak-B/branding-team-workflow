@@ -2,7 +2,7 @@ name: Export captioned video
 run-name: "Export · ${{ inputs.job_key }}"
 
 # Started from the caption editor's Export video button. Draws the editor's captions (exact look + animation) over
-# the original video and encodes it at high quality (H.264 High, x264 slow, CRF 16–21, original size, fps and sound).
+# the original video and encodes it at high quality (H.264 High / HEVC, x264/x265 medium at the source bitrate, original size, fps and sound).
 # The video comes from Google Drive or from pieces the dashboard uploaded to GitHub; the result goes to the chosen Drive
 # folder or back to GitHub for the dashboard's Download button. File names only go to the private progress channel.
 
@@ -47,21 +47,24 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
-      - name: Install FFmpeg
-        run: |
-          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
-          sudo rm -f /var/lib/man-db/auto-update
-          inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
-          inst || { sudo apt-get update -qq && inst; }
-          ffmpeg -hide_banner -version | head -n 1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: .github/cloud-requirements.txt
-      - run: pip install -q -r .github/cloud-requirements.txt playwright
-      - name: Install the caption renderer (Chromium)
-        run: python -m playwright install --with-deps chromium > /dev/null
+      - name: Install FFmpeg and the caption renderer
+        # FFmpeg and the Python packages install side by side; the captions are drawn with the Google Chrome that
+        # GitHub's machines already have, so the Chromium download (+ its system packages, ~1 min) only runs as a fallback.
+        run: |
+          echo "set man-db/auto-update false" | sudo debconf-communicate > /dev/null 2>&1 || true
+          sudo rm -f /var/lib/man-db/auto-update
+          ( inst() { sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; }
+            inst || { sudo apt-get update -qq && inst; } ) & FF=$!
+          pip install -q -r .github/cloud-requirements.txt playwright & PIP=$!
+          wait $FF; wait $PIP
+          ffmpeg -hide_banner -version | head -n 1
+          if command -v google-chrome > /dev/null; then echo "caption renderer: $(google-chrome --version)"
+          else python -m playwright install --with-deps chromium > /dev/null; fi
       - name: Export
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
