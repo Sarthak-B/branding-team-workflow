@@ -83,6 +83,7 @@ body.fx-gl #fxTrail{opacity:1}body.fx-nogl #fxTrail{display:none}
 #fxRing.down{width:24px;height:24px;margin:-12px 0 0 -12px}
 @keyframes fxSpin{to{transform:rotate(360deg)}}@keyframes fxBreathe{50%{opacity:.55}}
 body.fx-off #fxTrail,body.fx-off #fxRing{display:none}
+#fxRing{display:none!important}   /* no circle around the cursor (the colour swirl stays) */
 @media (pointer:coarse),(prefers-reduced-motion:reduce){#fxTrail,#fxRing{display:none}}
 .fx-toggle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:10px;cursor:pointer}
 aside{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(6,5,16,.9),rgba(8,6,22,.82));backdrop-filter:blur(14px);
