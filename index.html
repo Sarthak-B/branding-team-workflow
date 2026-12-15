@@ -9999,13 +9999,48 @@ function pxOnTopic(hits, ctxText, avoid){
   const bad = PX_OFFTOPIC.filter(fam => !fam.some(said)).flat().concat((avoid || []).filter(w => w && !said(w)));
   return hits.filter(h => { const tags = String(h.tags || '').toLowerCase().split(/\s*,\s*/); return !tags.some(t => bad.some(b => t === b || (' ' + t + ' ').includes(' ' + b + ' '))); });
 }
+/* score a result by how well its tags fit this moment and the video (local, instant) */
+const asWords = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+function asScore(h, g, ctxWords){
+  const tags = asWords(h.tags), tset = new Set(tags);
+  const want = new Set([].concat(...(g.concepts || []).map(asWords), ...(g.qs || [g.q]).map(asWords)));
+  let s = 0; want.forEach(w => { if (tset.has(w) || tags.some(t => t.startsWith(w) || w.startsWith(t))) s += 2; });
+  tags.forEach(t => { if (ctxWords.has(t)) s += 0.5; });
+  return s + (h.kind === 'video' ? 1.5 : 0) + (h.h > h.w ? 0.5 : 0);
+}
+/* one moment: every search the AI wrote → pooled, off-topic screened out, scored → up to 14 candidates */
 async function asSearchGroup(g, ctxText, avoid){
-  let r = await pxSearch(g.q, 'video', 'vertical', 1, 12);
-  let hits = pxOnTopic(r.hits, ctxText, avoid);
-  if (hits.length < 4){ const ph = await pxSearch(g.q, 'photo', 'vertical', 1, 10); hits = hits.concat(pxOnTopic(ph.hits, ctxText, avoid)); }
-  g.dropped = r.hits.length - pxOnTopic(r.hits, ctxText, avoid).length;
-  g.hits = hits.slice(0, 6).map(h => ({id: h.id, kind: h.kind, thumb: h.thumb, preview: h.preview || '', page: h.page, tags: h.tags, url: h.url, w: h.w, h: h.h, dur: h.dur || 0}));
+  const qs = (g.qs && g.qs.length ? g.qs : [g.q]).filter(Boolean).slice(0, 3), seen = new Set(), pool = [];
+  let dropped = 0;
+  for (const q of qs){
+    const r = await pxSearch(q, 'video', 'vertical', 1, 12), ok = pxOnTopic(r.hits, ctxText, avoid);
+    dropped += r.hits.length - ok.length;
+    let more = [];
+    if (ok.length < 5){ const ph = await pxSearch(q, 'photo', 'vertical', 1, 8); more = pxOnTopic(ph.hits, ctxText, avoid); dropped += ph.hits.length - more.length; }
+    ok.concat(more).forEach(h => { if (!seen.has(h.id)){ seen.add(h.id); pool.push(h); } });
+    if (qs.length > 1) await sleep(250);
+  }
+  const ctxWords = new Set(asWords(ctxText));
+  g.dropped = dropped;
+  g.cands = pool.map(h => ({id: h.id, kind: h.kind, thumb: h.thumb, preview: h.preview || '', page: h.page, tags: h.tags, url: h.url, w: h.w, h: h.h, dur: h.dur || 0, sc: asScore(h, g, ctxWords)}))
+    .sort((x, y) => y.sc - x.sc).slice(0, 14);
+  g.hits = g.cands.slice(0, 6);
   return g;
+}
+/* the AI looks at what Pixabay returned for every moment and keeps only what really shows it, best first */
+async function asAiPick(p, groups){
+  if (!cfg.runnerToken || cfg.via === 'studio') return false;
+  const c = asContext(p), live = groups.filter(g => g.cands && g.cands.length);
+  if (!live.length) return false;
+  try{
+    const r = await Promise.race([runnerRaw('/ai/stock-pick', {method: 'POST', body: JSON.stringify({context: c.context, prompt: c.prompt, topic: c.topic,
+      groups: live.map(g => ({id: g.id, said: g.said || g.label, concepts: g.concepts || [], cands: g.cands.map(x => ({id: x.id, tags: x.tags, kind: x.kind, dur: x.dur, v: x.h > x.w}))}))})}, 'this'), sleep(180000).then(() => null)]);
+    if (!r || !r.ok) return false;
+    const j = await r.json(); if (!j || !j.pick) return false;
+    live.forEach(g => { const ids = j.pick[g.id]; if (!Array.isArray(ids)) return;
+      const by = Object.fromEntries(g.cands.map(x => [x.id, x])); g.hits = ids.map(i => by[i]).filter(Boolean).slice(0, 6); g.picked = true; });
+    return true;
+  }catch(_){ return false; }
 }
 /* the AI on this computer turns each moment into a search that fits the whole video (falls back to keywords) */
 async function asAiQueries(p, groups){
@@ -10033,7 +10068,7 @@ async function asPull(force, only){
     A.groups.forEach(g => { if (g.from === 'said' && g.q && tw.length) g.q = [...new Set(g.q.split(' ').slice(0, 2).concat(tw))].slice(0, 4).join(' '); });
     A.prog = 'the AI is reading the whole video to choose the searches'; if (pid === PJ.active) asRender();
     const ai = await asAiQueries(p, A.groups);
-    if (ai){ A.groups.forEach(g => { if (ai.q[g.id]) g.q = ai.q[g.id]; }); A.avoid = ai.avoid || []; A.smart = true; }
+    if (ai){ A.groups.forEach(g => { const v = ai.q[g.id]; if (v){ g.qs = Array.isArray(v) ? v : [v]; g.q = g.qs[0]; } if (ai.concepts && ai.concepts[g.id]) g.concepts = ai.concepts[g.id]; }); A.avoid = ai.avoid || []; A.smart = true; }
   }
   const ctxText = Object.values(asContext(p)).join(' ');
   const todo = only ? A.groups.filter(g => g.id === only) : A.groups;
@@ -10041,10 +10076,13 @@ async function asPull(force, only){
     for (const [n, g] of todo.entries()){
       if (!g.q){ g.hits = []; continue; }
       A.prog = `${n + 1} of ${todo.length}`; if (pid === PJ.active) asRender();
+      if (only && g.q !== (g.qs || [])[0]) g.qs = [g.q];   // a search typed by hand replaces the AI's
       await asSearchGroup(g, ctxText, A.avoid);
-      if (!only || !g.hits.some(h => A.sel[h.id])) g.hits.slice(0, g.from === 'prompt' ? 3 : 2).forEach(h => { A.sel[h.id] = true; });   // best picks pre-ticked
       await sleep(350);
     }
+    A.prog = 'the AI is choosing the clips that really show each moment'; if (pid === PJ.active) asRender();
+    await asAiPick(p, todo);
+    todo.forEach(g => { if (!only || !g.hits.some(h => A.sel[h.id])) g.hits.slice(0, g.from === 'prompt' ? 3 : 2).forEach(h => { A.sel[h.id] = true; }); });   // best picks pre-ticked
     delete A.err;
   }catch(err){ A.err = err.message === 'NOKEY' ? 'Pixabay isn’t connected yet — stock clips can’t be searched.' : err.message; }
   delete A.prog; asBusy = false; pjSave(); if (pid === PJ.active) asRender();
@@ -10065,7 +10103,7 @@ function asRender(){
   else body = A.groups.map(g => `<div class="as-g" data-g="${g.id}">
       <div class="as-gh"><b>${esc(g.label)}</b>${g.said ? `<small class="as-said">“${esc(g.said.slice(0, 90))}${g.said.length > 90 ? '…' : ''}”</small>` : ''}
         <form class="as-qf" data-asq="${g.id}"><input class="as-q" value="${esc(g.q)}" aria-label="Search for this moment" spellcheck="false" placeholder="type a search"><button type="submit" class="as-qgo" title="Search again">↻</button></form></div>
-      <div class="as-row">${g.hits == null ? '<div class="as-load">Searching…</div>' : !g.hits.length ? '<div class="as-load">Nothing found — change the search and press ↻</div>'
+      <div class="as-row">${g.hits == null ? '<div class="as-load">Searching…</div>' : !g.hits.length ? (g.picked && g.cands && g.cands.length ? `<div class="as-load">Nothing on Pixabay really shows this moment (${g.cands.length} results checked) — type your own search and press ↻, or keep the speaker here.</div>` : '<div class="as-load">Nothing found — change the search and press ↻</div>')
         : g.hits.map(h => `<button type="button" class="as-it${A.sel[h.id] ? ' on' : ''}${h.kind === 'video' ? ' v' : ''}" data-as-it="${h.id}" data-prev="${esc(h.preview)}" title="${esc(h.tags)}">
             <img src="${esc(h.thumb)}" alt="" loading="lazy"><span class="as-chk"></span><span class="as-k">${h.kind === 'video' ? '▶ ' + fmt(h.dur || 0) : h.kind === 'photo' ? 'Photo' : esc(h.kind)}</span></button>`).join('')}</div></div>`).join('');
   const n = asCount(p), total = A && A.groups ? A.groups.reduce((s, g) => s + (g.hits || []).length, 0) : 0, nr = links.filter(l => refs[l] !== false).length;
