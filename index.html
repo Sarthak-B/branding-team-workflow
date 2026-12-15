@@ -1786,6 +1786,7 @@ body.has-ld .team-dock{bottom:76px}
 .td-bar i{display:block;height:100%;background:var(--acc-hi);border-radius:99px;transition:width .4s}
 .td-log{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;word-break:break-word;max-height:4.5em;overflow:hidden}
 .td-note{color:var(--muted);font-size:12px;line-height:1.45}
+.cs-tshare{font-size:12px;color:var(--muted);margin-top:6px}
 .td-seen{display:grid;gap:4px;border-top:.5px solid var(--ag-rim);padding-top:8px;font-size:12px}
 .td-seen .td-row{align-items:baseline}.td-seen .td-row>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-seen .td-row>b{flex:0 1 auto;min-width:0}.td-open{flex:none;font-size:12px;white-space:nowrap}
 .td-seen>span{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
@@ -7247,7 +7248,8 @@ async function tplOp(fn){
     const next = fn(list.slice());
     const content = b64big(te.encode(JSON.stringify({v: 1, templates: next}, null, 1))).replace(/-/g, '+').replace(/_/g, '/');
     const r = await gh(`/contents/${TPL_FILE}`, {method: 'PUT', body: JSON.stringify({message: 'Caption templates: update', branch: cfg.ref || 'main', content: content + '='.repeat((4 - content.length % 4) % 4), ...(sha ? {sha} : {})})});
-    if (r.ok){ TT.sha = (await r.json()).content.sha; TT.at = Date.now(); try{ localStorage.setItem(TPL_KEY, JSON.stringify(next)); }catch(_){} if (CED) cedRenderTpls(); return; }
+    if (r.ok){ TT.sha = (await r.json()).content.sha; TT.at = Date.now(); TT.n = next.length; try{ localStorage.setItem(TPL_KEY, JSON.stringify(next)); }catch(_){}
+      store.set('fsa_tpl_seen', [...new Set([...store.get('fsa_tpl_seen', []), ...next.map(t => t.id)])].slice(-300)); if (CED) cedRenderTpls(); return; }
     if (r.status === 409 || r.status === 422){ await sleep(400 + Math.random() * 600); continue; }
     throw new Error(r.status === 403 || r.status === 404 ? 'the GitHub key can’t save files.' : `GitHub answered ${r.status}.`);
   }
@@ -7257,18 +7259,24 @@ function tplPull(){
   if (TT.busy || !cfg.owner || !cfg.repo) return TT.busy;
   TT.busy = (async () => {
     try{
-      const {list, sha} = await tplRemote();
-      TT.sha = sha; TT.at = Date.now();
-      // first time on this browser: templates saved here before sharing existed join the team's list
-      if (cfg.token && !store.get('fsa_tpl_shared', false)){
-        const add = tplLocal().filter(t => t.style && !list.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()));
-        if (add.length) await tplOp(l => l.concat(add.filter(t => !l.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()))));
-        else try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); }catch(_){}
-        store.set('fsa_tpl_shared', true);
-      } else if (cfg.token || list.length){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); }catch(_){} }
-      if (CED) cedRenderTpls();
-    }catch(_){ TT.at = Date.now() - 45000; }   // try again in about 15 s
-    finally{ TT.busy = null; }
+      let {list, sha} = await tplRemote();
+      TT.sha = sha; TT.at = Date.now(); TT.err = '';
+      // ids this browser has seen in the team list: one missing from it now was deleted by someone;
+      // a template here that the team list has never had was made on this computer and still needs sharing
+      const seen = new Set(store.get('fsa_tpl_seen', []));
+      const mine = tplLocal().filter(t => t.style && !seen.has(t.id) && !list.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()));
+      if (cfg.token && mine.length){
+        await tplOp(l => l.concat(mine.filter(t => !l.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()))));
+        ({list} = await tplRemote());
+      }
+      if (cfg.token || list.length){
+        const keepLocal = cfg.token ? [] : tplLocal().filter(t => !list.some(x => x.id === t.id));   // a guest can't share: keep theirs here
+        try{ localStorage.setItem(TPL_KEY, JSON.stringify(list.concat(keepLocal))); }catch(_){}
+        store.set('fsa_tpl_seen', [...new Set([...seen, ...list.map(t => t.id)])].slice(-300));
+      }
+      TT.n = list.length;
+    }catch(err){ TT.at = Date.now() - 45000; TT.err = err.message || 'couldn’t reach GitHub'; }   // try again in about 15 s
+    finally{ TT.busy = null; if (CED) cedRenderTpls(); }
   })();
   return TT.busy;
 }
@@ -7638,7 +7646,8 @@ function cedBuildSettings(){
   el.innerHTML = sec('tpl', 'Templates', `<p class="cs-note" style="margin-top:0">Style the captions below, then name the look and save it. Pick a template on any edit to put that look on all its captions.</p>
       <div class="cs-tpls" id="cedTpls"></div>
       <div class="cs-tsave"><input class="input" id="cedTplName" maxlength="40" placeholder="Name this look" spellcheck="false"><button type="button" class="small-btn" data-ced="tplsave">Save as template</button></div>
-      <div class="cs-tdef" id="cedTplUpd"></div>`, false)
+      <div class="cs-tdef" id="cedTplUpd"></div>
+      <div class="cs-tshare" id="cedTplShare"></div>`, false)
     + CED_SECS.map(s => sec(s.id, s.t, s.html())).join('');
   cedSync();
 }
@@ -7669,6 +7678,10 @@ function cedRenderTpls(){
     : `<div class="cs-tpl${t.id === cur ? ' on' : ''}" data-key="${esc(t.id)}"><button type="button" class="cs-tpl-b" data-ced-tpl="${esc(t.id)}" title="Put this look on all captions">
       <i class="cs-tpl-dot" style="background:${esc(cedClean(t.style).hl)}"></i>${esc(t.name)}</button>${t.preset ? '' : `<button type="button" class="cs-tpl-x" data-ced-tplren="${esc(t.id)}" title="Rename" aria-label="Rename ${esc(t.name)}">✎</button><button type="button" class="cs-tpl-x" data-ced-tpldel="${esc(t.id)}" title="Delete this template" aria-label="Delete ${esc(t.name)}">✕</button>`}</div>`).join(''));
   const inp = box.querySelector('.cs-tpl-in'); if (inp && document.activeElement !== inp && !inp.dataset.f){ inp.dataset.f = '1'; inp.focus(); inp.select(); }
+  const sh = $('#cedTplShare');
+  if (sh) sh.innerHTML = !cfg.token ? 'Templates you save stay on this computer — enter the passcode to share them with the team.'
+    : TT.err ? `<span class="bad">Couldn’t reach the team’s templates (${esc(TT.err)}) — trying again…</span>`
+    : TT.at ? `Shared with the whole team · ${TT.n || 0} saved look${TT.n === 1 ? '' : 's'}` : 'Loading the team’s templates…';
   const upd = $('#cedTplUpd'); if (!upd) return;
   const t = tplFind(cur), changed = t && JSON.stringify(tplLook(cedClean(t.style))) !== JSON.stringify(tplLook(CED.p.style));
   morph(upd, !t ? '' : t.preset
