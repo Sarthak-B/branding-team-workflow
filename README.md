@@ -169,7 +169,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
   - per-account lines.
 
   The numbers come from every run record the dashboard sees: yours, plus the team's from the shared run log.
-- **Limits & budget:** set runs per day, tokens per day and a monthly $ budget. When one is used up, new AI runs stop for the whole team until midnight, or the 1st of the month for the budget.
+- **Limits & budget (admin only):** in Admin settings → **Team access → AI limits & budget**, set runs per day, tokens per day and a monthly $ budget. Settings only shows what is left. When one is used up, new AI runs stop for the whole team until midnight, or the 1st of the month for the budget.
 
 ## Caption Transcriber (Captik + Claude → transcript, SRT, TXT, VTT)
 

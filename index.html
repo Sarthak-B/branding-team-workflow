@@ -2701,6 +2701,8 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
 .ai-set .aiu-bars{height:96px;gap:4px}
 .ai-set .aic{padding:14px}
 .drawer-body .set-block.ai-set{display:block}.drawer-body .set-block.ai-set[hidden]{display:none}
+#admLimits .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.adl-now{font-size:12.5px!important}
+@media (max-width:760px){#admLimits .row3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3351,7 +3353,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
     <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b> on Thumbnails, B-roll, Script Studio and Captions. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner — never through the relay in readable form.</p>
     <div id="aiAccts"></div>
     <div id="aiConnect"></div>
-    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div><button class="small-btn" type="button" data-aiu-lim>Limits &amp; budget</button></div>
+    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div></div>
       <div id="aiUsage"></div></div>
   </div>
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
@@ -3512,6 +3514,11 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
         <h4>Access requests</h4>
         <p>People without the passcode press <b>Request access</b> on any tool. Pick what they can use and how many runs, then approve — their runs go to the Studio device, which checks the approval itself and stops at the limit. The Compressor stays open to everyone.</p>
         <div id="grBox"><p class="gr-empty">Loading…</p></div>
+      </div>
+      <div class="adm-card">
+        <h4>AI limits &amp; budget</h4>
+        <p>Turn on limits for the whole team. When one is used up, new AI runs (Thumbnails, B-roll, Script Studio, Captions) stop for everyone until midnight — or the 1st of the month for the budget. Leave a box at 0 for no limit. Everyone sees what’s left in Settings and next to the run button.</p>
+        <div id="admLimits"><p>Loading…</p></div>
       </div>
       <div class="adm-card">
         <h4>Dashboard passcode</h4>
@@ -8530,6 +8537,7 @@ $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
   $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
   if (b.dataset.adm === 'team' && window.__guestReady){ grLoad(); grListen(); grRender(); }
+  if (b.dataset.adm === 'team' && window.__aiReady){ admLimitsRender(); aiLoad(true).then(admLimitsRender); }
 }));
 document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
 
@@ -10624,9 +10632,9 @@ function aiStats(){
 function aiLimitHit(path){
   if (path === '/run/compress' || !AI.loaded) return '';
   const L0 = AI.limits || {}, {S} = aiStats();
-  if (L0.builds > 0 && S.today.builds >= L0.builds) return `The team’s daily limit of ${L0.builds} AI runs is used up — it resets at midnight. The admin can raise it in Settings → AI accounts → Limits & budget.`;
+  if (L0.builds > 0 && S.today.builds >= L0.builds) return `The team’s daily limit of ${L0.builds} AI runs is used up — it resets at midnight. The admin can raise it in Admin settings → Team access → AI limits & budget.`;
   if (L0.tokens > 0 && S.today.tokens >= L0.tokens) return `The team’s daily limit of ${kfmt(L0.tokens)} tokens is used up — it resets at midnight.`;
-  if (L0.budget > 0 && S.month.cost >= L0.budget) return `This month’s AI budget ($${L0.budget}) is used up. The admin can raise it in Settings → AI accounts → Limits & budget.`;
+  if (L0.budget > 0 && S.month.cost >= L0.budget) return `This month’s AI budget ($${L0.budget}) is used up. The admin can raise it in Admin settings → Team access → AI limits & budget.`;
   return '';
 }
 const agoTxt = t => { if (!t) return 'not used yet'; const s = (Date.now() - t) / 1000; return s < 90 ? 'last used just now' : s < 5400 ? `last used ${Math.round(s / 60)} min ago` : s < 86400 * 1.5 ? `last used ${Math.round(s / 3600)} h ago` : `last used ${Math.round(s / 86400)} days ago`; };
@@ -10798,17 +10806,12 @@ function aiUsageHTML(){
       ${tile('Per finished build', per ? kfmt(per) : '—', per ? `$${perCost.toFixed(2)} each · ${S.month.done} finished` : 'after the first finished run')}
       <div class="aiu-left"><small class="aiu-k">LIMITS LEFT</small>
         ${bar('Builds today', S.today.builds, L0.builds)}${bar('Tokens today', S.today.tokens, L0.tokens)}${bar('Budget this month', S.month.cost, L0.budget, '$')}
-        ${!(L0.builds > 0 || L0.tokens > 0 || L0.budget > 0) ? '<p class="aiu-none">No limits yet. <button type="button" class="linkish" data-aiu-lim>Set limits &amp; budget</button></p>' : ''}
+        ${!(L0.builds > 0 || L0.tokens > 0 || L0.budget > 0) ? '<p class="aiu-none">No limits set.</p>' : ''}
         ${acctLines}</div>
     </div>
     <div class="aiu-chart"><div class="aiu-ch"><small class="aiu-k">TOKENS PER DAY</small><span>Last 14 days</span></div>
       <div class="aiu-bars">${d14.map(([d, t]) => `<div class="aiu-col" title="${t.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}: ${kfmt(days[d] || 0)} tokens"><i style="height:${Math.max(2, 100 * (days[d] || 0) / max)}%"></i><span>${t.getDate()}</span></div>`).join('')}</div></div>
-    <div class="aiu-form" id="aiuForm" hidden>
-      <div class="row3"><div class="field"><label>Runs per day <em>team · 0 = no limit</em></label><input class="input" type="number" min="0" id="aiuB" value="${L0.builds || 0}"></div>
-      <div class="field"><label>Tokens per day <em>millions · 0 = none</em></label><input class="input" type="number" min="0" step="0.1" id="aiuT" value="${L0.tokens ? +(L0.tokens / 1e6).toFixed(2) : 0}"></div>
-      <div class="field"><label>Budget per month <em>$ · 0 = none</em></label><input class="input" type="number" min="0" id="aiuM" value="${L0.budget || 0}"></div></div>
-      <div class="adm-row"><button class="btn" type="button" data-aiu-save><span class="lbl">Save limits</span></button></div></div>
-    <p class="aiu-foot">Counts every AI run this dashboard can see — yours, and the team’s from the shared run log. $ is the API-equivalent value; a Claude or ChatGPT plan isn’t billed per call. Limits stop new runs for the whole team until midnight (or the 1st for the budget).</p>`;
+    <p class="aiu-foot">Counts every AI run this dashboard can see — yours, and the team’s from the shared run log. $ is the API-equivalent value; a Claude or ChatGPT plan isn’t billed per call. Limits are set by the admin and stop new runs for the whole team until midnight (or the 1st for the budget).</p>`;
 }
 function aiRenderAdmin(){
   const blk = $('#blkAI'); if (blk) blk.hidden = !teamOK();
@@ -10818,7 +10821,7 @@ function aiRenderAdmin(){
   const h = list + (AIC.on ? '' : `<div class="aia-add"><button class="btn" type="button" data-aic-new="claude"><span class="lbl">+ Connect a Claude</span></button><button class="btn o" type="button" data-aic-new="gpt"><span class="lbl">+ Connect GPT</span></button></div>`);
   if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
   aiRenderConnect();
-  const u = $('#aiUsage'); if (u){ const open = $('#aiuForm') && !$('#aiuForm').hidden, hh = aiUsageHTML(); if (u.dataset.h !== hh || !u.innerHTML){ u.dataset.h = hh; u.innerHTML = hh; if (open) $('#aiuForm').hidden = false; } }
+  const u = $('#aiUsage'); if (u){ const hh = aiUsageHTML(); if (u.dataset.h !== hh || !u.innerHTML){ u.dataset.h = hh; u.innerHTML = hh; } }
 }
 function aiRenderAll(){ try{ aiRenderPickers(); }catch(_){} try{ aiRenderAdmin(); }catch(_){} try{ renderMode(); }catch(_){} }
 async function aiCheck(id){
@@ -10842,7 +10845,7 @@ async function aiCheck(id){
   delete AI.checks[id]; aiRenderAdmin();
 }
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-aiu-lim],[data-aiu-save],[data-copy-el]');
+  const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-copy-el]');
   if (!t || !t.closest('#drawer')) return;
   const d = t.dataset, c = AIC.on;
   if (d.copyEl){ const el = document.getElementById(d.copyEl); if (el) navigator.clipboard.writeText(el.textContent).then(() => toast('Copied.', 'ok')).catch(() => {}); return; }
@@ -10865,9 +10868,6 @@ document.addEventListener('click', async e => {
   if (d.aiaCheck) return aiCheck(d.aiaCheck);
   if (d.aiaRm){ const a = aiAcct(d.aiaRm); if (!a || !confirm(`Remove ${a.name}? Runs that picked it go back to the next account.`)) return; AI.accts = AI.accts.filter(x => x.id !== a.id); if (cfg.aiAcct === a.id){ cfg.aiAcct = ''; store.set('fsa_cfg', cfg); }
     try{ await aiSaveCfg('AI accounts: remove'); toast(`${esc(a.name)} removed.`, 'ok'); }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
-  if (d.aiuLim !== undefined){ const f = $('#aiuForm'); if (f){ f.hidden = !f.hidden; } return; }
-  if (d.aiuSave !== undefined){ AI.limits = {builds: Math.max(0, Math.round(+$('#aiuB').value || 0)), tokens: Math.max(0, Math.round((+$('#aiuT').value || 0) * 1e6)), budget: Math.max(0, +(+$('#aiuM').value || 0).toFixed(2))};
-    try{ await aiSaveCfg('AI accounts: limits'); toast('Limits saved — they apply to the whole team.', 'ok'); $('#aiuForm').hidden = true; }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'aicName' && AIC.on) AIC.on.name = e.target.value; });
 window.__aiReady = true;
@@ -11131,6 +11131,28 @@ document.addEventListener('click', async e => {
 });
 setInterval(() => { if ($('#drawer') && $('#drawer').classList.contains('open')) runHeroRender(); }, 3000);
 (async () => { const h = await runnerHealth().catch(() => null); if (h && h.ok) RH.ver = h.version || ''; runHeroRender(); })();
+
+/* Admin → Team access → AI limits & budget (only here: Settings shows them read-only) */
+function admLimitsRender(){
+  const box = $('#admLimits'); if (!box || !window.__aiReady) return;
+  if (!AI.loaded){ box.innerHTML = '<p>Loading…</p>'; return; }
+  if (AI.err){ box.innerHTML = `<p class="bad">${esc(AI.err)}</p>`; return; }
+  const L0 = AI.limits || {}, {S} = aiStats();
+  const on = L0.builds > 0 || L0.tokens > 0 || L0.budget > 0;
+  box.innerHTML = `<div class="row3 adl-row">
+      <div class="field"><label>Runs per day <em>team · 0 = no limit</em></label><input class="input" type="number" min="0" id="adlB" value="${L0.builds || 0}"></div>
+      <div class="field"><label>Tokens per day <em>millions · 0 = none</em></label><input class="input" type="number" min="0" step="0.1" id="adlT" value="${L0.tokens ? +(L0.tokens / 1e6).toFixed(2) : 0}"></div>
+      <div class="field"><label>Budget per month <em>$ · 0 = none</em></label><input class="input" type="number" min="0" id="adlM" value="${L0.budget || 0}"></div></div>
+    <p class="adl-now">${on ? 'Limits are <b>on</b>.' : 'Limits are <b>off</b>.'} Today: ${S.today.builds} run${S.today.builds === 1 ? '' : 's'} · ${kfmt(S.today.tokens)} tokens · this month $${S.month.cost.toFixed(2)}.</p>
+    <div class="adm-row">${on ? '<button class="small-btn" type="button" data-adl-off>Turn limits off</button>' : ''}<button class="btn" type="button" data-adl-save><span class="lbl">Save limits</span></button></div>`;
+}
+document.addEventListener('click', async e => {
+  const sv = e.target.closest('[data-adl-save]'), off = e.target.closest('[data-adl-off]'); if (!sv && !off) return;
+  if (!admSession()){ toast('Open Admin settings again.', 'err'); return; }
+  AI.limits = off ? {builds: 0, tokens: 0, budget: 0} : {builds: Math.max(0, Math.round(+$('#adlB').value || 0)), tokens: Math.max(0, Math.round((+$('#adlT').value || 0) * 1e6)), budget: Math.max(0, +(+$('#adlM').value || 0).toFixed(2))};
+  try{ await aiSaveCfg('AI limits'); toast(off ? 'Limits are off.' : 'Limits saved — they apply to the whole team.', 'ok'); }catch(err){ toast(esc(err.message), 'err'); }
+  admLimitsRender(); aiRenderAll();
+});
 </script>
 </body>
 </html>
