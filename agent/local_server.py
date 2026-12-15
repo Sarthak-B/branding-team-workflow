@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills
 
-VERSION = "1.29"
+VERSION = "1.30"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1087,6 +1087,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)[:200]})
         if u.path == "/worker":
             return self._send(200, worker.configure(body))
+        if u.path == "/worker/job":      # this computer's own dashboard saw a team job for it on the channel: hand it over
+            return self._send(200, worker.inject(body.get("msg") or {}, body.get("at")))
         if u.path == "/ai/accounts":     # this computer's own dashboard hands over the team's AI accounts (never via the relay)
             n = ai_accounts.set_all(body.get("accounts") or [])
             return self._send(200, {"ok": True, "count": n, "fp": ai_accounts.fingerprint()})

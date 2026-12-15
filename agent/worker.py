@@ -408,6 +408,20 @@ def _handle(msg: dict, at: float):
             API["cancel_job"](job)
 
 
+def inject(msg: dict, at) -> dict:
+    """A job this computer's dashboard saw on the team channel (a backup for the relay stream). Checked like any other."""
+    if not CFG.get("enabled") or not isinstance(msg, dict) or msg.get("t") not in ("job", "claim", "cancel"):
+        return {"ok": False}
+    try:
+        at = float(at or time.time())
+    except (TypeError, ValueError):
+        at = time.time()
+    _handle(msg, min(at, time.time()))
+    with _lock:
+        x = next((x for x in STATE["seen"] if x["id"] == msg.get("id")), None)
+    return {"ok": True, "outcome": x and x["outcome"]}
+
+
 def _refuse(ch: str, why: str):
     _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": why, "log": [], "log_total": 0}})
     _post(ch, {"t": "end", "status": "error"})

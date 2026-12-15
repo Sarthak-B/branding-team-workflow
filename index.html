@@ -9141,8 +9141,32 @@ async function teamDockTick(){
         if (r2.ok){ const v2 = await r2.json(); const l = (v2.log || []).slice(-1)[0]; if (l) TD.log = String(l); }
       } }catch(e){}
     } else if (!run){ TD.job = null; TD.jid = ''; }
+    if (TD.h) await teamDockRelay(TD.h.worker);
   } finally { TD.busy = false; }
   renderTeamDock();
+}
+/* Backup path: this browser hears the team channel too. A job meant for this computer that its runner hasn't
+   noted after 20 s is handed to the runner over localhost (it still checks the job's proof itself). */
+async function teamDockRelay(w){
+  if (!w || !w.enabled || !STUDIO.msgs) return;
+  const seen = new Set((w.seen || []).map(x => x.id));
+  TD.sent = TD.sent || {};
+  for (const [id, {msg, at}] of Object.entries(STUDIO.msgs)){
+    if (Date.now() - at > 3 * 3600 * 1000){ delete STUDIO.msgs[id]; continue; }
+    const forMe = msg.to === w.id || (msg.toName && msg.toName === w.name) || (msg.to !== 'any' && STUDIO.workers[msg.to] && STUDIO.workers[msg.to].name === w.name);
+    if (!forMe && msg.to !== 'any') continue;
+    if (seen.has(id) || STUDIO.claims[id] || (TD.sent[id] || 0) >= 2 || Date.now() - at < 20000) continue;
+    TD.sent[id] = (TD.sent[id] || 0) + 1;
+    try{ await fetch(runnerBase() + '/worker/job', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken},
+      body: JSON.stringify({msg: forMe ? {...msg, to: w.id} : msg, at: at / 1000})}); }catch(_){}
+  }
+  // the runner starts a job when it hears its own claim back: pass those on too (it ignores repeats)
+  for (const c of STUDIO.cmsgs || []){
+    if (c.msg.worker !== w.id || c.sent || Date.now() - c.at < 8000) continue;
+    c.sent = true;
+    try{ await fetch(runnerBase() + '/worker/job', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken},
+      body: JSON.stringify({msg: c.msg, at: c.at / 1000})}); }catch(_){}
+  }
 }
 function renderTeamDock(){
   let d = $('#teamDock');
@@ -9274,12 +9298,13 @@ async function ntfyJSON(m){
 function studioTeamMessage(msg, at){      // called for every team-channel message
   if (!msg) return;
   if (msg.t === 'worker' && msg.id){ if (msg.off) delete STUDIO.workers[msg.id]; else STUDIO.workers[msg.id] = {...msg, seen: at}; if (cfg.via === 'studio') pingLocal(); renderStudioBlock(); }
-  else if (msg.t === 'job' && msg.id && msg.to){ STUDIO.q[msg.id] = {id: msg.id, to: msg.to, at, tool: msg.tool, from: msg.fromName || ''}; }
+  else if (msg.t === 'job' && msg.id && msg.to){ STUDIO.q[msg.id] = {id: msg.id, to: msg.to, at, tool: msg.tool, from: msg.fromName || ''}; (STUDIO.msgs = STUDIO.msgs || {})[msg.id] = {msg, at}; }
   else if (msg.t === 'cancel' && msg.id){ delete STUDIO.q[msg.id]; }
   else if (msg.t === 'claim' && msg.id && !STUDIO.claims[msg.id]){
     const q = STUDIO.q[msg.id], w = STUDIO.workers[msg.worker];
     if (w && q) w.running = {req: msg.id, tool: q.tool, from: q.from};   // busy from the claim, before its next hello
     STUDIO.claims[msg.id] = msg; delete STUDIO.q[msg.id];
+    (STUDIO.cmsgs = STUDIO.cmsgs || []).push({msg, at}); STUDIO.cmsgs.splice(0, STUDIO.cmsgs.length - 20);
     const j = STUDIO.jobs[msg.id];
     if (j && !j.worker){ j.worker = msg.name; j.claimedAt = Date.now(); if (!j.st.log.length) j.notes.push([`Picked up by ${msg.name}`, Date.now() / 1000]); sSave(); }
   }
