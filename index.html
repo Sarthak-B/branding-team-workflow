@@ -2899,7 +2899,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
     <!-- ========== 02 THUMBNAIL ========== -->
     <section class="page" id="page-thumb">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
@@ -2972,76 +2972,21 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
     <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="B-roll Lab">B-roll <em>Lab</em></div>
-          <div class="sub">Turn a reel script into a timed 9:16 shot list — with optional Google Flow clips.</div>
+          <div class="sub">Turn a reel script into a timed 9:16 shot list, with an AI prompt for every shot.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
           <div class="panel-h"><h3>Script</h3></div>
           <div class="runset" data-tool="broll"></div>
-          <div class="credit" data-tool="broll"></div>
           <div class="form-sep"></div>
-          <div class="field">
-            <label>What to make</label>
-            <div class="seg" data-seg="bMode"><div class="seg-pill"></div><button type="button" data-v="list" class="on">Shot list</button><button type="button" data-v="edit">Edit a video</button></div>
-          </div>
-          <div id="beBox" hidden>
-            <div class="be-video" id="beVideo"></div>
-            <div class="field"><label>Video link <em>if it didn’t come from Captions · Google Drive</em></label>
-              <input class="input" id="beDrive" spellcheck="false" placeholder="https://drive.google.com/file/d/…"></div>
-            <div class="field"><label>Transcript <em id="beWords">from Captions — word timings drive the cuts and captions</em></label>
-              <textarea id="beText" style="min-height:110px" readonly placeholder="Make the captions first, then press “Send to B-roll Lab” on the transcript."></textarea></div>
-            <div class="field"><label>Edit type</label>
-              <div class="seg" data-seg="beKind"><div class="seg-pill"></div><button type="button" data-v="reel" class="on">Make Reel</button><button type="button" data-v="ad">Edit Ad</button><button type="button" data-v="event">Event Edit</button></div>
-              <div class="be-kind-note" id="beKindNote"></div></div>
-            <div class="be-kind" data-kind="reel">
-              <div class="field"><label>Content type <em>the editor cuts it for this</em></label>
-                <div class="chips" data-chips="beContent"><button type="button" class="ch on" data-v="auto">Auto</button><button type="button" class="ch" data-v="educational">Educational</button><button type="button" class="ch" data-v="story">Storytelling</button><button type="button" class="ch" data-v="listicle">Listicle / tips</button><button type="button" class="ch" data-v="tutorial">Tutorial / demo</button><button type="button" class="ch" data-v="news">News / trend</button><button type="button" class="ch" data-v="vlog">Personal brand / vlog</button></div></div>
-            </div>
-            <div class="be-kind" data-kind="ad" hidden>
-              <div class="row2">
-                <div class="field"><label>Offer / product</label><input class="input" id="beOffer" data-mic maxlength="120" placeholder="e.g. AI funnel builder — 14-day free trial"></div>
-                <div class="field"><label>CTA text <em>optional</em></label><input class="input" id="beAdCta" data-mic maxlength="80" placeholder="e.g. Comment FUNNEL · Start your 14-day free trial"></div>
-              </div>
-              <div class="row2">
-                <div class="field"><label>Goal</label><div class="seg" data-seg="beGoal"><div class="seg-pill"></div><button type="button" data-v="leads" class="on">Leads</button><button type="button" data-v="sales">Sales</button><button type="button" data-v="webinar">Webinar</button></div></div>
-                <div class="field"><label>Target length</label><div class="seg" data-seg="beLen"><div class="seg-pill"></div><button type="button" data-v="15">15s</button><button type="button" data-v="30" class="on">30s</button><button type="button" data-v="45">45s</button><button type="button" data-v="60">60s</button></div></div>
-              </div>
-            </div>
-            <div class="be-kind" data-kind="event" hidden>
-              <div class="row2">
-                <div class="field"><label>Event name</label><input class="input" id="beEvName" data-mic maxlength="100" placeholder="e.g. 1 Lakh Business Live"></div>
-                <div class="field"><label>Event type</label><select id="beEvType"><option>Webinar</option><option>Live workshop</option><option>Summit</option><option>Launch</option><option>Challenge</option><option>Offline meetup</option></select></div>
-              </div>
-              <div class="row2">
-                <div class="field"><label>Date &amp; time <em>shown as you write it</em></label><input class="input" id="beEvWhen" data-mic maxlength="80" placeholder="e.g. Sunday 21 Dec · 7:30 PM IST"></div>
-                <div class="field"><label>Where</label><input class="input" id="beEvWhere" data-mic maxlength="80" placeholder="e.g. Live on Zoom · or the venue"></div>
-              </div>
-              <div class="field"><label>How to register <em>link or keyword</em></label><input class="input" id="beEvReg" maxlength="160" placeholder="e.g. Comment LIVE · or https://your-site.com/register"></div>
-            </div>
-            <div class="field"><label>Prompt <em>what this edit should do</em></label>
-              <textarea id="bePrompt" style="min-height:80px" placeholder="e.g. Kallaway style, brand green. Show the AI calling dashboard when he talks about results, end with “Comment WEBINAR”."></textarea></div>
-            <div class="field"><label>Context <em>offer, audience, names, numbers</em></label>
-              <textarea id="beCtx" style="min-height:70px" placeholder="e.g. Mega workshop today 7:30 pm · speaker Saurabh Bhatnagar"></textarea></div>
-            <div class="field"><label>Links <em>one per line · pages for context &amp; graphics, image/video files or Drive links as reference B-roll</em></label>
-              <textarea id="beLinks" style="min-height:70px" spellcheck="false" placeholder="https://your-site.com/live&#10;https://drive.google.com/file/d/…  (reference B-roll)"></textarea></div>
-            <div class="row2">
-              <div class="field"><label>Style</label>
-                <div class="seg" data-seg="beStyle"><div class="seg-pill"></div><button type="button" data-v="auto" class="on">Auto</button><button type="button" data-v="kallaway">Kallaway</button><button type="button" data-v="premium">Premium</button></div></div>
-              <div class="field"><label>Render</label>
-                <div class="seg" data-seg="beRender"><div class="seg-pill"></div><button type="button" data-v="local">Free (local)</button><button type="button" data-v="cloud" class="on">HeyGen cloud</button></div></div>
-            </div>
-            <label class="be-check"><input type="checkbox" id="bePx" checked> Find Pixabay clips &amp; images for what’s said</label>
-            <div class="be-where" id="beWhere"></div>
-            <button class="btn full" id="beGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span class="lbl">Edit the video</span></button>
-          </div>
           <div id="bListBox">
           <div class="field">
             <label>Context for the AI <em>optional · what the video is about, who it’s for, what must be shown</em></label>
@@ -3061,50 +3006,27 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
             </select>
           </div>
           <div class="field">
-            <label>Source</label>
-            <div class="seg" data-seg="bSource"><div class="seg-pill"></div>
-              <button data-v="ai" class="on">AI prompts</button><button data-v="stock">Stock</button><button data-v="both">Both</button>
-            </div>
-          </div>
-          <div class="field">
             <label>Speaking pace <em id="bPaceVal">2.5 words/sec</em></label>
             <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5">
-          </div>
-          <div class="field local-flow"><label>Google Flow clips <em>Veo video for some shots · uses Flow credits</em></label>
-            <div class="seg" data-seg="bClips"><div class="seg-pill"></div><button data-v="0" class="on">Off</button><button data-v="3">3 clips</button><button data-v="6">6 clips</button><button data-v="12">12 clips</button></div>
           </div>
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
           </div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Your B-roll</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="broll" title="Clear these results">Clear</button><span class="tag" id="bStatus">IDLE</span></span></div>
-          <div class="pipeline" style="--n:6" id="bPipe"></div>
+          <div class="pipeline" style="--n:4" id="bPipe"></div>
           <div id="bOut">
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
-              <h4>Your B-roll shows here</h4>Finished 9:16 clips (Local run + Google Flow), or the shot list to copy.</div>
+              <h4>Your shot list shows here</h4>Every line of the script becomes a timed shot with a prompt to copy.</div>
           </div>
         </div>
-      </div>
-      <!-- Stock library: the whole Pixabay library (photos, illustrations, vectors, videos), free to use -->
-      <div class="panel rise px-lib" id="pxLib">
-        <div class="panel-h"><h3>Stock library <em class="px-src">Pixabay · free to use, no attribution needed</em></h3><span class="ph-r"><span class="tag" id="pxStatus">READY</span></span></div>
-        <form class="px-bar" id="pxForm" autocomplete="off">
-          <input class="input" id="pxQ" type="search" spellcheck="false" placeholder="Search photos, videos, illustrations… e.g. laptop sales growth" aria-label="Search the stock library">
-          <button class="btn" type="submit" id="pxGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Search</span></button>
-        </form>
-        <div class="px-opts">
-          <div class="seg" data-seg="pxType"><div class="seg-pill"></div><button type="button" data-v="all" class="on">All</button><button type="button" data-v="video">Videos</button><button type="button" data-v="photo">Photos</button><button type="button" data-v="illustration">Illustrations</button><button type="button" data-v="vector">Vectors</button></div>
-          <div class="seg" data-seg="pxOri"><div class="seg-pill"></div><button type="button" data-v="vertical" class="on">9:16</button><button type="button" data-v="all">Any</button><button type="button" data-v="horizontal">16:9</button></div>
-        </div>
-        <div id="pxOut"><div class="empty"><h4>Search the whole Pixabay library</h4>Over 5 million free photos, videos, illustrations and vectors. Use <b>Find stock</b> on any shot above to search with its keywords.</div></div>
-        <div class="px-more" id="pxMoreWrap" hidden><button class="small-btn" type="button" id="pxMore">Load more</button></div>
       </div>
     </section>
 
     <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
@@ -3290,7 +3212,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
     </section>
     <section class="page" id="page-captions">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
       <div class="page-head">
         <div>
@@ -3394,20 +3316,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
  </div>
  <div class="drawer-body" id="drawerBody">
   <div class="run-hero" id="runHero" hidden></div>
-  <div class="set-block ai-set" id="blkAI" hidden>
-    <h4>AI accounts</h4>
-    <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b> on Thumbnails, B-roll, Script Studio and Captions. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner — never through the relay in readable form.</p>
-    <div id="aiAccts"></div>
-    <div id="aiConnect"></div>
-    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div></div>
-      <div id="aiUsage"></div></div>
-  </div>
-  <div class="set-block ai-set sk-set" id="blkSkills" hidden>
-    <h4>Skills</h4>
-    <p>Skills are instructions the AI reads <b>before</b> it works. For each one, pick which tools use it and which AI — <b>Claude</b> or <b>GPT</b> — must read it first. Built-in skills can be turned off; added ones can be removed.</p>
-    <div id="skList"></div>
-    <div class="sk-add" id="skAdd"></div>
-  </div>
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
   <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
 
@@ -3448,11 +3356,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
         <p class="setup-note" id="setupNote"></p>
       </div>
     </div>
-    <div class="field"><label>AI</label>
-      <div class="seg" data-seg="provider"><div class="seg-pill"></div><button data-v="claude">Claude Code</button><button data-v="codex">Codex</button><button data-v="antigravity">Antigravity</button></div></div>
-    <div class="field"><label>Model</label><select id="cModel"></select></div>
-    <div class="field"><label>Effort <em>how hard the AI thinks · higher is slower</em></label>
-      <div class="seg" data-seg="setEffort"><div class="seg-pill"></div><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
     <div class="share" id="shareBox">
       <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. The runner works in the background — keep the laptop on and plugged in.</small></div>
         <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
@@ -3461,25 +3364,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
       <div class="share-h share-primary" id="primaryRow" hidden><div><b>Team Studio device</b><small>Make this the office machine: every teammate’s Thumbnails, B-roll and Script runs come here, one at a time, in the order they were sent. The Compressor stays in the cloud. Keep it on, awake and plugged in. Turn on “Share this laptop” first.</small></div>
         <label class="switch"><input type="checkbox" id="primaryOn"><span></span></label></div>
     </div>
-    <details class="setup-manual"><summary>Connect manually <em>runner address &amp; pairing token</em></summary>
-    <div class="row2">
-      <div class="field"><label>Runner address</label><input class="input" id="cRunner" placeholder="http://127.0.0.1:8787"></div>
-      <div class="field"><label>Pairing token</label><input class="input" id="cRunnerTok" type="password" placeholder="filled in by setup"></div>
-    </div>
-    <button class="small-btn" id="testRunner" type="button" style="margin-bottom:10px">Test connection</button>
-    <div class="test-out" id="testOut"></div>
-    </details>
-    <div class="cloud-state" id="driveState"></div>
-    <div class="flow-block">
-      <h5>Google Flow <span class="tag" id="flowTag">NOT CONNECTED</span></h5>
-      <p>Makes cover images (Nano Banana) and B-roll clips (Veo) with your Google AI plan's Flow credits. Connect opens Google Chrome on your Mac with its own profile — sign in to Google there once, then press Check credits.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="flowConnect" type="button">Connect Flow</button><button class="small-btn" id="flowCheck" type="button">Check credits</button></div>
-      <div class="test-out" id="flowOut" style="margin-top:10px"></div>
-      <div class="field"><label>Flow credits per month <em>for the credit meter · Pro plan is usually 1,000</em></label><input class="input" id="cFlowAllow" type="number" min="0" step="50" placeholder="1000"></div>
-    </div>
   </div>
-  <button type="button" class="linkish tour-replay" data-tour>▶ Replay the setup tour</button>
-  <label class="fx-toggle"><input type="checkbox" id="fxOn"> Cursor trail effect</label>
  </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -3500,7 +3385,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
   </div>
   <div class="adm-tabs" role="tablist">
     <button class="on" data-adm="cloud" type="button">GitHub &amp; cloud</button>
-    <button data-adm="drive" type="button">Google Drive</button>
     <button data-adm="team" type="button">Team access</button>
     <button data-adm="security" type="button">Security</button>
   </div>
@@ -3518,71 +3402,15 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
         <div class="adm-row"><button class="small-btn" id="admTest" type="button">Test key</button><button class="btn" id="admSaveCloud" type="button"><span class="lbl">Save connection</span></button></div>
         <div class="test-out" id="admCloudOut"></div>
       </div>
-      <div class="adm-card">
-        <h4>Public compressor</h4>
-        <p>Lets anyone use the Compressor without the access code. The access key goes to a small Google gateway that can <b>only</b> start, watch and stop compressor runs — it’s never shown in anyone’s browser. Thumbnails, B-roll and Script Studio stay team-only.</p>
-        <ol class="adm-steps"><li>Open <b>script.google.com</b> → New project → paste <b>compress-gateway/Code.gs</b> from the repo → Save.</li><li>Deploy → New deployment → <b>Web app</b> · Execute as: <b>Me</b> · Who has access: <b>Anyone</b> → Deploy, and allow it.</li><li>Paste the Web app URL here and press the button.</li></ol>
-        <div class="field"><input class="input" id="admGwUrl" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="adm-row"><button class="small-btn" id="admGwCheck" type="button">Check</button><button class="btn" id="admGwOn" type="button"><span class="lbl">Open the compressor to everyone</span></button></div>
-        <div class="test-out" id="admGwOut"></div>
-      </div>
-      <div class="adm-card">
-        <h4>Stock library (Pixabay)</h4>
-        <p>Lets B-roll Lab search the whole Pixabay library — photos, videos, illustrations, vectors. Get the key at <b>pixabay.com/api/docs</b> (signed in, it’s shown under “key”). It’s saved inside the encrypted access file, so every dashboard gets it when it unlocks with the team code — it’s never written into the repo in plain text.</p>
-        <div class="field"><label>Pixabay API key <em id="admPxState">not set</em></label><div class="adm-key"><input class="input" id="admPxKey" type="password" autocomplete="off" spellcheck="false" placeholder="12345678-abcdef…"><button type="button" class="small-btn" data-key-show="admPxKey" data-key-of="pixabay">Show</button><button type="button" class="small-btn" data-key-copy="pixabay">Copy</button></div></div>
-        <div class="adm-row"><button class="small-btn" id="admPxTest" type="button">Test key</button><button class="btn" id="admPxSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
-        <div class="test-out" id="admPxOut"></div>
-      </div>
-      <div class="adm-card">
-        <h4>Cloud rendering (HeyGen)</h4>
-        <p>B-roll Lab edits render on HeyGen’s cloud through HyperFrames: faster, and the laptop stays free, but it uses your HeyGen / HyperFrames credits per render minute. The key is hidden and travels only inside the encrypted access file. Each laptop’s own dashboard hands it straight to its runner on that computer (never through the team channel or a job), so every Studio laptop can render in the cloud without signing in. Get it in HeyGen → Settings → API.</p>
-        <div class="field"><label>HeyGen API key <em id="admHgState">not set</em></label><div class="adm-key"><input class="input" id="admHgKey" type="password" autocomplete="off" spellcheck="false" placeholder="paste the HeyGen API key"><button type="button" class="small-btn" data-key-show="admHgKey" data-key-of="heygen">Show</button><button type="button" class="small-btn" data-key-copy="heygen">Copy</button></div></div>
-        <div class="adm-row"><button class="small-btn" id="admHgClear" type="button">Remove</button><button class="btn" id="admHgSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
-        <div class="test-out" id="admHgOut"></div>
-      </div>
-    </section>
-    <section class="adm-sec" data-adm="drive">
-      <div class="adm-card">
-        <h4>Team Google Drive</h4>
-        <p>Connect once, pick one folder — and every dashboard uses it. Every output from every tool is saved there, in a folder per tool (Thumbnails, Scripts, B-roll, Captions, Compressed). Teammates only need the access code.</p>
-        <div class="tgd-step"><b>1</b><div><div class="tgd-h">Google Drive access</div><div class="tgd-s" id="tgdAcc">Not connected</div></div>
-          <button class="btn" id="tgdConnect" type="button"><span class="lbl">Connect Google Drive</span></button></div>
-        <div class="tgd-step"><b>2</b><div style="flex:1;min-width:0"><div class="tgd-h">Team folder <em>every output is saved here</em></div>
-          <input class="input" id="tgdHome" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…"></div></div>
-        <div class="tgd-step"><b>3</b><div style="flex:1;min-width:0"><div class="tgd-h">Access code <em>the one the team already uses — it stays the same</em></div>
-          <input class="input" id="tgdCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div></div>
-        <div class="adm-row"><button class="btn" id="tgdSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
-        <div class="test-out" id="tgdOut"></div>
-        <details class="tgd-adv"><summary>Advanced · paste a Drive key by hand</summary>
-          <p style="font-size:12.5px">Only if the cloud has no Drive secret yet. The JSON with client_id, client_secret and refresh_token.</p>
-          <textarea class="input" id="cDriveKey" rows="3" spellcheck="false" placeholder='{"client_id": "…", "client_secret": "…", "refresh_token": "…"}' style="font-family:var(--mono);font-size:12px"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="small-btn" id="tgdUseKey" type="button">Use this key</button><button class="small-btn" id="connectDrive" type="button" hidden>Connect Drive</button><button class="small-btn" id="removeDrive" type="button" style="display:none">Disconnect this computer</button></div>
-          <div class="test-out" id="driveOut"></div>
-        </details>
-      </div>
     </section>
     <section class="adm-sec" data-adm="team">
       <div class="adm-card">
-        <h4>Access requests</h4>
-        <p>People without the passcode press <b>Request access</b> on any tool. Pick what they can use and how many runs, then approve — their runs go to the Studio device, which checks the approval itself and stops at the limit. The Compressor stays open to everyone.</p>
-        <div id="grBox"><p class="gr-empty">Loading…</p></div>
-      </div>
-      <div class="adm-card">
-        <h4>AI limits &amp; budget</h4>
-        <p>Turn on limits for the whole team. When one is used up, new AI runs (Thumbnails, B-roll, Script Studio, Captions) stop for everyone until midnight — or the 1st of the month for the budget. Leave a box at 0 for no limit. Everyone sees what’s left in Settings and next to the run button.</p>
-        <div id="admLimits"><p>Loading…</p></div>
-      </div>
-      <div class="adm-card">
         <h4>Dashboard passcode</h4>
-        <p>One code is all anyone needs: it unlocks every tool on any device and connects the <b>team Google Drive</b> on every computer automatically (set it up in the Google Drive tab). It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
+        <p>One code is all anyone needs: it unlocks every tool on any device and connects the <b>team Google Drive</b> on every computer automatically. It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
         <div class="field"><label>Keep the current code <em>optional · type it to keep sharing the same code, or leave empty for a new one</em></label>
           <input class="input" id="admKeepCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div>
         <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Save the access code</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
         <div id="admCodeOut"></div>
-      </div>
-      <div class="adm-card">
-        <h4>This browser</h4>
-        <p id="admWho"></p>
       </div>
     </section>
     <section class="adm-sec" data-adm="security">
@@ -3594,10 +3422,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
           <div class="field"><label>Type it again</label><input class="input" id="admNew2" type="password" autocomplete="new-password" spellcheck="false"></div></div>
         <div class="adm-row"><button class="btn" id="admChangeWord" type="button"><span class="lbl">Save new word</span></button></div>
         <div class="test-out" id="admWordOut"></div>
-      </div>
-      <div class="adm-card">
-        <h4>Auto-lock</h4>
-        <p>Admin settings lock themselves after 15 minutes without activity, and when this tab closes.</p>
       </div>
     </section>
   </div>
@@ -4094,15 +3918,10 @@ renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && docum
 
 function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
-  if ($('#cFlowAllow')) $('#cFlowAllow').value = cfg.flowAllow || 1000;
-  if (window.__credReady) renderFlowStatus();
-  $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = cfg.runnerToken; $('#testOut').innerHTML = ''; $('#cDriveKey').value = ''; $('#driveOut').innerHTML = localDrive ? '<span class="ok">✓ Drive connected on this computer</span>' : '';
-  $('#removeDrive').style.display = localDrive ? '' : 'none';
-  setSeg('setMode', runOn()); setSeg('provider', cfg.provider); setSeg('setEffort', cfg.effort || 'medium'); markBlocks(runOn()); fillModels($('#cModel'), cfg.provider, cfg.model);
+  setSeg('setMode', runOn()); markBlocks(runOn());
 }
 function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); if (m === 'local' && window.__studioReady) renderShareCard(); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
-$('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
   try{ runHeroRender(); }catch(_){}
   if (window.__skReady){ skRender(); if (teamOK()) skLoad(true); }
@@ -4120,42 +3939,10 @@ function closeDrawer(fromHistory){
 }
 $('#openSettings').onclick = () => openDrawer(); $('#drawerX').onclick = () => closeDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
 document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); if (e.target.closest('[data-open-studio]')){ openDrawer(); setSeg('setMode', 'studio'); markBlocks('studio'); } });
-$('#testRunner').onclick = async () => {
-  const out = $('#testOut'); out.textContent = 'Checking…';
-  const h = await runnerHealth(($('#cRunner').value.trim() || 'http://127.0.0.1:8787').replace(/\/+$/,''), $('#cRunnerTok').value.trim());
-  if (!h) { out.innerHTML = `<span class="bad">✗ Can't reach the runner.</span> Is it running? Double-click ${startFileName()} to restart it, or run setup again.`; return; }
-  if (!h.paired) { out.innerHTML = '<span class="bad">✗ Runner found, but the pairing token is wrong.</span> Run setup again to pair this browser.'; return; }
-  const p = h.providers || {};
-  out.innerHTML = `<span class="ok">✓ Connected</span> · Claude Code ${p.claude ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Codex ${p.codex ? '<span class="ok">found</span>' : '<span class="bad">not found</span>'} · Drive ${h.drive ? '<span class="ok">connected</span>' : '<span class="bad">not connected</span>'}`;
-};
-async function driveCall(payload){
-  const base = ($('#cRunner').value.trim() || runnerBase()).replace(/\/+$/,''), tok = $('#cRunnerTok').value.trim() || cfg.runnerToken;
-  const r = await fetch(base + '/drive', {method:'POST', headers:{'Content-Type':'application/json','X-Runner-Token':tok}, body: JSON.stringify(payload)});
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || ('Runner error ' + r.status));
-  return j;
-}
-$('#connectDrive').onclick = async () => {
-  const out = $('#driveOut'), key = $('#cDriveKey').value.trim();
-  if (!key) { out.innerHTML = '<span class="bad">✗ Paste the Drive key first.</span>'; return; }
-  out.textContent = 'Checking with Google…';
-  try{
-    const j = await driveCall({key});
-    localDrive = true; $('#cDriveKey').value = ''; $('#removeDrive').style.display = '';
-    out.innerHTML = `<span class="ok">✓ Drive connected${j.account ? ' as ' + esc(j.account) : ''}.</span> Drive links now work in Local run.`;
-    renderMode();
-  }catch(e){
-    out.innerHTML = /Failed to fetch|NetworkError/.test(e.message) ? '<span class="bad">✗ Can\'t reach the runner.</span> Start it first, then try again.' : `<span class="bad">✗ ${esc(e.message)}</span>`;
-  }
-};
-$('#removeDrive').onclick = async () => {
-  try{ await driveCall({remove: true}); localDrive = false; $('#removeDrive').style.display = 'none'; $('#driveOut').innerHTML = 'Drive disconnected on this computer.'; renderMode(); }
-  catch(e){ $('#driveOut').innerHTML = `<span class="bad">✗ ${esc(e.message)}</span>`; }
-};
 $('#saveSettings').onclick = () => {
   const pick = segVal('setMode'), mode = pick === 'cloud' ? 'cloud' : 'local';
   const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', picked: true, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
-    ref:$('#cRef').value.trim() || 'main', runnerUrl:$('#cRunner').value.trim() || 'http://127.0.0.1:8787', runnerToken:$('#cRunnerTok').value.trim(), provider: segVal('provider'), model: $('#cModel').value, effort: segVal('setEffort')});
+    ref:$('#cRef').value.trim() || 'main'});
   if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
   if (pick === 'local' && !next.runnerToken) { toast('Local run needs this computer set up — Settings → Local run → Start setup.', 'err'); return; }
   if (pick === 'studio' && !next.token) { toast('Enter the access code first.', 'err'); gateOpen(); return; }
@@ -5099,7 +4886,7 @@ function providersFor(tool){
   if (cfg.mode === 'cloud') return ['groq'];
   if (cfg.mode !== 'local') return [];
   const list = [cfg.provider || 'claude'];
-  if ((tool === 'thumbnail' && cfg.engine === 'flow') || (tool === 'broll' && +(segVal('bClips') || 0) > 0)) list.push('flow');
+  if ((tool === 'thumbnail' && cfg.engine === 'flow')) list.push('flow');
   else list.push('flow-chip');
   return list;
 }
@@ -5189,23 +4976,6 @@ function renderFlowStatus(){
   tag.textContent = f.signed_in ? (f.credits != null ? `${Math.round(f.credits).toLocaleString('en-IN')} CREDITS` : 'SIGNED IN') : 'NOT CONNECTED';
   tag.classList.toggle('on', !!f.signed_in);
 }
-$('#flowConnect').onclick = async () => {
-  const out = $('#flowOut'); out.textContent = 'Opening Chrome on your Mac…';
-  try{ const r = await runner('/flow/connect', {method:'POST', body:'{}'}); const j = await r.json(); out.innerHTML = r.ok ? `<span class="ok">✓</span> ${esc(j.message)}` : `<span class="bad">✗ ${esc(j.error)}</span>`; }
-  catch(e){ out.innerHTML = '<span class="bad">✗ Can\'t reach the local runner — start it first.</span>'; }
-};
-$('#flowCheck').onclick = async () => {
-  const out = $('#flowOut'); out.textContent = 'Reading your Flow credits…';
-  try{
-    const r = await runner('/flow/refresh', {method:'POST', body:'{}'}); const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'Flow check failed');
-    runnerFlow = j.flow; renderFlowStatus(); renderCredits(); renderMode();
-    const f = j.flow || {};
-    out.innerHTML = j.busy ? 'A run is going — try again when it finishes.' : f.signed_in ? `<span class="ok">✓ Signed in</span>${f.credits != null ? ` · <b>${Math.round(f.credits).toLocaleString('en-IN')}</b> credits` : ' · credit balance not visible yet'}${f.error ? '<br><small>' + esc(f.error) + '</small>' : ''}` : `<span class="bad">✗ Not signed in to Flow yet.</span> Press Connect Flow and sign in to Google in the Chrome window.`;
-  }catch(e){ out.innerHTML = /fetch/i.test(e.message) ? '<span class="bad">✗ Can\'t reach the local runner — start it first.</span>' : `<span class="bad">✗ ${esc(e.message)}</span>`; }
-};
-$('#cFlowAllow').addEventListener('change', e => { cfg.flowAllow = +e.target.value || 1000; store.set('fsa_cfg', cfg); renderCredits(); });
-document.addEventListener('click', e => { if (e.target.closest('.seg[data-seg="bClips"] button')) setTimeout(renderCredits); });
 renderFlowStatus();
 
 window.__credReady = true; renderCredits();
@@ -5493,7 +5263,6 @@ $('#setupGo').addEventListener('click', () => {
     if (h && h.paired){
       stopSetup(); setupRunning = false;
       cfg = Object.assign(cfg, {runnerUrl: 'http://127.0.0.1:8787', runnerToken: tok, mode: 'local'}); store.set('fsa_cfg', cfg);
-      $('#cRunner').value = cfg.runnerUrl; $('#cRunnerTok').value = tok;
       $('#setupLog').querySelectorAll('.jl.k-run').forEach(el => { el.classList.remove('k-run'); el.classList.add('k-ok'); });
       setupLine('✓ Connected — Local run is on');
       $('#setupState').textContent = 'done';
@@ -5512,7 +5281,7 @@ $('#setupCopy').addEventListener('click', () => { copyText($('#setupCmd').textCo
 /* =========================================================
    03 B-ROLL LAB
    ========================================================= */
-buildPipe($('#bPipe'), ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords','Flow clips']);
+buildPipe($('#bPipe'), ['Split script','Time each line','Pick shot types','Write prompts']);
 const stop = new Set('the a an and or but to of in on at for with is are was were be been it this that these those you your we our i my me so just very really can will would should could have has had do does did not no yes from as by about into than then them they he she his her its if when what which who how why all any more most some such only also there here up out get got make made'.split(' '));
 $('#bScript').addEventListener('input', e => { const n = e.target.value.trim().split(/\s+/).filter(Boolean).length; $('#bCount').textContent = n + ' words'; });
 $('#bPace').addEventListener('input', e => $('#bPaceVal').textContent = e.target.value + ' words/sec');
@@ -5533,13 +5302,10 @@ function buildShots(script, style, aspect, source, pace){
   });
 }
 function shotHTML(s, i){
-  const prompt = s.source === 'stock' ? `<b>Stock search:</b> ${esc(s.stock)}` : s.source === 'both' ? `${esc(s.ai)}<br><span style="color:var(--muted)">Stock: ${esc(s.stock)}</span>` : esc(s.ai);
-  const copy = s.source === 'stock' ? s.stock : s.ai;
   return `<div class="shot" style="animation-delay:${Math.min(i,12)*0.05}s">
-    <div><div class="time">${fmt(s.start)}–${fmt(s.end)}</div><span class="type">${s.type}</span></div>
-    <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${prompt}</div>${s.clipUrl ? `<video class="shot-clip" src="${esc(s.clipUrl)}" controls muted playsinline preload="metadata"></video>` : ''}${pxShotThumbs(s)}</div>
-    <div class="shot-acts"><button class="icon-btn" title="Copy prompt" aria-label="Copy prompt" data-copy="${esc(copy)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
-      <button class="icon-btn" title="Find stock on Pixabay" aria-label="Find stock on Pixabay" data-px-q="${esc(pxShotQuery(s))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
+    <div><div class="time">${fmt(s.start)}–${fmt(s.end)}</div><span class="type">${esc(s.type)}</span></div>
+    <div><div class="line">“${esc(s.line)}”</div><div class="prompt">${esc(s.ai)}</div></div>
+    <div class="shot-acts"><button class="icon-btn" title="Copy prompt" aria-label="Copy prompt" data-copy="${esc(s.ai)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
   </div>`;
 }
 let lastShots = [];
@@ -5554,21 +5320,13 @@ function liveFeed(box){
 }
 const failed = (msg, area) => `<div class="empty err-empty">${errHTML(msg, area, {title: 'Couldn’t finish', extra: '<button class="linkish" type="button" data-go="runs">See every step in Runs →</button>'})}</div>`;
 function renderBrollOut(shots){
-  const clips = shots.filter(s => s.clipUrl);
-  if (clips.length){
-    $('#bOut').innerHTML = `<div class="g-top"><span>${clips.length} B-roll clip${clips.length > 1 ? 's' : ''} · 9:16</span><span class="g-acts"><button class="small-btn" type="button" data-live-reveal-job="${esc(clips[0].job || '')}">Open folder</button></span></div>
-      <div class="vid-grid">${clips.map(s => `<div class="vid-card"><video src="${esc(s.clipUrl)}" controls playsinline preload="metadata"></video>
-        <span class="g-m"><b>${fmt(s.start)} · ${esc(s.type)}</b><small>“${esc(s.line)}”</small></span>
-        <div style="padding:0 10px 10px"><a class="small-btn" href="${esc(s.clipUrl)}" download="${esc((s.clip && s.clip.name) || 'clip.mp4')}">${ICON_DOWN}Download</a></div></div>`).join('')}</div>`;
-    return;
-  }
-  $('#bOut').innerHTML = `<div class="g-top"><span>${shots.length} shots · ${fmt(shots.at(-1).end)} — ${cfg.mode === 'local' ? 'turn on Google Flow clips to get the videos here' : 'videos need Local run with Google Flow clips'}</span>
-      <span class="g-acts"><button class="small-btn" id="bPxAll" type="button" title="Search Pixabay for every shot">Find stock for every shot</button><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
+  if (!shots || !shots.length) return;
+  $('#bOut').innerHTML = `<div class="g-top"><span>${shots.length} shots · ${fmt(shots.at(-1).end)}</span>
+      <span class="g-acts"><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
     <div class="shot-list">${shots.map(shotHTML).join('')}</div>`;
-  $('#bPxAll').onclick = () => pxFindAll(shots);
-  $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.source === 'stock' ? s.stock : s.ai}`).join('\n'));
+  $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.ai}`).join('\n'));
   $('#bCsv').onclick = () => {
-    const rows = [['start','end','type','line','ai_prompt','stock_search']].concat(shots.map(s => [fmt(s.start), fmt(s.end), s.type, s.line, s.ai, s.stock]));
+    const rows = [['start','end','type','line','ai_prompt']].concat(shots.map(s => [fmt(s.start), fmt(s.end), s.type, s.line, s.ai]));
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'broll-shotlist.csv'; a.click();
   };
@@ -5581,13 +5339,12 @@ async function demoSteps(jr, steps, lines){
 $('#bGo').addEventListener('click', async () => {
   const script = $('#bScript').value.trim();
   if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
-  const style = $('#bStyle').value, aspect = '9:16', source = segVal('bSource'), pace = +$('#bPace').value;
-  const clipsN = cfg.mode === 'local' ? +(segVal('bClips') || 0) : 0;
+  const style = $('#bStyle').value, aspect = '9:16', source = 'ai', pace = +$('#bPace').value;
   const btn = $('#bGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
   const P0 = pjA(), pid = P0.id; P0.run.broll = true; pjRender();
   const title = script.split(/[.!?]/)[0].slice(0, 60);
   const jr = jStart('broll', 'B-roll · ' + title);
-  $('#bOut').innerHTML = working('Making your B-roll…', clipsN ? `Google Flow is making ${clipsN} clips — a few minutes each.` : 'Writing the shot list.');
+  $('#bOut').innerHTML = working('Making your shot list…', 'Writing a timed shot and an AI prompt for every line.');
   try{
     if (cfg.mode === 'cloud'){
       jEvent(jr, 'Sent to the cloud agent');
@@ -5598,22 +5355,20 @@ $('#bGo').addEventListener('click', async () => {
       record('broll', title, run ? run.conclusion : 'unknown', 1);
     } else {
       if (cfg.mode === 'local'){
-        const BE0 = P0.be || {}, ctxB = ($('#bContext').value || '').trim();
-        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: clipsN ? 'flow' : '', flow_clips: clipsN,
-          context: ctxB, topic: P0.topic || '', transcript: String(BE0.text || '').slice(0, 12000), words: Array.isArray(BE0.words) ? BE0.words.slice(0, 6000) : [], _rz: {id: rzId(), kind: 'list', pid, title}}, $('#bPipe'), liveFeed($('#bOut')), $('#bStatus'), jr);
-        lastShots = res.result.shots.map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
+        const ctxB = ($('#bContext').value || '').trim();
+        const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: '', flow_clips: 0,
+          context: ctxB, topic: P0.topic || '', _rz: {id: rzId(), kind: 'list', pid, title}}, $('#bPipe'), liveFeed($('#bOut')), $('#bStatus'), jr);
+        lastShots = res.result.shots.map(({clip, px, ...sh}) => sh);
       } else {
         jEvent(jr, 'Demo run — no AI, sample prompts');
         await demoSteps(jr, ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'], [['Split the script into lines'], ['Timed each line at ' + pace + ' words/sec'], ['Picked a shot type for every line'], ['Wrote an AI prompt and a stock search per shot']]);
         lastShots = buildShots(script, style, aspect, source, pace);
       }
       P0.shots = lastShots; P0.broll = {kind: 'list', n: lastShots.length, at: Date.now()};
-      if (pid === PJ.active){ renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots);
-        if (source !== 'ai' && pxKey() && !lastShots.some(x => x.clipUrl)) pxFindAll(lastShots, true); } else pjDropStash('broll', pid);
-      const vids = lastShots.filter(x => x.clipUrl).map(x => ({kind: 'video', label: x.clip.name, name: x.clip.name, url: x.clipUrl}));
-      jEnd(jr, 'done', vids);
-      $('#bStatus').textContent = vids.length ? `${vids.length} CLIPS` : `${lastShots.length} SHOTS`;
-      record('broll', title, 'success', vids.length || lastShots.length);
+      if (pid === PJ.active){ renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots); } else pjDropStash('broll', pid);
+      jEnd(jr, 'done', []);
+      $('#bStatus').textContent = `${lastShots.length} SHOTS`;
+      record('broll', title, 'success', lastShots.length);
     }
   }catch(err){ $('#bStatus').textContent = 'FAILED'; pjBox('broll', pid).innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
   delete P0.run.broll; pjTouch(P0);
@@ -5628,312 +5383,7 @@ function copyText(t){
   });
 }
 
-/* =========================================================
-   STOCK LIBRARY — Pixabay (photos, illustrations, vectors and videos; free to use, no attribution needed)
-   The API key is never in this file: the admin saves it once in Admin settings → GitHub & cloud,
-   and it travels to the team inside the encrypted access file, like the Drive key.
-   Pixabay asks API users to cache results for 24 hours, so every search is cached on this device.
-   ========================================================= */
-const PX = {q: '', type: 'all', ori: 'vertical', page: 1, hits: [], busy: false, more: false};
-const PX_TTL = 24 * 60 * 60 * 1000;
-const pxKey = () => (cfg && cfg.pixabay) || '';
-function pxShotQuery(s){ return String(s.stock || s.line || '').replace(/\b(b-roll|broll)\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 90); }
-function pxShotThumbs(s){
-  if (!s.px || !s.px.length) return '';
-  return `<div class="shot-px">${s.px.map(h => `<a href="${esc(h.page)}" target="_blank" rel="noopener" class="${h.kind === 'video' ? 'v' : ''}" title="${esc(h.tags)} · open on Pixabay"><img src="${esc(h.thumb)}" alt="" loading="lazy"></a>`).join('')}</div>`;
-}
-function pxCacheGet(k){
-  try{ const all = JSON.parse(localStorage.getItem('fsa_px') || '{}'); const e = all[k]; return e && Date.now() - e.at < PX_TTL ? e.d : null; }catch(_){ return null; }
-}
-function pxCachePut(k, d){
-  try{
-    const all = JSON.parse(localStorage.getItem('fsa_px') || '{}'); all[k] = {at: Date.now(), d};
-    const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
-    keys.slice(60).forEach(x => delete all[x]);                       // keep the 60 newest searches
-    keys.forEach(x => { if (all[x] && Date.now() - all[x].at > PX_TTL) delete all[x]; });
-    localStorage.setItem('fsa_px', JSON.stringify(all));
-  }catch(_){ try{ localStorage.removeItem('fsa_px'); }catch(__){} }
-}
-async function pxGet(path, params){
-  const key = pxKey();
-  if (!key) throw new Error('NOKEY');
-  const qs = new URLSearchParams({...params, safesearch: 'true'});
-  const ck = path + '?' + qs.toString();
-  const hit = pxCacheGet(ck); if (hit) return hit;
-  qs.set('key', key);
-  const r = await fetch(`https://pixabay.com/api/${path}?${qs}`, {cache: 'no-store'});
-  if (r.status === 429) throw new Error('Pixabay says too many searches this minute — wait a moment and try again.');
-  if (!r.ok){ const t = (await r.text().catch(() => '')).replace(/\[ERROR \d+\]\s*/, ''); throw new Error(/key/i.test(t) ? 'The Pixabay key isn’t valid — check it in Admin settings.' : (t || `Pixabay error ${r.status}`)); }
-  const d = await r.json(); pxCachePut(ck, d); return d;
-}
-/* one result shape for images and videos */
-function pxNormImg(h){ return {id: 'i' + h.id, kind: h.type === 'photo' ? 'photo' : h.type, page: h.pageURL, tags: h.tags || '', user: h.user || '',
-  thumb: h.webformatURL || h.previewURL, preview: '', w: h.imageWidth, h: h.imageHeight, url: h.largeImageURL || h.webformatURL, dur: 0}; }
-function pxNormVid(h){
-  const v = h.videos || {}, best = v.large && v.large.url ? v.large : v.medium && v.medium.url ? v.medium : v.small || v.tiny || {}, tiny = v.tiny && v.tiny.url ? v.tiny : v.small || best;
-  return {id: 'v' + h.id, kind: 'video', page: h.pageURL, tags: h.tags || '', user: h.user || '', thumb: tiny.thumbnail || best.thumbnail || '',
-    preview: tiny.url || '', w: best.width || 0, h: best.height || 0, url: best.url || '', dur: h.duration || 0};
-}
-async function pxSearch(q, type, ori, page, per = 30){
-  q = String(q || '').trim().slice(0, 100);
-  const img = type === 'video' ? null : pxGet('', {q, image_type: type === 'all' ? 'all' : type, orientation: ori, page, per_page: type === 'all' ? Math.ceil(per / 2) : per});
-  const vid = type === 'all' || type === 'video' ? pxGet('videos/', {q, video_type: 'all', page, per_page: type === 'all' ? Math.ceil(per / 2) : per}) : null;
-  const [a, b] = await Promise.all([img ? img.catch(e => { if (!vid) throw e; return {hits: [], totalHits: 0, err: e}; }) : null, vid ? vid.catch(e => { if (!img) throw e; return {hits: [], totalHits: 0, err: e}; }) : null]);
-  if (a && a.err && b && b.err) throw a.err;
-  let vids = b ? b.hits.map(pxNormVid).filter(x => x.url) : [];
-  if (ori !== 'all' && vids.length){                       // the video API has no orientation filter: keep the right shape first
-    const want = x => ori === 'vertical' ? x.h > x.w : x.w >= x.h;
-    const ok = vids.filter(want); vids = ok.length >= 4 ? ok : ok.concat(vids.filter(x => !want(x)));
-  }
-  const imgs = a ? a.hits.map(pxNormImg) : [];
-  const out = []; for (let i = 0; i < Math.max(imgs.length, vids.length); i++){ if (vids[i]) out.push(vids[i]); if (imgs[i]) out.push(imgs[i]); }
-  const total = (a ? Math.min(a.totalHits || 0, 500) : 0) + (b ? Math.min(b.totalHits || 0, 500) : 0);
-  return {hits: out, more: page * per < total};
-}
-const pxDur = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
-function pxCard(h, i){
-  const label = h.kind === 'video' ? 'Video' : h.kind === 'illustration' ? 'Illustration' : h.kind.startsWith('vector') ? 'Vector' : 'Photo';
-  return `<div class="px-card" style="animation:rise .45s ${Math.min(i % 30, 14) * .03}s var(--ease) both" data-px-i="${i}">
-    <div class="px-media">${h.thumb ? `<img src="${esc(h.thumb)}" alt="${esc(h.tags)}" loading="lazy">` : ''}${h.kind === 'video' && h.preview ? `<video data-src="${esc(h.preview)}" muted loop playsinline preload="none"></video>` : ''}
-      <span class="px-kind">${label}</span>${h.dur ? `<span class="px-dur">${pxDur(h.dur)}</span>` : ''}</div>
-    <span class="g-m"><b>${esc((h.tags.split(',')[0] || label).trim())}</b><small>${h.w && h.h ? `${h.w}×${h.h}` : ''}${h.user ? ` · by ${esc(h.user)}` : ''}</small></span>
-    <div class="px-acts"><button class="small-btn" type="button" data-px-dl="${i}">${ICON_DOWN}Download</button><a class="small-btn" href="${esc(h.page)}" target="_blank" rel="noopener">Open</a><button class="small-btn" type="button" data-copy="${esc(h.url)}">${ICON_COPY}Link</button></div>
-  </div>`;
-}
-function pxRender(){
-  const out = $('#pxOut');
-  if (!PX.hits.length){ out.innerHTML = `<div class="empty"><h4>Nothing found for “${esc(PX.q)}”</h4>Try fewer or simpler words (English works best), or switch to Any shape.</div>`; $('#pxMoreWrap').hidden = true; return; }
-  out.innerHTML = `<div class="g-top"><span>${PX.hits.length} results for “${esc(PX.q)}”</span><span class="g-acts"><a class="small-btn" href="https://pixabay.com/" target="_blank" rel="noopener">Media from Pixabay</a></span></div>
-    <div class="px-grid${PX.ori === 'horizontal' ? ' wide' : ''}">${PX.hits.map(pxCard).join('')}</div>`;
-  $('#pxMoreWrap').hidden = !PX.more;
-}
-function pxNoKey(){
-  $('#pxOut').innerHTML = '<div class="empty"><h4>Pixabay isn’t connected yet</h4>Admin: type the secret word → Admin settings → <b>GitHub &amp; cloud</b> → <b>Stock library</b>, paste the Pixabay key and save it for the team.</div>';
-  $('#pxStatus').textContent = 'NOT CONNECTED';
-}
-async function pxRun(q, add){
-  if (PX.busy) return;
-  q = String(q || '').trim(); if (!q){ $('#pxQ').focus(); return; }
-  if (!pxKey()) return pxNoKey();
-  if (!add){ PX.q = q; PX.type = segVal('pxType'); PX.ori = segVal('pxOri'); PX.page = 1; PX.hits = []; $('#pxOut').innerHTML = '<div class="empty"><h4>Searching Pixabay…</h4>Photos, videos, illustrations and vectors.</div>'; }
-  else PX.page++;
-  PX.busy = true; busy($('#pxGo'), true); busy($('#pxMore'), true); $('#pxStatus').textContent = 'SEARCHING';
-  try{
-    const r = await pxSearch(PX.q, PX.type, PX.ori, PX.page);
-    const seen = new Set(PX.hits.map(h => h.id)); PX.hits = PX.hits.concat(r.hits.filter(h => !seen.has(h.id))); PX.more = r.more && r.hits.length > 0;
-    pxRender(); $('#pxStatus').textContent = `${PX.hits.length} RESULTS`;
-  }catch(err){
-    if (err.message === 'NOKEY') pxNoKey();
-    else { $('#pxOut').innerHTML = `<div class="empty"><h4>Search didn’t work</h4>${esc(/fetch|network/i.test(err.message) ? 'Couldn’t reach Pixabay — check the internet connection.' : err.message)}</div>`; $('#pxStatus').textContent = 'FAILED'; }
-  }
-  PX.busy = false; busy($('#pxGo'), false); busy($('#pxMore'), false);
-}
-$('#pxForm').addEventListener('submit', e => { e.preventDefault(); pxRun($('#pxQ').value); });
-$('#pxMore').addEventListener('click', () => pxRun(PX.q, true));
-['pxType', 'pxOri'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', e => { if (e.target.closest('button') && PX.q) setTimeout(() => pxRun(PX.q), 0); }));
-/* videos play on hover (or tap) — sources load only then */
-$('#pxOut').addEventListener('pointerover', e => { const c = e.target.closest('.px-card'); const v = c && c.querySelector('video[data-src]'); if (v){ if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } });
-$('#pxOut').addEventListener('pointerout', e => { const c = e.target.closest('.px-card'); if (c && !c.contains(e.relatedTarget)){ const v = c.querySelector('video'); if (v) v.pause(); } });
-$('#pxOut').addEventListener('click', async e => {
-  const b = e.target.closest('[data-px-dl]'); if (!b) return;
-  const h = PX.hits[+b.dataset.pxDl]; if (!h) return;
-  const ext = (h.url.split('?')[0].match(/\.(\w{3,4})$/) || [, h.kind === 'video' ? 'mp4' : 'jpg'])[1];
-  const name = `pixabay-${h.id.slice(1)}-${(h.tags.split(',')[0] || h.kind).trim().replace(/[^\w]+/g, '-')}.${ext}`;
-  busy(b, true);
-  try{
-    const r = await fetch(h.url); if (!r.ok) throw 0;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  }catch(_){ window.open(h.url, '_blank', 'noopener'); }        // some files only open in a new tab — save from there
-  busy(b, false);
-});
-/* shot list → Pixabay */
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-px-q]'); if (!b) return;
-  $('#pxQ').value = b.dataset.pxQ; $('#pxLib').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); pxRun(b.dataset.pxQ);
-});
-let pxAllBusy = false;
-async function pxFindAll(shots, quiet){
-  if (pxAllBusy) return;
-  if (!pxKey()){ if (!quiet){ pxNoKey(); toast('Pixabay isn’t connected yet — ask the admin.', 'err'); } return; }
-  pxAllBusy = true; const btn = $('#bPxAll'); if (btn){ busy(btn, true); btn.textContent = 'Finding stock…'; }
-  let found = 0;
-  const ctxText = shots.map(x => x.line || '').join(' ') + ' ' + (($('#bContext') || {}).value || '') + ' ' + ((pjA() || {}).topic || '');
-  for (const s of shots){
-    const q = pxShotQuery(s); if (!q || (s.px && s.px.length)){ if (s.px && s.px.length) found++; continue; }
-    try{
-      let r = await pxSearch(q, 'video', 'vertical', 1, 12); r = {hits: pxOnTopic(r.hits, ctxText)};
-      if (r.hits.length < 3){ const p = await pxSearch(q, 'photo', 'vertical', 1, 10); r = {hits: r.hits.concat(pxOnTopic(p.hits, ctxText))}; }
-      s.px = r.hits.slice(0, 3).map(h => ({kind: h.kind, thumb: h.thumb, page: h.page, tags: h.tags, url: h.url}));
-      if (s.px.length) found++;
-    }catch(err){ if (!quiet) toast(esc(err.message === 'NOKEY' ? 'Pixabay isn’t connected.' : err.message), 'err'); break; }
-    await sleep(350);                                           // stays well under Pixabay's 100 searches a minute
-  }
-  pxAllBusy = false;
-  if (shots === lastShots){ renderBrollOut(lastShots); store.set('fsa_out_broll', lastShots); }
-  if (!quiet) toast(`Stock found for ${found} of ${shots.length} shots.`, 'ok');
-}
-
-/* =========================================================
-   B-ROLL LAB · EDIT A VIDEO — Captions hands over the video + word-timed transcript + context; you add a prompt,
-   context and links. The job goes to this computer's runner, the Studio device or the first free Studio laptop
-   (agent/edit.py): the viral-video-editor skill plans it with Claude Code, Pixabay and the links supply the assets, and
-   HyperFrames renders it (free on that machine, or on HeyGen's cloud). The finished video comes back here and goes to
-   the team Drive folder.
-   ========================================================= */
-const BE_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
-const BE_MIN = '1.17';
-let BE = store.get('fsa_be', null);
-const beMode = () => segVal('bMode') || 'list';
-function beApplyMode(){
-  const ed = beMode() === 'edit';
-  $('#beBox').hidden = !ed; $('#bListBox').hidden = ed;
-  buildPipe($('#bPipe'), ed ? BE_STEPS : ['Split script','Time each line','Pick shot types','Write prompts','Stock keywords','Flow clips']);
-  $('#bPipe').style.setProperty('--n', ed ? BE_STEPS.length : 6);
-  if (ed){ beRender(); beWhere(); }
-  setTimeout(() => $$('#page-broll .seg').forEach(placeSeg), 0);
-}
-function beRender(){
-  const v = $('#beVideo');
-  if (BE && BE.video){
-    v.className = 'be-video';
-    v.innerHTML = `${IC.film}<div><b>${esc(BE.name || 'Video')}</b>${BE.duration ? fmt(BE.duration) + ' · ' : ''}${(BE.words || []).length} timed words · from Captions${BE.video.drive ? ' (Drive)' : ' (upload)'}</div>
-      <button class="small-btn" type="button" id="beClear" style="margin-left:auto">Clear</button>`;
-    $('#beClear').onclick = () => { BE = null; store.set('fsa_be', null); $('#beText').value = ''; beRender(); };
-  } else {
-    v.className = 'be-video none';
-    v.innerHTML = `${IC.film}<div><b>No video yet</b>Transcribe it in Captions and it comes here by itself — video, word timings and context. Or paste a Drive video link below.</div>
-      <button class="small-btn" type="button" data-go="captions" style="margin-left:auto">Open Captions</button>`;
-  }
-  $('#beText').value = BE ? (BE.text || '') : '';
-  $('#beWords').textContent = BE && BE.words && BE.words.length ? `${BE.words.length} words with timings from Captions` : 'from Captions — word timings drive the cuts and captions';
-  if (BE && BE.context && !$('#beCtx').value) $('#beCtx').value = BE.context;
-  $('#beDrive').closest('.field').hidden = !!(BE && BE.video);
-}
-/* where the edit will run, and whether that machine can do it */
-function beTarget(){
-  const via = cfg.mode === 'cloud' || cfg.via === 'studio' ? 'studio' : 'this';
-  if (via === 'studio'){
-    if (!window.__studioReady || !TEAM.ch) return {via, ok: false, why: 'Enter the access code to reach the team’s Studio machines.'};
-    const t = studioTarget();
-    if (!t) return {via, ok: false, why: 'No Studio device or Studio laptop is online. Turn on “Team Studio device” on the office Mac (Settings → This computer).'};
-    const w = t.w || {};
-    if (t.online && w.version && verLess(w.version, BE_MIN)) return {via, ok: false, why: `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and update it.`};
-    if (t.online && w.edit && !w.edit.ok) return {via, ok: false, why: `<b>${esc(t.name)}</b> can’t edit videos yet: ${esc(w.edit.why || '')}`};
-    return {via, ok: true, name: t.name, online: t.online};
-  }
-  if (!cfg.runnerToken) return {via, ok: false, why: 'This device has no runner. Choose <b>Studio device</b> in Settings to send edits to the office Mac, or set this computer up in Settings → This computer.'};
-  return {via, ok: true, name: 'this computer'};
-}
-let beHealth = null, beHealthAt = 0;
-async function beWhere(){
-  const el = $('#beWhere'), t = beTarget();
-  if (!t.ok){ el.innerHTML = `<span class="bad">${t.why}</span>`; return; }
-  if (t.via === 'this' && Date.now() - beHealthAt > 15000){ beHealthAt = Date.now(); beHealth = await runnerHealth(); }
-  if (t.via === 'this' && beHealth && beHealth.paired){
-    if (verLess(beHealth.version || '0', BE_MIN)){ el.innerHTML = `<span class="bad">This computer’s runner is ${esc(beHealth.version)} — video edits need ${BE_MIN}.</span> Restart the runner once and it updates itself.`; return; }
-    if (beHealth.edit && !beHealth.edit.ok){ el.innerHTML = `<span class="bad">This computer can’t edit videos yet: ${esc(beHealth.edit.why || '')}</span>`; return; }
-  }
-  const cloud = segVal('beRender') === 'cloud';
-  if (cloud && t.via === 'this' && beHealth && beHealth.edit && beHealth.edit.heygen === false && !(cfg && cfg.heygen)){
-    el.innerHTML = `<span class="bad">HeyGen cloud rendering has no key on this computer.</span> Admin → Cloud rendering (HeyGen) → save the key, or pick <b>Free (local)</b>.`; return; }
-  const r = cloud ? 'renders on HeyGen’s cloud (uses HeyGen / HyperFrames credits)' : 'renders free on that machine with HyperFrames';
-  el.innerHTML = `Runs on <b>${esc(t.name)}</b>${t.online === false ? ' (offline — waits in its queue up to 3 h)' : ''} · Claude Code + the video skill plan it · ${r}.`;
-}
-$('.seg[data-seg="bMode"]').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => { beApplyMode(); store.set('fsa_bmode', beMode()); try{ const p = pjA(); p.bf.mode = beMode(); pjSave(); }catch(_){} }); });
-$('.seg[data-seg="beRender"]').addEventListener('click', () => setTimeout(beWhere));
-/* Pixabay clips for what's said: searched here (the key never leaves the dashboard), downloaded by the machine */
-async function beStock(text, prompt){
-  if (!$('#bePx').checked || !pxKey()) return {stock: [], queries: []};
-  const shots = buildShots(text, '', '9:16', 'stock', 2.6);
-  const qs = [...new Set(shots.map(pxShotQuery).filter(q => q.split(' ').length >= 2))];
-  const step = Math.max(1, Math.ceil(qs.length / 10)), pick = qs.filter((_, i) => i % step === 0).slice(0, 10);
-  const stock = [];
-  for (const q of pick){
-    try{
-      let r = await pxSearch(q, 'video', 'vertical', 1, 10); r = {hits: pxOnTopic(r.hits, text + ' ' + (prompt || ''))};
-      if (r.hits.length < 2){ const p = await pxSearch(q, 'photo', 'vertical', 1, 8); r = {hits: r.hits.concat(pxOnTopic(p.hits, text + ' ' + (prompt || '')))}; }
-      r.hits.slice(0, 2).forEach(h => stock.push({kind: h.kind, url: h.url, tags: h.tags, page: h.page, w: h.w, h: h.h, dur: h.dur, query: q}));
-    }catch(_){ break; }
-    await sleep(300);
-  }
-  return {stock, queries: pick};
-}
-$('#beGo').addEventListener('click', async () => {
-  if (!toolOK('broll')){ gateOpen(); return; }
-  const drive = $('#beDrive').value.trim();
-  const video = BE && BE.video ? BE.video : /drive\.google\.com\/(file\/d\/|open\?id=)/.test(drive) ? {drive, name: 'Drive video'} : null;
-  if (!video){ toast('Send a video from Captions first (or paste its Google Drive link).', 'err'); return; }
-  if (segVal('beKind') === 'event' && !$('#beEvName').value.trim()){ toast('Add the event name — Event Edit shows it on screen.', 'err'); $('#beEvName').focus(); return; }
-  if (!BE || !(BE.words || []).length){ toast('The edit needs the word-timed transcript — make the captions, then press “Send to B-roll Lab”.', 'err'); return; }
-  const t = beTarget(); await beWhere();
-  if (!t.ok){ toast(String(t.why).replace(/<[^>]+>/g, ''), 'err'); return; }
-  const links = asChosenLinks(pjA(), $('#beLinks').value.split(/\s+/).filter(l => /^https?:\/\//.test(l)).slice(0, 12));   // only the links you kept ticked
-  const prompt = $('#bePrompt').value.trim(), context = $('#beCtx').value.trim();
-  const title = (BE.name || 'Video').replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 60);
-  const btn = $('#beGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
-  const P0 = pjA(), pid = P0.id, B0 = BE; P0.run.broll = true; pjRender();
-  const script = pjSpoken(P0), fullCtx = script ? `${context}${context ? '\n\n' : ''}The reel script this video was shot from (match B-roll to what each line means; the speaker may go off-script — the transcript wins):\n${script}`.slice(0, 8000) : context;
-  const jr = jStart('broll', 'Video edit · ' + title); if (jr){ jr.ai = 'Claude Code + video skill · HyperFrames'; jSave(); }
-  $('#bOut').innerHTML = `<div class="empty"><h4>Editing “${esc(title)}”…</h4>Getting the video, then the context, stock and plan — the render comes last. A one-minute reel usually takes 10–25 minutes.</div>`;
-  const feed = liveFeed($('#bOut'));
-  try{
-    let px = asChosen(P0);
-    if (px) feed(px.stock.length ? `✓ Using the ${px.stock.length} assets you picked for ${px.queries.length} moments` : 'No stock assets picked — the edit uses the video, your links and graphics only');
-    px = px || {stock: [], queries: []};
-    if (!P0.assets && $('#bePx').checked && pxKey()){ feed('Finding Pixabay clips for what’s said…'); px = await beStock(B0.text || '', prompt); feed(`✓ ${px.stock.length} Pixabay clips and images picked`); }
-    const ek = beKindOpts();
-    const body = {engine: 'edit', title, video, words: B0.words, text: B0.text || '', prompt, context: fullCtx, script, links, edit_kind: ek.kind, edit_opts: ek.opts, picked: !!P0.assets && !P0.assets.err, style: segVal('beStyle'),
-                  render: segVal('beRender'), pixabay: $('#bePx').checked, stock: px.stock, queries: px.queries, provider: 'claude'};
-    const res = await runLocalJob('broll', {...body, _rz: {id: rzId(), kind: 'edit', pid, title}}, $('#bPipe'), feed, $('#bStatus'), jr, t.via === 'studio' ? 'studio' : 'local');
-    const out = res.result || {}, jid = res.job;
-    const prev = out.preview ? fileUrl(jid, out.preview.id) : '', full = out.video ? fileUrl(jid, out.video.id) : '';
-    B0.last = {job: jid, out, at: Date.now()}; P0.be = B0; P0.broll = {kind: 'edit', at: Date.now()};
-    if (pid === PJ.active){ store.set('fsa_be', B0); beShowResult(jid, out, prev, full); } else pjDropStash('broll', pid);
-    jEnd(jr, 'done', full || prev ? [{kind: 'video', label: out.video ? out.video.name : 'edit.mp4', name: out.video ? out.video.name : 'edit.mp4', url: full || prev}] : []);
-    $('#bStatus').textContent = 'DONE'; record('broll', 'Edit · ' + title, 'success', 1);
-  }catch(err){
-    $('#bStatus').textContent = 'FAILED'; pjBox('broll', pid).innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', 'Edit · ' + title, 'failure', 0);
-  }
-  delete P0.run.broll; pjTouch(P0);
-  if (pid === PJ.active) busy(btn, false);
-});
-function beShowResult(jid, out, prev, full){
-  const src = prev || full;
-  $('#bOut').innerHTML = `<div class="be-out">
-      ${src ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : '<div class="empty"><h4>Finished</h4>The video is too big to send through the team channel — it’s in the team Drive folder.</div>'}
-      <div><div class="g-top"><span><b>${esc(out.video ? out.video.name : 'Edit')}</b> · ${out.duration ? fmt(out.duration) : ''} · ${out.scenes || 0} scenes · ${esc(out.style || '')}</span></div>
-        <ul><li>Rendered ${out.render === 'cloud' ? 'on HeyGen’s cloud' : 'free with HyperFrames'}${out.video ? ` · ${out.video.mb} MB, 1080×1920` : ''}</li>
-          <li>Assets: ${(out.assets || {}).stock || 0} Pixabay · ${(out.assets || {}).refs || 0} reference files · ${(out.assets || {}).sites || 0} pages read</li>
-          ${out.home_link ? `<li>Saved to the team Drive folder</li>` : ''}${out.saved_to ? `<li>Project on that machine: <code>${esc(out.saved_to)}</code> (open in HyperFrames Studio to fine-tune)</li>` : ''}</ul>
-        <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(out.video.name)}">${ICON_DOWN}Download full quality</a>` : ''}
-          ${prev && !full ? `<a class="small-btn" href="${esc(prev)}" download="preview.mp4">${ICON_DOWN}Download preview</a>` : ''}
-          ${out.home_link ? `<a class="small-btn" href="${esc(out.home_link)}" target="_blank" rel="noopener">Open in Drive</a>` : ''}
-          ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}</div></div></div>`;
-}
-/* Captions → B-roll Lab */
-function trToBE(job, f, res){
-  const video = f.blobs && f.blobs.length ? {blobs: f.blobs, repo: f.repo, name: f.name} : f.did ? {drive: `https://drive.google.com/file/d/${f.did}/view`, name: f.name} : null;
-  if (!video || !res) return null;
-  const words = (res.cue_data || []).flatMap(c => (c.w || []).map(w => [+w[0], +w[1], String(w[2])]));
-  return {name: f.name, video, words, text: res.text || '', duration: res.duration || 0, context: (job.settings && job.settings.context) || ''};
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tr-broll]'); if (!b) return;
-  const {job, f, res} = trPickFile(b.dataset.trBroll);
-  if (!job || !f || !res) return;
-  if (f.audio){ toast('That file is audio only — the edit needs the video. Transcribe the video file instead.', 'err'); return; }
-  const be = trToBE(job, f, res);
-  if (!be){ toast('This transcript was made before edits were possible — transcribe the video again, then send it.', 'err'); return; }
-  // the video belongs to the project it was captioned for (or the one you're in): switch there, then hand it over
-  const pj = pjGet(job.proj) || pjA();
-  pj.be = be; pj.cap = {key: `${job.key}:${f.i}`, name: f.name}; pj.shot = true; pjTouch(pj);
-  if (pj.id !== PJ.active) pjSwitch(pj.id);
-  BE = be; store.set('fsa_be', BE);
-  setSeg('bMode', 'edit'); store.set('fsa_bmode', 'edit');
-  go('broll'); beApplyMode();
-  toast('Sent to B-roll Lab — add a prompt and links, then press Edit the video.', 'ok');
-});
-/* the team's Pixabay key goes to this computer's own runner over localhost, so its edit jobs can search too */
+/* this computer's runner gets the team key: it downloads uploads from GitHub signed in, and checks teammates' jobs with it */
 let ghSentKey = '';
 async function ghToRunner(){   // the runner downloads uploads from GitHub signed in: 5,000 an hour instead of 60 per network
   const k = (cfg && cfg.token) || ''; if (!cfg.runnerToken || !k || ghSentKey === k) return;
@@ -5941,23 +5391,6 @@ async function ghToRunner(){   // the runner downloads uploads from GitHub signe
     if (r.ok) ghSentKey = k; }catch(_){}
 }
 setInterval(() => { if (isUnlocked()) ghToRunner(); }, 60000); setTimeout(ghToRunner, 4500);
-let hgSentKey = '';
-async function hgToRunner(){
-  const k = (cfg && cfg.heygen) || ''; if (!cfg.runnerToken || !k || hgSentKey === k) return;
-  try{ const r = await fetch(runnerBase() + '/heygen/key', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: k})});
-    if (r.ok) hgSentKey = k; }catch(_){}
-}
-setInterval(() => { if (isUnlocked()) hgToRunner(); }, 60000); setTimeout(hgToRunner, 5500);
-let pxSentKey = '';
-async function pxToRunner(){
-  if (!cfg.runnerToken || !pxKey() || pxSentKey === pxKey()) return;
-  try{ const r = await fetch(runnerBase() + '/pixabay/key', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({key: pxKey()})});
-    if (r.ok) pxSentKey = pxKey(); }catch(_){}
-}
-setInterval(() => { if (isUnlocked()) pxToRunner(); }, 60000); setTimeout(pxToRunner, 5000);
-if (store.get('fsa_bmode', 'list') === 'edit') setSeg('bMode', 'edit');
-beApplyMode();
-setInterval(() => { if (beMode() === 'edit' && document.visibilityState === 'visible' && $('#page-broll').classList.contains('active')) beWhere(); }, 8000);
 
 /* =========================================================
    04 SCRIPT STUDIO
@@ -6616,7 +6049,7 @@ function cmpSource(){
 /* ---------- finish animation, used by every tool ---------- */
 function celebrate(tool, count){
   if (document.hidden) return;
-  const T = {thumbnail: ['Covers ready', 'reel cover'], broll: ['B-roll ready', 'clip'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file']}[tool];
+  const T = {thumbnail: ['Covers ready', 'reel cover'], broll: ['Shot list ready', 'shot'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file']}[tool];
   if (!T) return;
   $$('.cele').forEach(x => x.remove());
   const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'status');
@@ -6890,7 +6323,7 @@ function renderTrForm(){
   $('#trOutHint').textContent = {auto: 'Detects the language and writes exactly what is said — English as English, Hindi in English letters. Nothing is corrected.', english: 'English words exactly as spoken; only the Hindi parts are translated into plain English, word for word.'}[segVal('trOutput')] || 'As spoken — Hindi words in English letters, English stays English. Only misheard words and brand names are fixed.';
   const t = trTarget();
   const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
-  $('#trWhere').innerHTML = !cfg.token && !guestOK('captions') ? '<span class="bad">Enter the passcode on this device</span> (or ask for access) to use the transcriber.'
+  $('#trWhere').innerHTML = !cfg.token && !guestOK('captions') ? '<span class="bad">Enter the passcode on this device</span> to use the transcriber.'
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
     : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
     : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
@@ -7005,8 +6438,7 @@ function trFileCard(job, f, single){
         : `<div class="tr-text" data-tr-scroll="${id}">${esc(trClean(res.text, 'txt'))}</div>`}
       <div class="trc-acts"><button class="btn-dl play" type="button" data-tr-play="${id}" ${dis}>${IC.play}Play with captions</button><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>${IC.edit}Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
         <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
-        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button>
-        <button class="btn-dl" type="button" data-tr-broll="${id}" ${dis} title="Send this video, its transcript and context to B-roll Lab to edit it with the video skill">${IC.film}Send to B-roll Lab</button></div>`;
+        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
   }
   const cancel = single && TR_ACTIVE.includes(job.status) ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : '';
   return `<div class="trc" data-key="${esc(job.key)}:${f.i}" data-status="${st}">
@@ -8710,8 +8142,8 @@ document.addEventListener('click', e => { if (e.target.closest('[data-open-admin
 
 function admFill(){
   $('#admCloudOut').innerHTML = ''; $('#admWordOut').innerHTML = '';
-  $('#admWho').innerHTML = cfg.token ? (cfg.managed ? 'Unlocked with the access code.' : 'Connected with your own access key — this is the admin browser.') : 'Not connected to the cloud yet.';
-  renderAdmWeak(); try{ admPxRender(); }catch(_){}
+  if ($('#admWho')) $('#admWho').innerHTML = cfg.token ? (cfg.managed ? 'Unlocked with the access code.' : 'Connected with your own access key — this is the admin browser.') : 'Not connected to the cloud yet.';
+  renderAdmWeak();
 }
 async function renderAdmWeak(){
   const el = $('#admWeak'); if (!el) return;
@@ -8736,30 +8168,6 @@ $('#admTest').onclick = async () => {
     const j = await r.json(), names = (j.workflows || []).map(w => w.path.split('/').pop());
     out.innerHTML = `<span class="ok">✓ Key works.</span> Sees ${names.length} workflows${names.includes('compress.yml') ? ', including the compressor' : ''}.`;
   }catch(_){ out.innerHTML = '<span class="bad">✗ Couldn’t reach GitHub.</span>'; }
-};
-async function admGwStatus(){
-  const out = $('#admGwOut'); if (!out) return;
-  const typed = ($('#admGwUrl') && $('#admGwUrl').value.trim()) || '';
-  if (!CMP_GATEWAY && !typed){ out.innerHTML = '<span class="bad">Not switched on yet — follow the 3 steps above.</span>'; return; }
-  const was = CMP_GATEWAY; if (typed) CMP_GATEWAY = typed;
-  try{ const j = await gw('ping'); CMP_GATEWAY = was; out.innerHTML = j.ready ? '<span class="ok">● Open to everyone</span> — anyone can compress Drive links and videos from their computer, no code.' : '<span class="bad">● Not connected yet</span> — press “Open the compressor to everyone”.'; }
-  catch(err){ CMP_GATEWAY = was; out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
-}
-$('#admGwCheck').onclick = admGwStatus;
-$('#admGwOn').onclick = async () => {
-  const out = $('#admGwOut'), url = ($('#admGwUrl').value || CMP_GATEWAY).trim();
-  if (!cfg.token || cfg.managed) { out.innerHTML = '<span class="bad">Do this from the admin browser that holds the GitHub access key.</span>'; return; }
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { out.innerHTML = '<span class="bad">Paste the Web app URL — it looks like https://script.google.com/macros/s/…/exec</span>'; return; }
-  out.innerHTML = 'Connecting…';
-  const was = CMP_GATEWAY; CMP_GATEWAY = url;
-  try{
-    await gw('setToken', {token: cfg.token});          // the key goes to the gateway only, never into the repo
-    const api = '/contents/config/gateway.json', cur = await gh(api + '?ref=main').then(r => r.ok ? r.json() : null).catch(() => null);
-    const r = await gh(api, {method: 'PUT', body: JSON.stringify({message: 'Public compressor gateway', branch: 'main', content: btoa(JSON.stringify({url}, null, 1)), ...(cur && cur.sha ? {sha: cur.sha} : {})})});
-    if (!r.ok) throw new Error(`Couldn’t save the gateway address (${r.status}).`);
-    try{ localStorage.setItem('fsa_gw', url); }catch(_){}
-    out.innerHTML = '<span class="ok">✓ The compressor is now open to everyone — no code, no PIN, on every device.</span>';
-  }catch(err){ CMP_GATEWAY = was; out.innerHTML = `<span class="bad">✗ ${esc(err.message)}</span>`; }
 };
 function renderCloudState(){
   const el = $('#cloudState'); if (!el) return;
@@ -8960,101 +8368,10 @@ async function admMakeAccess(){
   }catch(_){}
   const show = `<div class="adm-code big"><span>Access code</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
   out.innerHTML = saved
-    ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ' No team Drive yet — set it up in the Google Drive tab.'}</p>`
+    ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ''}</p>`
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
 }
-$('#admMakeAccess').onclick = async () => { await admMakeAccess(); tgdRender(); };
-/* ---- Stock library: the Pixabay key rides in the encrypted access file ---- */
-function admPxRender(){ const st = $('#admPxState'); if (st) st.textContent = cfg.pixabay ? 'set · ••••' + cfg.pixabay.slice(-4) : 'not set'; }
-async function admPxCheck(key){
-  const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=laptop&per_page=3`, {cache: 'no-store'});
-  if (!r.ok) throw new Error(r.status === 400 ? 'Pixabay rejected this key.' : `Pixabay answered ${r.status}.`);
-  const d = await r.json(); return d.totalHits || 0;
-}
-$('#admPxTest').onclick = async () => {
-  const out = $('#admPxOut'), key = $('#admPxKey').value.trim() || cfg.pixabay || '';
-  if (!key){ out.innerHTML = '<span class="bad">Paste the key first.</span>'; return; }
-  out.textContent = 'Testing…';
-  try{ const n = await admPxCheck(key); out.innerHTML = `<span class="ok">✓ Key works</span> — ${n.toLocaleString()} results for a test search.`; }
-  catch(err){ out.innerHTML = `<span class="bad">${esc(/fetch/i.test(err.message) ? 'Couldn’t reach Pixabay from this browser.' : err.message)}</span>`; }
-};
-$('#admPxSave').onclick = async () => {
-  const out = $('#admPxOut'), key = $('#admPxKey').value.trim();
-  if (!/^\d{5,12}-[a-f0-9]{20,40}$/i.test(key)){ out.innerHTML = '<span class="bad">That doesn’t look like a Pixabay key (numbers-dash-letters, e.g. 12345678-abc…).</span>'; return; }
-  try{ await admPxCheck(key); }catch(err){ if (!/fetch/i.test(err.message)){ out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; return; } }
-  cfg.pixabay = key; store.set('fsa_cfg', cfg); $('#admPxKey').value = ''; admPxRender();
-  let code = ''; try{ code = sessionStorage.getItem('fsa_code') || ''; }catch(_){}
-  if (!code){ out.innerHTML = '<span class="ok">✓ Saved on this browser.</span> To give it to the team: Team access tab → type the current code in “code to keep” → <b>Save the access code</b>.'; return; }
-  $('#admKeepCode').value = code; out.textContent = 'Saving for the whole team…';
-  await admMakeAccess();
-  out.innerHTML = /✓ Live/.test($('#admCodeOut').innerHTML) ? '<span class="ok">✓ Saved for the whole team.</span> Every dashboard gets the stock library the next time it unlocks — same access code as before.' : $('#admCodeOut').innerHTML;
-};
-admPxRender();
-function admDriveNote(){ try{ tgdRender(); }catch(_){} }
-/* ---- Team Google Drive: connect with one button (the cloud hands its Drive access to this browser, encrypted),
-   pick the team folder, save — the access code carries both, so every dashboard gets them. ---- */
-let TGD_KEY = null;     // Drive access fetched this session, not saved yet
-function tgdRender(){
-  const acc = $('#tgdAcc'); if (!acc) return;
-  const k = TGD_KEY || cfg.teamDrive;
-  acc.innerHTML = TGD_KEY ? '<span class="ok">✓ Connected</span> — press Save to share it with the team' : cfg.teamDrive ? '<span class="ok">✓ Connected for the whole team</span>' : 'Not connected yet';
-  $('#tgdConnect').querySelector('.lbl').textContent = k ? 'Connect again' : 'Connect Google Drive';
-  if (!$('#tgdHome').value && cfg.teamHome) $('#tgdHome').value = cfg.teamHome;
-  if (!$('#tgdCode').value){ try{ const c = sessionStorage.getItem('fsa_code'); if (c) $('#tgdCode').value = c.slice(0, 3) + ' ' + c.slice(3); }catch(_){} }
-}
-async function tgdFromCloud(){
-  const out = $('#tgdOut'), btn = $('#tgdConnect');
-  if (!cfg.token || cfg.managed){ out.innerHTML = '<span class="bad">Do this from the admin browser that holds the GitHub access key.</span>'; return; }
-  busy(btn, true); out.textContent = 'Asking the cloud for the team’s Drive access (about a minute)…';
-  const kp = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']);
-  const pub = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
-  const ch = 'ffd' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), key = 'd' + Date.now().toString(36);
-  let es = null;
-  const finish = (html) => { if (es) es.close(); clearTimeout(timer); busy(btn, false); out.innerHTML = html; tgdRender(); };
-  const timer = setTimeout(() => finish('<span class="bad">The cloud didn’t answer in 4 minutes.</span> Try again — or use Advanced below.'), 240000);
-  try{
-    es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
-    es.onmessage = async e => { try{
-      const m = JSON.parse(e.data); if (m.event !== 'message') return;
-      const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
-      if (!p || p.t !== 'dk') return;
-      if (p.error){ finish(`<span class="bad">${esc(p.error)}</span>`); return; }
-      const epk = await crypto.subtle.importKey('raw', unb64u(p.epk), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
-      const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: epk}, kp.privateKey, 256));
-      const kk = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new Uint8Array([...bits, ...te.encode('studio-drive-v1')])), 'AES-GCM', false, ['decrypt']);
-      const plain = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(p.iv)}, kk, unb64u(p.ct)));
-      JSON.parse(plain);
-      TGD_KEY = plain;
-      finish('<span class="ok">✓ Google Drive connected.</span> Now paste the team folder and press <b>Save for the whole team</b>.');
-    }catch(err){ finish(`<span class="bad">Couldn’t read the cloud’s answer (${esc(err.message)}).</span> Try again.`); } };
-    const r = await gh('/actions/workflows/drive-share.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {pubkey: pub, progress_channel: ch, job_key: key}})});
-    if (r.status !== 204) finish(`<span class="bad">GitHub didn’t start the cloud step (${r.status}).</span> The access key needs “Actions: Read and write”.`);
-  }catch(err){ finish(`<span class="bad">${esc(err.message)}</span>`); }
-}
-async function tgdSave(){
-  const out = $('#tgdOut');
-  const home = $('#tgdHome').value.trim(), code = normCode($('#tgdCode').value);
-  const drive = TGD_KEY || cfg.teamDrive || '';
-  if (!drive){ out.innerHTML = '<span class="bad">Press Connect Google Drive first.</span>'; return; }
-  if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[\w-]{10,}/.test(home)){ out.innerHTML = '<span class="bad">Paste a Drive <b>folder</b> link (drive.google.com/drive/folders/…).</span>'; $('#tgdHome').focus(); return; }
-  if (code.length !== 6){ out.innerHTML = '<span class="bad">Type the team’s 6-character access code — it stays the same.</span>'; $('#tgdCode').focus(); return; }
-  try{ await unlockWith(code); }catch(_){ out.innerHTML = '<span class="bad">That isn’t the current access code.</span> Type the one the team uses (or make a new code in the Team tab).'; return; }
-  cfg.teamDrive = drive; cfg.teamHome = home; store.set('fsa_cfg', cfg);
-  $('#admKeepCode').value = code;
-  out.textContent = 'Saving for the whole team…';
-  await admMakeAccess();
-  const ok = /✓ Live/.test($('#admCodeOut').innerHTML);
-  out.innerHTML = ok ? '<span class="ok">✓ Saved.</span> Every dashboard gets Google Drive and this folder the next time it unlocks — same code as before. Outputs go into Thumbnails / Scripts / B-roll / Captions / Compressed inside it.'
-    : $('#admCodeOut').innerHTML;
-  if (ok){ TGD_KEY = null; driveAuto(true); }
-  tgdRender();
-}
-$('#tgdConnect').onclick = tgdFromCloud;
-$('#tgdSave').onclick = tgdSave;
-$('#tgdUseKey').onclick = () => { const v = $('#cDriveKey').value.trim(); let j = null; try{ j = JSON.parse(v); }catch(_){}
-  if (!j || !(j.refresh_token || j.private_key)){ $('#driveOut').innerHTML = '<span class="bad">That isn’t a Drive key (JSON with client_id, client_secret and refresh_token).</span>'; return; }
-  TGD_KEY = JSON.stringify(j); $('#cDriveKey').value = ''; $('#driveOut').innerHTML = '<span class="ok">✓ Key ready</span> — press Save for the whole team above.'; tgdRender(); };
-tgdRender();
+$('#admMakeAccess').onclick = () => admMakeAccess();
 $('#admLockNow') && ($('#admLockNow').onclick = () => { gateLock(); toast('Locked on this device.', 'ok'); });
 window.__gateReady = true;
 
@@ -9509,7 +8826,7 @@ function studioResend(j){
 const fakeResp = (status, data) => ({ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data)});
 async function studioFetch(path, opts = {}){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
-  if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the passcode — or ask for access on the tool.'});
+  if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the passcode.'});
   let m;
   if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
     const t = studioTarget();
@@ -9867,9 +9184,7 @@ if (!PJ || !Array.isArray(PJ.list) || !PJ.list.length){
   PJ = {n: 0, list: []};
   const p = pjNew(), sc = scriptFromStore(store.get('fsa_out_script', null)), sh = store.get('fsa_out_broll', null);
   if (sc && sc.sections && sc.sections.length){ p.script = sc; p.topic = $('#sTopic').value.trim(); }
-  if (BE && BE.video){ p.be = BE; p.cap = {key: '', name: BE.name || 'Video'}; p.shot = true; }
   if (sh && sh.length){ p.shots = sh; p.broll = {kind: 'list', n: sh.length, at: Date.now()}; }
-  if (BE && BE.last) p.broll = {kind: 'edit', at: BE.last.at};
   PJ.list.push(p); PJ.active = p.id; pjSave();
 }
 PJ.list.forEach(p => { p.run = {}; p.bf = p.bf || {}; });
@@ -10004,10 +9319,6 @@ function pjOutRender(tool, p){
   }
   const o = $('#bOut');
   if (p.run.broll){ o.innerHTML = working('Working on this project’s B-roll…', 'The result shows here when it’s done.'); return; }
-  const last = p.be && p.be.last;
-  if (p.broll && p.broll.kind === 'edit' && last && last.out){
-    const out = last.out, jid = last.job; beShowResult(jid, out, out.preview ? fileUrl(jid, out.preview.id) : '', out.video ? fileUrl(jid, out.video.id) : ''); $('#bStatus').textContent = 'LAST RUN'; return;
-  }
   if (p.shots && p.shots.length){ lastShots = p.shots; try{ renderBrollOut(p.shots); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} return; }
   lastShots = []; o.innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE';
 }
@@ -10037,14 +9348,10 @@ function pjApply(){
   // Captions: the script rides along as context for Claude (only while the box holds our own text)
   const ctx = $('#trContext'), auto = p.script ? `Reel: ${p.topic || p.name}\nThe script the speaker planned (they may go off-script):\n${pjSpoken(p)}`.slice(0, 2000) : '';
   if (!ctx.value.trim() || ctx.value === pjAutoCtx){ ctx.value = auto; pjAutoCtx = auto; }
-  // B-roll Lab: the captioned video + timings, the script, and this project's prompt / context / links
-  BE = p.be || null; store.set('fsa_be', BE);
-  // B-roll Lab opens on "Edit a video" (edit types, assets, render) unless this project was switched to Shot list
-  setSeg('bMode', p.be && p.be.video ? 'edit' : (p.bf.mode || 'edit')); store.set('fsa_bmode', beMode()); beApplyMode();
+  // B-roll Lab: this project's script
   const bs = p.bScript != null ? p.bScript : pjSpoken(p).split('\n').filter(Boolean).join(' ');
   $('#bScript').value = bs; pjAutoB = p.bScript != null ? null : bs; $('#bScript').dispatchEvent(new Event('input'));
-  $('#bePrompt').value = p.bf.prompt || ''; $('#beCtx').value = p.bf.ctx || (p.be && p.be.context) || ''; $('#beLinks').value = p.bf.links || '';
-  const running = !!p.run.broll; busy($('#beGo'), running); busy($('#bGo'), running);
+  busy($('#bGo'), !!p.run.broll);
   // Thumbnails: the hook as the reel idea, this project's folder
   const idea = $('#tIdea'), hook = pjHook(p);
   if (!idea.value.trim() || idea.value === pjAutoIdea){ idea.value = hook; pjAutoIdea = hook; }
@@ -10100,7 +9407,6 @@ function pjEditStart(){
 }
 /* this project's own inputs stay with it */
 $('#bScript').addEventListener('input', e => { const p = pjA(); if (e.isTrusted){ p.bScript = e.target.value; pjSave(); } });
-[['bePrompt', 'prompt'], ['beCtx', 'ctx'], ['beLinks', 'links']].forEach(([id, k]) => $('#' + id).addEventListener('input', e => { const p = pjA(); p.bf[k] = e.target.value; pjSave(); }));
 $('#tDrive').addEventListener('input', e => { const p = pjA(); p.tdrive = e.target.value.trim(); pjSave(); });
 $('#sTopic').addEventListener('input', e => { const p = pjA(); p.topic = e.target.value; pjSave(); });
 
@@ -10108,12 +9414,11 @@ $('#sTopic').addEventListener('input', e => { const p = pjA(); p.topic = e.targe
 function pjTrDone(job, f){
   if (!PJ_READY){ PJ_LATER.push(() => pjTrDone(job, f)); return; }   // a caption finished while the page was still starting
   const p = pjGet(job.proj); if (!p || f.audio || p.cap) return;
-  const res = trResult(job, f), be = res && trToBE(job, f, res); if (!be) return;
-  p.be = be; p.cap = {key: `${job.key}:${f.i}`, name: f.name}; p.shot = true;
+  if (!trResult(job, f)) return;
+  p.cap = {key: `${job.key}:${f.i}`, name: f.name}; p.shot = true;
   if (p.auto) pjRename(p, f.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_-]+/g, ' '));
   pjTouch(p);
-  if (p.id === PJ.active){ BE = p.be; store.set('fsa_be', BE); setSeg('bMode', 'edit'); store.set('fsa_bmode', 'edit'); beApplyMode(); if (!$('#beCtx').value) $('#beCtx').value = BE.context || ''; }
-  toast(`${esc(f.name)} is captioned and linked to ${esc(p.name)} — B-roll Lab already has it.`, 'ok');
+  toast(`${esc(f.name)} is captioned and linked to ${esc(p.name)}.`, 'ok');
 }
 /* the cover run ended → mark the project */
 function pjThumbDone(){ if (!L || !L.proj || L.pjMarked) return; const p = pjGet(L.proj);
@@ -10229,280 +9534,6 @@ document.addEventListener('keydown', ev => { if (ev.altKey && !ev.ctrlKey && !ev
   const el = document.activeElement; if (el && el.dataset && el.dataset.micOn){ ev.preventDefault(); MIC && MIC.el === el ? micStop() : micStart(el); } }
   else if (ev.key === 'Escape' && MIC) micStop(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && MIC) micStop(true); });
-
-/* =========================================================
-   B-ROLL ASSETS — once B-roll Lab has the project's video (transcript + word timings), its script and your prompt,
-   it pulls the assets the edit could use on its own: stock clips and images for every moment of the video
-   (from what's said and the script's visual notes), a search from your prompt, and your reference links.
-   Everything shows under the form; you tick what you want and "Edit the video" uses only those.
-   Kept per project. Search runs here in the browser with the team's Pixabay key, then the picked files go to the machine.
-   ========================================================= */
-const AS_STOP = new Set('hai hain bhai kya nahi nahin matlab aur mein main toh tho kar karo karna karte ke ki ka ko se wala wali wale yeh ye woh vo bhi abhi agar lekin par pe tum aap hum mera meri tera apna apne sab kuch koi jab tab bahut bohot ekdum yaar dekho dekhna haan accha achha thik theek kaise kaisa kyun kyunki isko usko inko unko isme usme gonna wanna like okay right guys basically actually literally thing things stuff something going want need know think'.split(' '));
-const asKeys = (t, n = 4) => [...new Set(String(t || '').toLowerCase().replace(/[^a-z0-9₹\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stop.has(w) && !AS_STOP.has(w) && !/^\d+$/.test(w)))].slice(0, n);
-const asSig = be => be && be.video ? `${be.name}|${(be.words || []).length}|${Math.round(be.duration || 0)}` : '';
-let asBusy = false;
-/* the moments of the video: the script's visual notes first (plain English, best searches), then every ~6 s of speech */
-function asMoments(p){
-  const be = p.be || {}, out = [];
-  const sc = p.script && p.script.sections ? p.script.sections : [];
-  sc.forEach(x => { const k = asKeys([x.visual, x.on_screen].filter(Boolean).join(' '), 4); if (k.length >= 2) out.push({label: x.title || 'Script', q: k.join(' '), from: 'script'}); });
-  const w = be.words || []; let cur = null;
-  w.forEach(([s, e, t]) => { if (!cur) cur = {t0: s, t1: e, text: []}; cur.text.push(t); cur.t1 = e;
-    if (cur.t1 - cur.t0 >= 6 || cur.text.length >= 16){ out.push(asChunk(cur)); cur = null; } });
-  if (cur && cur.text.length >= 3) out.push(asChunk(cur));
-  const said = out.filter(m => m.from === 'said' && m.q), seen = new Set(), keep = [];
-  out.filter(m => m.from === 'script').concat(said).forEach(m => { if (m.q && !seen.has(m.q)){ seen.add(m.q); keep.push(m); } });
-  // at most 10 searches per video (Pixabay allows ~100 a minute; this stays polite)
-  const sc0 = keep.filter(m => m.from === 'script').slice(0, 4), sd = keep.filter(m => m.from === 'said'), room = 10 - sc0.length;
-  const step = Math.max(1, Math.ceil(sd.length / Math.max(1, room)));
-  return sc0.concat(sd.filter((_, i) => i % step === 0).slice(0, room)).map((m, i) => ({...m, id: 'g' + i}));
-}
-function asChunk(c){ const k = asKeys(c.text.join(' '), 3); return {label: `${fmt(c.t0)}–${fmt(c.t1)}`, said: c.text.join(' '), t0: c.t0, t1: c.t1, q: k.length >= 2 ? k.join(' ') : '', from: 'said'}; }
-function asTopicWords(p){ const c = asContext(p); return asKeys([c.topic, c.prompt, c.context].join(' '), 2); }
-function asPromptMoment(p){ const k = asKeys([p.bf.prompt, p.bf.ctx].filter(Boolean).join(' '), 4); return k.length >= 2 ? {id: 'gp', label: 'From your prompt', q: k.join(' '), from: 'prompt'} : null; }
-/* the whole video's context, used to read every moment in context and to keep off-topic stock out */
-function asContext(p){
-  const sc = p.script && p.script.sections ? p.script.sections.map(x => [x.title, x.spoken || x.text || x.vo, x.visual].filter(Boolean).join(' ')).join(' ') : '';
-  return {prompt: (p.bf && p.bf.prompt) || '', context: (p.bf && p.bf.ctx) || ($('#bContext') && $('#bContext').value) || '', topic: p.topic || '', script: sc.slice(0, 3000), said: ((p.be && p.be.text) || '').slice(0, 3000)};
-}
-/* stock that a literal keyword match drags in but a business / tech video almost never wants */
-const PX_OFFTOPIC = [   // families: if the video talks about any word of a family, the whole family is fine
-  ['bird', 'birds', 'songbird', 'sparrow', 'avian', 'birdwatching', 'wildlife', 'animal', 'animals', 'penguin', 'penguins', 'owl', 'parrot', 'insect', 'butterfly', 'bee', 'cat', 'dog', 'puppy', 'kitten', 'horse', 'fish', 'whale', 'pet', 'pets', 'zoo'],
-  ['flower', 'flowers', 'blossom', 'forest', 'tree', 'mountain', 'mountains', 'landscape', 'beach', 'ocean', 'waves', 'sunset', 'snow', 'nature', 'garden'],
-  ['cable car', 'ski', 'skiing', 'chairlift', 'surfing', 'hiking']];
-function pxOnTopic(hits, ctxText, avoid){
-  const ctx = ' ' + String(ctxText || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ') + ' ';
-  const said = w => ctx.includes(' ' + w + ' ') || ctx.includes(' ' + w + 's ');
-  const bad = PX_OFFTOPIC.filter(fam => !fam.some(said)).flat().concat((avoid || []).filter(w => w && !said(w)));
-  return hits.filter(h => { const tags = String(h.tags || '').toLowerCase().split(/\s*,\s*/); return !tags.some(t => bad.some(b => t === b || (' ' + t + ' ').includes(' ' + b + ' '))); });
-}
-/* score a result by how well its tags fit this moment and the video (local, instant) */
-const asWords = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
-function asScore(h, g, ctxWords){
-  const tags = asWords(h.tags), tset = new Set(tags);
-  const want = new Set([].concat(...(g.concepts || []).map(asWords), ...(g.qs || [g.q]).map(asWords)));
-  let s = 0; want.forEach(w => { if (tset.has(w) || tags.some(t => t.startsWith(w) || w.startsWith(t))) s += 2; });
-  tags.forEach(t => { if (ctxWords.has(t)) s += 0.5; });
-  return s + (h.kind === 'video' ? 1.5 : 0) + (h.h > h.w ? 0.5 : 0);
-}
-/* one moment: every search the AI wrote → pooled, off-topic screened out, scored → up to 14 candidates */
-async function asSearchGroup(g, ctxText, avoid){
-  const qs = (g.qs && g.qs.length ? g.qs : [g.q]).filter(Boolean).slice(0, 3), seen = new Set(), pool = [];
-  let dropped = 0;
-  for (const q of qs){
-    const r = await pxSearch(q, 'video', 'vertical', 1, 12), ok = pxOnTopic(r.hits, ctxText, avoid);
-    dropped += r.hits.length - ok.length;
-    let more = [];
-    if (ok.length < 5){ const ph = await pxSearch(q, 'photo', 'vertical', 1, 8); more = pxOnTopic(ph.hits, ctxText, avoid); dropped += ph.hits.length - more.length; }
-    ok.concat(more).forEach(h => { if (!seen.has(h.id)){ seen.add(h.id); pool.push(h); } });
-    if (qs.length > 1) await sleep(250);
-  }
-  const ctxWords = new Set(asWords(ctxText));
-  g.dropped = dropped;
-  g.cands = pool.map(h => ({id: h.id, kind: h.kind, thumb: h.thumb, preview: h.preview || '', page: h.page, tags: h.tags, url: h.url, w: h.w, h: h.h, dur: h.dur || 0, sc: asScore(h, g, ctxWords)}))
-    .sort((x, y) => y.sc - x.sc).slice(0, 14);
-  g.hits = g.cands.slice(0, 6);
-  return g;
-}
-/* the AI looks at what Pixabay returned for every moment and keeps only what really shows it, best first */
-async function asAiPick(p, groups){
-  if (!cfg.runnerToken || cfg.via === 'studio') return false;
-  const c = asContext(p), live = groups.filter(g => g.cands && g.cands.length);
-  if (!live.length) return false;
-  try{
-    const r = await Promise.race([runnerRaw('/ai/stock-pick', {method: 'POST', body: JSON.stringify({context: c.context, prompt: c.prompt, topic: c.topic,
-      groups: live.map(g => ({id: g.id, said: g.said || g.label, concepts: g.concepts || [], cands: g.cands.map(x => ({id: x.id, tags: x.tags, kind: x.kind, dur: x.dur, v: x.h > x.w}))}))})}, 'this'), sleep(180000).then(() => null)]);
-    if (!r || !r.ok) return false;
-    const j = await r.json(); if (!j || !j.pick) return false;
-    live.forEach(g => { const ids = j.pick[g.id]; if (!Array.isArray(ids)) return;
-      const by = Object.fromEntries(g.cands.map(x => [x.id, x])); g.hits = ids.map(i => by[i]).filter(Boolean).slice(0, 6); g.picked = true; });
-    return true;
-  }catch(_){ return false; }
-}
-/* the AI on this computer turns each moment into a search that fits the whole video (falls back to keywords) */
-async function asAiQueries(p, groups){
-  if (!cfg.runnerToken || cfg.via === 'studio') return null;
-  const c = asContext(p);
-  try{
-    const r = await Promise.race([runnerRaw('/ai/stock-queries', {method: 'POST', body: JSON.stringify({...c, script: c.script || c.said,
-      moments: groups.map(g => ({id: g.id, said: g.said || g.label, hint: g.q}))})}, 'this'), sleep(150000).then(() => null)]);
-    if (!r || !r.ok) return null;
-    const j = await r.json(); return j && j.q ? j : null;
-  }catch(_){ return null; }
-}
-/* pull everything for the active project; `only` re-searches one moment */
-async function asPull(force, only){
-  const p = pjA(); if (!p.be || !p.be.video){ asRender(); return; }
-  if (!pxKey()){ p.assets = p.assets || {}; p.assets.err = 'Pixabay isn’t connected yet — stock clips can’t be searched.'; asRender(); return; }
-  if (asBusy) return;
-  const sig = asSig(p.be);
-  if (!force && !only && p.assets && p.assets.sig === sig && p.assets.groups && p.assets.groups.length){ asRender(); return; }
-  asBusy = true; const pid = p.id;
-  const A = only ? p.assets : {sig, groups: asMoments(p), sel: {}, refs: (p.assets && p.assets.refs) || {}, at: Date.now()};
-  if (!only){
-    const pm = asPromptMoment(p); if (pm) A.groups.push(pm); A.groups.forEach(g => { g.hits = null; }); p.assets = A;
-    const tw = asTopicWords(p);   // keyword fallback: every moment's words plus the video's own topic
-    A.groups.forEach(g => { if (g.from === 'said' && g.q && tw.length) g.q = [...new Set(g.q.split(' ').slice(0, 2).concat(tw))].slice(0, 4).join(' '); });
-    A.prog = 'the AI is reading the whole video to choose the searches'; if (pid === PJ.active) asRender();
-    const ai = await asAiQueries(p, A.groups);
-    if (ai){ A.groups.forEach(g => { const v = ai.q[g.id]; if (v){ g.qs = Array.isArray(v) ? v : [v]; g.q = g.qs[0]; } if (ai.concepts && ai.concepts[g.id]) g.concepts = ai.concepts[g.id]; }); A.avoid = ai.avoid || []; A.smart = true; }
-  }
-  const ctxText = Object.values(asContext(p)).join(' ');
-  const todo = only ? A.groups.filter(g => g.id === only) : A.groups;
-  try{
-    for (const [n, g] of todo.entries()){
-      if (!g.q){ g.hits = []; continue; }
-      A.prog = `${n + 1} of ${todo.length}`; if (pid === PJ.active) asRender();
-      if (only && g.q !== (g.qs || [])[0]) g.qs = [g.q];   // a search typed by hand replaces the AI's
-      await asSearchGroup(g, ctxText, A.avoid);
-      await sleep(350);
-    }
-    A.prog = 'the AI is choosing the clips that really show each moment'; if (pid === PJ.active) asRender();
-    await asAiPick(p, todo);
-    todo.forEach(g => { if (!only || !g.hits.some(h => A.sel[h.id])) g.hits.slice(0, g.from === 'prompt' ? 3 : 2).forEach(h => { A.sel[h.id] = true; }); });   // best picks pre-ticked
-    delete A.err;
-  }catch(err){ A.err = err.message === 'NOKEY' ? 'Pixabay isn’t connected yet — stock clips can’t be searched.' : err.message; }
-  delete A.prog; asBusy = false; pjSave(); if (pid === PJ.active) asRender();
-}
-const asLinks = () => $('#beLinks').value.split(/\s+/).filter(l => /^https?:\/\//.test(l)).slice(0, 12);
-function asCount(p){ const A = p.assets; if (!A || !A.groups) return 0; return A.groups.reduce((n, g) => n + (g.hits || []).filter(h => A.sel[h.id]).length, 0); }
-function asRender(){
-  const box = $('#beAssets'); if (!box) return;
-  const p = pjA(), A = p.assets, links = asLinks();
-  if (!p.be || !p.be.video){ box.innerHTML = `<div class="as-h"><b>Assets</b><small>Appear here once the video comes from Captions — clips and images for every moment, ready to pick.</small></div>`; asGoLabel(); return; }
-  const refs = (A && A.refs) || {};
-  const refHTML = links.length ? `<div class="as-g"><div class="as-gh"><b>Your reference links</b><small>${links.length} from the Links box</small></div><div class="as-refs">${links.map(l => {
-      const on = refs[l] !== false; let host = l; try{ const u = new URL(l); host = u.hostname.replace(/^www\./, '') + (u.pathname.length > 1 ? u.pathname.slice(0, 28) + (u.pathname.length > 28 ? '…' : '') : ''); }catch(_){}
-      return `<button type="button" class="as-ref${on ? ' on' : ''}" data-as-ref="${esc(l)}" title="${esc(l)}"><span class="as-chk"></span>${esc(host)}</button>`; }).join('')}</div></div>` : '';
-  let body = '';
-  if (A && A.err) body = errHTML(A.err, 'BRL', {small: true, extra: `<button type="button" class="small-btn" data-as-pull style="justify-self:start">Try again</button>`});
-  else if (!A || !A.groups) body = `<div class="as-empty"><button type="button" class="small-btn" data-as-pull>Find assets</button></div>`;
-  else body = A.groups.map(g => `<div class="as-g" data-g="${g.id}">
-      <div class="as-gh"><b>${esc(g.label)}</b>${g.said ? `<small class="as-said">“${esc(g.said.slice(0, 90))}${g.said.length > 90 ? '…' : ''}”</small>` : ''}
-        <form class="as-qf" data-asq="${g.id}"><input class="as-q" value="${esc(g.q)}" aria-label="Search for this moment" spellcheck="false" placeholder="type a search"><button type="submit" class="as-qgo" title="Search again">↻</button></form></div>
-      <div class="as-row">${g.hits == null ? '<div class="as-load">Searching…</div>' : !g.hits.length ? (g.picked && g.cands && g.cands.length ? `<div class="as-load">Nothing on Pixabay really shows this moment (${g.cands.length} results checked) — type your own search and press ↻, or keep the speaker here.</div>` : '<div class="as-load">Nothing found — change the search and press ↻</div>')
-        : g.hits.map(h => `<button type="button" class="as-it${A.sel[h.id] ? ' on' : ''}${h.kind === 'video' ? ' v' : ''}" data-as-it="${h.id}" data-prev="${esc(h.preview)}" title="${esc(h.tags)}">
-            <img src="${esc(h.thumb)}" alt="" loading="lazy"><span class="as-chk"></span><span class="as-k">${h.kind === 'video' ? '▶ ' + fmt(h.dur || 0) : h.kind === 'photo' ? 'Photo' : esc(h.kind)}</span></button>`).join('')}</div></div>`).join('');
-  const n = asCount(p), total = A && A.groups ? A.groups.reduce((s, g) => s + (g.hits || []).length, 0) : 0, nr = links.filter(l => refs[l] !== false).length;
-  morph(box, `<div class="as-h"><b>Assets for this edit</b><small>${A && A.prog ? `Finding assets… ${A.prog}` : A && A.groups ? `${n} of ${total} picked${links.length ? ` · ${nr} of ${links.length} links` : ''} · from the video, the script${p.bf.prompt ? ' and your prompt' : ''}` : ''}</small>
-      <span class="as-acts">${A && A.groups ? `<button type="button" class="small-btn" data-as-all>All</button><button type="button" class="small-btn" data-as-none>None</button>` : ''}<button type="button" class="small-btn" data-as-pull ${asBusy ? 'disabled' : ''}>${asBusy ? 'Finding…' : 'Refresh'}</button></span></div>
-    ${refHTML}${body}`);
-  asGoLabel();
-}
-function asGoLabel(){ const b = $('#beGo .lbl'); if (!b || $('#beGo').disabled) return; const p = pjA(), n = p.be && p.assets ? asCount(p) : 0; b.textContent = n ? `Edit the video · ${n} asset${n > 1 ? 's' : ''}` : 'Edit the video'; }
-/* what the edit gets: only the ticked assets (null = nothing was pulled, the old automatic pick runs) */
-function asChosen(p){
-  const A = p.assets; if (!A || !A.groups || A.err) return null;
-  const stock = [], queries = [];
-  A.groups.forEach(g => { const got = (g.hits || []).filter(h => A.sel[h.id]); if (got.length) queries.push(g.q);
-    got.forEach(h => stock.push({kind: h.kind, url: h.url, tags: h.tags, page: h.page, w: h.w, h: h.h, dur: h.dur, query: g.q, at: g.t0 != null ? +g.t0.toFixed(2) : null, moment: g.label})); });
-  return {stock, queries};
-}
-function asChosenLinks(p, links){ const refs = (p.assets && p.assets.refs) || {}; return links.filter(l => refs[l] !== false); }
-/* clicks, searches, previews */
-document.addEventListener('click', e => {
-  let b; const p = pjA();
-  if ((b = e.target.closest('[data-as-it]'))){ const A = p.assets; if (!A) return; A.sel[b.dataset.asIt] = !A.sel[b.dataset.asIt]; b.classList.toggle('on', !!A.sel[b.dataset.asIt]); pjSave(); asRender(); return; }
-  if ((b = e.target.closest('[data-as-ref]'))){ p.assets = p.assets || {}; p.assets.refs = p.assets.refs || {}; const l = b.dataset.asRef; p.assets.refs[l] = p.assets.refs[l] === false; pjSave(); asRender(); return; }
-  if (e.target.closest('[data-as-all]') && p.assets){ p.assets.groups.forEach(g => (g.hits || []).forEach(h => { p.assets.sel[h.id] = true; })); pjSave(); asRender(); return; }
-  if (e.target.closest('[data-as-none]') && p.assets){ p.assets.sel = {}; pjSave(); asRender(); return; }
-  if (e.target.closest('[data-as-pull]')){ asPull(true); }
-});
-document.addEventListener('submit', e => { const f = e.target.closest('[data-asq]'); if (!f) return; e.preventDefault();
-  const p = pjA(), g = p.assets && p.assets.groups.find(x => x.id === f.dataset.asq); if (!g) return;
-  g.q = f.querySelector('.as-q').value.trim().slice(0, 90); if (!g.q) return; g.hits = null; asRender(); asPull(false, g.id); });
-document.addEventListener('mouseover', e => { const it = e.target.closest('.as-it.v'); if (!it || it.querySelector('video') || !it.dataset.prev) return;
-  const v = document.createElement('video'); v.src = it.dataset.prev; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; it.appendChild(v);
-  it.addEventListener('mouseleave', () => v.remove(), {once: true}); });
-$('#beLinks').addEventListener('input', () => { clearTimeout(asRender.t); asRender.t = setTimeout(asRender, 400); });
-/* the prompt changed: refresh just its own search when you leave the box */
-$('#bePrompt').addEventListener('change', () => { const p = pjA(); if (!p.assets || !p.assets.groups || asBusy) return;
-  const pm = asPromptMoment(p), i = p.assets.groups.findIndex(g => g.id === 'gp');
-  if (!pm){ if (i >= 0){ p.assets.groups.splice(i, 1); pjSave(); asRender(); } return; }
-  if (i >= 0 && p.assets.groups[i].q === pm.q) return;
-  if (i >= 0) p.assets.groups[i] = {...pm, hits: null}; else p.assets.groups.push({...pm, hits: null}); asRender(); asPull(false, 'gp'); });
-(() => { const lib = $('#pxLib'); if (lib) lib.insertAdjacentHTML('beforebegin', '<div class="panel rise be-assets" id="beAssets"></div>'); })();
-/* pull automatically whenever B-roll Lab shows a project's video that has no assets yet */
-function asAuto(){ if (beMode() === 'edit' && $('#page-broll').classList.contains('active')) asPull(false); else asRender(); }
-{ const ap = pjApply; pjApply = function(){ ap(); asAuto(); }; }
-{ const ba = beApplyMode; beApplyMode = function(){ ba(); const box = $('#beAssets'); if (box) box.hidden = beMode() !== 'edit'; setTimeout(asAuto, 0); }; }
-{ const box = $('#beAssets'); if (box) box.hidden = beMode() !== 'edit'; }
-{ const g1 = go; go = function(page, opts){ const r = g1(page, opts); if (page === 'broll') setTimeout(asAuto, 120); return r; }; }
-asRender();
-
-/* ---- B-roll Lab edit types: Make Reel (creators), Edit Ad (SB Sir’s ads), Event Edit (event promos) ----
-   Each sends edit_kind + its options; the runner hands Claude the matching guide in skills/viral-video-editor/references. */
-const BE_KIND_NOTE = {
-  reel: 'For a creator’s own content — cut for the content type you pick: hooks, captions, B-roll that shows what’s said. No brand colours assumed.',
-  ad: 'The SB Sir ad structure: Hook → Problem → Solution → Proof → Offer + CTA, with Saurabh Bhatnagar’s name call-out.',
-  event: 'Event promo: the event card, date and time shown twice, speaker call-out, 3 takeaways and a register CTA. Only the details you fill in are shown.'};
-const BE_KIND_GO = {reel: 'Make the reel', ad: 'Edit the ad', event: 'Make the event promo'};
-function beKindOpts(){
-  const kind = segVal('beKind') || 'reel', o = {};
-  if (kind === 'reel') o.content = chipVal('beContent') || 'auto';
-  if (kind === 'ad'){ o.offer = $('#beOffer').value.trim() || 'the product in the video'; o.goal = segVal('beGoal'); o.length = segVal('beLen') + ' s'; o.cta = $('#beAdCta').value.trim(); }
-  if (kind === 'event'){ o.event = $('#beEvName').value.trim(); o.etype = $('#beEvType').value; o.when = $('#beEvWhen').value.trim(); o.where = $('#beEvWhere').value.trim(); o.register = $('#beEvReg').value.trim(); }
-  return {kind, opts: o};
-}
-function beKindShow(){
-  const k = segVal('beKind') || 'reel';
-  $$('#beBox .be-kind').forEach(el => { el.hidden = el.dataset.kind !== k; });
-  $('#beKindNote').textContent = BE_KIND_NOTE[k];
-  setTimeout(() => $$('#beBox .seg').forEach(placeSeg), 0);
-  asGoLabel();
-}
-const BE_KIND_FIELDS = ['beOffer', 'beAdCta', 'beEvName', 'beEvType', 'beEvWhen', 'beEvWhere', 'beEvReg'];
-function beKindSave(){ const p = pjA(); p.bf.kind = segVal('beKind'); p.bf.kopt = {content: chipVal('beContent'), goal: segVal('beGoal'), len: segVal('beLen')};
-  BE_KIND_FIELDS.forEach(id => { p.bf.kopt[id] = $('#' + id).value; }); pjSave(); }
-function beKindLoad(p){ const k = p.bf.kind || 'reel', o = p.bf.kopt || {};
-  setSeg('beKind', k); setSeg('beGoal', o.goal || 'leads'); setSeg('beLen', o.len || '30');
-  $$('[data-chips="beContent"] .ch').forEach(c => c.classList.toggle('on', c.dataset.v === (o.content || 'auto')));
-  BE_KIND_FIELDS.forEach(id => { const el = $('#' + id); el.value = o[id] != null ? o[id] : (id === 'beEvType' ? 'Webinar' : ''); });
-  beKindShow(); }
-document.addEventListener('click', e => {
-  if (e.target.closest('.seg[data-seg="beKind"] button')) setTimeout(() => { beKindShow(); beKindSave(); });
-  else if (e.target.closest('.seg[data-seg="beGoal"] button, .seg[data-seg="beLen"] button, [data-chips="beContent"] .ch')) setTimeout(beKindSave);
-});
-BE_KIND_FIELDS.forEach(id => $('#' + id).addEventListener(id === 'beEvType' ? 'change' : 'input', beKindSave));
-{ const ap = pjApply; pjApply = function(){ ap(); beKindLoad(pjA()); }; }
-{ const gl = asGoLabel; asGoLabel = function(){ gl(); const b = $('#beGo .lbl'); if (!b || $('#beGo').disabled) return; const p = pjA(), n = p.be && p.assets ? asCount(p) : 0, base = BE_KIND_GO[segVal('beKind') || 'reel'];
-  b.textContent = n ? `${base} · ${n} asset${n > 1 ? 's' : ''}` : base; }; }
-beKindLoad(pjA());
-
-/* ---- Admin: HeyGen key for cloud rendering (rides in the encrypted access file, like Pixabay) + show / copy for saved keys ---- */
-function admHgRender(){ const st = $('#admHgState'); if (st) st.textContent = cfg.heygen ? 'set · ••••' + cfg.heygen.slice(-4) : 'not set'; }
-async function admSaveTeam(out, what){
-  let code = ''; try{ code = sessionStorage.getItem('fsa_code') || ''; }catch(_){}
-  if (!code){ out.innerHTML = `<span class="ok">✓ Saved on this browser.</span> To give it to the team: Team access tab → type the current code in “code to keep” → <b>Save the access code</b>.`; return; }
-  $('#admKeepCode').value = code; out.textContent = 'Saving for the whole team…';
-  await admMakeAccess();
-  out.innerHTML = /✓ Live/.test($('#admCodeOut').innerHTML) ? `<span class="ok">✓ ${what} saved for the whole team.</span> Every dashboard gets it the next time it unlocks — same access code as before.` : $('#admCodeOut').innerHTML;
-}
-$('#admHgSave').onclick = async () => {
-  const out = $('#admHgOut'), key = $('#admHgKey').value.trim();
-  if (!/^[A-Za-z0-9_\-=.]{16,200}$/.test(key)){ out.innerHTML = '<span class="bad">That doesn’t look like a HeyGen API key — copy it again from HeyGen → Settings → API.</span>'; return; }
-  cfg.heygen = key; store.set('fsa_cfg', cfg); $('#admHgKey').value = ''; $('#admHgKey').type = 'password'; admHgRender(); hgSentKey = ''; hgToRunner();
-  await admSaveTeam(out, 'HeyGen key');
-};
-$('#admHgClear').onclick = async () => {
-  const b = $('#admHgClear'); if (!cfg.heygen) return;
-  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Remove'; }, 3000); return; }
-  cfg.heygen = ''; store.set('fsa_cfg', cfg); admHgRender(); await admSaveTeam($('#admHgOut'), 'Removal');
-};
-document.addEventListener('click', e => {
-  let b;
-  if ((b = e.target.closest('[data-key-show]'))){
-    const inp = $('#' + b.dataset.keyShow), saved = (cfg && cfg[b.dataset.keyOf]) || '';
-    if (inp.type === 'password'){ if (!inp.value && saved) inp.value = saved; inp.type = 'text'; b.textContent = 'Hide'; }
-    else { if (inp.value === saved) inp.value = ''; inp.type = 'password'; b.textContent = 'Show'; }
-  } else if ((b = e.target.closest('[data-key-copy]'))){
-    const k = (cfg && cfg[b.dataset.keyCopy]) || ''; if (!k){ toast('No key saved yet — paste it and save first.', 'err'); return; }
-    (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => toast('Key copied.', 'ok'), () => toast('Couldn’t copy — press Show and copy it from the box.', 'err'));
-  }
-});
-// a key left visible is hidden again when the admin panel closes
-{ const ac = admClose; admClose = function(){ $$('[data-key-show]').forEach(b => { const inp = $('#' + b.dataset.keyShow); if (inp.type === 'text'){ if (inp.value === ((cfg && cfg[b.dataset.keyOf]) || '')) inp.value = ''; inp.type = 'password'; b.textContent = 'Show'; } }); return ac.apply(this, arguments); }; $('#admX').onclick = admClose; $('#admVeil').onclick = admClose; }
-admHgRender();
 
 /* ---- the hook law, made visible: what gap the hook opens, which emotion it hits, the sound-off first frame ---- */
 { const rs0 = renderScript; renderScript = function(sc){ rs0(sc); sc = scriptFromStore(sc); const hc = sc && sc.hook_check, first = $('#sOut .sd-sec');
@@ -10753,13 +9784,11 @@ function rzApply(m, res){
     p.script = sc; pjRename(p, p.topic || m.title); p.bScript = null;
     if (here){ showScript(sc); store.set('fsa_out_script', sc); pjApply(); } else pjDropStash('script', p.id);
   } else if (m.kind === 'list'){
-    const shots = ((res.result || {}).shots || []).map(sh => sh.clip ? {...sh, job: res.job, clipUrl: fileUrl(res.job, sh.clip.id)} : sh);
+    const shots = ((res.result || {}).shots || []).map(({clip, px, ...sh}) => sh);
     p.shots = shots; p.broll = {kind: 'list', n: shots.length, at: Date.now()};
     if (here){ lastShots = shots; renderBrollOut(shots); store.set('fsa_out_broll', shots); } else pjDropStash('broll', p.id);
   } else if (m.kind === 'edit'){
-    const out = res.result || {}, jid = res.job; if (p.be){ p.be.last = {job: jid, out, at: Date.now()}; }
-    p.broll = {kind: 'edit', at: Date.now()};
-    if (here){ BE = p.be; store.set('fsa_be', BE); beShowResult(jid, out, out.preview ? fileUrl(jid, out.preview.id) : '', out.video ? fileUrl(jid, out.video.id) : ''); } else pjDropStash('broll', p.id);
+    p.broll = {kind: 'edit', at: Date.now()};   // a video edit started before B-roll Lab was simplified
   }
   pjTouch(p); if (r) jEnd(r, 'done');
   toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
@@ -10893,7 +9922,7 @@ async function stopTool(tool){
   if (m.ch){ if (CLOUD_STOP[m.ch]) CLOUD_STOP[m.ch](); else rzFail(m, 'Stopped by you'); ghCancelRun('script.yml', m.ch); }
   toast(`Stopped ${tool === 'script' ? 'the script' : 'the B-roll run'} for ${esc(p.name)}.`, 'ok');
 }
-[['sGo', 'script'], ['bGo', 'broll'], ['beGo', 'broll']].forEach(([id, tool]) => {
+[['sGo', 'script'], ['bGo', 'broll']].forEach(([id, tool]) => {
   const go = $('#' + id); if (!go) return;
   go.insertAdjacentHTML('afterend', `<button class="btn o full run-stop" type="button" data-stop-tool="${tool}" data-for="${id}" hidden>■ Stop</button>`);
 });
@@ -11355,6 +10384,7 @@ function guestRender(){
   try{ aiRenderPickers(); }catch(_){}
 }
 function reqHTML(pageId){
+  return '';   // asking for access is switched off (Admin → Access requests was removed)
   const tool = Object.keys(TOOL_PAGE).find(k => TOOL_PAGE[k] === pageId);
   const R0 = store.get('fsa_req', null);
   if (guestActive() && tool && !guestOK(tool)){

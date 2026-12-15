@@ -8,6 +8,16 @@ Creator Studio — the team's content automation dashboard: reel covers, B-roll,
 | B-roll | `.github/workflows/broll.yml` | Script → timed shot list with AI prompts / stock search terms |
 | Script | `.github/workflows/script.yml` | Topic → hook-first script in the team's tone |
 
+## Simplified (rebuilding one feature at a time)
+
+The dashboard was reset to the basics so features can come back one by one. What you see now:
+
+- **B-roll Lab:** context + reel script + visual style + speaking pace → **Build shot list**. Each shot card shows its time, shot type, the script line and an AI prompt with a copy button; the list has **Copy all** and **CSV**.
+- **Settings:** Start the runner, where runs happen (Cloud / Studio device / This computer), setting up this computer, the passcode, and **Share this laptop** / **Team Studio device**.
+- **Admin:** GitHub connection, the dashboard passcode, the secret word.
+
+Taken off the dashboard: B-roll **Edit a video** (HyperFrames / HeyGen), Pixabay asset picks and the **Stock library**, Google Flow clips, the credits meter on B-roll; Settings → **AI accounts**, **Skills**, Google Flow, the AI / Model / Effort fields, *Connect manually*, the tour replay and cursor-trail switch; Admin → **Public compressor**, **Pixabay**, **HeyGen**, **Google Drive**, **Access requests**, **AI limits & budget**. What was already saved keeps working underneath (connected AI accounts, the team Drive, the public compressor), and the older sections below describe features that are now off the dashboard. Every removed part is in the git history and can be brought back.
+
 ## Dashboard
 
 Open the dashboard and pick **Cloud run** (needs the access key — admin settings or a team code) or **Local run** (Settings → Local run → Set up this computer). There is no demo mode; every run is real.
