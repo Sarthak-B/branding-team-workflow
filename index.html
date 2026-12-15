@@ -9126,6 +9126,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
+const WORKER_MIN = '1.30';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -9142,6 +9143,13 @@ async function teamDockTick(){
       } }catch(e){}
     } else if (!run){ TD.job = null; TD.jid = ''; }
     if (TD.h) await teamDockRelay(TD.h.worker);
+    // team jobs need the newest runner here: update it by itself when it's free (at most once every 10 minutes)
+    const hw = TD.h && TD.h.worker;
+    if (hw && hw.enabled && verLess(TD.h.version || '0', WORKER_MIN) && !TD.h.busy && !hw.running && Date.now() - (TD.upd || 0) > 600000){
+      TD.upd = Date.now();
+      const r = await fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => null);
+      if (r && r.ok) toast(`Updating this computer’s runner (${esc(TD.h.version || 'old')} → newest) so it can take team jobs — about a minute.`, 'ok');
+    }
   } finally { TD.busy = false; }
   renderTeamDock();
 }
@@ -9203,6 +9211,7 @@ function renderTeamDock(){
       <div class="td-row"><span>Listening</span><b>Yes${w.primary ? ' · Studio device' : ''}</b></div>
       <div class="td-row"><span>Jobs waiting</span><b>${w.queue || 0}</b></div>
       <div class="td-row"><span>Done for the team</span><b>${w.served || 0} since the runner started</b></div>
+      <div class="td-row"><span>Runner</span><b>${esc(TD.h.version || '?')}${verLess(TD.h.version || '0', WORKER_MIN) ? ' — updating…' : ''}</b></div>
       ${TD.h.busy ? '<div class="td-note"><b>Busy with a job started on this computer</b> — team jobs wait until it finishes.</div>' : ''}
       <div class="td-note">When a teammate sends a job here, this card shows whose it is, the step and the latest log line.</div>`;
   }
