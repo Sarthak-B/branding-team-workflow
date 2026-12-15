@@ -9344,7 +9344,8 @@ async function renderShareCard(){
   $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
   $('#shareOn').checked = !!ws.enabled;
   // the team channel's name can change (e.g. a new team key or a renamed label): keep this laptop's sharing on the current one
-  if (ws.enabled && TEAM.ch && ws.channel && ws.channel !== TEAM.ch && !window.__wsResync){
+  if (ws.enabled && TEAM.ch && (ws.channel ? ws.channel !== TEAM.ch : !window.__wsSentOnce) && !window.__wsResync){
+    window.__wsSentOnce = true;
     window.__wsResync = true;
     fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: ws.name, primary: !!ws.primary})})
       .catch(() => {}).finally(() => setTimeout(() => { window.__wsResync = false; }, 60000));
