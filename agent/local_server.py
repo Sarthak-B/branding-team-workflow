@@ -27,9 +27,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts
 
-VERSION = "1.20"
+VERSION = "1.21"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -309,6 +309,50 @@ def agy_models() -> dict:
 
 
 QUOTA_PROBE = {"t": {}, "busy": {}}
+AI_CHECK: dict = {}
+
+
+def ai_check(aid: str, models: list[str]):
+    """Admin → AI accounts → Check models: one tiny call per model with that account's login."""
+    a = ai_accounts.get(aid)
+    st = AI_CHECK.setdefault(aid, {"status": "running", "models": {}, "t": time.time()})
+    if not a:
+        st.update(status="done", error="That account isn't on this computer")
+        return
+    prov = ai_accounts.PROVIDER[a["kind"]]
+    if not cli_ai.installed().get(prov):
+        st.update(status="done", error=f"{cli_ai.NAMES.get(prov, prov)} isn't installed on this computer")
+        return
+    for m in models:
+        cmd = (["claude", "-p", "Reply with the word OK.", "--output-format", "json", "--max-turns", "1"] + (["--model", m] if m else [])
+               if prov == "claude" else
+               ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral"] + (["-m", m] if m else []) + ["Reply with the word OK."])
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL, cwd=str(HOME),
+                               env=ai_accounts.env_for(cmd[0], aid))
+            text = (r.stdout or "") + (r.stderr or "")
+            ok = r.returncode == 0
+            if prov == "claude":
+                try:
+                    j = json.loads(r.stdout)
+                    ok = ok and not j.get("is_error")
+                    text = str(j.get("result") or text)
+                except Exception:
+                    ok = False
+            used = ""
+            if prov == "claude":
+                try:
+                    used = ", ".join((json.loads(r.stdout).get("modelUsage") or {}).keys())
+                except Exception:
+                    pass
+            else:
+                mm = re.search(r"\bmodel:\s*([A-Za-z0-9.\-_]+)", text)
+                used = mm.group(1) if mm else ""
+            st["models"][m or "default"] = {"ok": ok, "used": used[:60], "note": "" if ok else re.sub(r"\s+", " ", text)[-160:]}
+        except Exception as e:
+            st["models"][m or "default"] = {"ok": False, "note": str(e)[:160]}
+    st["status"] = "done"
+    st["t"] = time.time()
 
 
 def probe_quota(provider: str):
@@ -362,10 +406,12 @@ def _cap_exit():
             RUN_LOCK.release()
 
 
-def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
+def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", account: str = ""):
     def body():
         if job["status"] == "cancelled":
             return
+        ai_accounts.bind(account)          # this job's Claude / GPT account (none = this computer's own login)
+        job["meta"]["account"] = account
         ev = JOB_CANCEL[job["id"]] = threading.Event()
         cli_ai.CANCEL.bind(ev)
         ACTIVE["id"] = job["id"]
@@ -394,6 +440,8 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = ""):
             job["status"] = "error"
         job["ended"] = time.time()
         job["usage"] = usage.summary(job["id"])
+        job["acct_use"] = {**usage.job_total(job["id"]), "acct": account}
+        ai_accounts.bind("")
         usage.CONTEXT.update(tool="", job="")
         groq_ai.set_hook(None)
         JOB_CANCEL.pop(job["id"], None)
@@ -720,10 +768,17 @@ class Handler(BaseHTTPRequestHandler):
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
-                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready())
+                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(),
+                            ai_fp=ai_accounts.fingerprint(), ai_accounts=[a["id"] for a in ai_accounts.public()])
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
+        if u.path == "/ai/accounts":
+            return self._send(200, {"accounts": ai_accounts.public(), "fp": ai_accounts.fingerprint()})
+        if u.path == "/ai/usage":
+            return self._send(200, {"accounts": usage.accounts(), "now": time.time()})
+        if u.path == "/ai/check":
+            return self._send(200, AI_CHECK.get(q.get("id", [""])[0]) or {"status": "none"})
         if u.path == "/credits":
             jobs = [j for j in q.get("jobs", [""])[0].split(",") if re.fullmatch(r"[a-f0-9]{12}", j)][:6]
             return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs), "flow": flow.STATE,
@@ -900,6 +955,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)[:200]})
         if u.path == "/worker":
             return self._send(200, worker.configure(body))
+        if u.path == "/ai/accounts":     # this computer's own dashboard hands over the team's AI accounts (never via the relay)
+            n = ai_accounts.set_all(body.get("accounts") or [])
+            return self._send(200, {"ok": True, "count": n, "fp": ai_accounts.fingerprint()})
+        if u.path == "/ai/check":
+            aid = str(body.get("id") or "")
+            if not ai_accounts.get(aid):
+                return self._send(404, {"error": "That account isn't on this computer yet."})
+            models = [m for m in (body.get("models") or []) if isinstance(m, str) and re.fullmatch(r"[A-Za-z0-9.\-_]{0,40}", m)][:8]
+            AI_CHECK[aid] = {"status": "running", "models": {}, "t": time.time()}
+            threading.Thread(target=ai_check, args=(aid, models or [""]), daemon=True).start()
+            return self._send(202, {"ok": True})
         if u.path == "/credits/probe":
             started = probe_quota(str(body.get("provider", "")))
             return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
@@ -943,6 +1009,8 @@ def job_view(job: dict, since: int = 0, ev_since: int = 0) -> dict:
     """What /jobs/<id> returns — also what a Studio laptop sends to the person who asked for the run."""
     out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
     out["covers"] = job.get("covers", [])
+    if job.get("acct_use"):
+        out["acct_use"] = job["acct_use"]
     out["usage"] = job.get("usage") or (usage.summary(job["id"]) if job["status"] in ("queued", "running") else {})
     out["log"], out["log_total"] = job["log"][since:], len(job["log"])
     out["log_t"], out["log_step"], out["now"] = job["log_t"][since:], job["log_step"][since:], time.time()
@@ -967,6 +1035,11 @@ def cancel_job(job: dict):
 
 def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
+    account = str(body.get("account") or "").strip()
+    if account and not ai_accounts.get(account):
+        account = ""                     # not handed to this computer yet: it uses its own login
+    if account and path != "/run/compress":
+        body = {**body, "provider": ai_accounts.provider_of(account)}
     if RUN_LOCK.locked():
         return 409, {"error": "Another run is in progress on this computer. Try again when it finishes."}
     if path == "/run/compress":
@@ -990,7 +1063,8 @@ def start_tool(path: str, body: dict):
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
-        run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "")
+        run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "",
+                account if ai_accounts.provider_of(account) == "claude" else "")
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") == "edit":
         _EDIT_READY["t"] = 0
@@ -1002,7 +1076,7 @@ def start_tool(path: str, body: dict):
             model = ""
         job = new_job("broll", edit.STEPS, {"brief": {"title": str(body.get("title") or "Video edit")[:80], "source": "edit"},
                                             "provider": "claude", "model": model, "effort": ""})
-        run_job(job, "claude", edit_fn(body), model, "")
+        run_job(job, "claude", edit_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "")
         return 202, {"job": job["id"]}
     provider = (body.get("provider") or "claude").lower()
     if provider not in cli_ai.LOCAL_PROVIDERS:
@@ -1024,7 +1098,7 @@ def start_tool(path: str, body: dict):
     kind, steps, make = kinds[path]
     job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
                                 "provider": provider, "model": model, "effort": effort})
-    run_job(job, provider, make(body), model, effort)
+    run_job(job, provider, make(body), model, effort, account)
     return 202, {"job": job["id"]}
 
 

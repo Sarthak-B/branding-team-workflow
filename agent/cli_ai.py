@@ -103,12 +103,14 @@ def _run(cmd, cwd, stdin=None, timeout=None):
     """Run a CLI with a timeout, but stop it at once when CANCEL is set."""
     limit = timeout or TIMEOUT
     check_cancel()
+    from . import ai_accounts
+    env = ai_accounts.env_for(Path(str(cmd[0])).stem.lower())   # this job's chosen Claude / GPT account, if any
     text_in = None
     if WINDOWS:
         cmd, text_in = _win_cmd(cmd)
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace",
-                         stdin=subprocess.PIPE if text_in is not None else stdin,
+                         stdin=subprocess.PIPE if text_in is not None else stdin, env=env,
                          **({} if WINDOWS else {"start_new_session": True}))
     t0, first = time.time(), True
     while True:
@@ -437,7 +439,14 @@ def captic_remote() -> bool:
 
 
 def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
-    """Claude Code with specific tools allowed (e.g. an MCP connector) and a longer time limit. Returns its reply."""
+    """Claude Code with specific tools allowed (e.g. an MCP connector) and a longer time limit. Returns its reply.
+    Runs on this computer's own Claude login: connectors like Captik are set up there, not on other accounts."""
+    from . import ai_accounts
+    with ai_accounts.own_login():
+        return _claude_tools(prompt, cwd, allowed, max_turns, timeout, purpose)
+
+
+def _claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
     if not installed().get("claude"):
         raise LocalAIError("Claude Code isn't installed on this computer")
     from .groq_ai import report_call

@@ -129,6 +129,35 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 - **Saving to Drive:** the cloud and the runners retry a dropped Drive upload for up to about 10 minutes, picking up where it stopped. Only then does the result fall back to the Download button, so it's never lost.
 - **After it starts:** a cloud job keeps running even if your computer shuts down. Reopen the dashboard to see it.
 
+## AI accounts (several Claude and GPT logins, picked per run)
+
+Admin settings → **AI accounts**. Connect as many accounts as you like, then pick one per run in **Build with**, just above the run button on Thumbnails, B-roll Lab, Script Studio and Captions. The first account in the list is the default, and **↑** moves an account up. With no accounts connected, runs use each computer's own `claude` / `codex` login, as before.
+
+- **Connect a Claude:**
+  1. On the computer signed in to that Claude account, run `claude setup-token`. It prints a token that starts with `sk-ant-oat`.
+  2. Run the one-time command the dashboard shows (Mac/Linux or Windows) and paste the token when it asks.
+- **Connect GPT:**
+  - **ChatGPT login:** run `codex login`, then the one-time command; it sends `~/.codex/auth.json`.
+  - **OpenAI API key:** paste the `sk-…` key.
+  - Give the studio its own ChatGPT login: Codex renews it, and a copy used in two places can sign the other out.
+- **Paste a token** does the same without a terminal.
+- **How the token travels:** the command locks the token with a one-time AES key that only the open admin page knows. It then sends it in pieces through the relay, with caching off. The relay only ever sees ciphertext. Each code works once, for 15 minutes.
+- **Where it's kept:** accounts are saved in `config/ai.json`, encrypted with the team key, the same way as the run log. Each dashboard hands them to its own runner over localhost (`POST /ai/accounts` with the pairing token). The runner keeps them in `~/.flexi-studio/ai_accounts.json` (owner-only) and gives each run that account's login:
+  - Claude: `CLAUDE_CODE_OAUTH_TOKEN`, or `ANTHROPIC_API_KEY` for an API key;
+  - GPT: a private `CODEX_HOME` for a ChatGPT login, or `OPENAI_API_KEY` / `CODEX_API_KEY`.
+  - Captik always runs on the computer's own Claude login, because that's where the connector is set up.
+- **Studio device:** open the dashboard on the office Mac once after connecting, so its runner gets the accounts.
+- **Check models:** makes one tiny call per model with that account and shows ✓ or ✗ for each (for example, Fable isn't on every plan).
+- **AI usage:**
+  - tokens today and this month;
+  - cost this month (the API-equivalent value, since plans aren't billed per call);
+  - tokens per finished run;
+  - tokens per day for the last 14 days;
+  - per-account lines.
+
+  The numbers come from every run record the dashboard sees: yours, plus the team's from the shared run log.
+- **Limits & budget:** set runs per day, tokens per day and a monthly $ budget. When one is used up, new AI runs stop for the whole team until midnight, or the 1st of the month for the budget.
+
 ## Caption Transcriber (Captik + Claude → transcript, SRT, TXT, VTT)
 
 Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captik — as a runner job (`agent/transcribe.py`):

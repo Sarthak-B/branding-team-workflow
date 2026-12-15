@@ -2580,6 +2580,75 @@ body.light .mic-bar{background:#fff}
 .cexp-live.cancelled{border-color:var(--line-2)}
 .xd-bad.xd-stop{background:rgba(255,255,255,.14);font-size:11px}
 .lv-cancel.armed{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+
+/* AI accounts (admin) + Build with */
+.aia{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:16px;margin:0 0 12px;border-radius:18px;background:var(--fill);border:.5px solid var(--line-2)}
+.aia-n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:700 17px/1 var(--display,inherit);color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.aia-top{display:flex;gap:10px;align-items:center}.aia-name{flex:1;font-weight:650;font-size:15px}
+.aia-kind{flex:none;padding:5px 10px;border-radius:999px;font:700 11px/1 inherit;letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,#d97757 22%,transparent);color:#f0a184}
+.aia-kind.gpt{background:color-mix(in srgb,#10a37f 22%,transparent);color:#4fd1ac}
+.aia-meta{font-size:12.5px;color:var(--muted);margin:8px 2px 10px;line-height:1.5}
+.aia-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.aia-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;border:.5px solid var(--line-2);color:var(--muted)}
+.aia-chip.ok{color:#34c759;border-color:color-mix(in srgb,#34c759 45%,transparent);background:color-mix(in srgb,#34c759 10%,transparent)}
+.aia-chip.no{color:#ff6b6b;border-color:color-mix(in srgb,#ff6b6b 45%,transparent)}
+.aia-acts{display:flex;flex-wrap:wrap;gap:8px}.aia-rm{color:#ff7b7b!important}
+.aia-empty{padding:14px 16px;border-radius:14px;background:var(--fill);font-size:13px;color:var(--muted)}
+.aia-add{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.aic{margin-top:14px;padding:18px;border-radius:18px;background:var(--fill);border:.5px solid color-mix(in srgb,var(--neon) 40%,transparent)}
+.aic-tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.aic-tabs button{padding:8px 14px;border-radius:10px;border:.5px solid var(--line-2);background:transparent;color:var(--muted);font:600 12.5px/1 inherit;cursor:pointer}
+.aic-tabs button.on{color:var(--text);border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,transparent)}
+.aic-step{display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px}.aic-step p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
+.aic-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 inherit;color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.aic-cmd{position:relative;margin:0 0 8px;padding:14px 48px 14px 16px;border-radius:14px;background:rgba(0,0,0,.45);border:.5px solid var(--line-2)}
+.aic-cmd code{display:block;font:500 12.5px/1.6 var(--mono,monospace);color:#e8e6f5;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
+.aic-copy{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:.5px solid var(--line-2);background:var(--fill-2);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.aic-copy svg{width:15px;height:15px}
+.aic-note{font-size:12px;color:var(--muted);margin:0 0 12px}.aic-note code{font-family:var(--mono,monospace)}
+.aic-wait{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 4px}.aic-wait b{color:var(--text)}
+.aic-paste{min-height:90px;font-family:var(--mono,monospace);font-size:12.5px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--neon) 30%,transparent);border-top-color:var(--neon);animation:aiSpin .8s linear infinite;display:inline-block;flex:none}
+@keyframes aiSpin{to{transform:rotate(360deg)}}
+body.light .aic-cmd{background:#1d1b29}
+.aiu-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.aiu-head p{margin:0 0 12px}
+.aiu-grid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px}
+.aiu-tile{padding:16px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2);display:flex;flex-direction:column;gap:8px}
+.aiu-tile small{font-size:12px;color:var(--muted)}.aiu-tile b{font:700 28px/1.1 var(--display,inherit)}.aiu-tile span{font-size:12px;color:var(--muted)}
+.aiu-grid .aiu-tile:nth-child(1){grid-column:1}.aiu-grid .aiu-tile:nth-child(2){grid-column:2}.aiu-grid .aiu-tile:nth-child(3){grid-column:1}.aiu-grid .aiu-tile:nth-child(4){grid-column:2}
+.aiu-left{grid-column:3;grid-row:1/span 2;padding:16px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2);display:flex;flex-direction:column;gap:12px}
+.aiu-k{font:700 11px/1 inherit;letter-spacing:.14em;color:var(--muted)}
+.aiu-lh{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}.aiu-lh span{color:var(--muted)}
+.aiu-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}.aiu-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent-grad,var(--neon))}
+.aiu-bar.warn i{background:linear-gradient(90deg,#f5b544,#ffcf5c)}
+.aiu-lim small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px}.warnt{color:#ffcf5c}
+.aiu-acct{font-size:12.5px;color:var(--muted)}.aiu-acct b{color:var(--text)}.aiu-none{font-size:13px;color:var(--muted);margin:0}
+.aiu-chart{margin-top:12px;padding:16px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2)}
+.aiu-ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.aiu-ch span{font-size:12px;color:var(--muted)}
+.aiu-bars{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:120px;align-items:end}
+.aiu-col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.aiu-col i{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--accent-grad,var(--neon));opacity:.85;transition:height .5s var(--ease)}
+.aiu-col span{font-size:10.5px;color:var(--muted)}
+.aiu-form{margin-top:12px;padding:16px;border-radius:16px;background:var(--fill);border:.5px solid color-mix(in srgb,var(--neon) 40%,transparent)}
+.aiu-form .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.aiu-foot{font-size:12px!important;margin:12px 0 0!important}
+@media (max-width:760px){.aiu-grid{grid-template-columns:1fr 1fr}.aiu-left{grid-column:1/span 2;grid-row:auto}.aiu-form .row3{grid-template-columns:1fr}.aia{grid-template-columns:1fr}.aia-n{display:none}}
+.aipick{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2)}
+.aipick[hidden]{display:none}
+.aip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aip-l{font:700 11px/1 inherit;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-right:2px}
+.aip-seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;background:var(--fill-2)}
+.aip-seg button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--muted);font:600 12.5px/1 inherit;cursor:pointer;transition:all .2s}
+.aip-seg button i{width:7px;height:7px;border-radius:50%;background:var(--dim,#777)}.aip-seg button i.ok{background:#34c759}
+.aip-seg button.on{background:var(--accent-grad,var(--neon));color:#fff}.aip-seg button.on i{background:#fff}
+.aip-seg button:disabled{opacity:.4;cursor:not-allowed}
+.aip-sel{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:10px;border:.5px solid var(--line-2);font-size:12px;color:var(--muted)}
+.aip-sel select{background:transparent;border:0;color:var(--text);font:600 12.5px/1 inherit;padding:4px;outline:none}
+.aip-lim{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--muted);align-items:center}
+.aip-lim b{color:var(--text)}.aip-dots{display:inline-flex;gap:3px;vertical-align:middle;margin:0 4px}.aip-dots i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}.aip-dots i.on{background:var(--neon)}
+.aip-bar{display:inline-block;width:90px;height:5px;border-radius:9px;background:var(--line);vertical-align:middle;margin:0 4px;overflow:hidden}.aip-bar i{display:block;height:100%;background:var(--accent-grad,var(--neon))}
+.aip-use{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:.5px dashed var(--line-2);font-size:12px;color:var(--muted)}.aip-use b{color:var(--text)}.aip-use svg{width:14px;height:14px}
+.rs-v{font-size:13px;font-weight:600;color:var(--text)}
 </style>
 </head>
 <body>
@@ -3315,6 +3384,7 @@ body.light .mic-bar{background:#fff}
   </div>
   <div class="adm-tabs" role="tablist">
     <button class="on" data-adm="cloud" type="button">GitHub &amp; cloud</button>
+    <button data-adm="ai" type="button">AI accounts</button>
     <button data-adm="drive" type="button">Google Drive</button>
     <button data-adm="team" type="button">Team access</button>
     <button data-adm="security" type="button">Security</button>
@@ -3388,6 +3458,18 @@ body.light .mic-bar{background:#fff}
       <div class="adm-card">
         <h4>This browser</h4>
         <p id="admWho"></p>
+      </div>
+    </section>
+    <section class="adm-sec" data-adm="ai">
+      <div class="adm-card">
+        <h4>AI accounts</h4>
+        <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b> on Thumbnails, B-roll, Script Studio and Captions. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner — never through the relay in readable form.</p>
+        <div id="aiAccts"></div>
+        <div id="aiConnect"></div>
+      </div>
+      <div class="adm-card aiu-card">
+        <div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div><button class="small-btn" type="button" data-aiu-lim>Limits &amp; budget</button></div>
+        <div id="aiUsage"></div>
       </div>
     </section>
     <section class="adm-sec" data-adm="security">
@@ -3761,7 +3843,7 @@ const AI_NAME = {claude:'Claude Code', codex:'Codex'};
 const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']], antigravity: [['','Antigravity — default model']]};
 const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
 const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', fable:'Fable', '':'default'};
-const aiName = () => (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' + (cfg.model ? ' ' + cfg.model : '') : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + (cfg.effort || 'medium') + ' effort';
+const aiName = () => window.__aiReady && cfg.mode !== 'cloud' && AI.accts.length ? (() => { const a = aiAcct(aiCurrentId()); return `${a.name} · ${a.kind === 'gpt' ? (cfg.aiModel || 'default') : (MODEL_SHORT[cfg.model] || 'Opus')} · ${cfg.effort || 'medium'} effort`; })() : (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' + (cfg.model ? ' ' + cfg.model : '') : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + (cfg.effort || 'medium') + ' effort';
 function fillModels(sel, provider, value){
   const list = MODELS[provider] || MODELS.claude;
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
@@ -3786,7 +3868,7 @@ function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
-  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + (cfg.effort || 'medium') : '—';
+  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' && window.__aiReady && AI.accts.length ? aiAcct(aiCurrentId()).name + ' · ' + (cfg.effort || 'medium') : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + (cfg.effort || 'medium') : '—';
   $('#sysTag').textContent = cfg.mode.toUpperCase();
   const cloudReady = !!(cfg.owner && cfg.repo && cfg.token);
   $('#engGh').textContent = cloudReady ? 'Groq AI · connected' : 'Groq AI · not set up';
@@ -3806,7 +3888,10 @@ function renderRunSettings(){
     if (cfg.mode !== 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
     }
-    if (cfg.mode === 'local'){
+    if (cfg.mode === 'local' && window.__aiReady && AI.accts.length){
+      h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
+      if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
+    } else if (cfg.mode === 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude'],['codex','Codex'],['antigravity','Antigravity']], cfg.provider)}</div>`;
       h += `<div class="rs-row"><span class="rs-l">Model</span><select data-rs="model">${(MODELS[cfg.provider] || MODELS.claude).map(([v,l]) => `<option value="${v}" ${v === cfg.model ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
       h += `<div class="rs-row"><span class="rs-l">Effort</span>${segHTML('effort', EFFORTS, cfg.effort || 'medium')}</div>`;
@@ -3931,7 +4016,15 @@ $('#runMode').addEventListener('click', e => {
 });
 
 /* Local runner: start a job and stream its progress into a pipeline + log */
-const runner = (path, opts = {}, via = cfg.via) => via === 'studio' && window.__studioReady ? studioFetch(path, opts) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
+const runner = (path, opts = {}, via = cfg.via) => {
+  if (/^\/run\/(?!compress)/.test(path) && opts.method === 'POST' && typeof opts.body === 'string' && window.__aiReady){
+    const why = aiLimitHit(path);
+    if (why) return Promise.resolve(new Response(JSON.stringify({error: why}), {status: 429, headers: {'Content-Type': 'application/json'}}));
+    opts = {...opts, body: aiStamp(path, opts.body)};
+  }
+  return runnerRaw(path, opts, via);
+};
+const runnerRaw = (path, opts = {}, via = cfg.via) => via === 'studio' && window.__studioReady ? studioFetch(path, opts) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
 async function runLocalJob(kind, body, pipeEl, log, statusEl, jr, via){
   runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
   try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via); }
@@ -3960,6 +4053,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
     since = st.log_total ?? since;
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (statusEl) statusEl.textContent = st.status.toUpperCase();
+    if (st.acct_use && jr){ jr.use = st.acct_use; jSave(); }
     if (st.status === 'done'){ timer.finish(); if (rz) rzDel(rz.id); return {job: j.job, ...st}; }
     if (st.status === 'error'){ timer.stop(); if (rz) rzDel(rz.id); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
@@ -4228,7 +4322,7 @@ function finish(status, extra = {}){
 function newRun(mode, brief){
   liveGen++;
   if (relayConn) { relayConn.close(); relayConn = null; }
-  L = {v:1, key: Math.random().toString(36).slice(2), kind:'thumbnail', mode, status:'starting', started: Date.now(), ended: null,
+  L = {v:1, key: Math.random().toString(36).slice(2), kind:'thumbnail', mode, acct: mode === 'local' && window.__aiReady ? aiCurrentId() : '', status:'starting', started: Date.now(), ended: null,
        brief, settings: mode === 'cloud' ? 'Groq · qwen3.8-27b' : mode === 'local' ? aiName() : 'Demo · no AI',
        step: -1, stepT: [], events: [], covers: [], seen: [], since: 0, job: null, run: null, chan: null, result: null, error: null, prep: []};
   saveL(); syncAll(true);
@@ -4259,6 +4353,7 @@ async function localLoop(){
     if (st.lost) return finish('error', {error: 'The local runner was restarted, so this run was lost. Start it again.'});
     misses = 0;
     try{ applyLocal(st); }catch(err){ console.warn('live update', err); }
+    if (st.acct_use) L.use = st.acct_use;
     if (st.status === 'done') return finish('done', {result: {saved_to: (st.result || {}).saved_to, folder: (st.result || {}).folder_name, local: true}, ended: (st.ended || Date.now()/1000) * 1000});
     if (st.status === 'error') return finish('error', {error: st.error || 'Run failed', ended: (st.ended || Date.now()/1000) * 1000});
     if (st.status === 'cancelled') return finish('cancelled', {error: 'Stopped by you'});
@@ -4974,7 +5069,7 @@ function jSave(){
 const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', compress: 'Compressor', captions: 'Captions'};
 function jStart(tool, title){
   if (!window.__jReady) return null;
-  const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode,
+  const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode, acct: AI_TOOLS.includes(tool) && cfg.mode === 'local' ? aiCurrentId() : '',
              ai: cfg.mode === 'local' ? aiName() : cfg.mode === 'cloud' ? 'Groq · cloud' : 'Demo · no AI', status: 'running', started: Date.now(),
              ended: null, steps: [], events: [], assets: [], error: ''};
   [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); });
@@ -4997,7 +5092,7 @@ function jEnd(r, status, assets, error){
 /* the live / last thumbnail run comes from the run engine (L); it's saved into the journal when it ends */
 function thumbRecord(){
   if (!L) return null;
-  return {id: L.key, tool: 'thumbnail', title: 'Reel covers · ' + (L.brief.idea ? L.brief.idea.split('\n')[0] : '4 angles'), mode: L.mode, ai: L.settings,
+  return {id: L.key, tool: 'thumbnail', title: 'Reel covers · ' + (L.brief.idea ? L.brief.idea.split('\n')[0] : '4 angles'), mode: L.mode, ai: L.settings, acct: L.acct || '', use: L.use || null,
           status: L.status, started: L.started, ended: L.ended, steps: T_STEPS.map(x => x[0]), error: L.error || '',
           events: L.prep.map(p => ({t: p.t, text: p.text, s: -1, k: 'info'})).concat(L.events),
           assets: L.covers.map(c => ({kind: 'image', label: c.v, url: c.url || '', demo: c.demo, headline: c.headline || '', link: c.link || ''})),
@@ -8376,6 +8471,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#adm')
 $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
   $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
+  if (b.dataset.adm === 'ai' && window.__aiReady){ aiLoad(true); try{ rlLoad(true); }catch(_){} aiRenderAdmin(); }
 }));
 document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
 
@@ -8753,7 +8849,7 @@ async function teamChannel(){
 const shareable = a => a && a.url && /^https:\/\//.test(a.url) && !/127\.0\.0\.1|localhost/.test(a.url);
 function teamRecord(r){
   const cj = r.tool === 'compress' ? cmpJobs.find(j => j.jr === r.id) : null;
-  return {t: 'run', id: r.id, tool: r.tool, title: r.title, ai: r.ai, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
+  return {t: 'run', id: r.id, tool: r.tool, title: r.title, ai: r.ai, acct: r.acct || '', use: r.use || null, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
           error: r.error || '', dev: {id: TEAM.me, name: TEAM.name}, assets: (r.assets || []).filter(shareable).slice(0, 8).map(a => ({kind: a.kind, label: a.label, url: a.url, name: a.name})),
           cmp: cj ? {key: cj.key, ch: cj.ch, started: cj.started, label: cj.label, title: cj.title, settings: cj.settings, runId: cj.runId || 0, runUrl: cj.runUrl || ''} : null};
 }
@@ -8783,7 +8879,7 @@ async function teamTick(){
 function teamApply(m){
   if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
   const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
-  Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+  Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
                     dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
   if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
   // only the run log is shared: another person's work never appears inside my own tool pages
@@ -8862,7 +8958,7 @@ async function rlLoad(force){
         const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, key, unb64u(e.ct))));
         if (!m || m.t !== 'run' || !m.dev || m.dev.id === TEAM.me) continue;
         const cur = TEAM.runs[m.id] || {};
-        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, title: m.title, ai: m.ai, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || cur.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
           dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || [], events: m.ev && m.ev.length >= (cur.events || []).length ? m.ev : (cur.events || []), remote: true, full: true, file});
         n++;
       }catch(_){}
@@ -10359,6 +10455,339 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-xp-c
   const k = b.dataset.xpCancel; window.XP_ARM = window.XP_ARM || {};   // kept outside the button: the card redraws every second
   if (!(XP_ARM[k] > Date.now() - 3000)){ XP_ARM[k] = Date.now(); b.textContent = 'Tap again to stop'; b.classList.add('armed'); return; }
   delete XP_ARM[k]; expCancel(EXPORTS[k]); });
+
+/* =========================================================
+   AI ACCOUNTS — several Claude and GPT logins, picked per run, with usage and limits.
+   Admin connects them (Admin settings → AI accounts): a one-time command in a terminal encrypts the token with a
+   key that only this page knows and sends it over the relay in pieces; nothing readable crosses the relay.
+   They are kept in config/ai.json, encrypted with the team key, and every dashboard hands them to its own
+   runner over localhost (POST /ai/accounts). A run names the account; the runner gives that run its login.
+   ========================================================= */
+var AI_TOOLS = ['thumbnail', 'broll', 'script', 'captions'];
+const AI = {accts: [], limits: {builds: 0, tokens: 0, budget: 0}, sha: '', loaded: false, loading: false, err: '', checks: {}, local: {}};
+const AI_KIND = {claude: {label: 'Claude', provider: 'claude', models: [['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']]},
+                 gpt: {label: 'GPT', provider: 'codex', models: [['', 'Default']]}};
+const aiProv = k => (AI_KIND[k] || AI_KIND.claude).provider;
+function aiCurrentId(){
+  if (!AI.accts.length) return '';
+  const a = AI.accts.find(x => x.id === cfg.aiAcct);
+  return a ? a.id : AI.accts[0].id;
+}
+const aiAcct = id => AI.accts.find(x => x.id === id);
+async function aiKey(){ return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode(`flexi-ai-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function aiLoad(force){
+  if (!cfg.token || AI.loading || (AI.loaded && !force)) return;
+  AI.loading = true;
+  try{
+    const r = await gh(`/contents/config/ai.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
+    if (r.status === 404){ Object.assign(AI, {accts: [], sha: '', loaded: true, err: ''}); }
+    else if (r.ok){
+      const f = await r.json(), e = JSON.parse(new TextDecoder().decode(unb64u(String(f.content || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_'))));
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, await aiKey(), unb64u(e.ct))));
+      Object.assign(AI, {accts: Array.isArray(d.accounts) ? d.accounts : [], limits: {builds: 0, tokens: 0, budget: 0, ...(d.limits || {})}, sha: f.sha, loaded: true, err: ''});
+    } else AI.err = `Couldn’t read the AI accounts (${r.status}).`;
+  }catch(_){ AI.err = 'The AI accounts were saved with a different team key — the admin saves them again in Admin settings → AI accounts.'; AI.loaded = true; }
+  AI.loading = false;
+  aiRenderAll(); aiPush();
+}
+async function aiSaveCfg(msg){
+  if (!cfg.token) throw new Error('Save the GitHub connection first.');
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = JSON.stringify({accounts: AI.accts, limits: AI.limits});
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aiKey(), te.encode(body)));
+  const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)}));
+  for (let k = 0; k < 3; k++){
+    const r = await gh('/contents/config/ai.json', {method: 'PUT', body: JSON.stringify({message: msg || 'AI accounts', branch: cfg.ref || 'main', content, ...(AI.sha ? {sha: AI.sha} : {})})});
+    if (r.ok){ AI.sha = (await r.json()).content.sha; aiRenderAll(); aiPush(true); return; }
+    if (r.status === 409 || r.status === 422){ const cur = await gh(`/contents/config/ai.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'}); AI.sha = cur.ok ? (await cur.json()).sha : ''; continue; }
+    throw new Error(r.status === 403 || r.status === 404 ? 'The GitHub key can’t save files — it needs “Contents: Read and write”.' : `Couldn’t save (${r.status}).`);
+  }
+  throw new Error('Someone else saved at the same moment — try again.');
+}
+/* hand the accounts to this computer's runner (localhost + pairing token only) */
+let aiPushBusy = false;
+async function aiPush(force){
+  if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken || cfg.via === 'studio') return;
+  aiPushBusy = true;
+  try{
+    const sig = await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(AI.accts.map(a => [a.id, a.kind, a.name, a.secret]))));
+    const mine = b64u(new Uint8Array(sig)).slice(0, 16), h = await runnerHealth();
+    if (!h || !h.paired || !('ai_fp' in h)) return;
+    if (!force && store.get('fsa_ai_pushed', {}).mine === mine && store.get('fsa_ai_pushed', {}).fp === h.ai_fp) return;
+    const r = await runnerRaw('/ai/accounts', {method: 'POST', body: JSON.stringify({accounts: AI.accts.map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret}))})}, 'this');
+    if (r.ok){ const j = await r.json(); store.set('fsa_ai_pushed', {mine, fp: j.fp}); }
+  }catch(_){}
+  finally{ aiPushBusy = false; }
+}
+function aiStamp(path, bodyStr){
+  try{
+    const b = JSON.parse(bodyStr), id = aiCurrentId(); if (!id) return bodyStr;
+    const a = aiAcct(id);
+    if (path === '/run/captions' && a.kind !== 'claude') return bodyStr;   // the transcriber checks with Claude
+    b.account = id; b.provider = aiProv(a.kind);
+    if (a.kind === 'gpt') b.model = cfg.aiModel && cfg.aiModelKind === 'gpt' ? cfg.aiModel : '';
+    return JSON.stringify(b);
+  }catch(_){ return bodyStr; }
+}
+/* ---- usage: every run record (mine and the team's) that says which account it used ---- */
+function aiRuns(){
+  const seen = new Set(), out = [];
+  const tr = typeof thumbRecord === 'function' ? thumbRecord() : null;
+  [...journal, ...(tr ? [tr] : []), ...Object.values(TEAM.runs || {})].forEach(r => { if (!r || !r.id || seen.has(r.id) || !AI_TOOLS.includes(r.tool) || r.mode === 'demo') return; seen.add(r.id); out.push(r); });
+  return out;
+}
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function aiStats(){
+  const runs = aiRuns(), now = new Date(), today = dayKey(now), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const by = {}, days = {};
+  const S = {today: {tokens: 0, cost: 0, builds: 0}, month: {tokens: 0, cost: 0, builds: 0, done: 0, doneTokens: 0, doneCost: 0}};
+  runs.forEach(r => {
+    const t = r.started || r.ended || 0, u = r.use || {}, tok = +u.tokens || 0, cost = +u.cost || 0, id = u.acct || r.acct || '';
+    const a = by[id] || (by[id] = {today: {tokens: 0, builds: 0, cost: 0}, month: {tokens: 0, builds: 0, cost: 0}, last: 0});
+    a.last = Math.max(a.last, r.ended || t);
+    if (dayKey(t) === today){ S.today.tokens += tok; S.today.cost += cost; S.today.builds++; a.today.tokens += tok; a.today.builds++; a.today.cost += cost; }
+    if (t >= m0){ S.month.tokens += tok; S.month.cost += cost; S.month.builds++; a.month.tokens += tok; a.month.builds++; a.month.cost += cost;
+      if (r.status === 'done' && tok){ S.month.done++; S.month.doneTokens += tok; S.month.doneCost += cost; } }
+    if (Date.now() - t < 15 * 86400000) days[dayKey(t)] = (days[dayKey(t)] || 0) + tok;
+  });
+  return {S, by, days};
+}
+function aiLimitHit(path){
+  if (path === '/run/compress' || !AI.loaded) return '';
+  const L0 = AI.limits || {}, {S} = aiStats();
+  if (L0.builds > 0 && S.today.builds >= L0.builds) return `The team’s daily limit of ${L0.builds} AI runs is used up — it resets at midnight. The admin can raise it in Admin settings → AI accounts → Limits & budget.`;
+  if (L0.tokens > 0 && S.today.tokens >= L0.tokens) return `The team’s daily limit of ${kfmt(L0.tokens)} tokens is used up — it resets at midnight.`;
+  if (L0.budget > 0 && S.month.cost >= L0.budget) return `This month’s AI budget ($${L0.budget}) is used up. The admin can raise it in Admin settings → AI accounts → Limits & budget.`;
+  return '';
+}
+const agoTxt = t => { if (!t) return 'not used yet'; const s = (Date.now() - t) / 1000; return s < 90 ? 'last used just now' : s < 5400 ? `last used ${Math.round(s / 60)} min ago` : s < 86400 * 1.5 ? `last used ${Math.round(s / 3600)} h ago` : `last used ${Math.round(s / 86400)} days ago`; };
+const prettyModel = (m, k) => { const x = String(m || '').toLowerCase(); const mm = x.match(/claude-(opus|sonnet|haiku|fable)-(\d+)-(\d+)/); if (mm) return mm[1][0].toUpperCase() + mm[1].slice(1) + ' ' + mm[2] + '.' + mm[3];
+  const n = (AI_KIND[k] || AI_KIND.claude).models.find(([v]) => v === m); return n ? n[1] : (m || 'Default'); };
+/* ---- "Build with" row on each AI tool ---- */
+function aiPickHTML(tool){
+  if (!AI.accts.length || cfg.mode !== 'local') return '';
+  const cur = aiCurrentId(), a = aiAcct(cur), kind = a ? a.kind : 'claude', L0 = AI.limits || {}, {S, by} = aiStats();
+  const list = AI.accts.map(x => { const off = tool === 'captions' && x.kind !== 'claude', ok = Object.values(x.models || {}).some(v => v.ok);
+    return `<button type="button" class="${x.id === cur ? 'on' : ''}" data-aipick="${esc(x.id)}" ${off ? 'disabled title="The transcriber checks with Claude"' : ''}><i class="${ok ? 'ok' : ''}"></i>${esc(x.name)}</button>`; }).join('');
+  const models = (AI_KIND[kind] || AI_KIND.claude).models, mv = kind === 'claude' ? (models.some(([v]) => v === cfg.model) ? cfg.model : 'opus') : (cfg.aiModelKind === 'gpt' ? cfg.aiModel || '' : '');
+  const u = by[cur] || {today: {tokens: 0}, month: {tokens: 0}};
+  const dots = L0.builds > 0 ? Array.from({length: Math.min(L0.builds, 10)}, (_, i) => `<i class="${i < Math.round(Math.min(L0.builds, 10) * S.today.builds / L0.builds) ? 'on' : ''}"></i>`).join('') : '';
+  const tokLeft = L0.tokens > 0 ? Math.max(0, L0.tokens - S.today.tokens) : 0;
+  return `<div class="aip-row"><span class="aip-l">Build with</span><div class="aip-seg">${list}</div>
+      <label class="aip-sel"><span>Model</span><select data-aimodel>${models.map(([v, l]) => `<option value="${v}" ${v === mv ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="aip-sel"><span>Effort</span><select data-aieffort>${EFFORTS.map(([v, l]) => `<option value="${v}" ${v === (cfg.effort || 'medium') ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    ${L0.builds > 0 || L0.tokens > 0 ? `<div class="aip-lim">${L0.builds > 0 ? `<span>Builds <span class="aip-dots">${dots}</span> <b>${S.today.builds}/${L0.builds}</b></span>` : ''}${L0.tokens > 0 ? `<span>Tokens <span class="aip-bar"><i style="width:${Math.min(100, 100 * tokLeft / L0.tokens)}%"></i></span> <b>${kfmt(tokLeft)}</b> left</span>` : ''}</div>` : ''}
+    <div class="aip-use">${IC.spark || ''}<span>${esc(a ? a.name : '')} used <b>${kfmt(u.today.tokens)}</b> today · <b>${kfmt(u.month.tokens)}</b> this month</span></div>`;
+}
+function aiRenderPickers(){
+  [['tGo', 'thumbnail'], ['bGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions']].forEach(([btn, tool]) => {
+    const b = $('#' + btn); if (!b) return;
+    let el = b.parentElement.querySelector(`.aipick[data-tool="${tool}"]`);
+    if (!el){ el = document.createElement('div'); el.className = 'aipick'; el.dataset.tool = tool; b.before(el); }
+    const h = aiPickHTML(tool); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.hidden = !h;
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-aipick]'); if (!b || b.disabled) return;
+  const a = aiAcct(b.dataset.aipick); if (!a) return;
+  cfg.aiAcct = a.id; cfg.provider = aiProv(a.kind);
+  if (a.kind === 'claude' && !AI_KIND.claude.models.some(([v]) => v === cfg.model)) cfg.model = 'opus';
+  if (a.kind === 'gpt') cfg.model = '';
+  store.set('fsa_cfg', cfg); renderMode(); aiRenderPickers(); toast(`Runs now use ${esc(a.name)}.`, 'ok');
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-aimodel]')){ const a = aiAcct(aiCurrentId()); if (a && a.kind === 'gpt'){ cfg.aiModel = e.target.value; cfg.aiModelKind = 'gpt'; } else cfg.model = e.target.value; store.set('fsa_cfg', cfg); renderMode(); aiRenderPickers(); }
+  if (e.target.matches('[data-aieffort]')){ cfg.effort = e.target.value; store.set('fsa_cfg', cfg); renderMode(); aiRenderPickers(); }
+});
+/* ---- Admin → AI accounts ---- */
+const AIC = {on: null};   // the connection being made: {kind, id (replacing), name, topic, key, iv, code, until, es, parts}
+const hexOf = u8 => Array.from(u8, x => x.toString(16).padStart(2, '0')).join('');
+function aiCmds(c){
+  const url = `${NTFY}/${c.topic}`, hdr = `-H "X-Cache: no" -H "Firebase: no"`;
+  const tail = `n=0; while [ -n "$C" ]; do n=$((n+1)); curl -fsS ${hdr} -d "$n:\${C:0:3000}" ${url} >/dev/null || break; C=\${C:3000}; done; curl -fsS ${hdr} -d "end:$n" ${url} >/dev/null && echo "Sent — look at the dashboard"`;
+  const enc = `openssl enc -aes-256-cbc -K ${hexOf(c.key)} -iv ${hexOf(c.iv)} -base64 -A`;
+  const login = c.kind === 'gpt' && c.how !== 'key';
+  const mac = login ? `C=$(${enc} -in ~/.codex/auth.json); ${tail}`
+    : `printf "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}: "; read -rs T; echo; C=$(printf %s "$T" | ${enc}); unset T; ${tail}`;
+  const k64 = btoa(String.fromCharCode(...c.key)), i64 = btoa(String.fromCharCode(...c.iv));
+  const post = body => `Invoke-RestMethod -Method Post -Uri ${url} -Headers @{'X-Cache'='no';'Firebase'='no'} -Body ${body} | Out-Null`;
+  const read = login ? `$t=Get-Content "$env:USERPROFILE\\.codex\\auth.json" -Raw;`
+    : `$s=Read-Host "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}" -AsSecureString; $t=[Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s));`;
+  const win = `${read} $a=[Security.Cryptography.Aes]::Create(); $a.Key=[Convert]::FromBase64String('${k64}'); $a.IV=[Convert]::FromBase64String('${i64}'); $b=[Text.Encoding]::UTF8.GetBytes($t); $C=[Convert]::ToBase64String($a.CreateEncryptor().TransformFinalBlock($b,0,$b.Length)); $t=$null; $n=0; while($C.Length){ $n++; $k=[Math]::Min(3000,$C.Length); ${post('("$($n):"+$C.Substring(0,$k))')}; $C=$C.Substring($k) }; ${post('"end:$n"')}; 'Sent - look at the dashboard'`;
+  return {mac, win};
+}
+function aiValidSecret(kind, s){
+  s = String(s || '').trim();
+  if (kind === 'claude') return /^sk-ant-(oat|api)\d*-[A-Za-z0-9_\-]{20,}$/.test(s) ? s : '';
+  if (/^sk-[A-Za-z0-9_\-]{20,}$/.test(s)) return s;
+  try{ const j = JSON.parse(s); if (j && j.tokens && (j.tokens.refresh_token || j.tokens.access_token)) return JSON.stringify(j); }catch(_){}
+  return '';
+}
+function aiStartConnect(kind, replaceId){
+  aiStopConnect();
+  const ex = replaceId ? aiAcct(replaceId) : null;
+  const n = AI.accts.filter(a => a.kind === kind).length + 1;
+  const code = rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789') + '-' + rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789');
+  AIC.on = {kind: ex ? ex.kind : kind, id: ex ? ex.id : '', name: ex ? ex.name : `${AI_KIND[kind].label} ${n}`, how: 'terminal', os: /Win/.test(navigator.platform) ? 'win' : 'mac', gptHow: 'login',
+            topic: 'ffai' + rnd(26, 'abcdefghijklmnopqrstuvwxyz0123456789'), key: crypto.getRandomValues(new Uint8Array(32)), iv: crypto.getRandomValues(new Uint8Array(16)),
+            code, until: Date.now() + 15 * 60 * 1000, parts: {}, status: 'wait'};
+  const c = AIC.on;
+  try{
+    c.es = new EventSource(`${NTFY}/${c.topic}/sse`);
+    c.es.onmessage = async e => {
+      try{
+        const m = JSON.parse(e.data); if (m.event !== 'message' || AIC.on !== c) return;
+        const t = String(m.message || ''), i = t.indexOf(':'); if (i < 1) return;
+        const head = t.slice(0, i), body = t.slice(i + 1);
+        if (head === 'end'){ const n = +body, all = Array.from({length: n}, (_, k) => c.parts[k + 1]); if (all.some(x => x == null)) return aiConnFail('Part of the token got lost on the way — run the command again.');
+          const pt = await crypto.subtle.decrypt({name: 'AES-CBC', iv: c.iv}, await crypto.subtle.importKey('raw', c.key, 'AES-CBC', false, ['decrypt']), unb64u(all.join('').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')));
+          await aiGotSecret(new TextDecoder().decode(pt)); }
+        else if (/^\d{1,3}$/.test(head)) c.parts[+head] = body;
+      }catch(_){ aiConnFail('That didn’t decrypt — run the command shown here (each one works once).'); }
+    };
+  }catch(_){}
+  c.timer = setInterval(() => { if (AIC.on !== c) return clearInterval(c.timer); if (Date.now() > c.until){ aiConnFail('The code ran out — press Connect again for a fresh one.'); } else aiRenderConnect(); }, 15000);
+  aiRenderAdmin();
+}
+function aiStopConnect(){ const c = AIC.on; if (!c) return; try{ c.es && c.es.close(); }catch(_){} clearInterval(c.timer); AIC.on = null; }
+function aiConnFail(msg){ const c = AIC.on; if (!c) return; c.status = 'error'; c.err = msg; try{ c.es && c.es.close(); }catch(_){} aiRenderConnect(); }
+async function aiGotSecret(raw){
+  const c = AIC.on; if (!c) return;
+  const sec = aiValidSecret(c.kind, raw);
+  if (!sec){ c.status = 'error'; c.err = c.kind === 'claude' ? 'That isn’t a Claude token — it starts with sk-ant-oat (from claude setup-token).' : 'That isn’t an OpenAI key (sk-…) or a Codex login (auth.json).'; aiRenderConnect(); return; }
+  c.status = 'saving'; aiRenderConnect();
+  const name = (($('#aicName') || {}).value || c.name).trim().slice(0, 40) || c.name;
+  try{
+    if (c.id){ const a = aiAcct(c.id); a.secret = sec; a.name = name; a.models = {}; a.updated = Date.now(); }
+    else AI.accts.push({id: rnd(10, 'abcdefghijklmnopqrstuvwxyz0123456789'), kind: c.kind, name, secret: sec, added: Date.now(), models: {}});
+    await aiSaveCfg(`AI accounts: ${c.id ? 'new token for' : 'connect'} ${name}`);
+    aiStopConnect(); toast(`${esc(name)} is connected.`, 'ok'); aiRenderAdmin();
+  }catch(err){ c.status = 'error'; c.err = err.message; aiRenderConnect(); }
+}
+function aiConnectHTML(){
+  const c = AIC.on; if (!c) return '';
+  const K = AI_KIND[c.kind], cmds = aiCmds({...c, how: c.kind === 'gpt' ? (c.gptHow === 'key' ? 'key' : 'login') : 'token'});
+  const left = Math.max(0, Math.ceil((c.until - Date.now()) / 60000));
+  const copyBox = (t, id) => `<div class="aic-cmd"><code id="${id}">${esc(t)}</code><button type="button" class="aic-copy" data-copy-el="${id}" aria-label="Copy">${IC.copy || 'Copy'}</button></div>`;
+  const step1 = c.kind === 'claude'
+    ? `<div class="aic-step"><span class="aic-n">1</span><p>On the computer signed in to <b>${esc(c.name)}</b>’s Claude account, open a terminal and run this. It opens the browser to sign in and then prints a long token that starts with <b>sk-ant-oat</b>.</p></div>${copyBox('claude setup-token', 'aicS1')}<p class="aic-note">No Claude Code there yet? Install it first: <code>npm install -g @anthropic-ai/claude-code</code></p>`
+    : c.gptHow === 'key'
+      ? `<div class="aic-step"><span class="aic-n">1</span><p>Make an API key at <b>platform.openai.com → API keys</b> (it starts with <b>sk-</b>).</p></div>`
+      : `<div class="aic-step"><span class="aic-n">1</span><p>On the computer for <b>${esc(c.name)}</b>, open a terminal and sign in to ChatGPT with Codex. It opens the browser.</p></div>${copyBox('codex login', 'aicS1')}<p class="aic-note">No Codex there yet? Install it first: <code>npm install -g @openai/codex</code>. Tip: give the studio its own ChatGPT login — Codex renews it, and a copy used in two places can sign the other out.</p>`;
+  const step2txt = c.kind === 'gpt' && c.gptHow !== 'key' ? 'Run this. It locks your Codex login with a one-time key and sends it straight here.' : 'Run this, then paste the token when it asks. It’s hidden as you paste and goes straight here, locked with a one-time key.';
+  const body = c.how === 'paste'
+    ? `<div class="field"><label>${c.kind === 'claude' ? 'Token (sk-ant-oat…)' : 'API key (sk-…) or the contents of ~/.codex/auth.json'}</label><textarea class="input aic-paste" id="aicPaste" spellcheck="false" autocomplete="off" placeholder="${c.kind === 'claude' ? 'sk-ant-oat01-…' : 'sk-… or { … }'}"></textarea></div>
+       <div class="adm-row"><button class="btn" type="button" data-aic="save"><span class="lbl">Connect</span></button></div>`
+    : `${step1}<div class="aic-step"><span class="aic-n">2</span><p>${step2txt}</p></div>
+       <div class="aic-tabs"><button type="button" class="${c.os === 'mac' ? 'on' : ''}" data-aic-os="mac">Mac / Linux</button><button type="button" class="${c.os === 'win' ? 'on' : ''}" data-aic-os="win">Windows</button></div>
+       ${copyBox(c.os === 'win' ? cmds.win : cmds.mac, 'aicS2')}
+       <div class="aic-wait ${c.status}">${c.status === 'error' ? `<span class="bad">✗ ${esc(c.err)}</span>` : c.status === 'saving' ? '<span class="spin"></span> Got it — saving…' : `<span class="spin"></span> Waiting for ${esc(c.name)} to connect · code <b>${c.code}</b> works for ${left} minute${left === 1 ? '' : 's'}, once`}</div>`;
+  return `<div class="aic"><div class="field"><label>Name</label><input class="input" id="aicName" maxlength="40" value="${esc(c.name)}"></div>
+    ${c.kind === 'gpt' ? `<div class="aic-tabs"><button type="button" class="${c.gptHow !== 'key' ? 'on' : ''}" data-aic-gpt="login">ChatGPT login (Codex)</button><button type="button" class="${c.gptHow === 'key' ? 'on' : ''}" data-aic-gpt="key">OpenAI API key</button></div>` : ''}
+    <div class="aic-tabs"><button type="button" class="${c.how === 'terminal' ? 'on' : ''}" data-aic-how="terminal">From a terminal</button><button type="button" class="${c.how === 'paste' ? 'on' : ''}" data-aic-how="paste">Paste a token</button></div>
+    ${body}
+    <div class="adm-row" style="justify-content:flex-start"><button class="small-btn" type="button" data-aic="cancel">Cancel</button></div></div>`;
+}
+function aiRenderConnect(){ const el = $('#aiConnect'); if (!el) return; const h = aiConnectHTML(); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } }
+function aiAcctHTML(a, i){
+  const {by} = aiStats(), u = by[a.id] || {today: {tokens: 0, builds: 0}, month: {tokens: 0}, last: 0}, K = AI_KIND[a.kind] || AI_KIND.claude;
+  const chk = AI.checks[a.id], models = Object.entries(a.models || {});
+  const chips = chk && chk.status === 'running' ? '<span class="aia-chip run"><span class="spin"></span> checking models…</span>'
+    : models.length ? models.map(([m, v]) => `<span class="aia-chip ${v.ok ? 'ok' : 'no'}" title="${esc(v.note || v.used || '')}">${v.ok ? '✓' : '✗'} ${esc(v.used ? prettyModel(v.used.split(',')[0], a.kind) : prettyModel(m, a.kind))}</span>`).join('')
+    : '<span class="aia-chip">models not checked yet</span>';
+  const how = a.kind === 'claude' ? (/^sk-ant-api/.test(a.secret) ? 'API key' : 'Subscription token') : (/^\{/.test(a.secret) ? 'ChatGPT login' : 'API key');
+  const tail = /^\{/.test(a.secret) ? '' : ' …' + a.secret.slice(-4);
+  return `<div class="aia" data-aia="${esc(a.id)}"><div class="aia-n">${i + 1}</div><div class="aia-b">
+      <div class="aia-top"><input class="input aia-name" value="${esc(a.name)}" maxlength="40" aria-label="Name"><span class="aia-kind ${a.kind}">${K.label}</span></div>
+      <div class="aia-meta">${how}${esc(tail)} · ${kfmt(u.today.tokens)} today · ${u.today.builds} build${u.today.builds === 1 ? '' : 's'} today · ${kfmt(u.month.tokens)} this month · ${agoTxt(u.last)}</div>
+      <div class="aia-chips">${chips}</div>
+      <div class="aia-acts">${i ? `<button class="small-btn" type="button" data-aia-up="${esc(a.id)}" aria-label="Move up">↑</button>` : ''}<button class="small-btn" type="button" data-aia-name="${esc(a.id)}">Save name</button><button class="small-btn" type="button" data-aia-check="${esc(a.id)}">Check models</button><button class="small-btn" type="button" data-aia-new="${esc(a.id)}">New token</button><button class="small-btn aia-rm" type="button" data-aia-rm="${esc(a.id)}">Remove</button></div>
+    </div></div>`;
+}
+function aiUsageHTML(){
+  const {S, by, days} = aiStats(), L0 = AI.limits || {};
+  const per = S.month.done ? S.month.doneTokens / S.month.done : 0, perCost = S.month.done ? S.month.doneCost / S.month.done : 0;
+  const tile = (k, v, s) => `<div class="aiu-tile"><small>${k}</small><b>${v}</b><span>${s}</span></div>`;
+  const bar = (lab, used, lim, unit) => { if (!(lim > 0)) return ''; const pct = Math.min(100, 100 * used / lim), left = Math.max(0, lim - used);
+    return `<div class="aiu-lim"><div class="aiu-lh"><b>${lab}</b><span>${unit === '$' ? '$' + left.toFixed(2) : kfmt(left)} left of ${unit === '$' ? '$' + lim : kfmt(lim)}</span></div><div class="aiu-bar ${pct >= 80 ? 'warn' : ''}"><i style="width:${pct}%"></i></div><small>${Math.round(pct)}% used${pct >= 80 ? ' · <b class="warnt">running low</b>' : ''} · ${unit === '$' ? 'resets on the 1st' : 'resets at midnight'}</small></div>`; };
+  const d14 = Array.from({length: 14}, (_, k) => { const t = new Date(); t.setDate(t.getDate() - 13 + k); return [dayKey(t), t]; });
+  const max = Math.max(1, ...d14.map(([d]) => days[d] || 0));
+  const acctLines = AI.accts.map(a => { const u = by[a.id] || {today: {tokens: 0}}; return `<div class="aiu-acct"><b>${esc(a.name)}</b>: ${kfmt(u.today.tokens)} tokens today.</div>`; }).join('');
+  return `<div class="aiu-grid">
+      ${tile('Tokens today', kfmt(S.today.tokens), `${S.today.builds} build${S.today.builds === 1 ? '' : 's'} · $${S.today.cost.toFixed(2)}`)}
+      ${tile('Tokens this month', kfmt(S.month.tokens), `${S.month.builds} build${S.month.builds === 1 ? '' : 's'}`)}
+      ${tile('Cost this month', '$' + S.month.cost.toFixed(2), 'API-equivalent estimate')}
+      ${tile('Per finished build', per ? kfmt(per) : '—', per ? `$${perCost.toFixed(2)} each · ${S.month.done} finished` : 'after the first finished run')}
+      <div class="aiu-left"><small class="aiu-k">LIMITS LEFT</small>
+        ${bar('Builds today', S.today.builds, L0.builds)}${bar('Tokens today', S.today.tokens, L0.tokens)}${bar('Budget this month', S.month.cost, L0.budget, '$')}
+        ${!(L0.builds > 0 || L0.tokens > 0 || L0.budget > 0) ? '<p class="aiu-none">No limits yet. <button type="button" class="linkish" data-aiu-lim>Set limits &amp; budget</button></p>' : ''}
+        ${acctLines}</div>
+    </div>
+    <div class="aiu-chart"><div class="aiu-ch"><small class="aiu-k">TOKENS PER DAY</small><span>Last 14 days</span></div>
+      <div class="aiu-bars">${d14.map(([d, t]) => `<div class="aiu-col" title="${t.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}: ${kfmt(days[d] || 0)} tokens"><i style="height:${Math.max(2, 100 * (days[d] || 0) / max)}%"></i><span>${t.getDate()}</span></div>`).join('')}</div></div>
+    <div class="aiu-form" id="aiuForm" hidden>
+      <div class="row3"><div class="field"><label>Runs per day <em>team · 0 = no limit</em></label><input class="input" type="number" min="0" id="aiuB" value="${L0.builds || 0}"></div>
+      <div class="field"><label>Tokens per day <em>millions · 0 = none</em></label><input class="input" type="number" min="0" step="0.1" id="aiuT" value="${L0.tokens ? +(L0.tokens / 1e6).toFixed(2) : 0}"></div>
+      <div class="field"><label>Budget per month <em>$ · 0 = none</em></label><input class="input" type="number" min="0" id="aiuM" value="${L0.budget || 0}"></div></div>
+      <div class="adm-row"><button class="btn" type="button" data-aiu-save><span class="lbl">Save limits</span></button></div></div>
+    <p class="aiu-foot">Counts every AI run this dashboard can see — yours, and the team’s from the shared run log. $ is the API-equivalent value; a Claude or ChatGPT plan isn’t billed per call. Limits stop new runs for the whole team until midnight (or the 1st for the budget).</p>`;
+}
+function aiRenderAdmin(){
+  const box = $('#aiAccts'); if (!box) return;
+  const list = AI.err ? `<p class="bad">${esc(AI.err)}</p>` : !AI.loaded ? '<p>Loading…</p>'
+    : AI.accts.length ? AI.accts.map(aiAcctHTML).join('') : '<p class="aia-empty">No AI accounts yet — runs use each computer’s own Claude Code / Codex login. Connect one below to choose per run.</p>';
+  const h = list + (AIC.on ? '' : `<div class="aia-add"><button class="btn" type="button" data-aic-new="claude"><span class="lbl">+ Connect a Claude</span></button><button class="btn o" type="button" data-aic-new="gpt"><span class="lbl">+ Connect GPT</span></button></div>`);
+  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+  aiRenderConnect();
+  const u = $('#aiUsage'); if (u){ const open = $('#aiuForm') && !$('#aiuForm').hidden, hh = aiUsageHTML(); if (u.dataset.h !== hh || !u.innerHTML){ u.dataset.h = hh; u.innerHTML = hh; if (open) $('#aiuForm').hidden = false; } }
+}
+function aiRenderAll(){ try{ aiRenderPickers(); }catch(_){} try{ aiRenderAdmin(); }catch(_){} try{ renderMode(); }catch(_){} }
+async function aiCheck(id){
+  const a = aiAcct(id); if (!a) return;
+  if (!cfg.runnerToken){ toast('Checking models runs on this computer’s runner — pair it first (Settings → Local run).', 'err'); return; }
+  AI.checks[id] = {status: 'running'}; aiRenderAdmin();
+  try{
+    await aiPush(true);
+    const models = a.kind === 'claude' ? AI_KIND.claude.models.map(([v]) => v) : [''];
+    const r = await runnerRaw('/ai/check', {method: 'POST', body: JSON.stringify({id, models})}, 'this');
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `The runner said ${r.status} — update it (restart it once).`);
+    let st = null;
+    for (let k = 0; k < 120; k++){ await sleep(2500); st = await (await runnerRaw(`/ai/check?id=${id}`, {}, 'this')).json(); if (st.status === 'done') break; }
+    if (!st || st.status !== 'done') throw new Error('The check took too long.');
+    if (st.error) throw new Error(st.error);
+    a.models = st.models || {}; a.checked = Date.now();
+    await aiSaveCfg(`AI accounts: checked ${a.name}`);
+    const bad = Object.values(a.models).filter(v => !v.ok).length;
+    toast(bad ? `${esc(a.name)}: ${bad} model${bad > 1 ? 's' : ''} didn’t answer on this plan — hover the ✗ to see why. The others work.` : `${esc(a.name)}: every model works.`, 'ok');
+  }catch(err){ toast(esc(err.message), 'err'); }
+  delete AI.checks[id]; aiRenderAdmin();
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-aiu-lim],[data-aiu-save],[data-copy-el]');
+  if (!t || !t.closest('#adm')) return;
+  const d = t.dataset, c = AIC.on;
+  if (d.copyEl){ const el = document.getElementById(d.copyEl); if (el) navigator.clipboard.writeText(el.textContent).then(() => toast('Copied.', 'ok')).catch(() => {}); return; }
+  if (d.aicNew) return aiStartConnect(d.aicNew);
+  if (d.aiaNew) return aiStartConnect('', d.aiaNew);
+  if (c && d.aicOs){ c.os = d.aicOs; return aiRenderConnect(); }
+  if (c && d.aicHow){ c.how = d.aicHow; return aiRenderConnect(); }
+  if (c && d.aicGpt){ c.gptHow = d.aicGpt; return aiRenderConnect(); }
+  if (c && d.aic === 'cancel'){ aiStopConnect(); return aiRenderAdmin(); }
+  if (c && d.aic === 'save'){ const v = ($('#aicPaste') || {}).value || ''; $('#aicPaste').value = ''; return aiGotSecret(v); }
+  if (d.aiaUp){ const i = AI.accts.findIndex(a => a.id === d.aiaUp); if (i > 0){ const [a] = AI.accts.splice(i, 1); AI.accts.splice(i - 1, 0, a); try{ await aiSaveCfg('AI accounts: order'); }catch(err){ toast(esc(err.message), 'err'); } } return aiRenderAll(); }
+  if (d.aiaName){ const a = aiAcct(d.aiaName), v = (t.closest('.aia').querySelector('.aia-name').value || '').trim().slice(0, 40); if (!a || !v) return; a.name = v; try{ await aiSaveCfg('AI accounts: rename'); toast('Saved.', 'ok'); }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
+  if (d.aiaCheck) return aiCheck(d.aiaCheck);
+  if (d.aiaRm){ const a = aiAcct(d.aiaRm); if (!a || !confirm(`Remove ${a.name}? Runs that picked it go back to the next account.`)) return; AI.accts = AI.accts.filter(x => x.id !== a.id); if (cfg.aiAcct === a.id){ cfg.aiAcct = ''; store.set('fsa_cfg', cfg); }
+    try{ await aiSaveCfg('AI accounts: remove'); toast(`${esc(a.name)} removed.`, 'ok'); }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
+  if (d.aiuLim !== undefined){ const f = $('#aiuForm'); if (f){ f.hidden = !f.hidden; } return; }
+  if (d.aiuSave !== undefined){ AI.limits = {builds: Math.max(0, Math.round(+$('#aiuB').value || 0)), tokens: Math.max(0, Math.round((+$('#aiuT').value || 0) * 1e6)), budget: Math.max(0, +(+$('#aiuM').value || 0).toFixed(2))};
+    try{ await aiSaveCfg('AI accounts: limits'); toast('Limits saved — they apply to the whole team.', 'ok'); $('#aiuForm').hidden = true; }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'aicName' && AIC.on) AIC.on.name = e.target.value; });
+window.__aiReady = true;
+setTimeout(() => aiLoad(), 2500);
+setInterval(() => { if (cfg.token) aiLoad(true); }, 10 * 60 * 1000);
+setInterval(() => { aiPush(); if (!$('#adm').hidden) aiRenderAdmin(); aiRenderPickers(); }, 30000);
 </script>
 </body>
 </html>

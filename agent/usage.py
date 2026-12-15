@@ -60,7 +60,12 @@ def _save():
 
 def record(provider: str, tokens_in: int = 0, tokens_out: int = 0, cost_usd: float = 0.0,
            credits: float = 0, calls: int = 1, model: str = "", note: str = ""):
-    r = {"t": time.time(), "provider": provider, "tool": CONTEXT.get("tool", ""), "job": CONTEXT.get("job", ""),
+    try:
+        from . import ai_accounts
+        acct = ai_accounts.current()
+    except Exception:
+        acct = ""
+    r = {"t": time.time(), "provider": provider, "tool": CONTEXT.get("tool", ""), "job": CONTEXT.get("job", ""), "acct": acct,
          "in": int(tokens_in or 0), "out": int(tokens_out or 0), "cost": round(float(cost_usd or 0), 5),
          "credits": float(credits or 0), "calls": calls, "model": model, "note": note}
     with _LOCK:
@@ -89,6 +94,37 @@ def set_quota(provider: str, **info):
 def _sum(rows):
     return {"calls": sum(r["calls"] for r in rows), "tokens": sum(r["in"] + r["out"] for r in rows),
             "cost": round(sum(r["cost"] for r in rows), 4), "credits": sum(r["credits"] for r in rows)}
+
+
+def job_total(job: str) -> dict:
+    """One job's AI use, for the run record: tokens, $ (API-equivalent), calls, which account and model."""
+    with _LOCK:
+        rows = [r for r in LEDGER if r.get("job") == job and r["provider"] != "flow"]
+    t = _sum(rows) if rows else {"calls": 0, "tokens": 0, "cost": 0, "credits": 0}
+    t["acct"] = next((r.get("acct") for r in reversed(rows) if r.get("acct")), "")
+    t["provider"] = rows[-1]["provider"] if rows else ""
+    t["model"] = next((r.get("model") for r in reversed(rows) if r.get("model")), "")
+    return t
+
+
+def accounts(days: int = 31) -> dict:
+    """Per account (\"\" = this computer's own login): tokens, $, calls and jobs per day, plus when it was last used."""
+    since = time.time() - days * 86400
+    out: dict = {}
+    with _LOCK:
+        rows = [r for r in LEDGER if r["t"] >= since and r["provider"] != "flow"]
+    for r in rows:
+        a = out.setdefault(r.get("acct", ""), {"days": {}, "last": 0, "provider": r["provider"]})
+        d = time.strftime("%Y-%m-%d", time.localtime(r["t"]))
+        x = a["days"].setdefault(d, {"tokens": 0, "cost": 0.0, "calls": 0, "jobs": set()})
+        x["tokens"] += r["in"] + r["out"]; x["cost"] += r["cost"]; x["calls"] += r["calls"]
+        if r.get("job"):
+            x["jobs"].add(r["job"])
+        a["last"] = max(a["last"], r["t"])
+    for a in out.values():
+        for x in a["days"].values():
+            x["jobs"] = len(x["jobs"]); x["cost"] = round(x["cost"], 4)
+    return out
 
 
 def summary(job: str = "", jobs: list | None = None) -> dict:
