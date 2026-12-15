@@ -10643,13 +10643,15 @@ const AIC = {on: null};   // the connection being made: {kind, id (replacing), n
 const hexOf = u8 => Array.from(u8, x => x.toString(16).padStart(2, '0')).join('');
 function aiCmds(c){
   const url = `${NTFY}/${c.topic}`, hdr = `-H "X-Cache: no" -H "Firebase: no"`;
-  const tail = `n=0; while [ -n "$C" ]; do n=$((n+1)); curl -fsS ${hdr} -d "$n:\${C:0:3000}" ${url} >/dev/null || break; C=\${C:3000}; done; curl -fsS ${hdr} -d "end:$n" ${url} >/dev/null && echo "Sent — look at the dashboard"`;
+  // the relay is shared by the whole office: when it says "too many" (429), wait and try again instead of giving up
+  const send = d => `curl -fsS --retry 12 --retry-delay 6 --retry-max-time 150 ${hdr} -d "${d}" ${url} >/dev/null`;
+  const tail = `n=0; ok=1; while [ -n "$C" ]; do n=$((n+1)); ${send('$n:${C:0:3000}')} || { ok=0; break; }; C=\${C:3000}; sleep 2; done; [ $ok = 1 ] && ${send('end:$n')} && echo "Sent — look at the dashboard" || echo "The relay is busy right now — wait a minute and run the same command again."`;
   const enc = `openssl enc -aes-256-cbc -K ${hexOf(c.key)} -iv ${hexOf(c.iv)} -base64 -A`;
   const login = c.kind === 'gpt' && c.how !== 'key';
   const mac = login ? `C=$(${enc} -in ~/.codex/auth.json); ${tail}`
     : `printf "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}: "; read -rs T; echo; C=$(printf %s "$T" | ${enc}); unset T; ${tail}`;
   const k64 = btoa(String.fromCharCode(...c.key)), i64 = btoa(String.fromCharCode(...c.iv));
-  const post = body => `Invoke-RestMethod -Method Post -Uri ${url} -Headers @{'X-Cache'='no';'Firebase'='no'} -Body ${body} | Out-Null`;
+  const post = body => `$ok=$false; for($i=0;$i -lt 12 -and -not $ok;$i++){ try{ Invoke-RestMethod -Method Post -Uri ${url} -Headers @{'X-Cache'='no';'Firebase'='no'} -Body ${body} | Out-Null; $ok=$true }catch{ Start-Sleep -Seconds 6 } }; Start-Sleep -Seconds 2`;
   const read = login ? `$t=Get-Content "$env:USERPROFILE\\.codex\\auth.json" -Raw;`
     : `$s=Read-Host "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}" -AsSecureString; $t=[Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s));`;
   const win = `${read} $a=[Security.Cryptography.Aes]::Create(); $a.Key=[Convert]::FromBase64String('${k64}'); $a.IV=[Convert]::FromBase64String('${i64}'); $b=[Text.Encoding]::UTF8.GetBytes($t); $C=[Convert]::ToBase64String($a.CreateEncryptor().TransformFinalBlock($b,0,$b.Length)); $t=$null; $n=0; while($C.Length){ $n++; $k=[Math]::Min(3000,$C.Length); ${post('("$($n):"+$C.Substring(0,$k))')}; $C=$C.Substring($k) }; ${post('"end:$n"')}; 'Sent - look at the dashboard'`;
