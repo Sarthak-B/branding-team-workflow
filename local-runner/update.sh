@@ -9,7 +9,7 @@
 main() {   # everything runs inside main so replacing this file mid-update is safe
 REPO="Sarthak-B/branding-team-workflow"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
-STATE="$HOME/.flexi-studio"
+STATE="$HOME/.creator-studio"
 mkdir -p "$STATE"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 CHAN="${STUDIO_CHAN:-}"

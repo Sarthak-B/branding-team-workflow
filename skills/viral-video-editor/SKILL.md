@@ -1,6 +1,6 @@
 ---
 name: viral-video-editor
-description: Edit raw talking-head, podcast or screen footage into viral 9:16 short-form videos rendered with HyperFrames (HTML + GSAP, local and free, or on HeyGen's cloud). Three styles are frame-verified against reference videos - Kallaway (title, glowing visual, one-word captions, speaker panel), premium talking head (4-colour palette, caption trios, B-roll treatments) and multi-angle podcast clips. Covers speaker framing from a face track, cut-outs, context and assets from links, Pixabay/Pexels B-roll, and training on new styles. Use when the user (or the FlexiFunnels dashboard) gives raw video plus a transcript, context, links or assets and wants a finished edit.
+description: Edit raw talking-head, podcast or screen footage into viral 9:16 short-form videos rendered with HyperFrames (HTML + GSAP, local and free, or on HeyGen's cloud). Three styles are frame-verified against reference videos - Kallaway (title, glowing visual, one-word captions, speaker panel), premium talking head (4-colour palette, caption trios, B-roll treatments) and multi-angle podcast clips. Covers speaker framing from a face track, cut-outs, context and assets from links, Pixabay/Pexels B-roll, and training on new styles. Use when the user (or the Creator Studio dashboard) gives raw video plus a transcript, context, links or assets and wants a finished edit.
 ---
 
 # Viral Video Editor v3 (HyperFrames)
@@ -24,7 +24,7 @@ If `brief.md` names an **Edit type**, read its file first and follow its structu
 | Edit type (dashboard) | Read | What it is |
 |---|---|---|
 | **Make Reel** | references/reel-edit.md | A creator's own reel, cut for its content type (educational, story, listicle, tutorial, news, vlog) |
-| **Edit Ad** | references/ad-edit.md | SB Sir / FlexiFunnels ad: Hook → Problem → Solution → Proof → Offer + CTA, Saurabh Bhatnagar name call-out |
+| **Edit Ad** | references/ad-edit.md | SB Sir's ad: Hook → Problem → Solution → Proof → Offer + CTA, Saurabh Bhatnagar name call-out |
 | **Event Edit** | references/event-edit.md | Promo for a webinar, workshop, summit, launch or meetup: event card, date twice, speaker, takeaways, register CTA |
 
 ### Pick the style

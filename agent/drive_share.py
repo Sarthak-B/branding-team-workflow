@@ -1,7 +1,7 @@
 """Hand the team's Google Drive access (the GDRIVE_OAUTH_JSON / GDRIVE_SA_JSON repository secret) to the admin's
 dashboard — encrypted so only that browser can read it — so the admin connects Drive with one button instead of
 copying JSON. The browser sends a one-time public key (P-256); this job does ECDH with a fresh key of its own,
-derives an AES-GCM key (SHA-256 of the shared secret + "flexi-drive-v1") and posts only the ciphertext to the
+derives an AES-GCM key (SHA-256 of the shared secret + "studio-drive-v1") and posts only the ciphertext to the
 dashboard's private relay channel. Nothing readable is ever printed to the public log.
 
   python -m agent.drive_share      (env: PUBKEY, CHAN, GDRIVE_OAUTH_JSON or GDRIVE_SA_JSON)
@@ -70,7 +70,7 @@ def main() -> int:
         return 0
     mine = ec.generate_private_key(ec.SECP256R1())
     shared = mine.exchange(ec.ECDH(), peer)
-    key = hashlib.sha256(shared + b"flexi-drive-v1").digest()
+    key = hashlib.sha256(shared + b"studio-drive-v1").digest()
     iv = os.urandom(12)
     ct = AESGCM(key).encrypt(iv, plain, None)
     from cryptography.hazmat.primitives import serialization

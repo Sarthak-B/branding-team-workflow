@@ -18,6 +18,5 @@ echo   If you opened it from inside a ZIP, extract the whole folder first.
 echo.
 echo   Not set up yet? Open the dashboard - Settings - This computer - Windows,
 echo   copy the setup command and paste it into PowerShell or Command Prompt.
-start "" "https://sb.flexifunnels.com/branding"
 echo.
 pause

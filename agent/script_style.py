@@ -2,7 +2,7 @@
 
 Learned from the team's reference scripts (Dec 2026):
   * "X is cooked" news-jack reels   (Eren-style: ClickFunnels / GoHighLevel / developers are cooked)
-  * Problem → sales-system reels     (FlexiFunnels backend-integration campaign, Hinglish)
+  * Problem → sales-system reels     (backend-integration campaign, Hinglish)
   * Numbered "Bhai" list reels       (MCP reel: Sabse pehla / Doosra / Teesra / Aur best part?)
   * Money-opportunity reels          (earn by building funnels / sell solutions, not time)
 
@@ -28,7 +28,7 @@ AI_NAMES = ["Claude", "ChatGPT", "OpenAI", "Claude Opus", "Fable 5", "GPT"]
 RIVALS = ["ClickFunnels", "GoHighLevel"]
 WPS = 2.7          # reels in the references are delivered fast: ~2.7 spoken words a second
 
-PRODUCT = """PRODUCT — FlexiFunnels: an AI-powered platform where you build a complete online sales system just by chatting with AI
+PRODUCT = """PRODUCT — an AI-powered platform where you build a complete online sales system just by chatting with AI
 (not just an AI website builder). You type your business or product idea in plain language and it creates pages, sales funnels,
 landing / product / checkout pages, courses, order bumps, one-click upsells and downsells. It has the whole backend in one place:
 orders, products, customer data / CRM, payment gateways, email automation, lead & sales automation, analytics, Meta Pixel,
@@ -36,7 +36,8 @@ Meta Conversions API, Google Ads conversion tracking, source tracking, and A/B s
 optimise anything by asking the AI ("add testimonials", "add conversion optimisation"). No coding, no developers, no juggling
 10 tools. A basic funnel can be launch-ready in about 10 minutes. 14-day free trial.
 POSITIONING: building a website is easy; building a system that actually sells is what matters.
-AUDIENCE: business owners, advertisers, digital marketers, agencies, coaches, non-technical entrepreneurs (India first)."""
+AUDIENCE: business owners, advertisers, digital marketers, agencies, coaches, non-technical entrepreneurs (India first).
+Never use a brand or company name for it — call it "this AI platform" (Hinglish: "yeh AI platform")."""
 
 GUIDE = {
     "cooked": """STYLE — “X is cooked” news-jack (fast, punchy, a little dramatic, talking to camera; usually English or light Hinglish).
@@ -63,16 +64,16 @@ Beats (keep these exact labels):
          laga rahe ho." / "Agar aapko nahi pata ki aapki sales kahan se aa rahi hain, toh aap apna business grow nahi, guess kar rahe ho."
   BODY — make it concrete ("Imagine karo, aapne ads par ₹50,000 spend kiye…", "raat ke 3 baje koi aapka product purchase karta hai…"),
          name the missing piece in plain words ("That's where Meta Pixel comes in." / "That's called conversion tracking."), say what it does
-         in one or two lines, then bring in FlexiFunnels: "With AI and FlexiFunnels, aap … bina coding ke set up kar sakte ho." Close the body
+         in one or two lines, then bring in the platform: "Is AI platform ke saath, aap … bina coding ke set up kar sakte ho." Close the body
          with a memorable line ("Because running ads without tracking is like running a business with your eyes closed." / "No coding. Just
          smarter business decisions.").
   CTA — a one-line benefit + keyword: "Stop guessing. Start tracking. Comment “<KEYWORD>” for a 14-day free trial."
 Also return "angle" (e.g. "Money loss + Meta Pixel"). on_screen = short caption for that beat; visual = what to show (face-cam,
-FlexiFunnels screen recording of the exact feature, ₹ figure motion graphic).""",
+screen recording of the platform doing the exact feature, ₹ figure motion graphic).""",
 
     "list": """STYLE — Numbered list, “Bhai” reel (Hinglish, friendly expert talking to a friend).
 Beats (keep these exact labels):
-  HOOK — "Bhai, <common belief> enough nahi hai. Agar <problem>, to <bad result>. But yeh <tool / FlexiFunnels AI> in saari problems ko fix
+  HOOK — "Bhai, <common belief> enough nahi hai. Agar <problem>, to <bad result>. But yeh <tool / yeh AI platform> in saari problems ko fix
          karne mein help kar sakta hai, to reel end tak dekhna."
   POINT 1 — "Sabse pehla, <feature> — <3-4 concrete parts>." + one line on how you just tell the AI in plain language and it does it.
   POINT 2 — "Doosra, <feature> — …, taaki <business result>."
@@ -99,7 +100,7 @@ You can drop in a single text of the idea of your business or product, hit send,
 You can even deploy an agent that runs A/B tests on your sales page and offers and lifts your sales and AOV while you sleep. It has an entire back end with products, analytics, and all the integrations, just like GoHighLevel, but it's actually using AI to directly impact revenue. I'm telling you, the people who are gonna make the most from this are the ones who get in before everyone else.
 If you need the link, just comment "FUNNEL", and I'll send it over to you.""",
     "system": """HOOK: Agar aap ads chala rahe ho aur aapke funnel mein conversion tracking nahi hai, toh aap apne paison mein aag laga rahe ho.
-BODY: Imagine karo, aapne ads par ₹50,000 spend kiye. Log aapki website par aaye, kuch ne product dekha, kuch checkout tak gaye aur kuch ne purchase kiya. Lekin aapko kaise pata chalega ki kaunsi ad actually sales generate kar rahi hai? That's where Meta Pixel comes in. Ye customer ki website activities track karne mein help karta hai, jisse aap apni ads ko better optimize kar sakte ho. Aur FlexiFunnels ke saath aap apne sales funnel mein tracking integrations bina coding knowledge ke setup kar sakte ho. Because running ads without tracking is like running a business with your eyes closed.
+BODY: Imagine karo, aapne ads par ₹50,000 spend kiye. Log aapki website par aaye, kuch ne product dekha, kuch checkout tak gaye aur kuch ne purchase kiya. Lekin aapko kaise pata chalega ki kaunsi ad actually sales generate kar rahi hai? That's where Meta Pixel comes in. Ye customer ki website activities track karne mein help karta hai, jisse aap apni ads ko better optimize kar sakte ho. Aur is AI platform ke saath aap apne sales funnel mein tracking integrations bina coding knowledge ke setup kar sakte ho. Because running ads without tracking is like running a business with your eyes closed.
 CTA: Apne business ko smarter banana chahte ho? Comment "FUNNEL" for a 14-day free trial.""",
     "list": """Bhai, premium funnel sirf AI se bana lena enough nahi hai. Agar structure, copy aur checkout flow weak hai, to design achha hoke bhi conversion suffer karega. But yeh MCP in saari problems ko fix karne mein help kar sakta hai, to reel end tak dekhna.
 Sabse pehla, conversion-focused page structure — hero section, clear offer, strong CTA aur social proof. Is MCP ko bas plain language mein batao ki kis type ka funnel chahiye, aur yeh page structure aur sales copy create karne mein help karega.
@@ -182,7 +183,7 @@ def build_prompt(body: dict) -> tuple[str, dict]:
     words = int(secs * WPS)
     beats = {"cooked": 4, "system": 3, "list": 6 if secs >= 90 else 5, "money": 3}[style]
     info = {"style": style, "secs": secs, "words": words, "lang": lang, "keyword": kw}
-    prompt = f"""You are the reel scriptwriter for FlexiFunnels' Instagram (vertical Reels, spoken to camera by the creator).
+    prompt = f"""You are the reel scriptwriter for the team's Instagram (vertical Reels, spoken to camera by the creator).
 In every "visual", never name or abbreviate the speaker (no "SB", no names) — write "the speaker", "face-cam" or "talking to camera".
 You only write scripts in the team's proven reel formats. Copy the rhythm, sentence length, structure and energy of the reference
 example below — but write completely new lines for this topic (never reuse a reference sentence word-for-word).
@@ -210,7 +211,7 @@ RULES
 - Short, punchy sentences that are easy to say fast on camera. Every spoken word is written out. No stage directions inside the spoken text.
 - Only claim what the product description above supports. Never invent personal results (revenue, sales numbers, student counts),
   fake tweets or fake testimonials. If a proof line would help, write it as a placeholder like "[your real result]".
-- Name FlexiFunnels at least once unless the style is "cooked" (there the platform can stay unnamed as "a new funnel platform").
+- Never name a brand or company. Call the product "this AI platform" ("a new funnel platform" in the "cooked" style).
 - Timings in the titles must add up to about {secs} seconds.
 - Before you answer, test your HOOK against THE HOOK LAW: name the exact question it plants and the emotion it causes. If either is
   weak, rewrite the hook — never return a hook that fails.

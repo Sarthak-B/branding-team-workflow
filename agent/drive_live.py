@@ -1,7 +1,7 @@
 """Fast Google Drive access for the local runner — lists a folder in about a second, proxies thumbnails, and streams
 videos (with seeking) so the dashboard never waits for a cloud machine or a full download.
 
-Uses the Drive key already connected on this computer (~/.flexi-studio/gdrive.json → agent.drive credentials) and
+Uses the Drive key already connected on this computer (~/.creator-studio/gdrive.json → agent.drive credentials) and
 talks to the Drive REST API directly with a cached access token.
 """
 from __future__ import annotations

@@ -12,7 +12,7 @@ It runs on whichever computer takes the job: this computer's runner, the team's 
   6. Render: free on this computer (`hyperframes render`) or on HeyGen's cloud (`hyperframes cloud render`)
   7. A light preview for phones, and the full file for the team Drive folder
 
-The Pixabay key is never sent inside a job. The runner reads it from PIXABAY_API_KEY or ~/.flexi-studio/pixabay.key
+The Pixabay key is never sent inside a job. The runner reads it from PIXABAY_API_KEY or ~/.creator-studio/pixabay.key
 (saved by this computer's own dashboard over localhost).
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ from . import cli_ai
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "viral-video-editor"
-HOME = Path.home() / ".flexi-studio"
+HOME = Path.home() / ".creator-studio"
 HF_VERSION = os.environ.get("HYPERFRAMES_VERSION", "0.10.33")
 STEPS = ["Get the video", "Words & faces", "Context & assets", "Plan (Claude + skill)", "Check", "Render", "Deliver"]
 MEDIA_EXT = {".mp4", ".mov", ".webm", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif"}
@@ -331,7 +331,7 @@ def brief(body: dict, work: Path, found: dict, n_words: int, dur: float):
     lines = [f"# Edit request: {body.get('title') or 'Untitled'}", "",
              f"- Video: raw.mp4 ({dur:.1f} s), face track raw.faces.json, transcript raw.words.json ({n_words} words) and raw.txt",
              f"- Style: {body.get('style') or 'auto'} (auto = you choose: Kallaway for explainers, Premium for talking-head/story)",
-             f"- Brand accent: {body.get('accent') or ('from the footage unless the context names a colour' if kind == 'reel' else 'FlexiFunnels green #00C16A unless the context says otherwise')}",
+             f"- Brand accent: {body.get('accent') or ('from the footage unless the context names a colour' if kind == 'reel' else 'green #00C16A unless the context says otherwise')}",
              f"- Render: {body.get('render') or 'local'} (the runner renders after you finish)", ""]
     if kind:
         name, ref = EDIT_KINDS[kind]
@@ -358,7 +358,7 @@ def brief(body: dict, work: Path, found: dict, n_words: int, dur: float):
 
 def plan_prompt(py: str) -> str:
     return (
-        "You are editing a short-form video, unattended, for the FlexiFunnels team dashboard. Nobody will answer questions.\n"
+        "You are editing a short-form video, unattended, for the team's Creator Studio dashboard. Nobody will answer questions.\n"
         "Use the viral-video-editor skill: read .claude/skills/viral-video-editor/SKILL.md and the references it points to "
         "(lessons-learned.md and plan-schema.md first; if brief.md has an 'Edit type', read that edit-type file next "
         "(reel-edit.md, ad-edit.md or event-edit.md) and follow its structure; then the style guide you choose).\n"

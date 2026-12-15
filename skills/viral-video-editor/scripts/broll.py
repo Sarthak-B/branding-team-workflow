@@ -7,7 +7,7 @@ library first, then the free stock APIs.
 
   python broll.py search "ai phone call" [-n 6] [--photos]     # online → downloads into the library (Pexels, Pixabay)
   python broll.py find "phone call"                            # search the local library only (offline)
-  python broll.py import ~/footage/office/*.mp4 --tags "office,team,flexifunnels"   # add your own clips
+  python broll.py import ~/footage/office/*.mp4 --tags "office,team,product"   # add your own clips
   python broll.py list                                         # what's in the library
   python broll.py resolve plan.json                            # fill every scene that has "broll": {...} (see below)
 

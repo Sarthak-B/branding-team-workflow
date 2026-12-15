@@ -3,7 +3,7 @@
 param([string]$Link = "")
 $ErrorActionPreference = "SilentlyContinue"
 $Here = $PSScriptRoot; $Dir = Split-Path -Parent $Here
-$State = Join-Path $HOME ".flexi-studio"; New-Item -ItemType Directory -Force -Path $State | Out-Null
+$State = Join-Path $HOME ".creator-studio"; New-Item -ItemType Directory -Force -Path $State | Out-Null
 $Port = if ($env:STUDIO_RUNNER_PORT) { $env:STUDIO_RUNNER_PORT } else { "8787" }
 $Want = if ($Link -like "*restart*") { "restart" } else { "start" }
 Add-Content -Path (Join-Path $State "wake.log") -Value ((Get-Date -Format "yyyy-MM-dd HH:mm:ss") + " link: $Want")

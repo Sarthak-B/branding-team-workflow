@@ -29,8 +29,8 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts
 
-VERSION = "1.23"
-HOME = Path.home() / ".flexi-studio"
+VERSION = "1.24"
+HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
 RUN_LOCK = threading.Lock()
@@ -49,7 +49,7 @@ def token() -> str:
 
 
 def load_drive_secret():
-    """Drive links in local runs use ~/.flexi-studio/gdrive.json (same JSON as the cloud Drive key).
+    """Drive links in local runs use ~/.creator-studio/gdrive.json (same JSON as the cloud Drive key).
     It is saved from the dashboard (POST /drive) and never leaves this computer."""
     os.environ["STUDIO_LOCAL_RUNNER"] = "1"
     f = HOME / "gdrive.json"
@@ -602,11 +602,11 @@ def broll_fn(body):
         log(f"Settings: {len(timed)} lines · {t:.0f}s total · {aspect} · AI {groq_ai.describe()}")
         set_step(job, 2)
         prompt = (
-            "You are a video editor planning B-roll for a FlexiFunnels Instagram Reel (vertical 9:16; Indian funnel-building SaaS; "
+            "You are a video editor planning B-roll for an Instagram Reel (vertical 9:16; Indian funnel-building SaaS; "
             "presenter SB). For EVERY numbered voiceover line, choose a shot that shows what is being said.\n"
             f"Visual style: {style}. Aspect ratio: {aspect}.\n"
             "shot types: Close-up, Screen recording, Wide establishing, Over-the-shoulder, Motion graphic, Overhead flat-lay, Reaction cut, Text callout.\n"
-            "Use 'Screen recording' for anything happening inside FlexiFunnels or a website, 'Motion graphic' for numbers and ₹ figures.\n"
+            "Use 'Screen recording' for anything happening inside the software or a website, 'Motion graphic' for numbers and ₹ figures.\n"
             "ai_prompt: one vivid sentence for an AI video/image generator (subject, action, setting, light, camera). "
             "stock: 2-4 words to search on a stock site.\n"
             f"Lines: {json.dumps(timed, ensure_ascii=False)}\n"

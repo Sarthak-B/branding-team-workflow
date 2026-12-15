@@ -288,7 +288,7 @@ def write_headlines(idea: str, n: int, style: str, given: str, layouts: list[dic
         return _fallback_headlines(idea, n)
     shapes = [f"variant {i}: {l['lines']} line(s), {'UPPERCASE' if l['text_case'] == 'upper' else 'Title Case'}" for i, l in enumerate(layouts)]
     prompt = (
-        "Write YouTube thumbnail headlines for FlexiFunnels (Indian funnel-building SaaS; presenter SB teaches "
+        "Write YouTube thumbnail headlines for an Indian funnel-building SaaS (presenter SB teaches "
         "coaches, creators and small businesses to sell online). Tone: confident, simple, results-focused, "
         "no clickbait lies, English (Indian audience; ₹ for money).\n"
         f"Video idea: \"{idea}\"\nStyle: {STYLE_HINTS.get(style, STYLE_HINTS['match-reference'])}\n"
@@ -329,10 +329,10 @@ def write_angle_headlines(idea: str, angles: list[str], briefs: dict, layouts: l
         return [{**_fallback_angle(idea, a), "angle": a} for a in angles]
     spec = "\n".join(f'- "{a}": {briefs[a]}; fits {l["lines"]} line(s)' for a, l in zip(angles, layouts))
     prompt = (
-        "Write Instagram Reel / YouTube Shorts cover headlines for FlexiFunnels (Indian funnel and website builder; "
+        "Write Instagram Reel / YouTube Shorts cover headlines for an Indian funnel and website builder ("
         "presenter SB teaches coaches, creators and small businesses to sell online). Simple English an Indian audience "
         "reads instantly, ₹ for money, no false promises.\n"
-        f"Reel topic: \"{idea or 'a FlexiFunnels reel about selling online with funnels'}\"\n"
+        f"Reel topic: \"{idea or 'a reel about selling online with funnels'}\"\n"
         f"Write ONE headline per angle, 2-5 words each, all clearly different:\n{spec}\n"
         "For each, pick 1-2 consecutive words to highlight in colour.\n"
         'Reply JSON only: {"headlines":[{"angle":"money","text":"₹1 LAKH WITH 1 FUNNEL","highlight":"₹1 LAKH"}]}'

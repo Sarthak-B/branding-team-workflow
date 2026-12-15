@@ -2,7 +2,12 @@
 # Updates the project, then runs the runner; if the runner stops, it starts it again after a few seconds.
 $ErrorActionPreference = "Continue"
 $Dir = Split-Path -Parent $PSScriptRoot
-$State = Join-Path $HOME ".flexi-studio"
+$State = Join-Path $HOME ".creator-studio"
+# an older install kept its settings in another .<name>-studio folder: move it here once (found by its pairing token)
+if (-not (Test-Path $State)) {
+  $old = Get-ChildItem -Path $HOME -Directory -Force -Filter ".*-studio" -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName "runner-token") } | Select-Object -First 1
+  if ($old) { try { Move-Item -LiteralPath $old.FullName -Destination $State -ErrorAction Stop } catch {} }
+}
 New-Item -ItemType Directory -Force -Path $State | Out-Null
 $extra = @((Join-Path $HOME ".local\bin"), (Join-Path $env:APPDATA "npm"), (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\bin"))
 $env:Path = (($extra | Where-Object { Test-Path $_ }) -join ";") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")

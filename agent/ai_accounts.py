@@ -2,7 +2,7 @@
 
 The admin connects accounts in the dashboard (Admin settings → AI accounts). They are saved encrypted in the repo
 (config/ai.json) and every dashboard hands them to its own runner over localhost (POST /ai/accounts, with the
-pairing token) — never through the relay. They are kept here in ~/.flexi-studio/ai_accounts.json (owner-only).
+pairing token) — never through the relay. They are kept here in ~/.creator-studio/ai_accounts.json (owner-only).
 
 A job names an account id; while it runs, every `claude` / `codex` call of that job gets that account's login:
   * Claude: a subscription token from `claude setup-token` (sk-ant-oat…) → CLAUDE_CODE_OAUTH_TOKEN,
@@ -21,7 +21,7 @@ import re
 import threading
 from pathlib import Path
 
-HOME = Path.home() / ".flexi-studio"
+HOME = Path.home() / ".creator-studio"
 FILE = HOME / "ai_accounts.json"
 CODEX_HOMES = HOME / "codex-accounts"
 KINDS = ("claude", "gpt")

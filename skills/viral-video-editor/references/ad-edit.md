@@ -1,9 +1,9 @@
-# Edit type: Edit Ad (Saurabh Bhatnagar · FlexiFunnels ads)
+# Edit type: Edit Ad (Saurabh Bhatnagar's ads)
 
-The simple ad structure the team uses for SB Sir's and FlexiFunnels ad videos. The speaker is **Saurabh Bhatnagar**
-(SB), co-founder and face of FlexiFunnels. Use his name exactly as written. In the hook, add a name call-out:
-**"Saurabh Bhatnagar"**, with the role line **"FlexiFunnels"** (or the role the context gives). Never use "SB" on
-screen. The product is **FlexiFunnels**, the AI funnel and website builder, unless the brief's offer field names
+The simple ad structure the team uses for SB Sir's ad videos. The speaker is **Saurabh Bhatnagar**
+(SB), the co-founder and face of the brand. Use his name exactly as written. In the hook, add a name call-out:
+**"Saurabh Bhatnagar"**, with the role line the context gives (e.g. "Co-founder & CEO"). Never use "SB" on
+screen. The product is whatever the brief's offer field names
 something else.
 
 ## Structure (beats, in this order)
@@ -11,12 +11,12 @@ something else.
 |---|---|---|
 | **1 · Hook** | first 2–3 s | Pattern interrupt: the boldest line as a big title, `phook` (Premium) or a `kstack` title with one strong visual. Name call-out here. |
 | **2 · Problem** | ~20% | The pain in the viewer's words. Relatable stock/B-roll of the problem (wasted ad money, manual work, no sales). Red / warning accents allowed. |
-| **3 · Solution** | ~30% | FlexiFunnels as the fix. Screen recordings or site captures of the exact feature being described, zoomed on the action. Logo on first mention (from captured site or `assets/refs`). |
+| **3 · Solution** | ~30% | The product as the fix. Screen recordings or site captures of the exact feature being described, zoomed on the action. Logo on first mention (from captured site or `assets/refs`). |
 | **4 · Proof / benefits** | ~25% | Up to 3 quick benefit titles (2–5 words each), one visual each. Numbers, testimonials or results **only if spoken or in the context** — never invented. |
 | **5 · Offer + CTA** | last 4–6 s | `kend` end card: the CTA text from the brief (or what SB says: "Comment …", "Click the link", "Start your 14-day free trial"), the offer, the logo. On screen for at least 3 s. Urgency only if stated. |
 
 ## Ad rules
-- **Accent:** FlexiFunnels green `#00C16A` unless the brief gives another colour. Clean, high-contrast, premium. No meme
+- **Accent:** green `#00C16A` unless the brief gives another colour. Clean, high-contrast, premium. No meme
   graphics.
 - **Captions on throughout** (ads autoplay muted). Highlight benefit words and the product name.
 - **Keep the face visible** on every claim. Cut to B-roll for at most 2–3 s at a time, then come back to SB.

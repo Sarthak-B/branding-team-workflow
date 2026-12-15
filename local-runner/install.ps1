@@ -15,7 +15,12 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 $Repo = "Sarthak-B/branding-team-workflow"
 $Dir = if ($env:STUDIO_DIR) { $env:STUDIO_DIR } else { Join-Path $HOME "Creator Studio" }
-$State = Join-Path $HOME ".flexi-studio"
+$State = Join-Path $HOME ".creator-studio"
+# an older install kept its settings in another .<name>-studio folder: move it here once (found by its pairing token)
+if (-not (Test-Path $State)) {
+  $old = Get-ChildItem -Path $HOME -Directory -Force -Filter ".*-studio" -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName "runner-token") } | Select-Object -First 1
+  if ($old) { try { Move-Item -LiteralPath $old.FullName -Destination $State -ErrorAction Stop } catch {} }
+}
 $Port = if ($env:STUDIO_RUNNER_PORT) { $env:STUDIO_RUNNER_PORT } else { "8787" }
 $TaskName = "Creator Studio Runner"
 New-Item -ItemType Directory -Force -Path $State, $Dir, (Join-Path $Dir "local-runner") | Out-Null

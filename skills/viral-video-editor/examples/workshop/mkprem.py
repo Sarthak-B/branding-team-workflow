@@ -5,7 +5,7 @@ def T(ph, a=0):
     for i in range(len(toks)-len(p)+1):
         if W[i]['s']>=a and toks[i:i+len(p)]==p: return round(W[i]['s'],2)
 S=[
- {"start":0,"type":"phook","text":"I hope you are super excited for the mega workshop today","special":"mega workshop","name":"Saurabh Bhatnagar","role":"Co-founder & CEO, FlexiFunnels"},
+ {"start":0,"type":"phook","text":"I hope you are super excited for the mega workshop today","special":"mega workshop","name":"Saurabh Bhatnagar","role":"Co-founder & CEO"},
  {"start":T('we will tell'),"type":"paroll","text":"you will get 3 mega AI agentic platforms","special":"3 mega AI","zoom":1.12},
  {"start":T('by the way yesterday'),"type":"pbroll","src":"assets/dashboard.jpg","fx":"select","track":[[0,40,560,520,240],[1.5,520,560,520,240]],"label":"Live AI calls","lead":"yesterday's","big":"rundown","enter":"blur"},
  {"start":T('how do you multiply'),"type":"pfull","mode":"light","layout":"upper","headline":"MULTIPLY|your *revenue*","upper":True,"visual":"linegraph","points":[1,1.3,1.2,2,2.8,4.4,7],"label":"Business revenue","enter":"fade"},

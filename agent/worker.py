@@ -33,7 +33,7 @@ import requests
 RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 ST_GAP = 12      # seconds between progress messages while a job runs (keeps the office under ntfy.sh's limit)
 ST_BEAT = 30     # heartbeat even when nothing changed (the dashboard calls a laptop offline after 90 s of silence)
-HOME = Path.home() / ".flexi-studio"
+HOME = Path.home() / ".creator-studio"
 CONF = HOME / "worker.json"
 CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
 JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
@@ -73,7 +73,7 @@ def _team_key() -> bytes | None:
         tok = (HOME / "github.key").read_text().strip()
     except Exception:
         return None
-    return hashlib.sha256(("flexi-grant-v1:" + tok).encode()).digest() if tok else None
+    return hashlib.sha256(("studio-grant-v1:" + tok).encode()).digest() if tok else None
 
 
 def _mac(key: bytes, text: str) -> str:
@@ -130,7 +130,7 @@ def init(**api):
 
 
 def public_state() -> dict:
-    return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""),
+    return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""), "channel": CFG.get("channel", ""),
             "primary": bool(CFG.get("enabled") and CFG.get("primary")), "queue": _queue_len(),
             "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"]}
 

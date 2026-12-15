@@ -12,7 +12,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 $Repo = "Sarthak-B/branding-team-workflow"
 $Dir = Split-Path -Parent $PSScriptRoot
-$State = Join-Path $HOME ".flexi-studio"
+$State = Join-Path $HOME ".creator-studio"
 New-Item -ItemType Directory -Force -Path $State | Out-Null
 $env:Path = (Join-Path $HOME ".local\bin") + ";" + $env:Path
 if (-not $Chan -and $env:STUDIO_CHAN) { $Chan = $env:STUDIO_CHAN }
@@ -41,7 +41,7 @@ if ($env:STUDIO_SKIP_CODE -ne "1") {
   # newest commit id (plain JSON call; anything that isn't a 40-character id is ignored)
   $sha = ""
   try {
-    $c = Invoke-RestMethod -UseBasicParsing -ErrorAction Stop -TimeoutSec 15 -Uri "https://api.github.com/repos/$Repo/commits/main" -Headers @{ "User-Agent" = "flexi-studio-setup" }
+    $c = Invoke-RestMethod -UseBasicParsing -ErrorAction Stop -TimeoutSec 15 -Uri "https://api.github.com/repos/$Repo/commits/main" -Headers @{ "User-Agent" = "creator-studio-setup" }
     $sha = [string]($c.sha)
   } catch {}
   if ($sha -notmatch '^[0-9a-f]{40}$') { $sha = "" }

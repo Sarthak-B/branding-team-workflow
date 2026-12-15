@@ -106,19 +106,19 @@ def _brief(angle: str, headline: dict, idea: str, kit: dict) -> str:
     colors = kit.get("colors") or {}
     font = "a font-face from ./brand-font" + kit.get("font_ext", "") if kit.get("font_ext") else \
         "a bold Google Font that matches the reference's lettering (e.g. Anton, Bebas Neue, Montserrat 900, Oswald)"
-    return f"""You are a senior social-media thumbnail designer for FlexiFunnels (founder: SB, Saurabh Bhatnagar).
+    return f"""You are a senior social-media thumbnail designer for SB (Saurabh Bhatnagar).
 Design ONE Instagram Reel / YouTube Shorts cover, 1080×1920 (9:16), as a single HTML file.
 
 Files in this folder (open the images with the Read tool):
 - reference.jpg — the Pinterest reference to copy. reference_9x16.jpg is the same reference cropped to 9:16.
 - sb.png — SB cut out on a transparent background. sb_original.jpg — the photo it came from.
-{f"- {kit['logo']} — the FlexiFunnels logo." if kit.get("logo") else ""}
+{f"- {kit['logo']} — the brand logo." if kit.get("logo") else ""}
 {"- brand-font" + kit.get("font_ext", "") + " — the brand font." if kit.get("font_ext") else ""}
 {_board_block(kit)}
 Angle: {a['label'].upper()} — {a['brief']}.
 Headline (use these exact words): "{headline['text']}"{f' — emphasise "{headline["highlight"]}"' if headline.get("highlight") else ""}
 Topic of the reel: {idea or "(not given)"}
-Brand colours: {json.dumps(colors) if colors else "FlexiFunnels green #2fcc4f plus the reference's own palette"}. Angle accent: {a['style'].get('highlight_color', 'brand green')}.
+Brand colours: {json.dumps(colors) if colors else "green #2fcc4f plus the reference's own palette"}. Angle accent: {a['style'].get('highlight_color', 'brand green')}.
 
 HARD RULES
 1. Copy the reference's layout and composition exactly: where the person stands and how big he is, the crop of the
@@ -127,7 +127,7 @@ HARD RULES
 2. Swap in SB (an <img src="sb.png">) where the reference's person is, at the same size and crop. SB must be large and
    clearly visible on the cover. If the reference has no person, add SB where he fits naturally without covering the text.
 3. Replace the reference's words with the headline above. Do NOT copy any other text, names, prices, dates, "PRESENTS"
-   labels or other brands' logos from the reference — drop them, or use the FlexiFunnels logo where the reference has a logo.
+   labels or other brands' logos from the reference — drop them, or use the brand logo given above where the reference has a logo.
    No empty boxes, placeholder shapes, buttons or bars without a real purpose.
 4. The full headline must be inside the canvas and inside y 240–1680px (the 3:4 profile-grid crop), with at least 60px
    side margins. Headline letters at least 90px tall so it reads on a tiny grid tile. No text may be cut off.

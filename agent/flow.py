@@ -1,9 +1,9 @@
 """Google Flow (labs.google/flow) through the user's own Chrome — local runner only.
 
-Flow has no public API. The runner starts Google Chrome with a separate profile (~/.flexi-studio/flow-chrome) and a
+Flow has no public API. The runner starts Google Chrome with a separate profile (~/.creator-studio/flow-chrome) and a
 local debugging port; the user signs in to Google once in that window by hand. Afterwards the runner attaches to that
 Chrome with Playwright to read the AI-credit balance, generate images (Nano Banana) and video clips (Veo), and
-download the results. Every failure saves a screenshot + page HTML to ~/.flexi-studio/flow-debug so the selectors can
+download the results. Every failure saves a screenshot + page HTML to ~/.creator-studio/flow-debug so the selectors can
 be tuned against the real page.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ from . import cli_ai, usage
 
 FLOW_URL = "https://labs.google/fx/tools/flow"
 PORT = 9333
-HOME = Path.home() / ".flexi-studio"
+HOME = Path.home() / ".creator-studio"
 PROFILE = HOME / "flow-chrome"
 DEBUG = HOME / "flow-debug"
 STATE = {"credits": None, "signed_in": None, "t": 0, "error": ""}

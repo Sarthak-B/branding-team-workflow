@@ -15,7 +15,7 @@ works exactly like stock.
 export PEXELS_API_KEY=...      # pexels.com/api (free)
 export PIXABAY_API_KEY=...     # pixabay.com/api/docs (free)
 export GROQ_API_KEY=...        # optional, console.groq.com (free): a vision model picks the best-matching clip
-python3 scripts/broll.py import ~/Videos/company-footage --tags "flexifunnels,office,team"   # your own clips first
+python3 scripts/broll.py import ~/Videos/company-footage --tags "office,team,product"   # your own clips first
 ```
 
 ## In a plan: ask for B-roll by description

@@ -6,7 +6,7 @@ Creator Studio — the team's content automation dashboard: reel covers, B-roll,
 |---|---|---|
 | Thumbnails | `.github/workflows/thumbnail.yml` | Pinterest references + SB reference (from one Drive project) → 4 reel covers (9:16): money, hype, curiosity and authority angles |
 | B-roll | `.github/workflows/broll.yml` | Script → timed shot list with AI prompts / stock search terms |
-| Script | `.github/workflows/script.yml` | Topic → hook-first script in FlexiFunnels tone |
+| Script | `.github/workflows/script.yml` | Topic → hook-first script in the team's tone |
 
 ## Dashboard
 
@@ -31,8 +31,8 @@ Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its
   with every edit; the prompt, context and links you add are kept per project.
 - **Edit types** in B-roll Lab:
   - **Make Reel**: a creator's own content. Pick the content type (educational, story, listicle, tutorial, news, vlog).
-  - **Edit Ad**: the SB Sir / FlexiFunnels ad structure (Hook → Problem → Solution → Proof → Offer + CTA). It adds a
-    Saurabh Bhatnagar name call-out and uses FlexiFunnels green. Set the offer, goal, target length and CTA.
+  - **Edit Ad**: the SB Sir ad structure (Hook → Problem → Solution → Proof → Offer + CTA). It adds a
+    Saurabh Bhatnagar name call-out. Set the offer, goal, target length and CTA.
   - **Event Edit**: a promo for a webinar, workshop, summit, launch or meetup. Fill in the event name, type, date and
     time, where, and how to register.
 
@@ -43,7 +43,7 @@ Script Studio, Captions, B-roll Lab and Thumbnails shows the active project, its
   minute; **Free (local)** is still one tap away.
   - **The key:** the HeyGen API key goes in Admin → GitHub & cloud → **Cloud rendering (HeyGen)**. It's hidden, kept
     inside the encrypted access file like the Pixabay key, and each laptop's own dashboard hands it to its runner over
-    localhost (`/heygen/key` → `~/.flexi-studio/heygen.key`). It never goes through the team channel or into a job.
+    localhost (`/heygen/key` → `~/.creator-studio/heygen.key`). It never goes through the team channel or into a job.
   - **Showing or copying keys:** both key fields have **Show** and **Copy** for the admin, and they hide again when
     Admin closes.
   - **Runner version:** this needs runner 1.17.
@@ -77,7 +77,7 @@ The installer downloads the project to `~/Creator Studio`, installs Python packa
 
 You also need at least one AI CLI signed in: `npm i -g @anthropic-ai/claude-code` then run `claude` once, and/or `npm i -g @openai/codex` then `codex`. Use Chrome; if it asks to let the page reach devices on your local network, allow it.
 
-Local runs read a **project folder on your Mac** (with `Pinterest Research` and `SB Reference` inside; Google Drive for desktop folders work too) and save results to `<project>/Output/<date time> - <idea>/`. The thumbnails also show up in the dashboard. Drive links work in local runs too if you save the Drive OAuth JSON as `~/.flexi-studio/gdrive.json`.
+Local runs read a **project folder on your Mac** (with `Pinterest Research` and `SB Reference` inside; Google Drive for desktop folders work too) and save results to `<project>/Output/<date time> - <idea>/`. The thumbnails also show up in the dashboard. Drive links work in local runs too if you save the Drive OAuth JSON as `~/.creator-studio/gdrive.json`.
 
 The runner listens only on `127.0.0.1`, runs one job at a time, and refuses any request without the pairing token, so other websites can't use it.
 
@@ -92,7 +92,7 @@ Dashboard → Settings → Local run → **Start setup**, then paste the command
 
 Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hidden task at sign-in): it starts with the computer, restarts itself if it stops, keeps the laptop awake while a job runs (and on the charger), and updates itself from GitHub when idle. The Terminal window can be closed. If Claude Code isn't signed in, a window opens for a one-time sign-in.
 
-Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creator Studio" folder. Logs: `~/.flexi-studio/runner.log`.
+Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creator Studio" folder. Logs: `~/.creator-studio/runner.log`.
 `start-windows.bat` checks the PC is set up, unblocks the downloaded scripts, restarts the runner and opens the dashboard when it answers. If it can't start, it says why (not set up, port taken, last log lines) instead of closing.
 
 ### Start the runner from the dashboard
@@ -155,7 +155,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
   - Give the studio its own ChatGPT login: Codex renews it, and a copy used in two places can sign the other out.
 - **Paste a token** does the same without a terminal.
 - **How the token travels:** the command locks the token with a one-time AES key that only the open admin page knows. It then sends it in pieces through the relay, with caching off. The relay only ever sees ciphertext. Each code works once, for 15 minutes.
-- **Where it's kept:** accounts are saved in `config/ai.json`, encrypted with the team key, the same way as the run log. Each dashboard hands them to its own runner over localhost (`POST /ai/accounts` with the pairing token). The runner keeps them in `~/.flexi-studio/ai_accounts.json` (owner-only) and gives each run that account's login:
+- **Where it's kept:** accounts are saved in `config/ai.json`, encrypted with the team key, the same way as the run log. Each dashboard hands them to its own runner over localhost (`POST /ai/accounts` with the pairing token). The runner keeps them in `~/.creator-studio/ai_accounts.json` (owner-only) and gives each run that account's login:
   - Claude: `CLAUDE_CODE_OAUTH_TOKEN`, or `ANTHROPIC_API_KEY` for an API key;
   - GPT: a private `CODEX_HOME` for a ChatGPT login, or `OPENAI_API_KEY` / `CODEX_API_KEY`.
   - Captik always runs on the computer's own Claude login, because that's where the connector is set up.
@@ -177,7 +177,7 @@ Dashboard → **Captions**. Paste Google Drive links (one video per line) or upl
 
 1. **Get the file** — uploads come as git blob pieces (no Drive needed); Drive links use that computer's Drive connection. FFmpeg makes a small MP3 of the speech.
 2. **Transcribe** — choose **Transcribe with**: **Claude Code** (Claude can't hear audio, so a free Whisper model — `faster-whisper`, model `large-v3-turbo`, override with `STUDIO_ASR_MODEL` — runs offline on that computer; the first run downloads about 1.6 GB) or **Captik**: Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `STUDIO_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
-3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context and the FlexiFunnels brand facts, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captik's timing; any batch it can't return cleanly keeps Captik's words.
+3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captik's timing; any batch it can't return cleanly keeps Captik's words.
 4. **Claude verifies** (on by default; the **Claude verifies before showing the captions** box under *Transcript in*) — a last pass over every line against the option chosen. Claude fixes or translates only the lines that break it: Hindi still in Hindi letters, an English word spelled the Hindi way, Hindi left untranslated in an English transcript, a misheard word, a misspelled name. In Auto and Hinglish a line in English letters can't be rewritten wholesale. With the Claude Code (speech model) option, the speech model first checks every ~30 seconds by ear: a stretch that sounds Hindi but came out in English is listened to again as Hindi before Claude writes it in English letters. The result card says **Verified by Claude**, with how many lines were fixed and how many parts were re-heard.
 5. **Captions** — Subtitles (up to two 42-character lines) or Reel captions (2–4 words), returned to the dashboard with the full transcript, the list of fixes, and **Copy / SRT / TXT / VTT**.
 
@@ -372,7 +372,7 @@ Captions can send a finished transcript straight into B-roll Lab, and B-roll Lab
    - **HyperFrames** renders it.
 5. A light preview comes back to the dashboard. The full 1080×1920 file goes to the team Drive folder (B-roll) and stays on that machine in `~/Movies/Creator Studio Edits/`, together with the HyperFrames project for fine-tuning in HyperFrames Studio.
 
-**Pixabay inside edits:** the dashboard searches Pixabay for what's said and sends only the clip links, so the key never travels with the job. A runner on the same computer as the dashboard also gets the key over localhost (`POST /pixabay/key`, saved in `~/.flexi-studio/pixabay.key`), so it can search more on its own.
+**Pixabay inside edits:** the dashboard searches Pixabay for what's said and sends only the clip links, so the key never travels with the job. A runner on the same computer as the dashboard also gets the key over localhost (`POST /pixabay/key`, saved in `~/.creator-studio/pixabay.key`), so it can search more on its own.
 
 **Needs on the machine:**
 - Runner **1.15+**, Claude Code, FFmpeg, and **Node.js 22.19+**.
@@ -389,13 +389,13 @@ B-roll Lab has a **Stock library** panel that searches the whole Pixabay library
 
 ### Google Flow (cover images + B-roll clips)
 Flow has no API, so the runner drives it in your own Google Chrome with a separate profile
-(`~/.flexi-studio/flow-chrome`). Dashboard → Settings → Local run → Google Flow → **Connect Flow** opens Chrome on
+(`~/.creator-studio/flow-chrome`). Dashboard → Settings → Local run → Google Flow → **Connect Flow** opens Chrome on
 Flow: sign in to Google there once, then **Check credits**. After that:
 - Thumbnails → Run settings → Images: **Google Flow** — the AI writes an exact prompt per reference and Flow
   (Nano Banana) renders each cover with the reference, SB's photo and the logo attached.
 - B-roll Lab → **Google Flow clips**: 3/6/12 Veo clips spread across the shot list, saved to
   `~/Movies/Creator Studio B-roll/<date>` and playable in the shot list.
-Every Flow failure saves a screenshot + page HTML to `~/.flexi-studio/flow-debug` so the automation can be tuned.
+Every Flow failure saves a screenshot + page HTML to `~/.creator-studio/flow-debug` so the automation can be tuned.
 Automating Flow uses your own account at normal volume; Google's terms for Labs tools apply.
 
 ### Video Compressor (cloud only)
@@ -416,7 +416,7 @@ Teammates get cloud access with a **team code + passcode** (Admin settings → T
 Each tool shows what the current AI is burning: this run (live), today, and what's left —
 Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude Code / Antigravity token use
 (plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value), and your Flow credit
-balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
+balance. The local runner keeps the ledger in `~/.creator-studio/usage.json`.
 
 ## Request access (guests without the passcode)
 

@@ -1,7 +1,7 @@
 """Credit / usage ledger behind the dashboard's credit meters.
 
 Every AI call and Flow generation is recorded here (provider, tool, tokens, cost, credits). The local runner
-saves the ledger to ~/.flexi-studio/usage.json; cloud runs send each record to the dashboard over the relay.
+saves the ledger to ~/.creator-studio/usage.json; cloud runs send each record to the dashboard over the relay.
 Remaining-quota facts that a provider reports (Groq rate-limit headers, Codex limit percentages, Flow credit
 balance, Antigravity/Claude usage panels) are kept in QUOTA with the time they were read.
 """

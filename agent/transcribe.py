@@ -5,7 +5,7 @@ Runs inside the local runner, on a computer whose Claude Code has the **Captik**
   2. FFmpeg         — a small mono MP3 of the speech (what Captik listens to)
   3. Captik         — Claude Code calls Captik and saves its timed transcript exactly as Captik returned it
   4. Claude checks  — fixes misheard / misspelled words, names and product terms using the context from the
-                      dashboard and the FlexiFunnels brand tone; writes it in English or Hinglish. Line by line, so
+                      dashboard and the brand tone; writes it in English or Hinglish. Line by line, so
                       every caption keeps its timing.
   5. captions       — Subtitles (up to two 42-character lines) or Reel captions (2–4 words at a time)
 
@@ -69,7 +69,7 @@ def fetch_upload(blobs: list[str], repo: str, dest: Path, log):
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if not tok:   # the team key this computer's own dashboard handed over: 5,000 downloads an hour instead of 60 per network
         try:
-            tok = (Path.home() / ".flexi-studio" / "github.key").read_text().strip()
+            tok = (Path.home() / ".creator-studio" / "github.key").read_text().strip()
         except Exception:
             tok = ""
     if tok:
@@ -406,7 +406,7 @@ def brand_context() -> str:
         from .script_style import PRODUCT
         return PRODUCT
     except Exception:
-        return "FlexiFunnels — an AI platform that builds complete online sales systems (funnels, pages, checkout, CRM, automation)."
+        return "An AI platform that builds complete online sales systems (funnels, pages, checkout, CRM, automation)."
 
 
 DEVANAGARI = re.compile(r"[\u0900-\u097F\u0600-\u06FF\u0750-\u077F]")   # Hindi letters (and Urdu, which Whisper sometimes uses)
@@ -450,10 +450,10 @@ def fix_lines(lines: list[str], s: dict, log, strict: bool = False) -> tuple[lis
                 "Lines already in English letters must come back EXACTLY unchanged, character for character, except removing punctuation.")
     else:
         task = ("Fix ONLY words the speech-to-text clearly misheard (a different word that sounds alike) and the spelling of names, "
-                "brand and product terms (e.g. FlexiFunnels, AiSensy, funnel, upsell, CRM). Everything else stays exactly as spoken.")
+                "brand and product terms (e.g. AiSensy, funnel, upsell, CRM, and any name in the context). Everything else stays exactly as spoken.")
     for b in range(0, len(lines), FIX_BATCH):
         part = {str(i): lines[i] for i in range(b, min(len(lines), b + FIX_BATCH))}
-        prompt = f"""You are the transcript checker for FlexiFunnels' videos. Below is a machine transcript (speech-to-text), one numbered
+        prompt = f"""You are the transcript checker for the team's videos. Below is a machine transcript (speech-to-text), one numbered
 line per caption.
 
 {VERBATIM}
@@ -590,7 +590,7 @@ def _norm(w: str) -> str:
 def timed_words(seg: dict) -> list[tuple[float, float, str]]:
     """When each word of a (checked) line is spoken. With the speech model's word timings, Claude's words are matched
     to the heard words by spelling (difflib): unchanged words keep their exact time, a corrected or merged word
-    ("flexi funnels" → "FlexiFunnels") spans the words it replaced, an added word borrows its neighbour's time.
+    ("ai sensy" → "AiSensy") spans the words it replaced, an added word borrows its neighbour's time.
     Without word timings the line's time is shared out by word length."""
     import difflib
     fw = seg["text"].split()

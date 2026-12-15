@@ -12,10 +12,15 @@ TOKEN="${1:-}"
 CHAN="${2:-}"
 REPO="Sarthak-B/branding-team-workflow"
 DIR="${STUDIO_DIR:-$HOME/Creator Studio}"
-STATE="$HOME/.flexi-studio"
+STATE="$HOME/.creator-studio"
 PORT="${STUDIO_RUNNER_PORT:-8787}"
-LABEL="com.flexifunnels.studio"
+LABEL="com.creatorstudio.runner"
+UNIT="creator-studio"
 OS="$(uname -s)"
+# an older install kept its settings in another ~/.<name>-studio folder: move it here once (found by its pairing token)
+if [ ! -d "$STATE" ]; then
+  for d in "$HOME"/.*-studio; do [ -d "$d" ] && [ "$d" != "$STATE" ] && [ -f "$d/runner-token" ] && mv "$d" "$STATE" && break; done
+fi
 mkdir -p "$STATE" "$DIR"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 [[ "$CHAN" =~ ^ffs[a-z0-9]{8,40}$ ]] || CHAN=""
@@ -36,8 +41,20 @@ say "Setup started on $(scutil --get ComputerName 2>/dev/null || hostname) ($( [
 command -v curl >/dev/null 2>&1 || fail "curl is missing."
 
 # ---- stop an older runner so its files can be replaced --------------------------------------
-if [ "$OS" = Darwin ]; then launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1; fi
-command -v systemctl >/dev/null 2>&1 && systemctl --user stop flexi-studio >/dev/null 2>&1
+if [ "$OS" = Darwin ]; then
+  launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1
+  for p in "$HOME"/Library/LaunchAgents/*.plist; do   # an older install's service under another name
+    [ -f "$p" ] && [ "$(basename "$p" .plist)" != "$LABEL" ] && grep -q "local-runner/run.sh" "$p" 2>/dev/null \
+      && { launchctl bootout "gui/$(id -u)/$(basename "$p" .plist)" >/dev/null 2>&1; rm -f "$p"; }
+  done
+fi
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user stop "$UNIT" >/dev/null 2>&1
+  for u in "$HOME"/.config/systemd/user/*.service; do
+    [ -f "$u" ] && [ "$(basename "$u" .service)" != "$UNIT" ] && grep -q "local-runner/run.sh" "$u" 2>/dev/null \
+      && { systemctl --user disable --now "$(basename "$u" .service)" >/dev/null 2>&1; rm -f "$u"; }
+  done
+fi
 pkill -f "agent.local_server" >/dev/null 2>&1 && say "Stopped the old runner"
 
 # ---- project files + Python + packages + one-time downloads (same script the service uses) --
@@ -121,7 +138,7 @@ PLIST
   say "✓ Runner installed as a background service (starts with the Mac, restarts itself)"
 elif command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
   mkdir -p "$HOME/.config/systemd/user"
-  cat > "$HOME/.config/systemd/user/flexi-studio.service" <<UNIT
+  cat > "$HOME/.config/systemd/user/$UNIT.service" <<UNITF
 [Unit]
 Description=Creator Studio runner
 [Service]
@@ -132,8 +149,8 @@ StandardOutput=append:$STATE/runner.log
 StandardError=append:$STATE/runner.log
 [Install]
 WantedBy=default.target
-UNIT
-  systemctl --user daemon-reload && systemctl --user enable --now flexi-studio >/dev/null 2>&1
+UNITF
+  systemctl --user daemon-reload && systemctl --user enable --now "$UNIT" >/dev/null 2>&1
   say "✓ Runner installed as a background service"
 else
   nohup bash "$DIR/local-runner/run.sh" >>"$STATE/runner.log" 2>&1 &
