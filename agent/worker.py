@@ -352,7 +352,12 @@ def _handle(msg: dict, at: float):
         return
     if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
         if msg.get("to") not in ("any", CFG["id"]):
-            return
+            if msg.get("toName") and msg.get("toName") == CFG.get("name"):
+                msg = {**msg, "to": CFG["id"]}   # sent to this computer's name under an older id (e.g. after a reinstall)
+            else:
+                if at > time.time() - DIRECT_WINDOW:
+                    _note(msg["id"], f"Sent to another computer ({msg.get('toName') or str(msg.get('to'))[:8]})", msg)
+                return
         if msg["id"] in _mine or msg["id"] in _claims:
             return            # sent again by the dashboard while waiting: already handled
         why = check_job(msg)

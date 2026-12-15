@@ -9172,7 +9172,7 @@ function renderTeamDock(){
   } else {
     dot = 'ok'; head = 'Team sharing on'; sub = w.queue ? `${w.queue} waiting` : 'listening';
     body = `<h4>Ready for team jobs</h4>
-      <div class="td-row"><span>Shared as</span><b>${esc(w.name || 'this computer')}</b></div>
+      <div class="td-row"><span>Shared as</span><b>${esc(w.name || 'this computer')} · ${esc(String(w.id || '').slice(1, 7))}</b></div>
       <div class="td-row"><span>Listening</span><b>Yes${w.primary ? ' · Studio device' : ''}</b></div>
       <div class="td-row"><span>Jobs waiting</span><b>${w.queue || 0}</b></div>
       <div class="td-row"><span>Done for the team</span><b>${w.served || 0} since the runner started</b></div>
@@ -9335,7 +9335,7 @@ function studioResend(j){
   j.resending = true;
   (async () => {
     try{
-      await teamPost(TEAM.ch, {t: 'job', id: j.id, tool: j.tool, body: j.st.meta.brief, to: j.to, ch: j.ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(j.id))});
+      await teamPost(TEAM.ch, {t: 'job', id: j.id, tool: j.tool, body: j.st.meta.brief, to: j.to, toName: j.to === 'any' ? '' : j.target || '', ch: j.ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(j.id))});
       j.resent = (j.resent || 0) + 1; j.sentAt = Date.now();
       j.notes.push([`${j.target || 'The Studio device'} hadn’t picked it up — sent it again`, Date.now() / 1000]);
     }catch(_){ j.sentAt = Date.now(); }
@@ -9362,7 +9362,7 @@ async function studioFetch(path, opts = {}){
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
     STUDIO.jobs[id].sentAt = Date.now();
-    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(id))},
+    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, toName: t.to === 'any' ? '' : t.name, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(id))},
         (sec, n) => { const j = STUDIO.jobs[id]; if (j){ j.notes.push([`The team channel is busy — trying again in ${sec} s (try ${n + 1})`, Date.now() / 1000]); sSave(); } if (n === 1) toast('The team channel is busy — retrying for you, no need to press again.', 'ok'); }); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
     guestCounted(m[1]);
@@ -9423,7 +9423,7 @@ function renderStudioBlock(){
   const p = primaryWorker(), others = on.filter(w => !p || w.id !== p.id);
   const pq = p ? queueFor(p.id).length : 0;
   const card = !p ? `<div class="sd-card"><div class="sd-h"><span class="sd-dot"></span><b>No Studio device yet</b></div><div class="sd-s">On the office Mac: open this dashboard → Settings → <b>This computer</b> → turn on <b>Share this laptop</b>, then <b>Team Studio device</b>. Until then runs go to any free Studio laptop.</div></div>`
-    : `<div class="sd-card ${wOnline(p) ? 'on' : ''} ${wOnline(p) && (p.running || p.busy) ? 'busy' : ''}"><div class="sd-h"><span class="sd-dot"></span><b>${esc(p.name)}</b><small>Team Studio device</small></div>
+    : `<div class="sd-card ${wOnline(p) ? 'on' : ''} ${wOnline(p) && (p.running || p.busy) ? 'busy' : ''}"><div class="sd-h"><span class="sd-dot"></span><b>${esc(p.name)}</b><small>Team Studio device · ${esc(String(p.id || '').slice(1, 7))}</small></div>
        <div class="sd-s">${wOnline(p) ? `<b>Online</b> · ${busyLine(p)}${pq ? ` · <b>${pq}</b> waiting` : ''} · ${esc(Object.entries(p.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool')} · ${p.drive ? 'Drive connected' : '<span class="bad">Drive not connected</span>'}`
          : `<span class="bad">Offline</span> · last seen ${ago(p.seen)} — jobs sent now wait in its queue for up to 3 hours.`}</div></div>`;
   const sub = w => [w.running ? `busy · ${esc(TOOLN[(w.running && w.running.tool)] || '')}` : w.busy ? 'busy' : 'free',
