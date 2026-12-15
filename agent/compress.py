@@ -338,8 +338,8 @@ def fmt_dur(s: float) -> str:
 
 
 def work_dir() -> Path:
-    cands = [Path(os.environ["FLEXI_WORK"])] if os.environ.get("FLEXI_WORK") else []
-    cands += [Path("/mnt/flexi"), Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "flexi"]
+    cands = [Path(os.environ["STUDIO_WORK"])] if os.environ.get("STUDIO_WORK") else []
+    cands += [Path("/mnt/studio"), Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "studio"]
     best, free = None, -1
     for c in cands:
         try:
@@ -527,7 +527,7 @@ def parts_for(f: dict) -> int:
 
 
 def parts_folder(drive, f: dict, out_link: str, key: str) -> str:
-    return drive.ensure_folder(output_folder(drive, f, out_link), f".flexi-parts-{key}-{f['id'][:8]}")
+    return drive.ensure_folder(output_folder(drive, f, out_link), f".studio-parts-{key}-{f['id'][:8]}")
 
 
 def find_in(drive, folder: str, name: str):

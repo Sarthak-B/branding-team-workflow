@@ -11,15 +11,15 @@ main() {
 TOKEN="${1:-}"
 CHAN="${2:-}"
 REPO="Sarthak-B/branding-team-workflow"
-DIR="${FLEXI_DIR:-$HOME/Creator Studio}"
+DIR="${STUDIO_DIR:-$HOME/Creator Studio}"
 STATE="$HOME/.flexi-studio"
-PORT="${FLEXI_RUNNER_PORT:-8787}"
+PORT="${STUDIO_RUNNER_PORT:-8787}"
 LABEL="com.flexifunnels.studio"
 OS="$(uname -s)"
 mkdir -p "$STATE" "$DIR"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 [[ "$CHAN" =~ ^ffs[a-z0-9]{8,40}$ ]] || CHAN=""
-export FLEXI_CHAN="$CHAN"
+export STUDIO_CHAN="$CHAN"
 
 say() {
   echo "▸ $1"
@@ -39,12 +39,6 @@ command -v curl >/dev/null 2>&1 || fail "curl is missing."
 if [ "$OS" = Darwin ]; then launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1; fi
 command -v systemctl >/dev/null 2>&1 && systemctl --user stop flexi-studio >/dev/null 2>&1
 pkill -f "agent.local_server" >/dev/null 2>&1 && say "Stopped the old runner"
-# the app was renamed: move an older "FlexiFunnels Studio" folder to "Creator Studio" (keeps pairing, models and settings)
-OLD_DIR="$HOME/FlexiFunnels Studio"
-if [ -z "${FLEXI_DIR:-}" ] && [ -d "$OLD_DIR" ] && [ "$OLD_DIR" != "$DIR" ]; then
-  if rmdir "$DIR" 2>/dev/null && mv "$OLD_DIR" "$DIR"; then say "Renamed the “FlexiFunnels Studio” folder to “Creator Studio”"; fi
-  mkdir -p "$DIR"
-fi
 
 # ---- project files + Python + packages + one-time downloads (same script the service uses) --
 if [ ! -f "$DIR/local-runner/update.sh" ]; then

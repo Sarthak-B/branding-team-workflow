@@ -14,13 +14,13 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 $Repo = "Sarthak-B/branding-team-workflow"
-$Dir = if ($env:FLEXI_DIR) { $env:FLEXI_DIR } else { Join-Path $HOME "Creator Studio" }
+$Dir = if ($env:STUDIO_DIR) { $env:STUDIO_DIR } else { Join-Path $HOME "Creator Studio" }
 $State = Join-Path $HOME ".flexi-studio"
-$Port = if ($env:FLEXI_RUNNER_PORT) { $env:FLEXI_RUNNER_PORT } else { "8787" }
+$Port = if ($env:STUDIO_RUNNER_PORT) { $env:STUDIO_RUNNER_PORT } else { "8787" }
 $TaskName = "Creator Studio Runner"
 New-Item -ItemType Directory -Force -Path $State, $Dir, (Join-Path $Dir "local-runner") | Out-Null
 $ChanOk = $Chan -match '^ffs[a-z0-9]{8,40}$'
-if ($ChanOk) { $env:FLEXI_CHAN = $Chan }
+if ($ChanOk) { $env:STUDIO_CHAN = $Chan }
 $env:Path = (Join-Path $HOME ".local\bin") + ";" + $env:Path
 $OK = [string][char]0x2713; $WARN = [string][char]0x26A0; $BAD = [string][char]0x2717
 
@@ -47,18 +47,7 @@ Say "Setup started on $env:COMPUTERNAME (Windows $([Environment]::OSVersion.Vers
 try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction Stop } catch {}
 $old = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and ($_.CommandLine -like "*agent.local_server*" -or $_.CommandLine -like "*local-runner\run.ps1*") }
 if ($old) { $old | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Say "Stopped the old runner"; Start-Sleep -Seconds 2 }
-# the app was renamed: retire the old background task / startup entry and move the old folder to "Creator Studio"
-try { Stop-ScheduledTask -TaskName "FlexiFunnels Studio Runner" -ErrorAction Stop } catch {}
-try { Unregister-ScheduledTask -TaskName "FlexiFunnels Studio Runner" -Confirm:$false -ErrorAction Stop; Say "Removed the old background task" } catch {}
-Remove-Item -Force (Join-Path ([Environment]::GetFolderPath("Startup")) "FlexiFunnels Studio.vbs") -ErrorAction SilentlyContinue
-$OldDir = Join-Path $HOME "FlexiFunnels Studio"
-if (-not $env:FLEXI_DIR -and (Test-Path $OldDir) -and ($OldDir -ne $Dir)) {
-  $newFiles = @(Get-ChildItem -LiteralPath $Dir -Recurse -File -Force -ErrorAction SilentlyContinue)
-  if ($newFiles.Count -eq 0) {
-    try { Remove-Item -LiteralPath $Dir -Recurse -Force -ErrorAction Stop; Move-Item -LiteralPath $OldDir -Destination $Dir -ErrorAction Stop; Say "Renamed the 'FlexiFunnels Studio' folder to 'Creator Studio'" } catch {}
-  }
-  New-Item -ItemType Directory -Force -Path $Dir, (Join-Path $Dir "local-runner") | Out-Null
-}
+
 
 # ---- project files + Python + packages + one-time downloads (same script the background task uses) -
 $upd = Join-Path $Dir "local-runner\update.ps1"

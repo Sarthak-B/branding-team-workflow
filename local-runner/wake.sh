@@ -1,11 +1,11 @@
 #!/bin/bash
-# Creator Studio — started by the dashboard's "Start the runner" button (a flexistudio:// link).
-# Starts the background runner if it isn't running; "flexistudio://restart" restarts it. Quiet: no window.
+# Creator Studio — started by the dashboard's "Start the runner" button (a creatorstudio:// link).
+# Starts the background runner if it isn't running; "creatorstudio://restart" restarts it. Quiet: no window.
 LABEL="com.flexifunnels.studio"
 PL="$HOME/Library/LaunchAgents/$LABEL.plist"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 STATE="$HOME/.flexi-studio"
-PORT="${FLEXI_RUNNER_PORT:-8787}"
+PORT="${STUDIO_RUNNER_PORT:-8787}"
 mkdir -p "$STATE"
 case "${1:-}" in *restart*) WANT=restart ;; *) WANT=start ;; esac
 echo "$(date '+%F %T') link: $WANT" >>"$STATE/wake.log"

@@ -17,7 +17,7 @@ import sys
 
 import requests
 
-RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
+RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 
 
 def b64u(b: bytes) -> str:

@@ -68,7 +68,7 @@ window.ready = async () => {{
 
 def _launch(pw):
     """Playwright's Chromium if it's installed, else the computer's Google Chrome (GitHub's machines have it)."""
-    exe = os.environ.get("FLEXI_CHROMIUM", "")
+    exe = os.environ.get("STUDIO_CHROMIUM", "")
     try:
         return pw.chromium.launch(**({"executable_path": exe} if exe else {}))
     except Exception:
@@ -216,7 +216,7 @@ def run(inp: dict, relay: Relay) -> dict:
         fps_pick = int(settings.get("fps") or 0)
     except (TypeError, ValueError):
         fps_pick = 0
-    work = Path(tempfile.mkdtemp(prefix="flexi_export_"))
+    work = Path(tempfile.mkdtemp(prefix="studio_export_"))
     say = lambda st, **k: relay.event({"t": "rx", "k": st, **k})
 
     # the project (captions + style + the painter code) travels as a GitHub blob: too big for a workflow input
@@ -283,7 +283,7 @@ def main():
     a = ap.parse_args()
     if a.video:     # local test: no GitHub, no Drive
         pack = json.loads(Path(a.project).read_text())
-        work = Path(tempfile.mkdtemp(prefix="flexi_export_"))
+        work = Path(tempfile.mkdtemp(prefix="studio_export_"))
         info = C.probe(Path(a.video))
         if a.fps in FPS_CHOICES and abs(a.fps - info["fps"]) > 0.01:
             info["out_fps"] = a.fps

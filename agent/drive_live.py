@@ -16,7 +16,7 @@ import requests
 
 import os
 
-API = os.environ.get("FLEXI_DRIVE_API", "https://www.googleapis.com/drive/v3/files")   # override only for tests
+API = os.environ.get("STUDIO_DRIVE_API", "https://www.googleapis.com/drive/v3/files")   # override only for tests
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm", ".wmv", ".flv", ".mts", ".m2ts", ".ts", ".3gp", ".mpg", ".mpeg"}
 AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac", ".wma"}
 FIELDS = "id,name,mimeType,size,videoMediaMetadata(width,height,durationMillis),thumbnailLink"
@@ -32,8 +32,8 @@ class LiveError(RuntimeError):
 
 def token() -> str:
     """A valid access token (refreshed only when it's about to expire)."""
-    if os.environ.get("FLEXI_DRIVE_TEST_TOKEN"):        # tests only
-        return os.environ["FLEXI_DRIVE_TEST_TOKEN"]
+    if os.environ.get("STUDIO_DRIVE_TEST_TOKEN"):        # tests only
+        return os.environ["STUDIO_DRIVE_TEST_TOKEN"]
     from google.auth.transport.requests import Request
     from .drive import _credentials
     with _tok["lock"]:

@@ -18,7 +18,7 @@ import time
 
 import requests
 
-RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
+RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 VALID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 

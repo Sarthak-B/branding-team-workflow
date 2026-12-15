@@ -100,7 +100,7 @@ jobs:
       - name: Make room for big videos
         run: |
           # videos work on the big /mnt disk, so no slow clean-up of the system disk is needed
-          sudo mkdir -p /mnt/flexi && sudo chown "$USER" /mnt/flexi
+          sudo mkdir -p /mnt/studio && sudo chown "$USER" /mnt/studio
           df -h / /mnt | tail -n 2
       - name: Install FFmpeg
         run: |
@@ -121,7 +121,7 @@ jobs:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GITHUB_TOKEN: ${{ github.token }}
-          FLEXI_WORK: /mnt/flexi
+          STUDIO_WORK: /mnt/studio
         run: python -m agent.compress --from-event --unit "${{ matrix.unit }}"
 
   merge:
@@ -134,7 +134,7 @@ jobs:
       - name: Make room
         run: |
           # videos work on the big /mnt disk, so no slow clean-up of the system disk is needed
-          sudo mkdir -p /mnt/flexi && sudo chown "$USER" /mnt/flexi
+          sudo mkdir -p /mnt/studio && sudo chown "$USER" /mnt/studio
       - name: Install FFmpeg
         run: |
           # fast path: skip the slow man-page rebuild and optional extras (was the 15-minute part)
@@ -154,7 +154,7 @@ jobs:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GITHUB_TOKEN: ${{ github.token }}
-          FLEXI_WORK: /mnt/flexi
+          STUDIO_WORK: /mnt/studio
         run: python -m agent.compress --from-event --merge
 
   finish:

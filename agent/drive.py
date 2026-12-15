@@ -67,7 +67,7 @@ def _credentials():
     if sa:
         from google.oauth2 import service_account
         return service_account.Credentials.from_service_account_info(_load_secret("GDRIVE_SA_JSON", sa), scopes=SCOPES), "service_account"
-    if os.environ.get("FLEXI_LOCAL_RUNNER"):
+    if os.environ.get("STUDIO_LOCAL_RUNNER"):
         raise DriveError("Drive isn't connected on this computer yet. Open Settings → Local run → Google Drive access, "
                          "paste your Drive key and press Connect Drive. Or use a local folder path instead of a Drive link.")
     raise DriveError("No Drive access set up for cloud runs yet.")

@@ -15,7 +15,7 @@ $Dir = Split-Path -Parent $PSScriptRoot
 $State = Join-Path $HOME ".flexi-studio"
 New-Item -ItemType Directory -Force -Path $State | Out-Null
 $env:Path = (Join-Path $HOME ".local\bin") + ";" + $env:Path
-if (-not $Chan -and $env:FLEXI_CHAN) { $Chan = $env:FLEXI_CHAN }
+if (-not $Chan -and $env:STUDIO_CHAN) { $Chan = $env:STUDIO_CHAN }
 $ChanOk = $Chan -match '^ffs[a-z0-9]{8,40}$'
 $OK = [string][char]0x2713; $WARN = [string][char]0x26A0; $BAD = [string][char]0x2717
 
@@ -37,7 +37,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 # ---- project files -------------------------------------------------------------------------------
-if ($env:FLEXI_SKIP_CODE -ne "1") {
+if ($env:STUDIO_SKIP_CODE -ne "1") {
   # newest commit id (plain JSON call; anything that isn't a 40-character id is ignored)
   $sha = ""
   try {
@@ -52,7 +52,7 @@ if ($env:FLEXI_SKIP_CODE -ne "1") {
     Say "Downloading the newest project files ($label)..."
     $got = $false
     foreach ($ref in @($sha, "main") | Where-Object { $_ }) {
-      $tmp = Join-Path $env:TEMP ("flexi-" + [Guid]::NewGuid().ToString("N"))
+      $tmp = Join-Path $env:TEMP ("studio-" + [Guid]::NewGuid().ToString("N"))
       New-Item -ItemType Directory -Force -Path $tmp | Out-Null
       try {
         Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -TimeoutSec 300 -Uri "https://codeload.github.com/$Repo/zip/$ref" -OutFile (Join-Path $tmp "p.zip")
@@ -106,9 +106,9 @@ if (-not (Test-Path (Join-Path $State "chromium.ok"))) {
     Say ("$WARN Renderer browser didn't download (" + $(if ($why) { $why.Matches[0].Value } else { Tail (Join-Path $State "pw.log") 1 }) + ") - thumbnails will use Google Chrome instead; setup retries next time")
   }
 }
-# ---- the dashboard's "Start the runner" button: a flexistudio:// link that starts this runner (current user only) ----
+# ---- the dashboard's "Start the runner" button: a creatorstudio:// link that starts this runner (current user only) ----
 try {
-  $k = "HKCU:\Software\Classes\flexistudio"
+  $k = "HKCU:\Software\Classes\creatorstudio"
   $wake = Join-Path $Dir "local-runner\wake.ps1"
   $cmd = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $wake + '" "%1"'
   if ((Get-ItemProperty -Path "$k\shell\open\command" -ErrorAction SilentlyContinue).'(default)' -ne $cmd) {
@@ -116,7 +116,7 @@ try {
     Set-ItemProperty -Path $k -Name "(default)" -Value "URL:Creator Studio runner"
     Set-ItemProperty -Path $k -Name "URL Protocol" -Value ""
     Set-ItemProperty -Path "$k\shell\open\command" -Name "(default)" -Value $cmd
-    Say "$OK Start button link registered (flexistudio://)"
+    Say "$OK Start button link registered (creatorstudio://)"
   }
 } catch { Say "$WARN Couldn't register the Start button link - the start file still works" }
 if (-not (Test-Path (Join-Path $State "cutout.ok"))) {

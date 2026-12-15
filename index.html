@@ -11076,7 +11076,7 @@ setInterval(() => { grListen(); guestRender(); }, 30000);
 
 /* =========================================================
    START THE RUNNER — one click in Settings instead of double-clicking a file.
-   The runner registers a flexistudio:// link on its computer (local-runner/url-handler.sh, update.ps1);
+   The runner registers a creatorstudio:// link on its computer (local-runner/url-handler.sh, update.ps1);
    the button opens that link, the computer starts its runner quietly, and this card watches it come up.
    ========================================================= */
 const RH = {st: 'idle', t0: 0, h: null, timer: null, ver: ''};
@@ -11089,7 +11089,7 @@ function runHeroHTML(){
   const starting = RH.st === 'starting';
   const slow = starting && Date.now() - RH.t0 > 15000;
   return `<div class="rh-top"><span class="rh-dot ${starting ? 'wait' : 'off'}"></span><div><b>${starting ? 'Starting the runner…' : 'The runner is off'}</b><small>${starting ? 'This takes a few seconds — the first start after an update can take a minute.' : 'Thumbnails, B-roll, Script Studio and Captions run on it.'}</small></div></div>
-    <a class="rh-btn ${starting ? 'busy' : ''}" href="flexistudio://start" data-rh="start">${starting ? '<span class="spin"></span><span>Starting…</span>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>Start the runner</span>'}</a>
+    <a class="rh-btn ${starting ? 'busy' : ''}" href="creatorstudio://start" data-rh="start">${starting ? '<span class="spin"></span><span>Starting…</span>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>Start the runner</span>'}</a>
     <p class="rh-note">${slow ? `Nothing yet? This computer’s runner may be older than this button: double-click <b>${startFileName()}</b> once — it updates and adds the button. If your browser asked to open <b>Creator Studio Runner</b>, press <b>Open</b>.`
       : 'The first time, your browser asks to open <b>Creator Studio Runner</b> — tick <b>Always allow</b> and press Open.'}</p>`;
 }
@@ -11114,11 +11114,11 @@ async function runHeroWatch(kind){
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-rh]'); if (!b) return;
   const k = b.dataset.rh;
-  if (k === 'start'){ if (RH.st === 'starting'){ e.preventDefault(); return; } runHeroWatch('starting'); return; }   // the link itself opens flexistudio://start
+  if (k === 'start'){ if (RH.st === 'starting'){ e.preventDefault(); return; } runHeroWatch('starting'); return; }   // the link itself opens creatorstudio://start
   if (k === 'restart'){
     RH.st = 'restarting'; runHeroRender();
     const r = await fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => null);
-    if (!r || !r.ok){ location.href = 'flexistudio://restart'; }
+    if (!r || !r.ok){ location.href = 'creatorstudio://restart'; }
     runHeroWatch('restarting'); return;
   }
   if (k === 'setup'){ setSeg('setMode', 'local'); markBlocks('local'); const blk = $('#blkLocal'); if (blk) blk.scrollIntoView({behavior: 'smooth', block: 'start'}); }

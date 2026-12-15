@@ -98,7 +98,7 @@ Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creat
 ### Start the runner from the dashboard
 
 Settings opens with a big **Start the runner** card that shows whether this computer's runner is on.
-- **Start the runner** opens a `flexistudio://start` link. The computer starts its runner quietly (`local-runner/wake.sh`, or `wake.ps1` on Windows), and the card turns green once it answers.
+- **Start the runner** opens a `creatorstudio://start` link. The computer starts its runner quietly (`local-runner/wake.sh`, or `wake.ps1` on Windows), and the card turns green once it answers.
 - When the runner is already on, the card offers **Restart runner** instead.
 - The first time, the browser asks to open **Creator Studio Runner**: tick **Always allow**.
 - The link registers itself on every runner update:
@@ -176,7 +176,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has Captik — as a runner job (`agent/transcribe.py`):
 
 1. **Get the file** — uploads come as git blob pieces (no Drive needed); Drive links use that computer's Drive connection. FFmpeg makes a small MP3 of the speech.
-2. **Transcribe** — choose **Transcribe with**: **Claude Code** (Claude can't hear audio, so a free Whisper model — `faster-whisper`, model `large-v3-turbo`, override with `FLEXI_ASR_MODEL` — runs offline on that computer; the first run downloads about 1.6 GB) or **Captik**: Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `FLEXI_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
+2. **Transcribe** — choose **Transcribe with**: **Claude Code** (Claude can't hear audio, so a free Whisper model — `faster-whisper`, model `large-v3-turbo`, override with `STUDIO_ASR_MODEL` — runs offline on that computer; the first run downloads about 1.6 GB) or **Captik**: Claude Code on that computer calls the **Captik** connector (found by name in `claude mcp list`; set `STUDIO_CAPTIC_SERVER` if it's named differently) and saves Captik's timed transcript untouched.
 3. **Claude checks** — Claude fixes misheard and misspelled words, names and product terms using the dashboard context and the FlexiFunnels brand facts, and writes it in Hinglish (Hindi in English letters) or English. It works line by line, so every caption keeps Captik's timing; any batch it can't return cleanly keeps Captik's words.
 4. **Claude verifies** (on by default; the **Claude verifies before showing the captions** box under *Transcript in*) — a last pass over every line against the option chosen. Claude fixes or translates only the lines that break it: Hindi still in Hindi letters, an English word spelled the Hindi way, Hindi left untranslated in an English transcript, a misheard word, a misspelled name. In Auto and Hinglish a line in English letters can't be rewritten wholesale. With the Claude Code (speech model) option, the speech model first checks every ~30 seconds by ear: a stretch that sounds Hindi but came out in English is listened to again as Hindi before Claude writes it in English letters. The result card says **Verified by Claude**, with how many lines were fixed and how many parts were re-heard.
 5. **Captions** — Subtitles (up to two 42-character lines) or Reel captions (2–4 words), returned to the dashboard with the full transcript, the list of fixes, and **Copy / SRT / TXT / VTT**.
@@ -482,7 +482,7 @@ Press **+ Add another video** in the Transcripts panel at any time, even while o
 - **How to add:** choose files, or paste a Drive link. It starts with the form's settings and the Start button is never
   locked by a running job.
 - **Several files at once:** files in one job are sent two at a time.
-- **On the runner:** up to two caption jobs transcribe side by side (`FLEXI_CAPTION_PARALLEL`, default 2). While
+- **On the runner:** up to two caption jobs transcribe side by side (`STUDIO_CAPTION_PARALLEL`, default 2). While
   captions run, other tools wait their turn. Each job has its own Stop switch, so stopping one never stops the other.
 - **Editing:** each finished video opens on its own in the caption editor.
 - **Runner version:** needs runner 1.19; older runners do them one after another.

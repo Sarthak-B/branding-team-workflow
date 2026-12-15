@@ -6,7 +6,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $Here = $PSScriptRoot
 $Dir = Split-Path -Parent $Here
 $State = Join-Path $HOME ".flexi-studio"
-$Port = if ($env:FLEXI_RUNNER_PORT) { $env:FLEXI_RUNNER_PORT } else { "8787" }
+$Port = if ($env:STUDIO_RUNNER_PORT) { $env:STUDIO_RUNNER_PORT } else { "8787" }
 $Dash = "https://sb.flexifunnels.com/branding"
 function Say([string]$m, [string]$c = "Gray") { Write-Host ("  " + $m) -ForegroundColor $c }
 function Health { try { $r = Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 2; return $r.StatusCode -eq 200 } catch { return $false } }
@@ -33,7 +33,7 @@ Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 2
 $started = $false
-foreach ($t in @("Creator Studio Runner", "FlexiFunnels Studio Runner")) {
+foreach ($t in @("Creator Studio Runner")) {
   if (-not $started) { try { Start-ScheduledTask -TaskName $t -ErrorAction Stop; $started = $true; Say "Background task started ($t)." } catch {} }
 }
 if (-not $started) {

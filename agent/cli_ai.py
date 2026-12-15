@@ -307,7 +307,7 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
     t0 = __import__("time").time()
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose_of(prompt), "images": len(images or [])}
-    with tempfile.TemporaryDirectory(prefix="flexi_ai_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="studio_ai_") as tmp:
         cwd = Path(tmp)
         paths = _save_images(images or [], cwd)
         last_err = None
@@ -422,9 +422,9 @@ def mcp_servers(max_age: float = 600) -> list[dict]:
 
 def captic_server() -> str:
     """The Captik connector's tool prefix in Claude Code ('' if Claude Code here doesn't have it).
-    FLEXI_CAPTIC_SERVER overrides the name when it's called something else."""
+    STUDIO_CAPTIC_SERVER overrides the name when it's called something else."""
     import re
-    want = os.environ.get("FLEXI_CAPTIC_SERVER", "").strip()
+    want = os.environ.get("STUDIO_CAPTIC_SERVER", "").strip()
     for s in mcp_servers():
         if (want and s["name"] == want) or (not want and re.search(r"capti[kc]", s["name"], re.I)):
             return s["tool"]

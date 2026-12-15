@@ -31,7 +31,7 @@ from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, 
 
 VERSION = "1.23"
 HOME = Path.home() / ".flexi-studio"
-PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
+PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
 RUN_LOCK = threading.Lock()
 
@@ -51,7 +51,7 @@ def token() -> str:
 def load_drive_secret():
     """Drive links in local runs use ~/.flexi-studio/gdrive.json (same JSON as the cloud Drive key).
     It is saved from the dashboard (POST /drive) and never leaves this computer."""
-    os.environ["FLEXI_LOCAL_RUNNER"] = "1"
+    os.environ["STUDIO_LOCAL_RUNNER"] = "1"
     f = HOME / "gdrive.json"
     if f.exists() and not os.environ.get("GDRIVE_OAUTH_JSON") and not os.environ.get("GDRIVE_SA_JSON"):
         txt = f.read_text()
@@ -92,7 +92,7 @@ def save_home(job: dict):
             return                                   # already saved in the team folder by the run itself
         if kind == "compress":
             return                                   # the compressor uploads straight into the team folder
-        tmp = Path(tempfile.mkdtemp(prefix="flexi_home_"))
+        tmp = Path(tempfile.mkdtemp(prefix="studio_home_"))
         title = re.sub(r'[\\/:*?"<>|\n]+', " ", str((job.get("meta") or {}).get("brief", {}).get("title") or
                        (job.get("meta") or {}).get("brief", {}).get("topic") or kind)).strip()[:60] or kind
         stem = re.sub(r"\s+", " ", title)
@@ -385,14 +385,14 @@ def probe_quota(provider: str):
     return True
 
 
-CAP_SLOTS = threading.BoundedSemaphore(max(1, min(4, int(os.environ.get("FLEXI_CAPTION_PARALLEL", "2") or 2))))
+CAP_SLOTS = threading.BoundedSemaphore(max(1, min(4, int(os.environ.get("STUDIO_CAPTION_PARALLEL", "2") or 2))))
 CAP_GROUP = {"n": 0}
 CAP_COND = threading.Condition()
 JOB_CANCEL: dict[str, threading.Event] = {}
 
 
 def _cap_enter():
-    """Caption jobs run side by side (up to FLEXI_CAPTION_PARALLEL, default 2); while any runs, other tools wait."""
+    """Caption jobs run side by side (up to STUDIO_CAPTION_PARALLEL, default 2); while any runs, other tools wait."""
     with CAP_COND:
         if CAP_GROUP["n"] == 0:
             RUN_LOCK.acquire()
@@ -714,7 +714,7 @@ def captions_fn(body):
 
 # ------------------------------------------------------------------ http
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FlexiRunner/" + VERSION
+    server_version = "StudioRunner/" + VERSION
 
     def log_message(self, *a):
         pass
@@ -761,7 +761,7 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         if u.path == "/health":
-            info = {"ok": True, "app": "flexi-studio-runner", "version": VERSION, "paired": self._authed(q)}
+            info = {"ok": True, "app": "creator-studio-runner", "version": VERSION, "paired": self._authed(q)}
             if info["paired"]:
                 info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
@@ -1247,7 +1247,7 @@ def _auto_update():
         time.sleep(3 * 3600)
         try:
             req = urllib.request.Request("https://api.github.com/repos/Sarthak-B/branding-team-workflow/commits/main",
-                                         headers={"Accept": "application/vnd.github.sha", "User-Agent": "flexi-studio-runner"})
+                                         headers={"Accept": "application/vnd.github.sha", "User-Agent": "creator-studio-runner"})
             sha = urllib.request.urlopen(req, timeout=15).read().decode().strip()[:40]
             have = (HOME / "version").read_text().strip() if (HOME / "version").exists() else ""
             busy = any(j.get("status") in ("queued", "running") for j in list(JOBS.values())) or worker.public_state().get("running")
@@ -1268,7 +1268,7 @@ def main():
                 files=lambda jid: (JOBS.get(jid) or {}).get("files", {}))
     keepawake.start(busy=lambda: any(j.get("status") in ("queued", "running") for j in list(JOBS.values())),
                     shared=lambda: bool(worker.public_state().get("enabled")))
-    if os.environ.get("FLEXI_SERVICE") == "1":
+    if os.environ.get("STUDIO_SERVICE") == "1":
         threading.Thread(target=_auto_update, daemon=True, name="autoupdate").start()
     threading.Thread(target=_captic_watch, daemon=True, name="captic").start()
     tools = cli_ai.installed()

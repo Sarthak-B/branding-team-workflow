@@ -6,11 +6,11 @@ $State = Join-Path $HOME ".flexi-studio"
 New-Item -ItemType Directory -Force -Path $State | Out-Null
 $extra = @((Join-Path $HOME ".local\bin"), (Join-Path $env:APPDATA "npm"), (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\bin"))
 $env:Path = (($extra | Where-Object { Test-Path $_ }) -join ";") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
-$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"; $env:PYTHONUNBUFFERED = "1"; $env:FLEXI_SERVICE = "1"
+$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"; $env:PYTHONUNBUFFERED = "1"; $env:STUDIO_SERVICE = "1"
 $log = Join-Path $State "runner.log"
 
 # only one copy at a time
-$mutex = New-Object Threading.Mutex($false, "Local\FlexiFunnelsStudioRunner")
+$mutex = New-Object Threading.Mutex($false, "Local\CreatorStudioRunner")
 if (-not $mutex.WaitOne(0)) { exit 0 }
 
 while ($true) {

@@ -32,7 +32,7 @@ from . import cli_ai
 
 OUTPUTS = ("auto", "hinglish", "english")   # auto: the exact words in the language spoken (Hindi in English letters)
 ENGINES = ("captik", "claude")     # who listens: the Captik connector, or a speech model on this computer (then Claude checks)
-ASR_MODEL = os.environ.get("FLEXI_ASR_MODEL", "large-v3-turbo")
+ASR_MODEL = os.environ.get("STUDIO_ASR_MODEL", "large-v3-turbo")
 _ASR: dict = {}
 CAPTIC_TIMEOUT = 45 * 60      # transcribing a long recording can take a while
 FIX_BATCH = 120               # lines per Claude check call — big enough to see the context, small enough to stay quick
@@ -294,7 +294,7 @@ def public_audio_link(audio: Path, total: float, work: Path, log) -> str:
         r = run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(audio), "-c:a", "libmp3lame", "-b:a", f"{kbps}k", str(src)])
         if r.returncode != 0:
             return ""
-    relay = os.environ.get("FLEXI_RELAY", "https://ntfy.sh").rstrip("/")
+    relay = os.environ.get("STUDIO_RELAY", "https://ntfy.sh").rstrip("/")
     try:
         r = requests.put(f"{relay}/ffa{secrets.token_hex(14)}", data=src.read_bytes(), timeout=(15, 300),
                          headers={"Filename": "speech.mp3", "Firebase": "no", "Cache": "no"})
@@ -715,7 +715,7 @@ def to_text(segs) -> str:
 
 def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None = None) -> dict:
     s = norm_settings(body.get("settings"))
-    work = Path(tempfile.mkdtemp(prefix="flexi_captions_"))
+    work = Path(tempfile.mkdtemp(prefix="studio_captions_"))
     try:
         set_step(0)
         name = str(body.get("name") or "video.mp4")[:180]

@@ -30,7 +30,7 @@ from pathlib import Path
 
 import requests
 
-RELAY = os.environ.get("FLEXI_RELAY", "https://ntfy.sh")
+RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 ST_GAP = 12      # seconds between progress messages while a job runs (keeps the office under ntfy.sh's limit)
 ST_BEAT = 30     # heartbeat even when nothing changed (the dashboard calls a laptop offline after 90 s of silence)
 HOME = Path.home() / ".flexi-studio"

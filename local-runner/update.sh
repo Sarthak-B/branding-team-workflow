@@ -4,7 +4,7 @@
 #   1. newest project files from GitHub (zip — no git or Xcode needed)
 #   2. Python 3.12 + packages through uv (fast, no system Python needed)
 #   3. renderer browser + person-cutout model, downloaded once
-# Progress lines go to stdout and, when FLEXI_CHAN is set, to the dashboard's setup log.
+# Progress lines go to stdout and, when STUDIO_CHAN is set, to the dashboard's setup log.
 
 main() {   # everything runs inside main so replacing this file mid-update is safe
 REPO="Sarthak-B/branding-team-workflow"
@@ -12,7 +12,7 @@ DIR="$(cd "$(dirname "$0")/.." && pwd)"
 STATE="$HOME/.flexi-studio"
 mkdir -p "$STATE"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-CHAN="${FLEXI_CHAN:-}"
+CHAN="${STUDIO_CHAN:-}"
 [[ "$CHAN" =~ ^ffs[a-z0-9]{8,40}$ ]] || CHAN=""
 
 say() {
@@ -32,7 +32,7 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 # ---- project files ---------------------------------------------------------------------
-if [ "${FLEXI_SKIP_CODE:-0}" != 1 ]; then
+if [ "${STUDIO_SKIP_CODE:-0}" != 1 ]; then
   SHA="$(curl -fsS -m 15 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main" 2>/dev/null)"
   [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || SHA=""      # rate-limited or offline → just use main
   HAVE="$(cat "$STATE/version" 2>/dev/null)"
@@ -112,7 +112,7 @@ if [ "$NODE_OK" = 0 ]; then
     rm -rf "$TMP"
   fi
 fi
-# the dashboard's "Start the runner" button: a flexistudio:// link that starts this runner
+# the dashboard's "Start the runner" button: a creatorstudio:// link that starts this runner
 bash "$DIR/local-runner/url-handler.sh" 2>>"$STATE/url-handler.log" | while read -r l; do say "$l"; done
 [ -x "$STATE/node/bin/node" ] && export PATH="$STATE/node/bin:$PATH"
 if command -v npm >/dev/null 2>&1 && [ ! -f "$STATE/hyperframes-0.10.33.ok" ]; then

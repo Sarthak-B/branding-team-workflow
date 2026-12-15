@@ -37,7 +37,7 @@ HOME = Path.home() / ".flexi-studio"
 HF_VERSION = os.environ.get("HYPERFRAMES_VERSION", "0.10.33")
 STEPS = ["Get the video", "Words & faces", "Context & assets", "Plan (Claude + skill)", "Check", "Render", "Deliver"]
 MEDIA_EXT = {".mp4", ".mov", ".webm", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif"}
-UA = {"User-Agent": "FlexiFunnels-Studio/1.0"}
+UA = {"User-Agent": "CreatorStudio/1.0"}
 
 
 class EditError(RuntimeError):

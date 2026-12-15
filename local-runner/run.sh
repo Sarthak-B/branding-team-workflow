@@ -7,7 +7,7 @@ main() {
   for d in "$HOME"/.nvm/versions/node/*/bin "$HOME/.npm-global/bin" "$HOME/.bun/bin" "$HOME/.antigravity/bin"; do
     [ -d "$d" ] && PATH="$d:$PATH"
   done
-  export PATH PYTHONUNBUFFERED=1 PYTHONUTF8=1 FLEXI_SERVICE=1 LANG="${LANG:-en_US.UTF-8}"
+  export PATH PYTHONUNBUFFERED=1 PYTHONUTF8=1 STUDIO_SERVICE=1 LANG="${LANG:-en_US.UTF-8}"
   mkdir -p "$HOME/.flexi-studio"
   # newest code + packages (quiet; a failed update never blocks the runner)
   bash "$DIR/local-runner/update.sh" >>"$HOME/.flexi-studio/update.log" 2>&1 || true
