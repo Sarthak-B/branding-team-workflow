@@ -5697,11 +5697,12 @@ async function pxFindAll(shots, quiet){
   if (!pxKey()){ if (!quiet){ pxNoKey(); toast('Pixabay isn’t connected yet — ask the admin.', 'err'); } return; }
   pxAllBusy = true; const btn = $('#bPxAll'); if (btn){ busy(btn, true); btn.textContent = 'Finding stock…'; }
   let found = 0;
+  const ctxText = shots.map(x => x.line || '').join(' ') + ' ' + (($('#bContext') || {}).value || '') + ' ' + ((pjA() || {}).topic || '');
   for (const s of shots){
     const q = pxShotQuery(s); if (!q || (s.px && s.px.length)){ if (s.px && s.px.length) found++; continue; }
     try{
-      let r = await pxSearch(q, 'video', 'vertical', 1, 6);
-      if (r.hits.length < 3){ const p = await pxSearch(q, 'photo', 'vertical', 1, 6); r = {hits: r.hits.concat(p.hits)}; }
+      let r = await pxSearch(q, 'video', 'vertical', 1, 12); r = {hits: pxOnTopic(r.hits, ctxText)};
+      if (r.hits.length < 3){ const p = await pxSearch(q, 'photo', 'vertical', 1, 10); r = {hits: r.hits.concat(pxOnTopic(p.hits, ctxText))}; }
       s.px = r.hits.slice(0, 3).map(h => ({kind: h.kind, thumb: h.thumb, page: h.page, tags: h.tags, url: h.url}));
       if (s.px.length) found++;
     }catch(err){ if (!quiet) toast(esc(err.message === 'NOKEY' ? 'Pixabay isn’t connected.' : err.message), 'err'); break; }
@@ -5789,8 +5790,8 @@ async function beStock(text, prompt){
   const stock = [];
   for (const q of pick){
     try{
-      let r = await pxSearch(q, 'video', 'vertical', 1, 6);
-      if (r.hits.length < 2){ const p = await pxSearch(q, 'photo', 'vertical', 1, 4); r = {hits: r.hits.concat(p.hits)}; }
+      let r = await pxSearch(q, 'video', 'vertical', 1, 10); r = {hits: pxOnTopic(r.hits, text + ' ' + (prompt || ''))};
+      if (r.hits.length < 2){ const p = await pxSearch(q, 'photo', 'vertical', 1, 8); r = {hits: r.hits.concat(pxOnTopic(p.hits, text + ' ' + (prompt || '')))}; }
       r.hits.slice(0, 2).forEach(h => stock.push({kind: h.kind, url: h.url, tags: h.tags, page: h.page, w: h.w, h: h.h, dur: h.dur, query: q}));
     }catch(_){ break; }
     await sleep(300);
@@ -9980,12 +9981,42 @@ function asMoments(p){
   return sc0.concat(sd.filter((_, i) => i % step === 0).slice(0, room)).map((m, i) => ({...m, id: 'g' + i}));
 }
 function asChunk(c){ const k = asKeys(c.text.join(' '), 3); return {label: `${fmt(c.t0)}–${fmt(c.t1)}`, said: c.text.join(' '), t0: c.t0, t1: c.t1, q: k.length >= 2 ? k.join(' ') : '', from: 'said'}; }
+function asTopicWords(p){ const c = asContext(p); return asKeys([c.topic, c.prompt, c.context].join(' '), 2); }
 function asPromptMoment(p){ const k = asKeys([p.bf.prompt, p.bf.ctx].filter(Boolean).join(' '), 4); return k.length >= 2 ? {id: 'gp', label: 'From your prompt', q: k.join(' '), from: 'prompt'} : null; }
-async function asSearchGroup(g){
-  let r = await pxSearch(g.q, 'video', 'vertical', 1, 6);
-  if (r.hits.length < 4){ const ph = await pxSearch(g.q, 'photo', 'vertical', 1, 4); r = {hits: r.hits.concat(ph.hits)}; }
-  g.hits = r.hits.slice(0, 6).map(h => ({id: h.id, kind: h.kind, thumb: h.thumb, preview: h.preview || '', page: h.page, tags: h.tags, url: h.url, w: h.w, h: h.h, dur: h.dur || 0}));
+/* the whole video's context, used to read every moment in context and to keep off-topic stock out */
+function asContext(p){
+  const sc = p.script && p.script.sections ? p.script.sections.map(x => [x.title, x.spoken || x.text || x.vo, x.visual].filter(Boolean).join(' ')).join(' ') : '';
+  return {prompt: (p.bf && p.bf.prompt) || '', context: (p.bf && p.bf.ctx) || ($('#bContext') && $('#bContext').value) || '', topic: p.topic || '', script: sc.slice(0, 3000), said: ((p.be && p.be.text) || '').slice(0, 3000)};
+}
+/* stock that a literal keyword match drags in but a business / tech video almost never wants */
+const PX_OFFTOPIC = [   // families: if the video talks about any word of a family, the whole family is fine
+  ['bird', 'birds', 'songbird', 'sparrow', 'avian', 'birdwatching', 'wildlife', 'animal', 'animals', 'penguin', 'penguins', 'owl', 'parrot', 'insect', 'butterfly', 'bee', 'cat', 'dog', 'puppy', 'kitten', 'horse', 'fish', 'whale', 'pet', 'pets', 'zoo'],
+  ['flower', 'flowers', 'blossom', 'forest', 'tree', 'mountain', 'mountains', 'landscape', 'beach', 'ocean', 'waves', 'sunset', 'snow', 'nature', 'garden'],
+  ['cable car', 'ski', 'skiing', 'chairlift', 'surfing', 'hiking']];
+function pxOnTopic(hits, ctxText, avoid){
+  const ctx = ' ' + String(ctxText || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ') + ' ';
+  const said = w => ctx.includes(' ' + w + ' ') || ctx.includes(' ' + w + 's ');
+  const bad = PX_OFFTOPIC.filter(fam => !fam.some(said)).flat().concat((avoid || []).filter(w => w && !said(w)));
+  return hits.filter(h => { const tags = String(h.tags || '').toLowerCase().split(/\s*,\s*/); return !tags.some(t => bad.some(b => t === b || (' ' + t + ' ').includes(' ' + b + ' '))); });
+}
+async function asSearchGroup(g, ctxText, avoid){
+  let r = await pxSearch(g.q, 'video', 'vertical', 1, 12);
+  let hits = pxOnTopic(r.hits, ctxText, avoid);
+  if (hits.length < 4){ const ph = await pxSearch(g.q, 'photo', 'vertical', 1, 10); hits = hits.concat(pxOnTopic(ph.hits, ctxText, avoid)); }
+  g.dropped = r.hits.length - pxOnTopic(r.hits, ctxText, avoid).length;
+  g.hits = hits.slice(0, 6).map(h => ({id: h.id, kind: h.kind, thumb: h.thumb, preview: h.preview || '', page: h.page, tags: h.tags, url: h.url, w: h.w, h: h.h, dur: h.dur || 0}));
   return g;
+}
+/* the AI on this computer turns each moment into a search that fits the whole video (falls back to keywords) */
+async function asAiQueries(p, groups){
+  if (!cfg.runnerToken || cfg.via === 'studio') return null;
+  const c = asContext(p);
+  try{
+    const r = await Promise.race([runnerRaw('/ai/stock-queries', {method: 'POST', body: JSON.stringify({...c, script: c.script || c.said,
+      moments: groups.map(g => ({id: g.id, said: g.said || g.label, hint: g.q}))})}, 'this'), sleep(150000).then(() => null)]);
+    if (!r || !r.ok) return null;
+    const j = await r.json(); return j && j.q ? j : null;
+  }catch(_){ return null; }
 }
 /* pull everything for the active project; `only` re-searches one moment */
 async function asPull(force, only){
@@ -9996,13 +10027,21 @@ async function asPull(force, only){
   if (!force && !only && p.assets && p.assets.sig === sig && p.assets.groups && p.assets.groups.length){ asRender(); return; }
   asBusy = true; const pid = p.id;
   const A = only ? p.assets : {sig, groups: asMoments(p), sel: {}, refs: (p.assets && p.assets.refs) || {}, at: Date.now()};
-  if (!only){ const pm = asPromptMoment(p); if (pm) A.groups.push(pm); A.groups.forEach(g => { g.hits = null; }); p.assets = A; }
+  if (!only){
+    const pm = asPromptMoment(p); if (pm) A.groups.push(pm); A.groups.forEach(g => { g.hits = null; }); p.assets = A;
+    const tw = asTopicWords(p);   // keyword fallback: every moment's words plus the video's own topic
+    A.groups.forEach(g => { if (g.from === 'said' && g.q && tw.length) g.q = [...new Set(g.q.split(' ').slice(0, 2).concat(tw))].slice(0, 4).join(' '); });
+    A.prog = 'the AI is reading the whole video to choose the searches'; if (pid === PJ.active) asRender();
+    const ai = await asAiQueries(p, A.groups);
+    if (ai){ A.groups.forEach(g => { if (ai.q[g.id]) g.q = ai.q[g.id]; }); A.avoid = ai.avoid || []; A.smart = true; }
+  }
+  const ctxText = Object.values(asContext(p)).join(' ');
   const todo = only ? A.groups.filter(g => g.id === only) : A.groups;
   try{
     for (const [n, g] of todo.entries()){
       if (!g.q){ g.hits = []; continue; }
       A.prog = `${n + 1} of ${todo.length}`; if (pid === PJ.active) asRender();
-      await asSearchGroup(g);
+      await asSearchGroup(g, ctxText, A.avoid);
       if (!only || !g.hits.some(h => A.sel[h.id])) g.hits.slice(0, g.from === 'prompt' ? 3 : 2).forEach(h => { A.sel[h.id] = true; });   // best picks pre-ticked
       await sleep(350);
     }

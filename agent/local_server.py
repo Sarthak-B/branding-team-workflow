@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills
 
-VERSION = "1.25"
+VERSION = "1.26"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -588,6 +588,41 @@ def script_fn(body):
 
 
 # ---- b-roll
+def stock_queries(body: dict) -> dict:
+    """Moments of a video → one stock-library search per moment, chosen from the whole context (not word by word),
+    plus themes to keep out (so 'AI calling agent' never brings back birds calling)."""
+    moments = [m for m in (body.get("moments") or []) if isinstance(m, dict) and m.get("id")][:16]
+    if not moments:
+        return {"q": {}, "avoid": []}
+    ctx = {k: str(body.get(k) or "")[:3000] for k in ("context", "prompt", "topic", "script")}
+    lines = [{"id": str(m["id"])[:8], "said": str(m.get("said") or m.get("label") or "")[:400],
+              "hint": str(m.get("hint") or "")[:200]} for m in moments]
+    prompt = (
+        "You choose stock-footage searches (Pixabay: videos and photos) for the B-roll of one video.\n"
+        "FIRST understand the whole video from everything below: what it is about, the product or service, the audience.\n"
+        "THEN, for each moment, write ONE search of 2–4 plain English words that would find a literal, on-topic visual for what "
+        "is being said in that moment, IN THE CONTEXT OF THIS VIDEO. Read words in context, never on their own: in a video about "
+        "an AI calling agent, 'calling' means phone calls (\"customer support phone call\", \"call center headset\"), never birds "
+        "calling. Prefer concrete, filmable things: people at work, devices, screens, offices, money, charts, handshakes. No brand "
+        "names, no people's names, no abstract words (\"value\", \"success\") on their own.\n"
+        "Also list up to 8 themes a stock search could wrongly return for this video and that must be kept out "
+        "(e.g. birds, wildlife, landscapes, sports) — never a theme the video is actually about.\n"
+        + "".join(f"{k.capitalize()}: {v}\n" for k, v in ctx.items() if v.strip())
+        + f"Moments: {json.dumps(lines, ensure_ascii=False)}\n"
+        'Return JSON: {"q": {"<moment id>": "search words", ...}, "avoid": ["theme", ...]}'
+    )
+    prev = os.environ.get("AI_PROVIDER")
+    os.environ.setdefault("AI_PROVIDER", "claude")
+    try:
+        res = cli_ai.chat_json(prompt, provider=os.environ.get("AI_PROVIDER") or "claude")
+    finally:
+        if prev is None:
+            os.environ.pop("AI_PROVIDER", None)
+    q = {str(k): re.sub(r"[^A-Za-z0-9 \-]", " ", str(v)).strip()[:60] for k, v in (res.get("q") or {}).items() if str(v).strip()}
+    avoid = [re.sub(r"[^a-z \-]", "", str(a).lower()).strip()[:30] for a in (res.get("avoid") or [])][:12]
+    return {"q": q, "avoid": [a for a in avoid if a]}
+
+
 def _broll_words(raw) -> list:
     """Caption word timings from the project, as (start, end, word) — accepts {t,a,b} objects or [a, b, t] lists."""
     out = []
@@ -1012,6 +1047,11 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/ai/skills":       # this computer's own dashboard hands over the team's added skills (localhost only)
             n = skills.set_custom(body.get("skills") or [])
             return self._send(200, {"ok": True, "count": n, "fp": skills.fingerprint()})
+        if u.path == "/ai/stock-queries":   # B-roll assets: the AI turns each moment into a stock search that fits the topic
+            try:
+                return self._send(200, stock_queries(body))
+            except Exception as e:
+                return self._send(500, {"error": str(e)[:300]})
         if u.path == "/ai/check":
             aid = str(body.get("id") or "")
             if not ai_accounts.get(aid):
