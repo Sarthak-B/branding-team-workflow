@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts
 
-VERSION = "1.22"
+VERSION = "1.23"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -775,6 +775,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"error": "Wrong or missing pairing token"})
         if u.path == "/ai/accounts":
             return self._send(200, {"accounts": ai_accounts.public(), "fp": ai_accounts.fingerprint()})
+        if u.path == "/ai/local-login":   # Admin → Connect GPT → "Use this Mac's Codex login" (localhost + pairing token only)
+            f = Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex")) / "auth.json"
+            try:
+                data = f.read_text() if f.exists() and f.stat().st_size < 200_000 else ""
+            except Exception:
+                data = ""
+            return self._send(200, {"codex": data or None})
         if u.path == "/ai/usage":
             return self._send(200, {"accounts": usage.accounts(), "now": time.time()})
         if u.path == "/ai/check":

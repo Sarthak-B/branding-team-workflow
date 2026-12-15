@@ -2674,6 +2674,8 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
 .gr-empty{padding:14px 16px;border-radius:14px;background:var(--fill);font-size:13px!important}
 .gr-recent{font-size:12.5px;color:var(--muted);margin-top:8px}.gr-rec i{font-style:normal;opacity:.8}
 @media (max-width:760px){.gr-req{grid-template-columns:1fr}.gr-av{display:none}.rq-form{flex-direction:column}}
+.aic-busy{padding:10px 12px;border-radius:12px;background:rgba(255,193,69,.1);border:.5px solid rgba(255,193,69,.45);font-size:12.5px!important;color:#ffd27a!important;margin:0 0 12px!important}
+.aic-here{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.aic-here small{font-size:12px;color:var(--muted)}.aic-here code,.aic-note code{font-family:var(--mono,monospace);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -10687,6 +10689,9 @@ function aiStartConnect(kind, replaceId){
       }catch(_){ aiConnFail('That didn’t decrypt — run the command shown here (each one works once).'); }
     };
   }catch(_){}
+  // the free relay is shared by the office: if it is refusing this connection, go straight to the no-relay ways
+  fetch(`${NTFY}/ffping${rnd(20, 'abcdefghijklmnopqrstuvwxyz0123456789')}`, {method: 'POST', body: 'ping', headers: {'X-Cache': 'no', 'Firebase': 'no'}})
+    .then(r => { if (r.status === 429 && AIC.on === c){ c.relayBusy = true; c.how = 'paste'; aiRenderConnect(); } }).catch(() => {});
   c.timer = setInterval(() => { if (AIC.on !== c) return clearInterval(c.timer); if (Date.now() > c.until){ aiConnFail('The code ran out — press Connect again for a fresh one.'); } else aiRenderConnect(); }, 15000);
   aiRenderAdmin();
 }
@@ -10716,10 +10721,13 @@ function aiConnectHTML(){
       ? `<div class="aic-step"><span class="aic-n">1</span><p>Make an API key at <b>platform.openai.com → API keys</b> (it starts with <b>sk-</b>).</p></div>`
       : `<div class="aic-step"><span class="aic-n">1</span><p>On the computer for <b>${esc(c.name)}</b>, open a terminal and sign in to ChatGPT with Codex. It opens the browser.</p></div>${copyBox('codex login', 'aicS1')}<p class="aic-note">No Codex there yet? Install it first: <code>npm install -g @openai/codex</code>. Tip: give the studio its own ChatGPT login — Codex renews it, and a copy used in two places can sign the other out.</p>`;
   const step2txt = c.kind === 'gpt' && c.gptHow !== 'key' ? 'Run this. It locks your Codex login with a one-time key and sends it straight here.' : 'Run this, then paste the token when it asks. It’s hidden as you paste and goes straight here, locked with a one-time key.';
+  const busy = c.relayBusy ? `<p class="aic-busy">The relay is refusing this internet connection right now (too many messages from the office today), so the terminal command can’t get through. Paste instead — it doesn’t use the relay.</p>` : '';
+  const here = c.kind === 'gpt' && c.gptHow !== 'key' && cfg.runnerToken && cfg.via !== 'studio'
+    ? `<div class="aic-here"><button class="btn" type="button" data-aic="here"><span class="lbl">Use this computer’s Codex login</span></button><small>For when you ran <code>codex login</code> on this computer — read by your own runner, nothing goes through the relay.</small></div>` : '';
   const body = c.how === 'paste'
-    ? `<div class="field"><label>${c.kind === 'claude' ? 'Token (sk-ant-oat…)' : 'API key (sk-…) or the contents of ~/.codex/auth.json'}</label><textarea class="input aic-paste" id="aicPaste" spellcheck="false" autocomplete="off" placeholder="${c.kind === 'claude' ? 'sk-ant-oat01-…' : 'sk-… or { … }'}"></textarea></div>
+    ? `${busy}${here}${c.kind === 'gpt' && c.gptHow !== 'key' ? `<p class="aic-note">Or copy it yourself: run <code>pbcopy &lt; ~/.codex/auth.json</code> in Terminal (Windows: <code>Get-Content $env:USERPROFILE\\.codex\\auth.json | Set-Clipboard</code>) and paste below.</p>` : ''}<div class="field"><label>${c.kind === 'claude' ? 'Token (sk-ant-oat…)' : 'API key (sk-…) or the contents of ~/.codex/auth.json'}</label><textarea class="input aic-paste" id="aicPaste" spellcheck="false" autocomplete="off" placeholder="${c.kind === 'claude' ? 'sk-ant-oat01-…' : 'sk-… or { … }'}"></textarea></div>
        <div class="adm-row"><button class="btn" type="button" data-aic="save"><span class="lbl">Connect</span></button></div>`
-    : `${step1}<div class="aic-step"><span class="aic-n">2</span><p>${step2txt}</p></div>
+    : `${here}${step1}<div class="aic-step"><span class="aic-n">2</span><p>${step2txt}</p></div>
        <div class="aic-tabs"><button type="button" class="${c.os === 'mac' ? 'on' : ''}" data-aic-os="mac">Mac / Linux</button><button type="button" class="${c.os === 'win' ? 'on' : ''}" data-aic-os="win">Windows</button></div>
        ${copyBox(c.os === 'win' ? cmds.win : cmds.mac, 'aicS2')}
        <div class="aic-wait ${c.status}">${c.status === 'error' ? `<span class="bad">✗ ${esc(c.err)}</span>` : c.status === 'saving' ? '<span class="spin"></span> Got it — saving…' : `<span class="spin"></span> Waiting for ${esc(c.name)} to connect · code <b>${c.code}</b> works for ${left} minute${left === 1 ? '' : 's'}, once`}</div>`;
@@ -10814,6 +10822,13 @@ document.addEventListener('click', async e => {
   if (c && d.aicHow){ c.how = d.aicHow; return aiRenderConnect(); }
   if (c && d.aicGpt){ c.gptHow = d.aicGpt; return aiRenderConnect(); }
   if (c && d.aic === 'cancel'){ aiStopConnect(); return aiRenderAdmin(); }
+  if (c && d.aic === 'here'){
+    try{ const r = await runnerRaw('/ai/local-login', {}, 'this'); const j = r.ok ? await r.json() : {};
+      if (r.status === 404) throw new Error('Restart this computer’s runner once so it updates, then try again.');
+      if (!j.codex) throw new Error('No Codex login on this computer — run codex login in Terminal first.');
+      return aiGotSecret(j.codex);
+    }catch(err){ toast(esc(err.message), 'err'); return; }
+  }
   if (c && d.aic === 'save'){ const v = ($('#aicPaste') || {}).value || ''; $('#aicPaste').value = ''; return aiGotSecret(v); }
   if (d.aiaUp){ const i = AI.accts.findIndex(a => a.id === d.aiaUp); if (i > 0){ const [a] = AI.accts.splice(i, 1); AI.accts.splice(i - 1, 0, a); try{ await aiSaveCfg('AI accounts: order'); }catch(err){ toast(esc(err.message), 'err'); } } return aiRenderAll(); }
   if (d.aiaName){ const a = aiAcct(d.aiaName), v = (t.closest('.aia').querySelector('.aia-name').value || '').trim().slice(0, 40); if (!a || !v) return; a.name = v; try{ await aiSaveCfg('AI accounts: rename'); toast('Saved.', 'ok'); }catch(err){ toast(esc(err.message), 'err'); } return aiRenderAll(); }
