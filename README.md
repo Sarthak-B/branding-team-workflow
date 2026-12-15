@@ -145,6 +145,12 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 ## Skills (what the AI reads before it works)
 
 **Settings → Skills.** A skill is a folder with a `SKILL.md` of instructions, plus any reference files it points to.
+- **B-roll pack** (`skills/broll-pack`, one entry in Settings): a main guide plus everything under it in the backend:
+  - six editing styles: retention scenes (17 scene types), premium talking-head (4 principles), square explainer fast cut, podcast clipper, tutorial explainer, and a style trainer with its `analyze_refs.py`;
+  - the anti-slop research report and the four full research notes;
+  - the square kit's plan format.
+
+  The main guide makes the AI analyse the context, script and captions together, pick the style, apply the craft rules (B-roll honesty, one emphasis per idea, real proof first) and plan shots from that style's scene library. It's on for B-roll, for both Claude and GPT.
 - **Built-in skills** ship in `skills/`:
   - **Video director — B-roll from context**, for GPT on B-roll: `skills/saas-video-director`;
   - **Viral video editor**, which B-roll Lab's Video edit always uses.

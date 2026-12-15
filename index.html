@@ -11252,6 +11252,7 @@ document.addEventListener('click', async e => {
    each computer's runner over localhost. Every run names the skills its tool and AI must read (aiStamp).
    ========================================================= */
 const SK_BUILTIN = [
+  {id: 'broll-pack', name: 'B-roll pack — editing styles & craft rules', desc: 'Analyses the context, script and captions, picks the style (retention scenes, premium talking-head, square fast cut, podcast clipper, tutorial explainer) and plans B-roll that shows exactly what is said.', tools: ['broll'], clis: ['claude', 'gpt']},
   {id: 'saas-video-director', name: 'Video director — B-roll from context (GPT)', desc: 'Reads the creator’s prompt, script and captions, then plans B-roll, motion graphics and shot prompts from all of it.', tools: ['broll'], clis: ['gpt']},
   {id: 'viral-video-editor', name: 'Viral video editor', desc: 'The editing playbook for B-roll Lab → Video edit (Kallaway, premium talking-head, podcast clips). Video edits always use it.', tools: [], clis: ['claude']}];
 const SK = {list: [], sha: '', loaded: false, err: '', adding: null};
