@@ -7198,7 +7198,8 @@ function cedClean(st){
 }
 
 /* ---------- templates: a saved look you can put on any video ----------
-   Made in the editor after styling: name the look, save it, pick it on any later edit. Kept in this browser.
+   Made in the editor after styling: name the look, save it, pick it on any later edit. Shared with the whole team:
+   kept in the repository (config/caption-templates.json), with this browser holding a copy.
    The look only — words per caption stay with each video. */
 const TPL_KEY = 'fsa_ced_tpls';
 const CED_PRESETS = [
@@ -7215,7 +7216,64 @@ const CED_PRESETS = [
 ];
 function tplAll(){ let u = []; try{ u = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); }catch(_){}
   return [...CED_PRESETS.map(t => ({...t, preset: true})), ...(Array.isArray(u) ? u.filter(t => t && t.id && t.name) : [])]; }
-function tplWrite(list){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); return true; }catch(_){ toast('Couldn’t save the template — this browser’s storage is full.', 'err'); return false; } }
+function tplLocal(){ try{ const u = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); return Array.isArray(u) ? u.filter(t => t && t.id && t.name) : []; }catch(_){ return []; } }
+function tplWrite(list){
+  const old = tplLocal();
+  try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); }catch(_){ toast('Couldn’t save the template — this browser’s storage is full.', 'err'); return false; }
+  // the same change goes to the team's shared list (applied to its newest copy, so nobody's template is lost)
+  const gone = new Set(old.filter(o => !list.some(n => n.id === o.id)).map(o => o.id));
+  const put = list.filter(n => JSON.stringify(n) !== JSON.stringify(old.find(o => o.id === n.id)));
+  if (cfg.token && (gone.size || put.length))
+    tplOp(l => { const out = l.filter(x => !gone.has(x.id)).map(x => put.find(n => n.id === x.id) || x);
+                 put.forEach(n => { if (!out.some(x => x.id === n.id)){ const i = out.findIndex(x => x.name.toLowerCase() === n.name.toLowerCase()); if (i >= 0) out[i] = n; else out.push(n); } });
+                 return out; })
+      .catch(err => toast(`Saved on this computer, but not shared with the team yet — ${esc(err.message)}`, 'err'));
+  return true;
+}
+/* the team's shared templates (plain looks — fonts and colours — so the file is readable without the team key) */
+const TT = {sha: '', at: 0, busy: null};
+const TPL_FILE = 'config/caption-templates.json';
+async function tplRemote(){
+  const r = cfg.token ? await gh(`/contents/${TPL_FILE}?ref=${cfg.ref || 'main'}`, {cache: 'no-store'})
+    : await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${TPL_FILE}?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
+  if (r.status === 404) return {list: [], sha: ''};
+  if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+  const f = await r.json(), d = JSON.parse(new TextDecoder().decode(unb64u(String(f.content || '').replace(/\s/g, ''))));
+  return {list: (Array.isArray(d.templates) ? d.templates : []).filter(t => t && t.id && t.name && t.style), sha: f.sha};
+}
+async function tplOp(fn){
+  for (let k = 0; k < 4; k++){
+    const {list, sha} = await tplRemote();
+    const next = fn(list.slice());
+    const content = b64big(te.encode(JSON.stringify({v: 1, templates: next}, null, 1))).replace(/-/g, '+').replace(/_/g, '/');
+    const r = await gh(`/contents/${TPL_FILE}`, {method: 'PUT', body: JSON.stringify({message: 'Caption templates: update', branch: cfg.ref || 'main', content: content + '='.repeat((4 - content.length % 4) % 4), ...(sha ? {sha} : {})})});
+    if (r.ok){ TT.sha = (await r.json()).content.sha; TT.at = Date.now(); try{ localStorage.setItem(TPL_KEY, JSON.stringify(next)); }catch(_){} if (CED) cedRenderTpls(); return; }
+    if (r.status === 409 || r.status === 422){ await sleep(400 + Math.random() * 600); continue; }
+    throw new Error(r.status === 403 || r.status === 404 ? 'the GitHub key can’t save files.' : `GitHub answered ${r.status}.`);
+  }
+  throw new Error('someone else saved at the same moment — save it again.');
+}
+function tplPull(){
+  if (TT.busy || !cfg.owner || !cfg.repo) return TT.busy;
+  TT.busy = (async () => {
+    try{
+      const {list, sha} = await tplRemote();
+      TT.sha = sha; TT.at = Date.now();
+      // first time on this browser: templates saved here before sharing existed join the team's list
+      if (cfg.token && !store.get('fsa_tpl_shared', false)){
+        const add = tplLocal().filter(t => t.style && !list.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()));
+        if (add.length) await tplOp(l => l.concat(add.filter(t => !l.some(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase()))));
+        else try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); }catch(_){}
+        store.set('fsa_tpl_shared', true);
+      } else if (cfg.token || list.length){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(list)); }catch(_){} }
+      if (CED) cedRenderTpls();
+    }catch(_){ TT.at = Date.now() - 45000; }   // try again in about 15 s
+    finally{ TT.busy = null; }
+  })();
+  return TT.busy;
+}
+setTimeout(() => tplPull(), 3500);
+setInterval(() => { if (document.visibilityState === 'visible' && (CED || Date.now() - TT.at > 300000)) tplPull(); }, 60000);
 const tplFind = id => id ? tplAll().find(t => t.id === id) : null;
 const tplLook = s => { const o = {...s}; delete o.maxWords; return o; };
 const tplName = id => { const t = tplFind(id); return t ? t.name : ''; };
@@ -7604,6 +7662,7 @@ function cedSync(except){
 }
 function cedRenderTpls(){
   const box = $('#cedTpls'); if (!box || !CED) return;
+  if (Date.now() - TT.at > 60000) tplPull();   // opening the editor picks up templates saved on other computers
   const all = tplAll(), cur = CED.p.tpl || '', ren = CED.ren || '';
   morph(box, all.map(t => t.id === ren
     ? `<div class="cs-tpl on ren" data-key="r-${esc(t.id)}"><input class="cs-tpl-in" data-ced-tplrenin="${esc(t.id)}" value="${esc(t.name)}" maxlength="40" spellcheck="false" aria-label="New name for ${esc(t.name)}"><button type="button" class="cs-tpl-x ok" data-ced-tplrenok="${esc(t.id)}" aria-label="Save name">✓</button></div>`
