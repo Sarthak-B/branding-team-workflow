@@ -1787,6 +1787,7 @@ body.has-ld .team-dock{bottom:76px}
 .td-log{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;word-break:break-word;max-height:4.5em;overflow:hidden}
 .td-note{color:var(--muted);font-size:12px;line-height:1.45}
 .td-seen{display:grid;gap:4px;border-top:.5px solid var(--ag-rim);padding-top:8px;font-size:12px}
+.td-seen .td-row{align-items:baseline}.td-seen .td-row>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-seen .td-row>b{flex:0 1 auto;min-width:0}.td-open{flex:none;font-size:12px;white-space:nowrap}
 .td-seen>span{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:640px){.team-dock{left:12px;right:12px;bottom:12px;justify-items:stretch}body.has-ld .team-dock{bottom:70px}}
 .ld-pill{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 12px;border-radius:999px;border:.5px solid var(--ag-rim);cursor:pointer;color:var(--text);font:inherit;
@@ -3643,6 +3644,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const IC = Object.assign({"star": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z\"/></svg>", "nextline": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 5v6a4 4 0 0 1-4 4H5\"/><path d=\"m9 11-4 4 4 4\"/></svg>", "up": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg>", "down": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg>", "wrap": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h12a3 3 0 0 1 0 6h-4\"/><path d=\"m14 16-2 2 2 2\"/><path d=\"M4 18h4\"/></svg>", "copy": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h8\"/></svg>", "paste": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"12\" height=\"16\" rx=\"2.5\"/><path d=\"M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1\"/><path d=\"M9.5 12.5h5M9.5 16h3\"/></svg>", "trash": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16M10 11v6M14 11v6\"/><path d=\"M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3\"/></svg>", "reset": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4h4\"/></svg>", "chevU": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 15 6-6 6 6\"/></svg>", "chevD": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>", "minus": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 12h12\"/></svg>", "plus": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6v12M6 12h12\"/></svg>", "x": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>", "arrow": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>", "none": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M6.5 17.5l11-11\"/></svg>"}, {"play": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z\"/></svg>", "pause": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1.2\"/></svg>", "undo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>", "redo": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5a5.5 5.5 0 0 0 0 11H13\"/></svg>", "edit": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>", "film": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4\"/></svg>", "chat": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8 11h8M8 14.5h5\"/></svg>", "export": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12m0-12-4.5 4.5M12 3l4.5 4.5\"/><path d=\"M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4\"/></svg>", "wave": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 11V6.5a1.5 1.5 0 0 1 3 0V11\"/><path d=\"M10 10V4.5a1.5 1.5 0 0 1 3 0V10\"/><path d=\"M13 10V5.5a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a7 7 0 0 1-5-2.1L3.8 16a1.6 1.6 0 0 1 2.3-2.2L7 14.6V11\"/></svg>", "spark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/></svg>"});   // one line-icon set for the whole dashboard (no emoji in the interface)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Browser storage holds about 5 MB per site. When it's full a save fails silently, and after a reload the page comes
+   back with old settings and lists. So: when a save doesn't fit, free the bulky caches (finished Studio jobs' copies,
+   orphaned or old transcripts) and save again. */
+function lsFree(){
+  let freed = 0;
+  try{
+    const sj = JSON.parse(localStorage.getItem('fsa_sjobs') || '{}');
+    Object.values(sj).forEach(j => { if (j.ended && j.st){ j.st.result = null; j.st.events = []; ['log', 'log_t', 'log_step'].forEach(k => { if (Array.isArray(j.st[k])) j.st[k] = j.st[k].slice(-20); }); } });
+    Storage.prototype.__set.call(localStorage, 'fsa_sjobs', JSON.stringify(sj)); freed++;
+  }catch(_){}
+  try{
+    const live = new Set((JSON.parse(localStorage.getItem('fsa_tr2') || '[]')).map(j => j.key));
+    const res = Object.keys(localStorage).filter(k => k.startsWith('fsa_trr2_'));
+    res.filter(k => !live.has(k.slice(9).replace(/_\d+$/, ''))).forEach(k => { localStorage.removeItem(k); freed++; });
+  }catch(_){}
+  try{
+    const tm = JSON.parse(localStorage.getItem('fsa_team') || '{}');
+    Object.values(tm).forEach(r => { if (Array.isArray(r.events)) r.events = r.events.slice(-15); });
+    Storage.prototype.__set.call(localStorage, 'fsa_team', JSON.stringify(tm)); freed++;
+  }catch(_){}
+  return freed;
+}
+(() => {
+  const orig = Storage.prototype.setItem;
+  Storage.prototype.__set = orig;
+  Storage.prototype.setItem = function(k, v){
+    try{ return orig.call(this, k, v); }
+    catch(e){
+      if (this !== window.localStorage) throw e;
+      lsFree();
+      try{ return orig.call(this, k, v); }
+      catch(e2){   // still full: drop the oldest transcripts (never settings) and try once more
+        const res = Object.keys(localStorage).filter(x => x.startsWith('fsa_trr2_') && x !== k).sort();
+        res.slice(0, Math.max(1, Math.ceil(res.length / 2))).forEach(x => localStorage.removeItem(x));
+        return orig.call(this, k, v);
+      }
+    }
+  };
+})();
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -6899,6 +6939,7 @@ async function trFollow(job, f){
       if (st.status === 'running') f.status = 'running'; else if (st.status === 'queued') f.status = 'queued';
       if (st.status === 'done' && st.result){ try{ localStorage.setItem(trKey(job, f), JSON.stringify(st.result)); }catch(_){} trRes[trKey(job, f)] = st.result;
         Object.assign(f, {status: 'done', words: st.result.words, cues: st.result.cues, duration: st.result.duration, fixed: st.result.fixed, changes: st.result.changes || [], verified: st.result.verified || null}); try{ pjTrDone(job, f); }catch(_){} }
+      else if (st.status === 'done'){ f.status = 'error'; f.err = 'It finished, but this browser no longer has the result — open it on the computer that ran it (its team card → Open here).'; }
       else if (st.status === 'error'){ f.status = 'error'; f.err = st.error || 'It stopped.'; }
       else if (st.status === 'cancelled'){ f.status = 'cancelled'; f.err = 'Stopped.'; }
     }catch(_){ if (++misses > 30){ f.status = 'error'; f.err = 'Lost contact with ' + (job.via === 'studio' ? 'the Studio device.' : 'this computer’s runner.'); } }
@@ -9126,7 +9167,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.30';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.31';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -9216,11 +9257,22 @@ function renderTeamDock(){
       <div class="td-note">When a teammate sends a job here, this card shows whose it is, the step and the latest log line.</div>`;
   }
   const seen = (w.seen || []).slice().reverse();
-  if (seen.length && TD.open) body += `<div class="td-seen"><span>Team jobs this computer saw</span>${seen.map(x => `<div class="td-row"><span>${esc(TOOLN[x.tool] || x.tool || 'Job')}${x.from ? ' · ' + esc(x.from) : ''}</span><b title="${esc(x.outcome)}">${esc(x.outcome)}</b></div>`).join('')}</div>`;
+  if (seen.length && TD.open) body += `<div class="td-seen"><span>Team jobs this computer saw</span>${seen.map(x => `<div class="td-row"><span>${esc(TOOLN[x.tool] || x.tool || 'Job')}${x.from ? ' · ' + esc(x.from) : ''}</span><b title="${esc(x.outcome)}">${esc(x.outcome)}</b>${x.job && x.tool === 'captions' && /^Done/.test(x.outcome) ? `<button class="linkish td-open" type="button" data-td-open="${esc(x.job)}" data-td-from="${esc(x.from || '')}">Open here</button>` : ''}</div>`).join('')}</div>`;
   morph(d, `<button class="ld-pill" type="button" data-td-toggle><span class="ld-dot ${dot}"></span><b>${esc(head)}</b><small>${esc(sub)}</small><span class="ld-chev">›</span></button>${TD.open ? `<div class="td-card">${body}</div>` : ''}`);
 }
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-td-toggle]')){ TD.open = !TD.open; renderTeamDock(); return; }
+  const op = e.target.closest('[data-td-open]');
+  if (op){   // a teammate's finished transcript: show it in this computer's Captions list too (download SRT / TXT, edit)
+    const rj = op.dataset.tdOpen, from = op.dataset.tdFrom || 'a teammate';
+    let job = trJobs.find(j => j.files.some(f => f.rjob === rj && j.via === 'this'));
+    if (!job){
+      job = {key: 't' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789'), via: 'this', on: 'this computer', up: false, started: Date.now(), status: 'running',
+             settings: {}, title: 'For ' + from, files: [{i: 0, name: 'Captions for ' + from, did: '', thumb: '', audio: false, status: 'queued', rjob: rj}]};
+      trJobs.unshift(job); trSave(); trFollow(job, job.files[0]);
+    }
+    TD.open = false; renderTeamDock(); go('captions'); renderTrOut(); return;
+  }
   if (e.target.closest('[data-td-fix]')){
     const w = TD.h && TD.h.worker; if (!w || !TEAM.ch) return toast('Enter the access code first.', 'err');
     try{ await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken},
@@ -9251,7 +9303,10 @@ setInterval(teamDockTick, 5000); setTimeout(teamDockTick, 1500);
    the dashboard this looks exactly like a local runner, so every tool works unchanged.
    ========================================================= */
 const STUDIO = {workers: {}, claims: {}, q: {}, jobs: store.get('fsa_sjobs', {}), es: {}};
-const sSave = () => { const keep = Object.values(STUDIO.jobs).sort((a, b) => b.at - a.at).slice(0, 20); STUDIO.jobs = Object.fromEntries(keep.map(j => [j.id, j])); try{ localStorage.setItem('fsa_sjobs', JSON.stringify(STUDIO.jobs)); }catch(_){} };
+const sSave = () => {
+  Object.values(STUDIO.jobs).forEach(j => { if (j.ended && Date.now() - j.ended > 86400000 && j.st && (j.st.result || (j.st.log || []).length > 60)){   // the tool keeps its own copy
+    j.st.result = null; j.st.events = []; ['log', 'log_t', 'log_step'].forEach(k => { if (Array.isArray(j.st[k])) j.st[k] = j.st[k].slice(-60); }); } });
+  const keep = Object.values(STUDIO.jobs).sort((a, b) => b.at - a.at).slice(0, 20); STUDIO.jobs = Object.fromEntries(keep.map(j => [j.id, j])); try{ localStorage.setItem('fsa_sjobs', JSON.stringify(STUDIO.jobs)); }catch(_){} };
 const W_ONLINE = 100 * 1000;
 const workersOnline = () => Object.values(STUDIO.workers).filter(w => Date.now() - w.seen < W_ONLINE).sort((a, b) => (a.busy || a.running ? 1 : 0) - (b.busy || b.running ? 1 : 0) || a.name.localeCompare(b.name));
 /* the team's Studio device (the office Mac): the shared laptop whose runner says "primary"; the newest one to take the role wins */

@@ -502,6 +502,10 @@ def _run(req: dict):
             return
         jid = payload["job"]
         STATE["running"]["job"] = jid
+        with _lock:
+            for x in STATE["seen"]:
+                if x["id"] == rid:
+                    x["job"] = jid   # this computer's own copy of the job: its dashboard can open the result here too
         job = API["jobs"][jid]
         k = e = 0
         sent_files: set = set()
