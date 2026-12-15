@@ -1784,6 +1784,8 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .td-bar i{display:block;height:100%;background:var(--acc-hi);border-radius:99px;transition:width .4s}
 .td-log{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;word-break:break-word;max-height:4.5em;overflow:hidden}
 .td-note{color:var(--muted);font-size:12px;line-height:1.45}
+.td-seen{display:grid;gap:4px;border-top:.5px solid var(--ag-rim);padding-top:8px;font-size:12px}
+.td-seen>span{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:640px){.team-dock{left:12px;right:12px;bottom:12px}body.has-ld .team-dock{bottom:74px}}
 .ld-pill{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 12px;border-radius:999px;border:.5px solid var(--ag-rim);cursor:pointer;color:var(--text);font:inherit;
   background:var(--ag);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px -12px rgba(0,0,0,.65);max-width:100%;animation:rise .4s var(--ease) both}
@@ -9174,8 +9176,11 @@ function renderTeamDock(){
       <div class="td-row"><span>Listening</span><b>Yes${w.primary ? ' · Studio device' : ''}</b></div>
       <div class="td-row"><span>Jobs waiting</span><b>${w.queue || 0}</b></div>
       <div class="td-row"><span>Done for the team</span><b>${w.served || 0} since the runner started</b></div>
+      ${TD.h.busy ? '<div class="td-note"><b>Busy with a job started on this computer</b> — team jobs wait until it finishes.</div>' : ''}
       <div class="td-note">When a teammate sends a job here, this card shows whose it is, the step and the latest log line.</div>`;
   }
+  const seen = (w.seen || []).slice().reverse();
+  if (seen.length && TD.open) body += `<div class="td-seen"><span>Team jobs this computer saw</span>${seen.map(x => `<div class="td-row"><span>${esc(TOOLN[x.tool] || x.tool || 'Job')}${x.from ? ' · ' + esc(x.from) : ''}</span><b title="${esc(x.outcome)}">${esc(x.outcome)}</b></div>`).join('')}</div>`;
   morph(d, `<button class="ld-pill" type="button" data-td-toggle><span class="ld-dot ${dot}"></span><b>${esc(head)}</b><small>${esc(sub)}</small><span class="ld-chev">›</span></button>${TD.open ? `<div class="td-card">${body}</div>` : ''}`);
 }
 document.addEventListener('click', async e => {
@@ -9308,6 +9313,7 @@ function studioListen(id){
     if (m.event !== 'message') return;
     const p = await ntfyJSON(m); if (!p) return;
     if (p.t === 'file'){ j.files[p.id] = p.url || ''; if (p.big) j.big = (j.big || 0) + 1; }
+    else if (p.t === 'note' && p.text){ if (!(j.notes || []).some(x => x[0] === p.text)) (j.notes = j.notes || []).push([String(p.text).slice(0, 300), Date.now() / 1000]); }
     else if (p.t === 'st' && p.st){
       j.lastSt = Date.now();
       const v = p.st, st = j.st;
@@ -9318,6 +9324,23 @@ function studioListen(id){
     } else if (p.t === 'end'){ j.ended = Date.now(); setTimeout(() => { es.close(); delete STUDIO.es[id]; }, 4000); }
     sSave();
   };
+}
+/* A job that sits unclaimed while its computer is online and free most likely never reached it (the relay was
+   busy for the office connection). Send it again — at most twice; the worker ignores a job it already has. */
+function studioResend(j){
+  if (j.st.status !== 'queued' || j.worker || j.resending || (j.resent || 0) >= 2 || !j.st.meta || !j.st.meta.brief) return;
+  if (Date.now() - (j.sentAt || j.at) < 120000) return;
+  const w = j.to && j.to !== 'any' ? STUDIO.workers[j.to] : null;
+  if (j.to && j.to !== 'any' && !(wOnline(w) && !w.running && !w.busy)) return;
+  j.resending = true;
+  (async () => {
+    try{
+      await teamPost(TEAM.ch, {t: 'job', id: j.id, tool: j.tool, body: j.st.meta.brief, to: j.to, ch: j.ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(j.id))});
+      j.resent = (j.resent || 0) + 1; j.sentAt = Date.now();
+      j.notes.push([`${j.target || 'The Studio device'} hadn’t picked it up — sent it again`, Date.now() / 1000]);
+    }catch(_){ j.sentAt = Date.now(); }
+    finally{ j.resending = false; sSave(); }
+  })();
 }
 const fakeResp = (status, data) => ({ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data)});
 async function studioFetch(path, opts = {}){
@@ -9338,6 +9361,7 @@ async function studioFetch(path, opts = {}){
     STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
+    STUDIO.jobs[id].sentAt = Date.now();
     try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(id))},
         (sec, n) => { const j = STUDIO.jobs[id]; if (j){ j.notes.push([`The team channel is busy — trying again in ${sec} s (try ${n + 1})`, Date.now() / 1000]); sSave(); } if (n === 1) toast('The team channel is busy — retrying for you, no need to press again.', 'ok'); }); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
@@ -9370,6 +9394,7 @@ async function studioFetch(path, opts = {}){
       }
       sSave();
     }
+    studioResend(j);
     if (st.status === 'queued' && !j.worker && (!j.to || j.to === 'any') && !st.log.length && Date.now() - j.at > 45000 && !j.warned){ j.warned = 1; j.notes.push(['Still waiting — every Studio laptop is busy or offline. It starts as soon as one is free.', Date.now() / 1000]); }
     const notes = j.notes || [], log = notes.map(x => x[0]).concat(st.log), log_t = notes.map(x => x[1]).concat(st.log_t), log_step = notes.map(() => -1).concat(st.log_step);
     return fakeResp(200, {...st, log: log.slice(since), log_t: log_t.slice(since), log_step: log_step.slice(since), log_total: log.length,

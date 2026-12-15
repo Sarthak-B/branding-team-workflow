@@ -43,7 +43,7 @@ ANY_WINDOW = 30 * 60          # jobs for "any free laptop" go stale after 30 min
 DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h (Studio device queue)
 
 CFG = {"enabled": False, "channel": "", "name": "", "id": "", "primary": False, "primary_at": 0.0}
-STATE = {"connected": False, "running": None, "served": 0, "last_error": ""}
+STATE = {"connected": False, "running": None, "served": 0, "last_error": "", "seen": []}
 API: dict = {}
 _seen_jobs: dict = {}     # job id -> job message (+ "_t" server time)
 _claims: dict = {}        # job id -> first claimer worker id
@@ -132,7 +132,20 @@ def init(**api):
 def public_state() -> dict:
     return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""), "channel": CFG.get("channel", ""),
             "primary": bool(CFG.get("enabled") and CFG.get("primary")), "queue": _queue_len(),
-            "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"]}
+            "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"],
+            "seen": STATE["seen"][-8:]}
+
+
+def _note(jid: str, outcome: str, msg: dict | None = None):
+    """What happened to each team job this laptop saw — shown on its dashboard, so a job never vanishes silently."""
+    with _lock:
+        for x in STATE["seen"]:
+            if x["id"] == jid:
+                x["outcome"], x["t"] = outcome, time.time()
+                return
+        msg = msg or {}
+        STATE["seen"].append({"id": jid, "tool": msg.get("tool", ""), "from": msg.get("fromName", ""), "outcome": outcome, "t": time.time()})
+        del STATE["seen"][:-12]
 
 
 def configure(body: dict) -> dict:
@@ -211,11 +224,39 @@ def _payload(m: dict):
     except Exception:
         meta = {}
     if att.get("url") and meta.get("t") == "big":
-        try:
-            return requests.get(att["url"], timeout=30).json()
-        except Exception:
-            return None
+        return _fetch_big(att["url"], tries=1)
     return meta
+
+
+def _fetch_big(url: str, tries: int):
+    for k in range(tries):
+        try:
+            r = requests.get(url, timeout=30)
+            if r.ok:
+                return r.json()
+            if r.status_code == 404:
+                return None          # expired on the relay: nothing to retry
+        except Exception:
+            pass
+        if k + 1 < tries:
+            time.sleep(min(60, 5 * (k + 1)))
+    return None
+
+
+def _big_later(m: dict, gen):
+    """A long message (an uploaded video's job is one) couldn't be fetched — usually the relay saying "too many
+    requests" to the office connection. Keep trying for about 20 minutes instead of losing the job."""
+    key = "big:" + str(m.get("id") or "")[:12]
+    _note(key, "A teammate's job arrived but the relay was busy — fetching it again…", {"tool": "", "fromName": ""})
+    msg = _fetch_big((m.get("attachment") or {}).get("url", ""), tries=25)
+    with _lock:
+        STATE["seen"][:] = [x for x in STATE["seen"] if x["id"] != key]
+    if not _alive(gen):
+        return
+    if isinstance(msg, dict):
+        _handle(msg, float(m.get("time") or time.time()))
+    else:
+        _note(key, "A teammate's job couldn't be fetched from the relay — ask them to run it again.", {})
 
 
 # ---------------------------------------------------------------- threads
@@ -268,6 +309,9 @@ def _listen(gen):
                         continue
                     since = m.get("id") or since
                     msg = _payload(m)
+                    if msg is None and (m.get("attachment") or {}).get("url"):
+                        threading.Thread(target=_big_later, args=(m, gen), daemon=True).start()
+                        continue
                     if isinstance(msg, dict):
                         _handle(msg, float(m.get("time") or time.time()))
         except Exception as e:
@@ -309,16 +353,24 @@ def _handle(msg: dict, at: float):
     if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
         if msg.get("to") not in ("any", CFG["id"]):
             return
+        if msg["id"] in _mine or msg["id"] in _claims:
+            return            # sent again by the dashboard while waiting: already handled
         why = check_job(msg)
         if why:
+            _note(msg["id"], "Refused: " + why, msg)
             with _lock:
                 _cancelled.add(msg["id"])
             if msg.get("to") == CFG["id"] and at > time.time() - DIRECT_WINDOW:   # tell the sender, once, why it won't run here
                 threading.Thread(target=_refuse, args=(msg["ch"], why), daemon=True).start()
             return
+        fresh = at > time.time() - _window(msg)
         with _lock:
-            _seen_jobs[msg["id"]] = {**msg, "_t": at}
-        if at > time.time() - _window(msg):
+            known = msg["id"] in _seen_jobs
+            old = _seen_jobs.get(msg["id"]) or {}
+            _seen_jobs[msg["id"]] = {**old, **msg, "_t": max(at, old.get("_t", 0))}
+        if fresh and not known:
+            _note(msg["id"], "Waiting for this computer" if msg.get("to") == CFG["id"] else "Waiting for any free computer", msg)
+        if fresh:
             _maybe_claim()
     elif t == "claim" and msg.get("id"):
         with _lock:
@@ -366,11 +418,34 @@ def _maybe_claim():
             return            # one claim at a time; its echo decides what happens next
         waiting = sorted((j for jid, j in _seen_jobs.items() if jid not in _claims and jid not in _mine and jid not in _cancelled
                           and j["_t"] > time.time() - _window(j) and _can_do(j, h)), key=lambda j: (j.get("to") != CFG["id"], j["_t"]))
+        cant = [j for jid, j in _seen_jobs.items() if j.get("to") == CFG["id"] and jid not in _claims and jid not in _mine
+                and jid not in _cancelled and j["_t"] > time.time() - DIRECT_WINDOW and not _can_do(j, h) and not j.get("_told")]
+        for j in cant:
+            j["_told"] = True
+    for j in cant:
+        why = _cant_why(j, h)
+        _note(j["id"], "Can't run here: " + why, j)
+        threading.Thread(target=_post, args=(j["ch"], {"t": "note", "text": f"{CFG['name']} got your job but can't run it yet: {why}"}, 4),
+                         daemon=True).start()
     if waiting:
         j = waiting[0]
         with _lock:
             _pending.update(id=j["id"], t=time.time())
         _post(CFG["channel"], {"t": "claim", "id": j["id"], "worker": CFG["id"], "name": CFG["name"], "at": time.time()}, tries=3)
+
+
+def _cant_why(j: dict, h: dict) -> str:
+    if j["tool"] == "compress":
+        return "FFmpeg isn't installed on it."
+    if j["tool"] == "captions":
+        st = (j.get("body") or {}).get("settings") or {}
+        if not (h.get("providers") or {}).get("claude"):
+            return "Claude Code isn't signed in on it."
+        return "the on-device speech model isn't ready on it." if (st.get("engine") if isinstance(st, dict) else "") == "claude" \
+            else "Captik isn't set up in its Claude Code."
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":
+        return "the video editor (Claude Code + Node 22 + FFmpeg) isn't ready on it."
+    return f"{(j.get('body') or {}).get('provider') or 'claude'} isn't signed in on it."
 
 
 def _can_do(j: dict, h: dict) -> bool:
@@ -389,6 +464,7 @@ def _can_do(j: dict, h: dict) -> bool:
 def _run(req: dict):
     ch, rid = req["ch"], req["id"]
     STATE["running"] = {"req": rid, "job": None, "tool": req["tool"], "from": req.get("fromName", "")}
+    _note(rid, "Running here", req)
     _hello_now()   # teammates see "busy" at once, not at the next 40-second hello
     print(f"  Studio job from {req.get('fromName') or 'a teammate'}: {req['tool']} ({rid})", flush=True)
     try:
@@ -434,6 +510,7 @@ def _run(req: dict):
                     k, e = view["log_total"], view.get("events_total", 0)
                     last_post, last_sig = now, sig
             if finished:
+                _note(rid, {"done": "Done — sent back", "error": "Failed: " + str(view.get("error") or "")[:140], "cancelled": "Stopped by the sender"}.get(view["status"], view["status"]))
                 _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, 0, 0)})   # the whole log, once
                 _post(ch, {"t": "end", "status": view["status"]})
                 break
