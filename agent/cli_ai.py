@@ -127,6 +127,36 @@ def _run(cmd, cwd, stdin=None, timeout=None):
                 raise subprocess.TimeoutExpired(cmd, limit)
 
 
+# ---------------------------------------------------------------- skills for this job
+# The dashboard says which skills a tool / AI must read before it works (Settings → Skills). The runner sets them for the
+# job's thread; every AI call of that job gets the skill folders copied next to it and is told to read them first.
+_SK = threading.local()
+
+
+def set_skills(dirs):
+    _SK.dirs = [Path(d) for d in (dirs or []) if (Path(d) / "SKILL.md").exists()]
+
+
+def skills_now() -> list:
+    return list(getattr(_SK, "dirs", []) or [])
+
+
+def with_skills(prompt: str, cwd: Path) -> str:
+    dirs = skills_now()
+    if not dirs:
+        return prompt
+    dst = Path(cwd) / ".skills"
+    listing = []
+    for d in dirs:
+        tgt = dst / d.name
+        if not tgt.exists():
+            shutil.copytree(d, tgt, ignore=shutil.ignore_patterns("*.mp4", "*.mov", "*.zip", "__pycache__"))
+        listing.append(f"- .skills/{d.name}/SKILL.md")
+    return ("BEFORE YOU START — these skills apply to this job. Open and read each SKILL.md below completely (and any file inside "
+            "its folder that it tells you to read), then follow them while you do the task. Where a skill and the task below "
+            "disagree, the task's exact output format wins.\n" + "\n".join(listing) + "\n\n" + prompt)
+
+
 LOCAL_PROVIDERS = ("claude", "codex", "antigravity")
 _ENV = {"claude": ("CLAUDE_MODEL", "CLAUDE_EFFORT"), "codex": ("CODEX_MODEL", "CODEX_EFFORT"),
         "antigravity": ("AGY_MODEL", "AGY_EFFORT")}
@@ -212,6 +242,8 @@ def _save_images(images: list, folder: Path) -> list[Path]:
     return paths
 
 
+CODEX_EFFORT = {"max": "xhigh"}   # Codex has no "max": its deepest level is xhigh
+
 JSON_RULE = "\n\nReply with ONLY the JSON object, no markdown fences and no extra text."
 
 
@@ -223,7 +255,7 @@ def _claude(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort
         listing = "\n".join(f"- image {i}: {p.name}" for i, p in enumerate(paths))
         prompt = (f"Use the Read tool to look at these image files in the current folder, in this order "
                   f"(index starts at 0):\n{listing}\n\n{prompt}")
-    base = ["claude", "-p", prompt + JSON_RULE, "--output-format", "json", "--allowedTools", "Read", "--max-turns", "8"]
+    base = ["claude", "-p", prompt + JSON_RULE, "--output-format", "json", "--allowedTools", "Read", "--max-turns", str(8 + 3 * len(skills_now()))]
     if model:
         base += ["--model", model]
     cmd = base + (["--effort", effort] if effort else [])
@@ -252,7 +284,7 @@ def _codex(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort:
     if model:
         cmd += ["-m", model]
     if effort:
-        cmd += ["-c", f"model_reasoning_effort={effort}"]
+        cmd += ["-c", f"model_reasoning_effort={CODEX_EFFORT.get(effort, effort)}"]
     cmd.append(prompt + JSON_RULE)
     LAST_MODEL["name"] = model or "codex default"
     r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
@@ -310,6 +342,7 @@ def chat_json(prompt: str, images: list | None = None, provider: str | None = No
     with tempfile.TemporaryDirectory(prefix="studio_ai_") as tmp:
         cwd = Path(tmp)
         paths = _save_images(images or [], cwd)
+        prompt = with_skills(prompt, cwd)
         last_err = None
         for _attempt in range(2):
             try:
@@ -343,6 +376,8 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose, "images": len(images or [])}
     ok, text = False, ""
+    prompt = with_skills(prompt, Path(cwd))
+    max_turns += 3 * len(skills_now())
     try:
         if provider == "claude":
             base = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", "Read,Write,Edit",
@@ -375,7 +410,7 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
             if model:
                 cmd += ["-m", model]
             if effort:
-                cmd += ["-c", f"model_reasoning_effort={effort}"]
+                cmd += ["-c", f"model_reasoning_effort={CODEX_EFFORT.get(effort, effort)}"]
             cmd.append(prompt)
             LAST_MODEL["name"] = model or "codex default"
             r = _run(cmd, cwd, stdin=subprocess.DEVNULL)
@@ -447,6 +482,10 @@ def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, time
 
 
 def _claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
+    if skills_now():
+        prompt = with_skills(prompt, Path(cwd))
+        allowed = allowed if "Read" in allowed.split(",") else allowed + ",Read"
+        max_turns += 3 * len(skills_now())
     if not installed().get("claude"):
         raise LocalAIError("Claude Code isn't installed on this computer")
     from .groq_ai import report_call

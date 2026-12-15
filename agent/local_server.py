@@ -27,9 +27,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills
 
-VERSION = "1.24"
+VERSION = "1.25"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -406,12 +406,16 @@ def _cap_exit():
             RUN_LOCK.release()
 
 
-def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", account: str = ""):
+def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", account: str = "", skill_ids=None):
     def body():
         if job["status"] == "cancelled":
             return
         ai_accounts.bind(account)          # this job's Claude / GPT account (none = this computer's own login)
         job["meta"]["account"] = account
+        sk = skills.resolve(skill_ids)     # skills this tool / AI must read first (Settings → Skills)
+        cli_ai.set_skills(sk)
+        if sk:
+            _append(job, "Skills it reads first: " + ", ".join(skills.names(sk)))
         ev = JOB_CANCEL[job["id"]] = threading.Event()
         cli_ai.CANCEL.bind(ev)
         ACTIVE["id"] = job["id"]
@@ -442,6 +446,7 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
         job["usage"] = usage.summary(job["id"])
         job["acct_use"] = {**usage.job_total(job["id"]), "acct": account}
         ai_accounts.bind("")
+        cli_ai.set_skills([])
         usage.CONTEXT.update(tool="", job="")
         groq_ai.set_hook(None)
         JOB_CANCEL.pop(job["id"], None)
@@ -583,6 +588,22 @@ def script_fn(body):
 
 
 # ---- b-roll
+def _broll_words(raw) -> list:
+    """Caption word timings from the project, as (start, end, word) — accepts {t,a,b} objects or [a, b, t] lists."""
+    out = []
+    for w in (raw or [])[:6000]:
+        try:
+            if isinstance(w, dict):
+                a, b, t = float(w.get("a")), float(w.get("b")), str(w.get("t") or w.get("w") or "")
+            else:
+                a, b, t = float(w[0]), float(w[1]), str(w[2])
+        except Exception:
+            continue
+        if t.strip():
+            out.append((a, b, t.strip()))
+    return out
+
+
 def broll_fn(body):
     def fn(job):
         log = logger(job)
@@ -597,14 +618,34 @@ def broll_fn(body):
             dur = max(2.0, len(l.split()) / pace)
             timed.append({"i": len(timed), "start": round(t, 1), "end": round(t + dur, 1), "line": l})
             t += dur
+        words = _broll_words(body.get("words"))
+        if words and abs(len(words) - sum(len(r["line"].split()) for r in timed)) <= 0.3 * len(words):
+            k = 0                     # the captions match the script: time every line to when it is really said
+            for r in timed:
+                n = len(r["line"].split())
+                seg = words[k:k + n] or words[-1:]
+                r["start"], r["end"] = round(seg[0][0], 1), round(max(seg[-1][1], seg[0][0] + 0.8), 1)
+                k += n
+            t = timed[-1]["end"]
+            log("Timed every line to the captions (real spoken times)")
+        elif words:
+            log("The captions don't match this script word for word — lines are timed by talking speed instead")
         set_step(job, 1)
         style, aspect, source = body.get("style", ""), "9:16", body.get("source", "ai")
         log(f"Settings: {len(timed)} lines · {t:.0f}s total · {aspect} · AI {groq_ai.describe()}")
         set_step(job, 2)
+        context, topic = str(body.get("context") or "").strip()[:4000], str(body.get("topic") or "").strip()[:300]
+        spoken = str(body.get("transcript") or "").strip()[:12000] or " ".join(w[2] for w in words)[:12000]
         prompt = (
-            "You are a video editor planning B-roll for an Instagram Reel (vertical 9:16; Indian funnel-building SaaS; "
-            "presenter SB). For EVERY numbered voiceover line, choose a shot that shows what is being said.\n"
-            f"Visual style: {style}. Aspect ratio: {aspect}.\n"
+            "You are a video editor planning B-roll for an Instagram Reel (vertical 9:16; presenter SB).\n"
+            "FIRST analyse everything below together, thoroughly: the creator's context, the topic, the full script and what was "
+            "actually said in the captions. Work out the subject, the audience, the message of each beat, the facts and numbers that "
+            "must be shown, and the moments that need proof on screen. THEN, for EVERY numbered voiceover line, choose the shot that "
+            "best shows what is being said at that moment.\n"
+            + (f"Creator's context: {context}\n" if context else "")
+            + (f"Topic: {topic}\n" if topic else "")
+            + (f"What was actually said (captions): {spoken}\n" if spoken else "")
+            + f"Visual style: {style}. Aspect ratio: {aspect}.\n"
             "shot types: Close-up, Screen recording, Wide establishing, Over-the-shoulder, Motion graphic, Overhead flat-lay, Reaction cut, Text callout.\n"
             "Use 'Screen recording' for anything happening inside the software or a website, 'Motion graphic' for numbers and ₹ figures.\n"
             "ai_prompt: one vivid sentence for an AI video/image generator (subject, action, setting, light, camera). "
@@ -769,7 +810,8 @@ class Handler(BaseHTTPRequestHandler):
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
                             captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(),
-                            ai_fp=ai_accounts.fingerprint(), ai_accounts=[a["id"] for a in ai_accounts.public()])
+                            ai_fp=ai_accounts.fingerprint(), ai_accounts=[a["id"] for a in ai_accounts.public()],
+                            skills_fp=skills.fingerprint())
             return self._send(200, info)
         if not self._authed(q):
             return self._send(401, {"error": "Wrong or missing pairing token"})
@@ -782,6 +824,8 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 data = ""
             return self._send(200, {"codex": data or None})
+        if u.path == "/ai/skills":
+            return self._send(200, {"custom": skills.custom_ids(), "fp": skills.fingerprint()})
         if u.path == "/ai/usage":
             return self._send(200, {"accounts": usage.accounts(), "now": time.time()})
         if u.path == "/ai/check":
@@ -965,6 +1009,9 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/ai/accounts":     # this computer's own dashboard hands over the team's AI accounts (never via the relay)
             n = ai_accounts.set_all(body.get("accounts") or [])
             return self._send(200, {"ok": True, "count": n, "fp": ai_accounts.fingerprint()})
+        if u.path == "/ai/skills":       # this computer's own dashboard hands over the team's added skills (localhost only)
+            n = skills.set_custom(body.get("skills") or [])
+            return self._send(200, {"ok": True, "count": n, "fp": skills.fingerprint()})
         if u.path == "/ai/check":
             aid = str(body.get("id") or "")
             if not ai_accounts.get(aid):
@@ -1042,6 +1089,7 @@ def cancel_job(job: dict):
 
 def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
+    skill_ids = [str(x) for x in (body.get("skills") or []) if isinstance(x, str)][:8]
     account = str(body.get("account") or "").strip()
     if account and not ai_accounts.get(account):
         if body.get("account_strict"):   # a guest's run: only the account the admin allowed, never this computer's own login
@@ -1075,7 +1123,7 @@ def start_tool(path: str, body: dict):
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
         run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "",
-                account if ai_accounts.provider_of(account) == "claude" else "")
+                account if ai_accounts.provider_of(account) == "claude" else "", skill_ids)
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") == "edit":
         _EDIT_READY["t"] = 0
@@ -1087,7 +1135,8 @@ def start_tool(path: str, body: dict):
             model = ""
         job = new_job("broll", edit.STEPS, {"brief": {"title": str(body.get("title") or "Video edit")[:80], "source": "edit"},
                                             "provider": "claude", "model": model, "effort": ""})
-        run_job(job, "claude", edit_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "")
+        run_job(job, "claude", edit_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "",
+                [x for x in skill_ids if x != "viral-video-editor"])   # the video editor already works from that skill
         return 202, {"job": job["id"]}
     provider = (body.get("provider") or "claude").lower()
     if provider not in cli_ai.LOCAL_PROVIDERS:
@@ -1109,7 +1158,7 @@ def start_tool(path: str, body: dict):
     kind, steps, make = kinds[path]
     job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
                                 "provider": provider, "model": model, "effort": effort})
-    run_job(job, provider, make(body), model, effort, account)
+    run_job(job, provider, make(body), model, effort, account, skill_ids)
     return 202, {"job": job["id"]}
 
 

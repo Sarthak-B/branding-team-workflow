@@ -142,6 +142,23 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 - **Saving to Drive:** the cloud and the runners retry a dropped Drive upload for up to about 10 minutes, picking up where it stopped. Only then does the result fall back to the Download button, so it's never lost.
 - **After it starts:** a cloud job keeps running even if your computer shuts down. Reopen the dashboard to see it.
 
+## Skills (what the AI reads before it works)
+
+**Settings → Skills.** A skill is a folder with a `SKILL.md` of instructions, plus any reference files it points to.
+- **Built-in skills** ship in `skills/`:
+  - **Video director — B-roll from context**, for GPT on B-roll: `skills/saas-video-director`;
+  - **Viral video editor**, which B-roll Lab's Video edit always uses.
+- **Adding skills:** use **Add a skill** (pick the files), **Add a skill folder** or **Paste one**. Added skills are saved encrypted in `config/skills.json`.
+- **Per skill:** turn it on or off, tick the tools that use it (**Used by**: Thumbnails, B-roll, Script, Captions) and the AI that must read it (**Read by**: Claude, GPT).
+- **How a run uses them:** every run names the skills that match its tool and its AI. The runner copies those folders next to every AI call of the run and tells Claude / Codex / Antigravity to read each `SKILL.md` first. The run log says "Skills it reads first: …".
+- **Delivery:** each dashboard hands the added skills to its own runner over localhost (`POST /ai/skills`). Open the dashboard once on the Studio device after adding skills.
+
+**B-roll context:** the B-roll shot list also gets the **Context for the AI** box, the project's topic and the project's captions. When the captions match the script word for word, every line is timed to when it is really said.
+
+**Model and Effort** dropdowns sit next to every run button, with or without extra AI accounts.
+- **Model:** Plan default, Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5. After **Check models**, each shows **Available** / **Not on plan**.
+- **Effort:** Default, Low, Medium, High, Extra high, Max. For Codex, Max becomes Extra high, its deepest level.
+
 ## AI accounts (several Claude and GPT logins, picked per run)
 
 **Settings → AI accounts** (just under Start the runner; shown to anyone signed in with the passcode). Connect as many accounts as you like, then pick one per run in **Build with**, just above the run button on Thumbnails, B-roll Lab, Script Studio and Captions. The first account in the list is the default, and **↑** moves an account up. With no accounts connected, runs use each computer's own `claude` / `codex` login, as before.
