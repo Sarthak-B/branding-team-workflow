@@ -2676,6 +2676,20 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
 @media (max-width:760px){.gr-req{grid-template-columns:1fr}.gr-av{display:none}.rq-form{flex-direction:column}}
 .aic-busy{padding:10px 12px;border-radius:12px;background:rgba(255,193,69,.1);border:.5px solid rgba(255,193,69,.45);font-size:12.5px!important;color:#ffd27a!important;margin:0 0 12px!important}
 .aic-here{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}.aic-here small{font-size:12px;color:var(--muted)}.aic-here code,.aic-note code{font-family:var(--mono,monospace);font-size:11.5px}
+
+/* Settings: start the runner */
+.run-hero{position:relative;margin:0 0 18px;padding:18px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--neon) 26%,transparent),color-mix(in srgb,var(--neon) 8%,transparent));border:1px solid color-mix(in srgb,var(--neon) 55%,transparent);box-shadow:0 18px 50px -24px var(--neon);overflow:hidden}
+.run-hero[hidden]{display:none}
+.run-hero.on{background:linear-gradient(135deg,rgba(52,199,89,.16),rgba(52,199,89,.04));border-color:rgba(52,199,89,.45);box-shadow:none}
+.rh-top{display:flex;gap:12px;align-items:flex-start}.rh-top b{display:block;font-size:16px;font-weight:700}.rh-top small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.rh-dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:#ff6b6b;box-shadow:0 0 0 5px rgba(255,107,107,.18)}
+.rh-dot.on{background:#34c759;box-shadow:0 0 0 5px rgba(52,199,89,.2)}.rh-dot.wait{background:#ffcf5c;box-shadow:0 0 0 5px rgba(255,207,92,.2);animation:rhPulse 1.2s ease-in-out infinite}
+@keyframes rhPulse{50%{box-shadow:0 0 0 9px rgba(255,207,92,.05)}}
+.rh-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:16px;padding:16px 20px;border-radius:16px;border:0;cursor:pointer;text-decoration:none;color:#fff;font:700 16px/1 inherit;background:var(--accent-grad,var(--neon));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -10px var(--neon);transition:transform .2s var(--ease),box-shadow .2s}
+.rh-btn:hover{transform:translateY(-1px)}.rh-btn:active{transform:scale(.98)}.rh-btn svg{width:18px;height:18px}.rh-btn.busy{opacity:.85;cursor:default}
+.rh-btn .spin{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.rh-acts{display:flex;justify-content:flex-end;margin-top:12px}
+.rh-note{font-size:12px!important;color:var(--muted);margin:10px 2px 0!important;line-height:1.5}
 </style>
 </head>
 <body>
@@ -3320,6 +3334,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
   <button class="drawer-x" id="drawerX" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
  <div class="drawer-body" id="drawerBody">
+  <div class="run-hero" id="runHero" hidden></div>
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
   <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
 
@@ -3985,6 +4000,7 @@ function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on'
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
+  try{ runHeroRender(); }catch(_){}
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
   requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
   if (fromHistory !== true) hist('pushState', {page: current, drawer: true}, SLUG[current] + '/settings');
@@ -11049,6 +11065,58 @@ window.__guestReady = true;
 guestRender(); reqListen();
 setTimeout(() => { grListen(); if (isAdminHere()) grLoad(); }, 3000);
 setInterval(() => { grListen(); guestRender(); }, 30000);
+
+/* =========================================================
+   START THE RUNNER — one click in Settings instead of double-clicking a file.
+   The runner registers a flexistudio:// link on its computer (local-runner/url-handler.sh, update.ps1);
+   the button opens that link, the computer starts its runner quietly, and this card watches it come up.
+   ========================================================= */
+const RH = {st: 'idle', t0: 0, h: null, timer: null, ver: ''};
+function runHeroHTML(){
+  if (!cfg.runnerToken) return `<div class="rh-top"><span class="rh-dot off"></span><div><b>This computer isn’t set up yet</b><small>Set it up once — after that the runner starts with the computer, and this button starts it whenever it’s off.</small></div></div>
+      <button class="rh-btn" type="button" data-rh="setup"><span>Set up this computer</span></button>`;
+  const on = localOnline === true || RH.st === 'on';
+  if (on) return `<div class="rh-top"><span class="rh-dot on"></span><div><b>Runner is running on this computer</b><small>${RH.ver ? 'Version ' + esc(RH.ver) + ' · ' : ''}starts with the computer and restarts itself</small></div></div>
+      <div class="rh-acts"><button class="small-btn" type="button" data-rh="restart">${RH.st === 'restarting' ? '<span class="spin"></span> Restarting…' : 'Restart runner'}</button></div>`;
+  const starting = RH.st === 'starting';
+  const slow = starting && Date.now() - RH.t0 > 15000;
+  return `<div class="rh-top"><span class="rh-dot ${starting ? 'wait' : 'off'}"></span><div><b>${starting ? 'Starting the runner…' : 'The runner is off'}</b><small>${starting ? 'This takes a few seconds — the first start after an update can take a minute.' : 'Thumbnails, B-roll, Script Studio and Captions run on it.'}</small></div></div>
+    <a class="rh-btn ${starting ? 'busy' : ''}" href="flexistudio://start" data-rh="start">${starting ? '<span class="spin"></span><span>Starting…</span>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>Start the runner</span>'}</a>
+    <p class="rh-note">${slow ? `Nothing yet? This computer’s runner may be older than this button: double-click <b>${startFileName()}</b> once — it updates and adds the button. If your browser asked to open <b>Creator Studio Runner</b>, press <b>Open</b>.`
+      : 'The first time, your browser asks to open <b>Creator Studio Runner</b> — tick <b>Always allow</b> and press Open.'}</p>`;
+}
+function runHeroRender(){
+  const el = $('#runHero'); if (!el) return;
+  el.hidden = tourPhone();
+  el.className = 'run-hero ' + (!cfg.runnerToken ? 'setup' : localOnline === true || RH.st === 'on' ? 'on' : 'off');
+  const h = runHeroHTML(); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+}
+async function runHeroWatch(kind){
+  RH.st = kind; RH.t0 = Date.now(); runHeroRender();
+  clearInterval(RH.timer);
+  RH.timer = setInterval(async () => {
+    const h = await runnerHealth().catch(() => null);
+    if (h && h.ok && (kind !== 'restarting' || Date.now() - RH.t0 > 4000)){
+      clearInterval(RH.timer); RH.st = 'on'; RH.ver = h.version || ''; localOnline = !!h.paired; renderMode();
+      toast(kind === 'restarting' ? 'Runner restarted.' : 'The runner is running.', 'ok'); runHeroRender(); return; }
+    if (Date.now() - RH.t0 > 90000){ clearInterval(RH.timer); RH.st = 'idle'; toast(`The runner didn’t start — double-click ${startFileName()} once.`, 'err'); }
+    runHeroRender();
+  }, 1500);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-rh]'); if (!b) return;
+  const k = b.dataset.rh;
+  if (k === 'start'){ if (RH.st === 'starting'){ e.preventDefault(); return; } runHeroWatch('starting'); return; }   // the link itself opens flexistudio://start
+  if (k === 'restart'){
+    RH.st = 'restarting'; runHeroRender();
+    const r = await fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => null);
+    if (!r || !r.ok){ location.href = 'flexistudio://restart'; }
+    runHeroWatch('restarting'); return;
+  }
+  if (k === 'setup'){ setSeg('setMode', 'local'); markBlocks('local'); const blk = $('#blkLocal'); if (blk) blk.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+});
+setInterval(() => { if ($('#drawer') && $('#drawer').classList.contains('open')) runHeroRender(); }, 3000);
+(async () => { const h = await runnerHealth().catch(() => null); if (h && h.ok) RH.ver = h.version || ''; runHeroRender(); })();
 </script>
 </body>
 </html>

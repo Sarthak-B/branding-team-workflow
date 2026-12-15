@@ -112,6 +112,8 @@ if [ "$NODE_OK" = 0 ]; then
     rm -rf "$TMP"
   fi
 fi
+# the dashboard's "Start the runner" button: a flexistudio:// link that starts this runner
+bash "$DIR/local-runner/url-handler.sh" 2>>"$STATE/url-handler.log" | while read -r l; do say "$l"; done
 [ -x "$STATE/node/bin/node" ] && export PATH="$STATE/node/bin:$PATH"
 if command -v npm >/dev/null 2>&1 && [ ! -f "$STATE/hyperframes-0.10.33.ok" ]; then
   say "Installing HyperFrames 0.10.33 (video renderer, one time)…"

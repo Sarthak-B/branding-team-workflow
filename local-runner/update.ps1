@@ -106,6 +106,19 @@ if (-not (Test-Path (Join-Path $State "chromium.ok"))) {
     Say ("$WARN Renderer browser didn't download (" + $(if ($why) { $why.Matches[0].Value } else { Tail (Join-Path $State "pw.log") 1 }) + ") - thumbnails will use Google Chrome instead; setup retries next time")
   }
 }
+# ---- the dashboard's "Start the runner" button: a flexistudio:// link that starts this runner (current user only) ----
+try {
+  $k = "HKCU:\Software\Classes\flexistudio"
+  $wake = Join-Path $Dir "local-runner\wake.ps1"
+  $cmd = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $wake + '" "%1"'
+  if ((Get-ItemProperty -Path "$k\shell\open\command" -ErrorAction SilentlyContinue).'(default)' -ne $cmd) {
+    New-Item -Path "$k\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path $k -Name "(default)" -Value "URL:Creator Studio runner"
+    Set-ItemProperty -Path $k -Name "URL Protocol" -Value ""
+    Set-ItemProperty -Path "$k\shell\open\command" -Name "(default)" -Value $cmd
+    Say "$OK Start button link registered (flexistudio://)"
+  }
+} catch { Say "$WARN Couldn't register the Start button link - the start file still works" }
 if (-not (Test-Path (Join-Path $State "cutout.ok"))) {
   Say "Downloading the person-cutout model (about 170 MB, one time)..."
   & $Py -c "from rembg import new_session; new_session('u2net_human_seg')" *> (Join-Path $State "cutout.log")

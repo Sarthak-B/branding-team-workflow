@@ -95,6 +95,19 @@ Then the runner works as a **background service** (Mac: LaunchAgent, Windows: hi
 Restart it any time with `start-mac.command` / `start-windows.bat` in the "Creator Studio" folder. Logs: `~/.flexi-studio/runner.log`.
 `start-windows.bat` checks the PC is set up, unblocks the downloaded scripts, restarts the runner and opens the dashboard when it answers. If it can't start, it says why (not set up, port taken, last log lines) instead of closing.
 
+### Start the runner from the dashboard
+
+Settings opens with a big **Start the runner** card that shows whether this computer's runner is on.
+- **Start the runner** opens a `flexistudio://start` link. The computer starts its runner quietly (`local-runner/wake.sh`, or `wake.ps1` on Windows), and the card turns green once it answers.
+- When the runner is already on, the card offers **Restart runner** instead.
+- The first time, the browser asks to open **Creator Studio Runner**: tick **Always allow**.
+- The link registers itself on every runner update:
+  - Mac: a hidden helper app in `~/Applications`;
+  - Windows: a current-user registry entry;
+  - Linux: an xdg handler.
+
+  Computers set up earlier get it the next time their runner starts. If the button does nothing, double-click `start-mac.command` / `start-windows.bat` once.
+
 ## Studio device (the office Mac runs everyone's jobs)
 
 Settings has three run modes: **Cloud**, **Studio device** and **This computer**. With **Studio device**, Thumbnails, B-roll and Script Studio go to the team's Studio device (the office Mac) and run there with its Claude Code / Codex / Antigravity. The **Compressor always runs in the cloud**, whatever the mode.
