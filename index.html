@@ -2649,6 +2649,31 @@ body.light .aic-cmd{background:#1d1b29}
 .aip-bar{display:inline-block;width:90px;height:5px;border-radius:9px;background:var(--line);vertical-align:middle;margin:0 4px;overflow:hidden}.aip-bar i{display:block;height:100%;background:var(--accent-grad,var(--neon))}
 .aip-use{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:.5px dashed var(--line-2);font-size:12px;color:var(--muted)}.aip-use b{color:var(--text)}.aip-use svg{width:14px;height:14px}
 .rs-v{font-size:13px;font-weight:600;color:var(--text)}
+
+/* request access + guests */
+body.no-team #page-thumb.guest-ok > .team-lock,body.no-team #page-broll.guest-ok > .team-lock,body.no-team #page-script.guest-ok > .team-lock,body.no-team #page-captions.guest-ok > .team-lock{display:none}
+body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.guest-ok > :not(.team-lock),body.no-team #page-script.guest-ok > :not(.team-lock),body.no-team #page-captions.guest-ok > :not(.team-lock){pointer-events:auto;user-select:auto;filter:none;opacity:1}
+.rq{width:100%}
+.rq-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;color:var(--muted)}.rq-or::before,.rq-or::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.rq-form{display:flex;gap:8px}.rq-form .input{flex:1;min-width:0}.rq-form .btn{flex:none;padding:10px 16px}
+.rq-box{display:flex;flex-direction:column;gap:8px;align-items:center;margin:14px 0 4px;padding:14px;border-radius:14px;background:var(--fill);font-size:13px;text-align:center}
+.rq-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}.rq-box.wait{flex-direction:row;text-align:left;align-items:flex-start}.rq-box.wait div{flex:1}
+.guest-badge{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;padding:8px 14px;border-radius:999px;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--panel,#15121f) 85%,transparent);border:.5px solid color-mix(in srgb,var(--neon) 50%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.guest-badge b{color:var(--text)}.guest-badge[hidden]{display:none}
+.aip-seg button.lock{opacity:.55}.aip-seg button .lk{font-size:10px;font-weight:400}
+.gr-req{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:18px;margin:0 0 12px;border-radius:18px;background:var(--fill);border:.5px solid color-mix(in srgb,var(--neon) 45%,transparent)}
+.gr-av{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font:700 18px/1 var(--display,inherit);color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.gr-t{font-size:16px}.gr-t b{font-weight:700}.gr-m{font-size:12.5px;color:var(--muted);margin:4px 0 12px}
+.gr-l{font-size:12.5px;color:var(--muted);margin:10px 0 8px}
+.gr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gr-chip{padding:9px 14px;border-radius:12px;border:.5px solid var(--line-2);background:transparent;color:var(--muted);font:600 13px/1 inherit;cursor:pointer;transition:all .2s}
+.gr-chip.on{color:var(--text);border-color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.gr-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 10px}.gr-row span{font-size:13px;color:var(--muted)}
+.gr-n{width:84px;text-align:center;font-weight:700;font-size:16px}.gr-no{color:#ff7b7b!important}
+.gr-note{font-size:12.5px!important;color:var(--muted);margin:0!important}
+.gr-empty{padding:14px 16px;border-radius:14px;background:var(--fill);font-size:13px!important}
+.gr-recent{font-size:12.5px;color:var(--muted);margin-top:8px}.gr-rec i{font-style:normal;opacity:.8}
+@media (max-width:760px){.gr-req{grid-template-columns:1fr}.gr-av{display:none}.rq-form{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -2803,8 +2828,8 @@ body.light .aic-cmd{background:#1d1b29}
     <!-- ========== 02 THUMBNAIL ========== -->
     <section class="page" id="page-thumb">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -2876,8 +2901,8 @@ body.light .aic-cmd{background:#1d1b29}
     <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -3004,8 +3029,8 @@ body.light .aic-cmd{background:#1d1b29}
     <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
@@ -3190,8 +3215,8 @@ body.light .aic-cmd{background:#1d1b29}
     </section>
     <section class="page" id="page-captions">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the access code</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the team’s 6-character code. It stays unlocked on this device until 15 minutes without activity.</p>
-      <div class="tl-acts" data-pin-here><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Don’t have it? Ask for access below — the admin chooses what you can use.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
@@ -3373,6 +3398,7 @@ body.light .aic-cmd{background:#1d1b29}
 </div>
 
 <!-- ========== ADMIN (opened by the secret word) ========== -->
+<div class="guest-badge" id="guestBadge" hidden></div>
 <div class="adm-veil" id="admVeil"></div>
 <div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Admin settings" hidden>
   <div class="adm-scan"></div>
@@ -3448,7 +3474,12 @@ body.light .aic-cmd{background:#1d1b29}
     </section>
     <section class="adm-sec" data-adm="team">
       <div class="adm-card">
-        <h4>Access code</h4>
+        <h4>Access requests</h4>
+        <p>People without the passcode press <b>Request access</b> on any tool. Pick what they can use and how many runs, then approve — their runs go to the Studio device, which checks the approval itself and stops at the limit. The Compressor stays open to everyone.</p>
+        <div id="grBox"><p class="gr-empty">Loading…</p></div>
+      </div>
+      <div class="adm-card">
+        <h4>Dashboard passcode</h4>
         <p>One code is all anyone needs: it unlocks every tool on any device and connects the <b>team Google Drive</b> on every computer automatically (set it up in the Google Drive tab). It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
         <div class="field"><label>Keep the current code <em>optional · type it to keep sharing the same code, or leave empty for a new one</em></label>
           <input class="input" id="admKeepCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div>
@@ -3843,7 +3874,7 @@ const AI_NAME = {claude:'Claude Code', codex:'Codex'};
 const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']], antigravity: [['','Antigravity — default model']]};
 const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
 const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', fable:'Fable', '':'default'};
-const aiName = () => window.__aiReady && cfg.mode !== 'cloud' && AI.accts.length ? (() => { const a = aiAcct(aiCurrentId()); return `${a.name} · ${a.kind === 'gpt' ? (cfg.aiModel || 'default') : (MODEL_SHORT[cfg.model] || 'Opus')} · ${cfg.effort || 'medium'} effort`; })() : (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' + (cfg.model ? ' ' + cfg.model : '') : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + (cfg.effort || 'medium') + ' effort';
+const aiName = () => window.__aiReady && cfg.mode !== 'cloud' && aiList().length && aiAcct(aiCurrentId()) ? (() => { const a = aiAcct(aiCurrentId()); return `${a.name} · ${a.kind === 'gpt' ? (cfg.aiModel || 'default') : (MODEL_SHORT[cfg.model] || 'Opus')} · ${cfg.effort || 'medium'} effort`; })() : (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' + (cfg.model ? ' ' + cfg.model : '') : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + (cfg.effort || 'medium') + ' effort';
 function fillModels(sel, provider, value){
   const list = MODELS[provider] || MODELS.claude;
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
@@ -3863,12 +3894,12 @@ const RUNNER_MIN = '1.7';
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function isUnlocked(){ try{ const u = JSON.parse(localStorage.getItem('fsa_unlock') || 'null'); return !!(u && Date.now() - u.last < 15 * 60 * 1000); }catch(_){ return false; } }
-function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo' && isUnlocked())); if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
+function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo' && isUnlocked())); if (window.__guestReady) try{ guestRender(); }catch(_){} if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
-  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' && window.__aiReady && AI.accts.length ? aiAcct(aiCurrentId()).name + ' · ' + (cfg.effort || 'medium') : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + (cfg.effort || 'medium') : '—';
+  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' && window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? aiAcct(aiCurrentId()).name + ' · ' + (cfg.effort || 'medium') : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + (cfg.effort || 'medium') : '—';
   $('#sysTag').textContent = cfg.mode.toUpperCase();
   const cloudReady = !!(cfg.owner && cfg.repo && cfg.token);
   $('#engGh').textContent = cloudReady ? 'Groq AI · connected' : 'Groq AI · not set up';
@@ -3888,7 +3919,7 @@ function renderRunSettings(){
     if (cfg.mode !== 'local'){
       h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
     }
-    if (cfg.mode === 'local' && window.__aiReady && AI.accts.length){
+    if (cfg.mode === 'local' && window.__aiReady && aiList().length){
       h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
     } else if (cfg.mode === 'local'){
@@ -4097,7 +4128,8 @@ async function cmpFindRun(key, since){
 async function cmpRunInfo(id){ return hasKey() ? await ghJson(`/actions/runs/${id}`) : (await gw('run', {id: String(id)})).run; }
 async function cmpCancelRun(id){ if (hasKey()) return (await gh(`/actions/runs/${id}/cancel`, {method: 'POST'})).status; const j = await gw('cancel', {id: String(id)}).catch(() => ({status: 0})); return j.status; }
 document.addEventListener('click', e => {   // team-only tools: belt and braces behind the lock screen
-  if (!teamOK() && e.target.closest('#tGo, #bGo, #sGo, #trGo')){ e.stopImmediatePropagation(); e.preventDefault(); gateOpen(); toast('Thumbnails, B-roll and Script Studio need the access code — join with a team code.', 'err'); }
+  const gb = e.target.closest('#tGo, #bGo, #sGo, #trGo');
+  if (gb && !toolOK({tGo: 'thumbnail', bGo: 'broll', sGo: 'script', trGo: 'captions'}[gb.id])){ e.stopImmediatePropagation(); e.preventDefault(); gateOpen(); toast('Thumbnails, B-roll and Script Studio need the access code — join with a team code.', 'err'); }
 }, true);
 /* Every GitHub call goes through here. The whole team shares one key (5,000 calls an hour), so when GitHub says
    "slow down" this dashboard pauses ALL its calls until the limit resets (plus a random few seconds so dashboards
@@ -5699,7 +5731,7 @@ async function beStock(text, prompt){
   return {stock, queries: pick};
 }
 $('#beGo').addEventListener('click', async () => {
-  if (!teamOK()){ gateOpen(); return; }
+  if (!toolOK('broll')){ gateOpen(); return; }
   const drive = $('#beDrive').value.trim();
   const video = BE && BE.video ? BE.video : /drive\.google\.com\/(file\/d\/|open\?id=)/.test(drive) ? {drive, name: 'Drive video'} : null;
   if (!video){ toast('Send a video from Captions first (or paste its Google Drive link).', 'err'); return; }
@@ -6730,7 +6762,7 @@ function renderTrForm(){
   $('#trOutHint').textContent = {auto: 'Detects the language and writes exactly what is said — English as English, Hindi in English letters. Nothing is corrected.', english: 'English words exactly as spoken; only the Hindi parts are translated into plain English, word for word.'}[segVal('trOutput')] || 'As spoken — Hindi words in English letters, English stays English. Only misheard words and brand names are fixed.';
   const t = trTarget();
   const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
-  $('#trWhere').innerHTML = !cfg.token ? '<span class="bad">Enter the access code on this device</span> to use the transcriber.'
+  $('#trWhere').innerHTML = !cfg.token && !guestOK('captions') ? '<span class="bad">Enter the passcode on this device</span> (or ask for access) to use the transcriber.'
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
     : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
     : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
@@ -6919,7 +6951,7 @@ function trCloudSound(job, f, x){
   });
 }
 $('#trGo').addEventListener('click', async () => {
-  if (!teamOK()){ gateOpen(); return; }
+  if (!toolOK('captions')){ gateOpen(); return; }
   const up = segVal('trSource') === 'upload', pick = TRP.source(), links = pick.links || [];
   if (!up && pick.files && !pick.files.length){ toast('Tick at least one video in the list.', 'err'); return; }
   if (!up && !pick.files && !links.length){ toast('Paste a Google Drive link to a folder, a video or an audio file.', 'err'); $('#trSrc').focus(); return; }
@@ -8471,6 +8503,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#adm')
 $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
   $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
+  if (b.dataset.adm === 'team' && window.__guestReady){ grLoad(); grListen(); grRender(); }
   if (b.dataset.adm === 'ai' && window.__aiReady){ aiLoad(true); try{ rlLoad(true); }catch(_){} aiRenderAdmin(); }
 }));
 document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
@@ -8656,6 +8689,7 @@ const PIN_HTML = `<div class="gate-boxes">${Array.from({length: 6}, (_, i) => `<
       <button class="btn gate-go" type="button"><span class="lbl">Unlock</span></button>`;
 document.querySelectorAll('[data-pin-here]').forEach(acts => {
   acts.insertAdjacentHTML('afterbegin', PIN_HTML);
+  const rq = acts.querySelector('[data-req-here]'); if (rq) acts.querySelector('.gate-go').after(rq);
   const card = acts.closest('.tl-card');
   pinWire(acts, card, () => setTimeout(() => card.classList.remove('ok'), 900));
 });
@@ -8667,8 +8701,8 @@ function gateOpen(note){
   el.id = 'gate'; el.className = 'gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Enter the access code');
   el.innerHTML = `<div class="gate-card">
       <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>${note ? 'Locked' : 'Enter the access code'}</b>
-      <p>${note ? esc(note) + ' ' : ''}Type the 6-character code from your admin to use Thumbnails, B-roll and Script Studio.</p>
+      <b>${note ? 'Locked' : 'Enter the passcode'}</b>
+      <p>${note ? esc(note) + ' ' : ''}Type the dashboard passcode to use Thumbnails, B-roll, Script Studio and Captions — or open a tool and press <b>Request access</b>.</p>
       ${PIN_HTML}
       <button class="linkish gate-skip" type="button">Just use the Compressor →</button>
     </div>`;
@@ -8842,7 +8876,7 @@ TEAM.name = (() => {
 })();
 const teamSave = () => { const keep = Object.values(TEAM.runs).sort((a, b) => b.started - a.started).slice(0, 40); TEAM.runs = Object.fromEntries(keep.map(r => [r.id, r])); try{ localStorage.setItem('fsa_team', JSON.stringify(TEAM.runs)); }catch(_){} };
 async function teamChannel(){
-  if (!cfg.token) return null;
+  if (!cfg.token) return guestActive() ? GUEST.ch : null;
   const h = hex(await crypto.subtle.digest('SHA-256', te.encode(`flexi-team-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)));
   return 'ffst' + h.slice(0, 28);
 }
@@ -8877,6 +8911,7 @@ async function teamTick(){
   }catch(_){}
 }
 function teamApply(m){
+  if (!cfg.token) return;   // a guest sees only their own runs
   if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
   const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
   Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
@@ -9132,7 +9167,7 @@ function studioListen(id){
 const fakeResp = (status, data) => ({ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data)});
 async function studioFetch(path, opts = {}){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
-  if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the access code — enter it first.'});
+  if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the passcode — or ask for access on the tool.'});
   let m;
   if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
     const t = studioTarget();
@@ -9148,9 +9183,10 @@ async function studioFetch(path, opts = {}){
     STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
-    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now()},
+    try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(id))},
         (sec, n) => { const j = STUDIO.jobs[id]; if (j){ j.notes.push([`The team channel is busy — trying again in ${sec} s (try ${n + 1})`, Date.now() / 1000]); sSave(); } if (n === 1) toast('The team channel is busy — retrying for you, no need to press again.', 'ok'); }); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
+    guestCounted(m[1]);
     return fakeResp(202, {job: id});
   }
   if (method === 'GET' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})$/))){
@@ -10378,7 +10414,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tr-m
 
 /* ---- Captions: retry one failed or stopped video (no re-upload when its pieces are already on GitHub) ---- */
 async function trRetry(job, f, file){
-  if (!teamOK()){ gateOpen(); return; }
+  if (!toolOK('captions')){ gateOpen(); return; }
   const k = `${job.key}:${f.i}`, body = {name: f.name, settings: job.settings || {}, provider: 'claude', model: cfg.model || ''};
   if (f.blobs && f.blobs.length){ body.blobs = f.blobs; body.repo = f.repo || `${cfg.owner}/${cfg.repo}`; }
   else if (f.did || f.drive) body.drive = f.drive || `https://drive.google.com/file/d/${f.did}/view`;
@@ -10468,12 +10504,14 @@ const AI = {accts: [], limits: {builds: 0, tokens: 0, budget: 0}, sha: '', loade
 const AI_KIND = {claude: {label: 'Claude', provider: 'claude', models: [['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']]},
                  gpt: {label: 'GPT', provider: 'codex', models: [['', 'Default']]}};
 const aiProv = k => (AI_KIND[k] || AI_KIND.claude).provider;
+function aiList(){ return AI.accts.length ? AI.accts : (window.__guestReady && guestActive() ? GUEST.accts || [] : []); }
+const aiAllowed = id => !(window.__guestReady && guestActive() && !cfg.token) || !(GUEST.grant.accts || []).length || GUEST.grant.accts.includes(id);
 function aiCurrentId(){
-  if (!AI.accts.length) return '';
-  const a = AI.accts.find(x => x.id === cfg.aiAcct);
-  return a ? a.id : AI.accts[0].id;
+  const L0 = aiList().filter(x => aiAllowed(x.id)); if (!L0.length) return '';
+  const a = L0.find(x => x.id === cfg.aiAcct);
+  return a ? a.id : L0[0].id;
 }
-const aiAcct = id => AI.accts.find(x => x.id === id);
+const aiAcct = id => aiList().find(x => x.id === id);
 async function aiKey(){ return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode(`flexi-ai-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)), 'AES-GCM', false, ['encrypt', 'decrypt']); }
 async function aiLoad(force){
   if (!cfg.token || AI.loading || (AI.loaded && !force)) return;
@@ -10565,10 +10603,10 @@ const prettyModel = (m, k) => { const x = String(m || '').toLowerCase(); const m
   const n = (AI_KIND[k] || AI_KIND.claude).models.find(([v]) => v === m); return n ? n[1] : (m || 'Default'); };
 /* ---- "Build with" row on each AI tool ---- */
 function aiPickHTML(tool){
-  if (!AI.accts.length || cfg.mode !== 'local') return '';
+  if (!aiList().length || cfg.mode !== 'local') return '';
   const cur = aiCurrentId(), a = aiAcct(cur), kind = a ? a.kind : 'claude', L0 = AI.limits || {}, {S, by} = aiStats();
-  const list = AI.accts.map(x => { const off = tool === 'captions' && x.kind !== 'claude', ok = Object.values(x.models || {}).some(v => v.ok);
-    return `<button type="button" class="${x.id === cur ? 'on' : ''}" data-aipick="${esc(x.id)}" ${off ? 'disabled title="The transcriber checks with Claude"' : ''}><i class="${ok ? 'ok' : ''}"></i>${esc(x.name)}</button>`; }).join('');
+  const list = aiList().map(x => { const off = tool === 'captions' && x.kind !== 'claude', locked = !aiAllowed(x.id), ok = Object.values(x.models || {}).some(v => v.ok);
+    return `<button type="button" class="${x.id === cur ? 'on' : ''} ${locked ? 'lock' : ''}" data-aipick="${esc(x.id)}" ${off || locked ? `disabled title="${locked ? 'Not part of your access' : 'The transcriber checks with Claude'}"` : ''}>${locked ? '<b class="lk">🔒</b>' : `<i class="${ok || !AI.accts.length ? 'ok' : ''}"></i>`}${esc(x.name)}</button>`; }).join('');
   const models = (AI_KIND[kind] || AI_KIND.claude).models, mv = kind === 'claude' ? (models.some(([v]) => v === cfg.model) ? cfg.model : 'opus') : (cfg.aiModelKind === 'gpt' ? cfg.aiModel || '' : '');
   const u = by[cur] || {today: {tokens: 0}, month: {tokens: 0}};
   const dots = L0.builds > 0 ? Array.from({length: Math.min(L0.builds, 10)}, (_, i) => `<i class="${i < Math.round(Math.min(L0.builds, 10) * S.today.builds / L0.builds) ? 'on' : ''}"></i>`).join('') : '';
@@ -10577,7 +10615,8 @@ function aiPickHTML(tool){
       <label class="aip-sel"><span>Model</span><select data-aimodel>${models.map(([v, l]) => `<option value="${v}" ${v === mv ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="aip-sel"><span>Effort</span><select data-aieffort>${EFFORTS.map(([v, l]) => `<option value="${v}" ${v === (cfg.effort || 'medium') ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${L0.builds > 0 || L0.tokens > 0 ? `<div class="aip-lim">${L0.builds > 0 ? `<span>Builds <span class="aip-dots">${dots}</span> <b>${S.today.builds}/${L0.builds}</b></span>` : ''}${L0.tokens > 0 ? `<span>Tokens <span class="aip-bar"><i style="width:${Math.min(100, 100 * tokLeft / L0.tokens)}%"></i></span> <b>${kfmt(tokLeft)}</b> left</span>` : ''}</div>` : ''}
-    <div class="aip-use">${IC.spark || ''}<span>${esc(a ? a.name : '')} used <b>${kfmt(u.today.tokens)}</b> today · <b>${kfmt(u.month.tokens)}</b> this month</span></div>`;
+    ${!cfg.token && window.__guestReady && guestActive() ? `<div class="aip-use">${IC.spark || ''}<span><b>Guest access</b> · <b>${guestLeft()}</b> of ${GUEST.grant.builds} runs left · runs on the Studio device</span></div>`
+      : `<div class="aip-use">${IC.spark || ''}<span>${esc(a ? a.name : '')} used <b>${kfmt(u.today.tokens)}</b> today · <b>${kfmt(u.month.tokens)}</b> this month</span></div>`}`;
 }
 function aiRenderPickers(){
   [['tGo', 'thumbnail'], ['bGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions']].forEach(([btn, tool]) => {
@@ -10788,6 +10827,211 @@ window.__aiReady = true;
 setTimeout(() => aiLoad(), 2500);
 setInterval(() => { if (cfg.token) aiLoad(true); }, 10 * 60 * 1000);
 setInterval(() => { aiPush(); if (!$('#adm').hidden) aiRenderAdmin(); aiRenderPickers(); }, 30000);
+
+/* =========================================================
+   REQUEST ACCESS — people without the dashboard passcode ask; the admin approves a few runs.
+   1. The guest sends {name, device, public key} to the team's request topic (it is public: anyone may ask).
+   2. The admin picks the tools, the AI accounts and how many runs, and approves. The approval ("grant") is signed
+      with the team key (HMAC) and sent back encrypted to the guest's key (ECDH + AES-GCM) with what it needs to
+      send jobs to the Studio device.
+   3. The Studio device checks every guest job against the signed grant, keeps it to those tools and accounts and
+      counts the runs (agent/worker.py) — so nothing a browser changes can widen it. Revoking tells the Studio device.
+   Teammates' own jobs carry auth = HMAC(team key, job id): the channel name alone runs nothing.
+   ========================================================= */
+var GUEST = null;   // {grant, gsig, ch, accts, used, rid, topic}
+try{ GUEST = JSON.parse(localStorage.getItem('fsa_grant') || 'null'); }catch(_){ GUEST = null; }
+const TOOL_PAGE = {thumbnail: 'page-thumb', broll: 'page-broll', script: 'page-script', captions: 'page-captions'};
+const TOOL_LABEL = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', captions: 'Captions'};
+function guestLeft(){ return GUEST && GUEST.grant ? Math.max(0, (GUEST.grant.builds || 0) - (GUEST.used || 0)) : 0; }
+function guestActive(){ return !!(GUEST && GUEST.grant && !GUEST.revoked && GUEST.grant.exp > Date.now() && !(cfg.token && isUnlocked())); }
+function guestOK(tool){ return guestActive() && (GUEST.grant.tools || []).includes(tool) && guestLeft() > 0; }
+function toolOK(tool){ return teamOK() || guestOK(tool); }
+function guestSave(){ try{ localStorage.setItem('fsa_grant', JSON.stringify(GUEST)); }catch(_){} }
+async function grantKey(){ return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode('flexi-grant-v1:' + cfg.token)), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']); }
+async function teamMac(text){ return hex(await crypto.subtle.sign('HMAC', await grantKey(), te.encode(text))); }
+const canonical = o => JSON.stringify(o, Object.keys(o).sort());   // flat object: same bytes as Python's sort_keys
+async function reqTopic(){ return 'ffrq' + hex(await crypto.subtle.digest('SHA-256', te.encode(`flexi-req-v1:${cfg.owner}/${cfg.repo}`))).slice(0, 28); }
+function deviceName(){ const u = navigator.userAgent; const b = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'A browser';
+  const o = /iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Linux'; return `${b} on ${o}`; }
+/* what the guest's page shows */
+function guestRender(){
+  Object.entries(TOOL_PAGE).forEach(([tool, id]) => { const pg = document.getElementById(id); if (pg) pg.classList.toggle('guest-ok', guestOK(tool)); });
+  $$('[data-req-here]').forEach(el => { const h = reqHTML(el.closest('.page') ? el.closest('.page').id : ''); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } });
+  const b = $('#guestBadge');
+  if (b){ b.hidden = !guestActive(); if (guestActive()) b.innerHTML = `<b>Guest access</b> · ${guestLeft()} run${guestLeft() === 1 ? '' : 's'} left${GUEST.grant.tools.length < 4 ? ' · ' + GUEST.grant.tools.map(t => TOOL_LABEL[t]).join(', ') : ''}`; }
+  try{ aiRenderPickers(); }catch(_){}
+}
+function reqHTML(pageId){
+  const tool = Object.keys(TOOL_PAGE).find(k => TOOL_PAGE[k] === pageId);
+  const R0 = store.get('fsa_req', null);
+  if (guestActive() && tool && !guestOK(tool)){
+    if (!guestLeft()) return `<div class="rq-box"><b>You’ve used all ${GUEST.grant.builds} runs you were given.</b><p>Ask again and the admin can give you more.</p><button class="btn o" type="button" data-req-again><span class="lbl">Ask for more runs</span></button></div>`;
+    return `<div class="rq-box"><b>Your access doesn’t include ${esc(TOOL_LABEL[tool])}.</b><p>You can use: ${GUEST.grant.tools.map(t => esc(TOOL_LABEL[t])).join(', ')}.</p><button class="btn o" type="button" data-req-again><span class="lbl">Ask for ${esc(TOOL_LABEL[tool])} too</span></button></div>`;
+  }
+  if (GUEST && GUEST.revoked) return `<div class="rq-box"><b>The admin took your access back.</b><button class="btn o" type="button" data-req-again><span class="lbl">Ask again</span></button></div>`;
+  if (R0 && R0.status === 'wait') return `<div class="rq-box wait"><span class="spin"></span><div><b>Request sent as ${esc(R0.name)}</b><p>Waiting for the admin — this page opens the tools by itself the moment they approve. You can close it and come back.</p></div><button class="linkish" type="button" data-req-cancel>Cancel</button></div>`;
+  if (R0 && R0.status === 'no') return `<div class="rq-box"><b>The admin declined this time.</b><button class="linkish" type="button" data-req-again>Ask again</button></div>`;
+  return `<div class="rq-or"><span>No passcode?</span></div>
+    <div class="rq-form"><input class="input" data-req-name maxlength="40" placeholder="Your name" value="${esc(store.get('fsa_req_name', ''))}"><button class="btn o" type="button" data-req-send><span class="lbl">Request access</span></button></div>`;
+}
+let reqES = null;
+async function reqSend(name){
+  name = String(name || '').trim().slice(0, 40);
+  if (name.length < 2){ toast('Type your name so the admin knows who’s asking.', 'err'); return; }
+  store.set('fsa_req_name', name);
+  const kp = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveKey']);
+  const pub = await crypto.subtle.exportKey('jwk', kp.publicKey), priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  const rid = rnd(12, 'abcdefghijklmnopqrstuvwxyz0123456789'), reply = 'ffrp' + rnd(26, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  const msg = {t: 'req', rid, reply, name, dev: deviceName(), pub: {x: pub.x, y: pub.y}, at: Date.now(), more: GUEST && GUEST.grant ? GUEST.grant.gid : ''};
+  try{ await teamPost(await reqTopic(), msg); }
+  catch(err){ toast(esc(err.message), 'err'); return; }
+  store.set('fsa_req', {rid, reply, name, priv, status: 'wait', at: Date.now()});
+  toast('Request sent — the admin gets it now.', 'ok'); reqListen(); guestRender();
+}
+function reqListen(){
+  const R0 = store.get('fsa_req', null), topics = [R0 && R0.status === 'wait' ? R0.reply : '', GUEST && GUEST.reply ? GUEST.reply : ''].filter(Boolean);
+  if (reqES){ reqES.close(); reqES = null; }
+  if (!topics.length) return;
+  reqES = new EventSource(`${NTFY}/${topics.join(',')}/sse?since=all`);
+  reqES.onmessage = async e => {
+    try{
+      const m = JSON.parse(e.data); if (m.event !== 'message') return;
+      const p = JSON.parse(m.message || '{}'), R1 = store.get('fsa_req', null);
+      if (p.t === 'revoked' && GUEST && GUEST.grant && p.gid === GUEST.grant.gid){ GUEST.revoked = true; guestSave(); guestRender(); renderMode(); return; }
+      if (!R1 || R1.status !== 'wait' || p.rid !== R1.rid) return;
+      if (p.t === 'no'){ R1.status = 'no'; store.set('fsa_req', R1); guestRender(); return; }
+      if (p.t !== 'ok') return;
+      const priv = await crypto.subtle.importKey('jwk', R1.priv, {name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveKey']);
+      const epk = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', x: p.epk.x, y: p.epk.y, ext: true}, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+      const k = await crypto.subtle.deriveKey({name: 'ECDH', public: epk}, priv, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(p.iv)}, k, unb64u(p.ct))));
+      GUEST = {grant: d.grant, gsig: d.gsig, ch: d.ch, accts: d.accts || [], used: 0, reply: R1.reply};
+      guestSave(); store.set('fsa_req', {...R1, status: 'ok'});
+      if (!cfg.runnerToken){ cfg.mode = 'local'; cfg.via = 'studio'; }
+      const okAcct = (d.grant.accts || [])[0]; if (okAcct) cfg.aiAcct = okAcct;
+      store.set('fsa_cfg', cfg);
+      toast(`Approved — you have ${d.grant.builds} run${d.grant.builds === 1 ? '' : 's'}.`, 'ok');
+      renderMode(); guestRender(); reqListen();
+    }catch(_){}
+  };
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-req-send]'); if (s){ reqSend((s.closest('.rq-form').querySelector('[data-req-name]') || {}).value); return; }
+  if (e.target.closest('[data-req-cancel]')){ store.set('fsa_req', null); reqListen(); guestRender(); return; }
+  if (e.target.closest('[data-req-again]')){ const R0 = store.get('fsa_req', null); store.set('fsa_req', null); if (GUEST && GUEST.revoked){ GUEST = null; guestSave(); } guestRender(); reqSend((R0 && R0.name) || store.get('fsa_req_name', '')); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-req-name]')) reqSend(e.target.value); });
+/* the guest's jobs carry the grant; a teammate's carry proof of the team key */
+async function jobProof(id){
+  if (cfg.token) return {auth: await teamMac('job:' + id)};
+  if (guestActive()) return {grant: GUEST.grant, gsig: GUEST.gsig};
+  return {};
+}
+function guestCounted(tool){ if (!cfg.token && guestActive()){ GUEST.used = (GUEST.used || 0) + 1; guestSave(); guestRender(); } }
+/* ---- admin: the requests, approve / decline, recent approvals ---- */
+const GR = {list: [], sha: '', loaded: false, reqs: {}, es: null};
+async function grLoad(){
+  if (!cfg.token) return;
+  try{
+    const r = await gh(`/contents/config/grants.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
+    if (r.status === 404){ GR.list = []; GR.sha = ''; }
+    else if (r.ok){ const f = await r.json(), e = JSON.parse(new TextDecoder().decode(unb64u(String(f.content || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_'))));
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, await aiKey(), unb64u(e.ct)))); GR.list = d.list || []; GR.sha = f.sha; }
+    GR.loaded = true;
+  }catch(_){ GR.loaded = true; }
+  grRender();
+}
+async function grSave(msg){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aiKey(), te.encode(JSON.stringify({list: GR.list.slice(-200)}))));
+  const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)}));
+  for (let k = 0; k < 3; k++){
+    const r = await gh('/contents/config/grants.json', {method: 'PUT', body: JSON.stringify({message: msg, branch: cfg.ref || 'main', content, ...(GR.sha ? {sha: GR.sha} : {})})});
+    if (r.ok){ GR.sha = (await r.json()).content.sha; return; }
+    if (r.status === 409 || r.status === 422){ const c = await gh(`/contents/config/grants.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'}); GR.sha = c.ok ? (await c.json()).sha : ''; continue; }
+    throw new Error(`Couldn’t save (${r.status}).`);
+  }
+}
+const isAdminHere = () => !!(cfg.token && (cfg.managed === false || (typeof admSession === 'function' && admSession())));
+async function grListen(){
+  if (!isAdminHere() || GR.es) return;
+  GR.es = new EventSource(`${NTFY}/${await reqTopic()}/sse?since=12h`);
+  GR.es.onmessage = e => {
+    try{
+      const m = JSON.parse(e.data); if (m.event !== 'message') return;
+      const p = JSON.parse(m.message || '{}');
+      if (p.t !== 'req' || !/^[a-z0-9]{12}$/.test(p.rid || '') || !/^ffrp[a-z0-9]{26}$/.test(p.reply || '') || !p.pub || GR.reqs[p.rid]) return;
+      GR.reqs[p.rid] = {...p, name: String(p.name || '').slice(0, 40), dev: String(p.dev || '').slice(0, 40), seenAt: m.time * 1000, tools: [...AI_TOOLS], accts: AI.accts.map(a => a.id), builds: 2};
+      const done = GR.list.some(g => g.rid === p.rid);
+      if (!done && Date.now() - m.time * 1000 < 60000) toast(`${esc(GR.reqs[p.rid].name)} is asking for access — Admin settings → Team access.`, 'ok');
+      grRender();
+    }catch(_){}
+  };
+}
+function grRender(){
+  const box = $('#grBox'); if (!box) return;
+  const pending = Object.values(GR.reqs).filter(r => !GR.list.some(g => g.rid === r.rid)).sort((a, b) => b.seenAt - a.seenAt);
+  const chip = (on, attr, label, lock) => `<button type="button" class="gr-chip ${on ? 'on' : ''}" ${attr}>${on ? '✓' : '🔒'} ${esc(label)}</button>`;
+  const cards = pending.map(r => `<div class="gr-req" data-gr="${r.rid}">
+      <div class="gr-av">${esc((r.name || '?')[0].toUpperCase())}</div>
+      <div class="gr-b"><div class="gr-t"><b>${esc(r.name)}</b> wants to use the tools${r.more ? ' again' : ''}</div><div class="gr-m">${esc(r.dev)} · asked ${agoTxt(r.at || r.seenAt).replace('last used ', '').replace('not used yet', 'just now')}</div>
+        <div class="gr-l">Tools they can use</div><div class="gr-chips">${AI_TOOLS.map(t => chip(r.tools.includes(t), `data-gr-tool="${t}"`, TOOL_LABEL[t])).join('')}</div>
+        ${AI.accts.length ? `<div class="gr-l">AI accounts they can use</div><div class="gr-chips">${AI.accts.map(a => chip(r.accts.includes(a.id), `data-gr-acct="${a.id}"`, a.name)).join('')}</div>` : '<p class="gr-note">No AI accounts are connected yet — their runs would use the Studio device’s own login. Connect accounts in the AI accounts tab to choose.</p>'}
+        <div class="gr-row"><span>Runs allowed</span><input class="input gr-n" type="number" min="1" max="100" value="${r.builds}" data-gr-n><button class="btn" type="button" data-gr-ok><span class="lbl">Approve</span></button><button class="small-btn gr-no" type="button" data-gr-no>Decline</button></div>
+        <p class="gr-note">They can run that many times on the Studio device, with only the tools and accounts you tick; the rest show locked for them. Then their device locks again until they ask again. Access ends after 7 days.</p></div></div>`).join('');
+  const recent = GR.list.slice(-8).reverse().map(g => `<span class="gr-rec">${esc(g.name)} <i>(${g.status === 'active' && g.exp < Date.now() ? 'ended' : g.status})</i>${g.status === 'active' && g.exp > Date.now() ? ` <button type="button" class="linkish" data-gr-revoke="${g.gid}">revoke</button>` : ''}</span>`).join(', ');
+  const h = (cards || '<p class="gr-empty">No requests right now. People without the passcode see a <b>Request access</b> button on every tool.</p>') + (recent ? `<div class="gr-recent">Recent: ${recent}</div>` : '');
+  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+}
+async function grReply(r, payload){ await teamPost(r.reply, payload); }
+document.addEventListener('click', async e => {
+  const card = e.target.closest('[data-gr]'), rv = e.target.closest('[data-gr-revoke]');
+  if (rv){
+    const g = GR.list.find(x => x.gid === rv.dataset.grRevoke); if (!g || !confirm(`Take ${g.name}’s access back now?`)) return;
+    try{
+      const ch = await teamChannel(); if (ch) await teamPost(ch, {t: 'revoke', gid: g.gid, sig: await teamMac('revoke:' + g.gid), from: TEAM.me});
+      if (g.reply) teamPost(g.reply, {t: 'revoked', gid: g.gid}).catch(() => {});
+      g.status = 'revoked'; await grSave(`Access: revoke ${g.name}`); toast(`${esc(g.name)}’s access is taken back.`, 'ok');
+    }catch(err){ toast(esc(err.message), 'err'); }
+    return grRender();
+  }
+  if (!card) return;
+  const r = GR.reqs[card.dataset.gr]; if (!r) return;
+  const tg = e.target.closest('[data-gr-tool]'), ac = e.target.closest('[data-gr-acct]');
+  if (tg){ const t = tg.dataset.grTool; r.tools = r.tools.includes(t) ? r.tools.filter(x => x !== t) : [...r.tools, t]; return grRender(); }
+  if (ac){ const a = ac.dataset.grAcct; r.accts = r.accts.includes(a) ? r.accts.filter(x => x !== a) : [...r.accts, a]; return grRender(); }
+  if (e.target.closest('[data-gr-no]')){
+    try{ await grReply(r, {t: 'no', rid: r.rid}); GR.list.push({gid: 'd' + r.rid, rid: r.rid, name: r.name, status: 'declined', at: Date.now()}); await grSave(`Access: decline ${r.name}`); toast(`Declined ${esc(r.name)}.`, 'ok'); }
+    catch(err){ toast(esc(err.message), 'err'); }
+    return grRender();
+  }
+  if (e.target.closest('[data-gr-ok]')){
+    const n = Math.max(1, Math.min(100, Math.round(+card.querySelector('[data-gr-n]').value || 0)));
+    if (!r.tools.length){ toast('Tick at least one tool.', 'err'); return; }
+    if (AI.accts.length && !r.accts.length){ toast('Tick at least one AI account.', 'err'); return; }
+    const btn = e.target.closest('[data-gr-ok]'); btn.disabled = true;
+    try{
+      const ch = await teamChannel(); if (!ch) throw new Error('This browser isn’t connected to the team.');
+      const grant = {gid: 'g' + rnd(11, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: r.name, tools: r.tools.slice(), accts: AI.accts.length ? r.accts.slice() : [], builds: n, iat: Date.now(), exp: Date.now() + 7 * 86400000};
+      const gsig = await teamMac(canonical(grant));
+      const eph = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveKey']);
+      const pub = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', x: r.pub.x, y: r.pub.y, ext: true}, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+      const k = await crypto.subtle.deriveKey({name: 'ECDH', public: pub}, eph.privateKey, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ej = await crypto.subtle.exportKey('jwk', eph.publicKey);
+      const body = {grant, gsig, ch, accts: AI.accts.map(a => ({id: a.id, name: a.name, kind: a.kind}))};
+      const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k, te.encode(JSON.stringify(body))));
+      await grReply(r, {t: 'ok', rid: r.rid, epk: {x: ej.x, y: ej.y}, iv: b64u(iv), ct: b64big(ct)});
+      GR.list.push({...grant, rid: r.rid, reply: r.reply, status: 'active', at: Date.now()});
+      await grSave(`Access: approve ${r.name} (${n} runs)`);
+      toast(`${esc(r.name)} can now make ${n} run${n === 1 ? '' : 's'}.`, 'ok');
+    }catch(err){ toast(esc(err.message), 'err'); btn.disabled = false; }
+    return grRender();
+  }
+});
+window.__guestReady = true;
+guestRender(); reqListen();
+setTimeout(() => { grListen(); if (isAdminHere()) grLoad(); }, 3000);
+setInterval(() => { grListen(); guestRender(); }, 30000);
 </script>
 </body>
 </html>

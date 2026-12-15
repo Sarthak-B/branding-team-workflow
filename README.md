@@ -405,6 +405,29 @@ Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude
 (plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value), and your Flow credit
 balance. The local runner keeps the ledger in `~/.flexi-studio/usage.json`.
 
+## Request access (guests without the passcode)
+
+The **dashboard passcode** still opens everything on a device. Anyone without it sees **Request access** on Thumbnails, B-roll Lab, Script Studio and Captions: they type their name and send the request. The Compressor needs nothing.
+
+1. **The request:** it goes to the team's request topic, with the person's name, their browser and a one-time public key.
+2. **What the admin sees:** a card in Admin settings → **Team access → Access requests**, and a toast on the admin's own dashboard.
+3. **What the admin picks:** the tools, the AI accounts (the others show 🔒 for the guest) and **Runs allowed**. Then **Approve** or **Decline**.
+4. **The approval:** it is signed with the team key (HMAC-SHA256) and sent back encrypted to the guest's key (ECDH P-256 + AES-GCM). It lasts 7 days.
+5. **The guest's view:** their tools open with a **Build with** row showing only their accounts, plus "Guest access · N runs left".
+6. **Where guest runs go:** always to the **Studio device**.
+7. **When the runs are used up:** the tools lock again, and the guest can **Ask for more runs**.
+
+**Enforced by the Studio device, not the browser** (`agent/worker.py`):
+- It checks the signature, the tool, the account, the 7-day expiry and revocations.
+- It counts the runs itself, so changing a browser can't raise a limit.
+- Every teammate's job carries `auth = HMAC(team key, job id)`. Knowing the channel name alone runs nothing.
+- The Studio device needs the team key: open the dashboard there once with the passcode.
+- Dashboards still open from before this change must be refreshed.
+
+**Revoke:** **Recent** lists approvals, with a **revoke** link that tells the Studio device and locks the guest's page. Approvals are kept encrypted in `config/grants.json`.
+
+**What a guest can see:** they get the team channel name so their jobs reach the Studio device. Their dashboard doesn't show the team's runs, but they could read the channel's plain messages: Studio hellos, job and run summaries. AI tokens never travel there.
+
 ## Access code
 
 Thumbnails, B-roll Lab, Script Studio and Captions need the team's short **access code** (6 characters). Nothing pops up when the dashboard opens: the code boxes are on those four pages, and Home and the Compressor stay open. Typing it on any of them unlocks every tool on that device and locks again after **15 minutes without activity** (a running job counts as activity). The **Compressor never needs the code.**

@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts
 
-VERSION = "1.21"
+VERSION = "1.22"
 HOME = Path.home() / ".flexi-studio"
 PORT = int(os.environ.get("FLEXI_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1037,7 +1037,11 @@ def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
     account = str(body.get("account") or "").strip()
     if account and not ai_accounts.get(account):
+        if body.get("account_strict"):   # a guest's run: only the account the admin allowed, never this computer's own login
+            return 400, {"error": "That AI account isn't on the Studio device yet — the admin opens the dashboard there once."}
         account = ""                     # not handed to this computer yet: it uses its own login
+    if body.get("account_strict") and not account and path != "/run/compress":
+        return 400, {"error": "Pick one of the AI accounts you were given."}
     if account and path != "/run/compress":
         body = {**body, "provider": ai_accounts.provider_of(account)}
     if RUN_LOCK.locked():

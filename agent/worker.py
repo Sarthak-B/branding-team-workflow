@@ -18,6 +18,8 @@ Only people with the team key (admin) or a team code can work out the channel na
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -59,6 +61,59 @@ def _save():
         CONF.write_text(json.dumps(CFG))
     except Exception:
         pass
+
+
+# ---------------------------------------------------------------- who may run jobs here
+# The channel name is not a password: guests who were approved for a few runs know it too. So every job proves itself:
+#   * a teammate's job carries auth = HMAC(team key, "job:<id>")  (only people with the dashboard passcode have the key)
+#   * a guest's job carries the approval the admin signed: grant + gsig = HMAC(team key, canonical grant).
+#     This laptop checks it, keeps the account and tool inside it, and counts the runs — a browser can't raise its own limit.
+def _team_key() -> bytes | None:
+    try:
+        tok = (HOME / "github.key").read_text().strip()
+    except Exception:
+        return None
+    return hashlib.sha256(("flexi-grant-v1:" + tok).encode()).digest() if tok else None
+
+
+def _mac(key: bytes, text: str) -> str:
+    return hmac.new(key, text.encode(), hashlib.sha256).hexdigest()
+
+
+def canonical(g: dict) -> str:
+    return json.dumps(g, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def check_job(msg: dict, count: bool = False) -> str:
+    """'' if this job may run here, else the reason it may not."""
+    key = _team_key()
+    g = msg.get("grant")
+    if not g:
+        if key is None:
+            return ""            # this laptop hasn't got the team key yet: teammates' jobs run as before
+        return "" if hmac.compare_digest(str(msg.get("auth") or ""), _mac(key, "job:" + str(msg.get("id")))) else \
+            "This job didn't come from a teammate's dashboard — refresh the dashboard (or ask the admin for access) and run it again."
+    if key is None:
+        return "The Studio device hasn't got the team key yet — the admin opens the dashboard on it once."
+    if not isinstance(g, dict) or not hmac.compare_digest(str(msg.get("gsig") or ""), _mac(key, canonical(g))):
+        return "That access approval isn't valid — ask for access again."
+    gid = str(g.get("gid") or "")
+    if gid in (CFG.get("revoked") or []):
+        return "The admin has taken this access back — ask for access again."
+    if float(g.get("exp") or 0) < time.time() * 1000:
+        return "This access has run out — ask for access again."
+    if msg.get("tool") not in (g.get("tools") or []):
+        return "Your access doesn't include this tool — ask the admin."
+    acct = str((msg.get("body") or {}).get("account") or "")
+    if g.get("accts") and acct not in g["accts"]:
+        return "Your access doesn't include that AI account — pick one you were given."
+    used = int((CFG.get("grants") or {}).get(gid, 0))
+    if used >= int(g.get("builds") or 0):
+        return f"You've used all {int(g.get('builds') or 0)} runs you were given — ask for access again."
+    if count:
+        CFG.setdefault("grants", {})[gid] = used + 1
+        _save()
+    return ""
 
 
 def init(**api):
@@ -242,8 +297,24 @@ def _handle(msg: dict, at: float):
             _save()
             print(f"  {msg.get('name') or 'Another laptop'} is now the team's Studio device — this laptop still takes “any free laptop” jobs.", flush=True)
         return
+    if t == "revoke" and msg.get("gid"):
+        key = _team_key()
+        if key and hmac.compare_digest(str(msg.get("sig") or ""), _mac(key, "revoke:" + str(msg["gid"]))):
+            rv = CFG.setdefault("revoked", [])
+            if msg["gid"] not in rv:
+                rv.append(str(msg["gid"])[:40])
+                del rv[:-500]
+                _save()
+        return
     if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
         if msg.get("to") not in ("any", CFG["id"]):
+            return
+        why = check_job(msg)
+        if why:
+            with _lock:
+                _cancelled.add(msg["id"])
+            if msg.get("to") == CFG["id"] and at > time.time() - DIRECT_WINDOW:   # tell the sender, once, why it won't run here
+                threading.Thread(target=_refuse, args=(msg["ch"], why), daemon=True).start()
             return
         with _lock:
             _seen_jobs[msg["id"]] = {**msg, "_t": at}
@@ -269,6 +340,8 @@ def _handle(msg: dict, at: float):
             elif job:
                 _mine.add(msg["id"])
                 threading.Thread(target=_run, args=(job,), daemon=True).start()
+    elif t == "cancel" and msg.get("id") and (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
+        return                    # only whoever sent a job can stop it
     elif t == "cancel" and msg.get("id") and not (STATE["running"] and STATE["running"].get("req") == msg["id"]):
         _cancelled.add(msg["id"])
     elif t == "cancel" and msg.get("id"):
@@ -276,6 +349,11 @@ def _handle(msg: dict, at: float):
         job = (API.get("jobs") or {}).get(jid)
         if job:
             API["cancel_job"](job)
+
+
+def _refuse(ch: str, why: str):
+    _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": why, "log": [], "log_total": 0}})
+    _post(ch, {"t": "end", "status": "error"})
 
 
 def _maybe_claim():
@@ -314,8 +392,14 @@ def _run(req: dict):
     _hello_now()   # teammates see "busy" at once, not at the next 40-second hello
     print(f"  Studio job from {req.get('fromName') or 'a teammate'}: {req['tool']} ({rid})", flush=True)
     try:
+        why = check_job(req, count=True)   # checked again now (and a guest's run is counted)
+        if why:
+            _refuse(ch, why)
+            return
         body = dict(req.get("body") or {})
         body.pop("local", None)   # only this laptop's own browser can hand over files on disk
+        if req.get("grant"):
+            body["account_strict"] = True
         code, payload = API["start_tool"]("/run/" + req["tool"], body)
         if code != 202:
             _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": payload.get("error", "Couldn't start"), "log": [], "log_total": 0}})
