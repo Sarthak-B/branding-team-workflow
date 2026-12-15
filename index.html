@@ -1770,7 +1770,9 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 /* team live dock */
 .live-dock{position:fixed;right:18px;bottom:18px;z-index:120;display:grid;gap:8px;justify-items:end;max-width:min(380px,calc(100vw - 24px))}
 .live-dock[hidden]{display:none}
-.team-dock{position:fixed;left:18px;bottom:18px;z-index:119;max-width:min(360px,calc(100vw - 24px))}
+.team-dock{position:fixed;right:18px;bottom:18px;z-index:119;max-width:min(360px,calc(100vw - 24px));display:grid;justify-items:end}
+body.has-ld .team-dock{bottom:76px}
+.team-dock .td-card{justify-self:stretch}
 .team-dock[hidden]{display:none}
 .team-dock .ld-pill{max-width:100%}
 .team-dock .ld-dot.ok{background:#3ecf8e;box-shadow:0 0 8px #3ecf8e;animation:none}
@@ -1786,7 +1788,7 @@ body.light .drawer,body.light .adm{background:rgba(255,255,255,.66)!important}
 .td-note{color:var(--muted);font-size:12px;line-height:1.45}
 .td-seen{display:grid;gap:4px;border-top:.5px solid var(--ag-rim);padding-top:8px;font-size:12px}
 .td-seen>span{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-@media (max-width:640px){.team-dock{left:12px;right:12px;bottom:12px}body.has-ld .team-dock{bottom:74px}}
+@media (max-width:640px){.team-dock{left:12px;right:12px;bottom:12px;justify-items:stretch}body.has-ld .team-dock{bottom:70px}}
 .ld-pill{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 12px;border-radius:999px;border:.5px solid var(--ag-rim);cursor:pointer;color:var(--text);font:inherit;
   background:var(--ag);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px -12px rgba(0,0,0,.65);max-width:100%;animation:rise .4s var(--ease) both}
 .ld-pill b{font-size:13px;font-weight:650;white-space:nowrap}
@@ -9104,6 +9106,7 @@ function allActive(){
 function renderLiveDock(){
   let d = $('#liveDock');
   const list = allActive();
+  document.body.classList.toggle('has-ld', !!list.length);
   if (!list.length){ if (d) d.hidden = true; return; }
   if (!d){ d = document.createElement('div'); d.id = 'liveDock'; d.className = 'live-dock'; document.body.appendChild(d); }
   d.hidden = false;
