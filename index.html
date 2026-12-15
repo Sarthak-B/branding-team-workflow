@@ -2690,6 +2690,17 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
 .rh-btn .spin{border-color:rgba(255,255,255,.35);border-top-color:#fff}
 .rh-acts{display:flex;justify-content:flex-end;margin-top:12px}
 .rh-note{font-size:12px!important;color:var(--muted);margin:10px 2px 0!important;line-height:1.5}
+
+/* AI accounts inside Settings (narrow drawer) */
+.ai-set > p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}.ai-set > p b{color:var(--text)}
+.ai-set .aiu-card{margin-top:16px;padding-top:14px;border-top:.5px solid var(--line-2)}
+.ai-set .aiu-head h4{margin:0 0 4px}.ai-set .aiu-head p{font-size:12.5px;color:var(--muted)}
+.ai-set .aia{grid-template-columns:36px 1fr;padding:14px;gap:12px}.ai-set .aia-n{width:36px;height:36px;border-radius:11px;font-size:14px}
+.ai-set .aiu-grid{grid-template-columns:1fr 1fr}.ai-set .aiu-left{grid-column:1/span 2;grid-row:auto}
+.ai-set .aiu-tile b{font-size:22px}.ai-set .aiu-form .row3{grid-template-columns:1fr}
+.ai-set .aiu-bars{height:96px;gap:4px}
+.ai-set .aic{padding:14px}
+.drawer-body .set-block.ai-set{display:block}.drawer-body .set-block.ai-set[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -3335,6 +3346,14 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
  </div>
  <div class="drawer-body" id="drawerBody">
   <div class="run-hero" id="runHero" hidden></div>
+  <div class="set-block ai-set" id="blkAI" hidden>
+    <h4>AI accounts</h4>
+    <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b> on Thumbnails, B-roll, Script Studio and Captions. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner — never through the relay in readable form.</p>
+    <div id="aiAccts"></div>
+    <div id="aiConnect"></div>
+    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div><button class="small-btn" type="button" data-aiu-lim>Limits &amp; budget</button></div>
+      <div id="aiUsage"></div></div>
+  </div>
   <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
   <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
 
@@ -3427,7 +3446,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
   </div>
   <div class="adm-tabs" role="tablist">
     <button class="on" data-adm="cloud" type="button">GitHub &amp; cloud</button>
-    <button data-adm="ai" type="button">AI accounts</button>
     <button data-adm="drive" type="button">Google Drive</button>
     <button data-adm="team" type="button">Team access</button>
     <button data-adm="security" type="button">Security</button>
@@ -3506,18 +3524,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
       <div class="adm-card">
         <h4>This browser</h4>
         <p id="admWho"></p>
-      </div>
-    </section>
-    <section class="adm-sec" data-adm="ai">
-      <div class="adm-card">
-        <h4>AI accounts</h4>
-        <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b> on Thumbnails, B-roll, Script Studio and Captions. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner — never through the relay in readable form.</p>
-        <div id="aiAccts"></div>
-        <div id="aiConnect"></div>
-      </div>
-      <div class="adm-card aiu-card">
-        <div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish — the whole team’s.</p></div><button class="small-btn" type="button" data-aiu-lim>Limits &amp; budget</button></div>
-        <div id="aiUsage"></div>
       </div>
     </section>
     <section class="adm-sec" data-adm="security">
@@ -4001,6 +4007,8 @@ $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => m
 $('.seg[data-seg="provider"]').addEventListener('click', () => setTimeout(() => fillModels($('#cModel'), segVal('provider'), $('#cModel').value)));
 function openDrawer(fromHistory){
   try{ runHeroRender(); }catch(_){}
+  if (window.__aiReady && teamOK()){ aiLoad(true); try{ rlLoad(true); }catch(_){} }
+  try{ aiRenderAdmin(); }catch(_){}
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
   requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
   if (fromHistory !== true) hist('pushState', {page: current, drawer: true}, SLUG[current] + '/settings');
@@ -8522,7 +8530,6 @@ $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
   $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
   if (b.dataset.adm === 'team' && window.__guestReady){ grLoad(); grListen(); grRender(); }
-  if (b.dataset.adm === 'ai' && window.__aiReady){ aiLoad(true); try{ rlLoad(true); }catch(_){} aiRenderAdmin(); }
 }));
 document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
 
@@ -10512,7 +10519,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-xp-c
 
 /* =========================================================
    AI ACCOUNTS — several Claude and GPT logins, picked per run, with usage and limits.
-   Admin connects them (Admin settings → AI accounts): a one-time command in a terminal encrypts the token with a
+   Connected in Settings → AI accounts: a one-time command in a terminal encrypts the token with a
    key that only this page knows and sends it over the relay in pieces; nothing readable crosses the relay.
    They are kept in config/ai.json, encrypted with the team key, and every dashboard hands them to its own
    runner over localhost (POST /ai/accounts). A run names the account; the runner gives that run its login.
@@ -10542,7 +10549,7 @@ async function aiLoad(force){
       const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, await aiKey(), unb64u(e.ct))));
       Object.assign(AI, {accts: Array.isArray(d.accounts) ? d.accounts : [], limits: {builds: 0, tokens: 0, budget: 0, ...(d.limits || {})}, sha: f.sha, loaded: true, err: ''});
     } else AI.err = `Couldn’t read the AI accounts (${r.status}).`;
-  }catch(_){ AI.err = 'The AI accounts were saved with a different team key — the admin saves them again in Admin settings → AI accounts.'; AI.loaded = true; }
+  }catch(_){ AI.err = 'The AI accounts were saved with a different team key — save them again in Settings → AI accounts.'; AI.loaded = true; }
   AI.loading = false;
   aiRenderAll(); aiPush();
 }
@@ -10611,9 +10618,9 @@ function aiStats(){
 function aiLimitHit(path){
   if (path === '/run/compress' || !AI.loaded) return '';
   const L0 = AI.limits || {}, {S} = aiStats();
-  if (L0.builds > 0 && S.today.builds >= L0.builds) return `The team’s daily limit of ${L0.builds} AI runs is used up — it resets at midnight. The admin can raise it in Admin settings → AI accounts → Limits & budget.`;
+  if (L0.builds > 0 && S.today.builds >= L0.builds) return `The team’s daily limit of ${L0.builds} AI runs is used up — it resets at midnight. The admin can raise it in Settings → AI accounts → Limits & budget.`;
   if (L0.tokens > 0 && S.today.tokens >= L0.tokens) return `The team’s daily limit of ${kfmt(L0.tokens)} tokens is used up — it resets at midnight.`;
-  if (L0.budget > 0 && S.month.cost >= L0.budget) return `This month’s AI budget ($${L0.budget}) is used up. The admin can raise it in Admin settings → AI accounts → Limits & budget.`;
+  if (L0.budget > 0 && S.month.cost >= L0.budget) return `This month’s AI budget ($${L0.budget}) is used up. The admin can raise it in Settings → AI accounts → Limits & budget.`;
   return '';
 }
 const agoTxt = t => { if (!t) return 'not used yet'; const s = (Date.now() - t) / 1000; return s < 90 ? 'last used just now' : s < 5400 ? `last used ${Math.round(s / 60)} min ago` : s < 86400 * 1.5 ? `last used ${Math.round(s / 3600)} h ago` : `last used ${Math.round(s / 86400)} days ago`; };
@@ -10798,6 +10805,7 @@ function aiUsageHTML(){
     <p class="aiu-foot">Counts every AI run this dashboard can see — yours, and the team’s from the shared run log. $ is the API-equivalent value; a Claude or ChatGPT plan isn’t billed per call. Limits stop new runs for the whole team until midnight (or the 1st for the budget).</p>`;
 }
 function aiRenderAdmin(){
+  const blk = $('#blkAI'); if (blk) blk.hidden = !teamOK();
   const box = $('#aiAccts'); if (!box) return;
   const list = AI.err ? `<p class="bad">${esc(AI.err)}</p>` : !AI.loaded ? '<p>Loading…</p>'
     : AI.accts.length ? AI.accts.map(aiAcctHTML).join('') : '<p class="aia-empty">No AI accounts yet — runs use each computer’s own Claude Code / Codex login. Connect one below to choose per run.</p>';
@@ -10829,7 +10837,7 @@ async function aiCheck(id){
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-aiu-lim],[data-aiu-save],[data-copy-el]');
-  if (!t || !t.closest('#adm')) return;
+  if (!t || !t.closest('#drawer')) return;
   const d = t.dataset, c = AIC.on;
   if (d.copyEl){ const el = document.getElementById(d.copyEl); if (el) navigator.clipboard.writeText(el.textContent).then(() => toast('Copied.', 'ok')).catch(() => {}); return; }
   if (d.aicNew) return aiStartConnect(d.aicNew);
@@ -10859,7 +10867,7 @@ document.addEventListener('input', e => { if (e.target.id === 'aicName' && AIC.o
 window.__aiReady = true;
 setTimeout(() => aiLoad(), 2500);
 setInterval(() => { if (cfg.token) aiLoad(true); }, 10 * 60 * 1000);
-setInterval(() => { aiPush(); if (!$('#adm').hidden) aiRenderAdmin(); aiRenderPickers(); }, 30000);
+setInterval(() => { aiPush(); if ($('#drawer').classList.contains('open')) aiRenderAdmin(); aiRenderPickers(); }, 30000);
 
 /* =========================================================
    REQUEST ACCESS — people without the dashboard passcode ask; the admin approves a few runs.
@@ -11009,7 +11017,7 @@ function grRender(){
       <div class="gr-av">${esc((r.name || '?')[0].toUpperCase())}</div>
       <div class="gr-b"><div class="gr-t"><b>${esc(r.name)}</b> wants to use the tools${r.more ? ' again' : ''}</div><div class="gr-m">${esc(r.dev)} · asked ${agoTxt(r.at || r.seenAt).replace('last used ', '').replace('not used yet', 'just now')}</div>
         <div class="gr-l">Tools they can use</div><div class="gr-chips">${AI_TOOLS.map(t => chip(r.tools.includes(t), `data-gr-tool="${t}"`, TOOL_LABEL[t])).join('')}</div>
-        ${AI.accts.length ? `<div class="gr-l">AI accounts they can use</div><div class="gr-chips">${AI.accts.map(a => chip(r.accts.includes(a.id), `data-gr-acct="${a.id}"`, a.name)).join('')}</div>` : '<p class="gr-note">No AI accounts are connected yet — their runs would use the Studio device’s own login. Connect accounts in the AI accounts tab to choose.</p>'}
+        ${AI.accts.length ? `<div class="gr-l">AI accounts they can use</div><div class="gr-chips">${AI.accts.map(a => chip(r.accts.includes(a.id), `data-gr-acct="${a.id}"`, a.name)).join('')}</div>` : '<p class="gr-note">No AI accounts are connected yet — their runs would use the Studio device’s own login. Connect accounts in Settings → AI accounts to choose.</p>'}
         <div class="gr-row"><span>Runs allowed</span><input class="input gr-n" type="number" min="1" max="100" value="${r.builds}" data-gr-n><button class="btn" type="button" data-gr-ok><span class="lbl">Approve</span></button><button class="small-btn gr-no" type="button" data-gr-no>Decline</button></div>
         <p class="gr-note">They can run that many times on the Studio device, with only the tools and accounts you tick; the rest show locked for them. Then their device locks again until they ask again. Access ends after 7 days.</p></div></div>`).join('');
   const recent = GR.list.slice(-8).reverse().map(g => `<span class="gr-rec">${esc(g.name)} <i>(${g.status === 'active' && g.exp < Date.now() ? 'ended' : g.status})</i>${g.status === 'active' && g.exp > Date.now() ? ` <button type="button" class="linkish" data-gr-revoke="${g.gid}">revoke</button>` : ''}</span>`).join(', ');

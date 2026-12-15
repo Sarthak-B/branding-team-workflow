@@ -144,7 +144,7 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
 
 ## AI accounts (several Claude and GPT logins, picked per run)
 
-Admin settings → **AI accounts**. Connect as many accounts as you like, then pick one per run in **Build with**, just above the run button on Thumbnails, B-roll Lab, Script Studio and Captions. The first account in the list is the default, and **↑** moves an account up. With no accounts connected, runs use each computer's own `claude` / `codex` login, as before.
+**Settings → AI accounts** (just under Start the runner; shown to anyone signed in with the passcode). Connect as many accounts as you like, then pick one per run in **Build with**, just above the run button on Thumbnails, B-roll Lab, Script Studio and Captions. The first account in the list is the default, and **↑** moves an account up. With no accounts connected, runs use each computer's own `claude` / `codex` login, as before.
 
 - **Connect a Claude:**
   1. On the computer signed in to that Claude account, run `claude setup-token`. It prints a token that starts with `sk-ant-oat`.
