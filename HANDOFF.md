@@ -125,21 +125,23 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (`shade < 0` branch in the `show` shader), in light mode a soft shadow. A CSS `.sky` gradient is the fallback.
 - Motion: everything enters with fade + short slide, leaves faster; nav pill glides; segmented pills glide;
   every toggle is the same frosted toggle with a spring knob and glowing rim (style from a reference video).
-- **AI ball** (`makeBall`, `AIB`, `abStep`, shader `AIB_FS`): replaces the logo in the sidebar brand spot, as the big Home
-  emblem, on the start screen, and floating bottom-right on screens ≤860px. A raymarched WebGL shader, modelled on the
-  user's reference clip (a charcoal rock that turns into blue crystal):
-  - idle: a chipped, porous charcoal rock tumbling slowly, an ember glowing in the crevices of its top ridge;
-  - run starts (`aibRunning()` = `allActive()` + this computer's team job): flash + shockwave at the side facing the
-    viewer, glowing cracks race through the stone ahead of a white-hot front, and faceted sapphire/amethyst crystals
-    (Voronoi cells with planar walls, so flat facets) erupt behind it until the rock is a geode (~2.5 s);
-  - while runs go: energy ripples sweep the facets, facets twinkle, 14 sparks orbit, a blue aura breathes;
-  - all done: a trailing front sweeps across and the crystals sink back into the stone (~2.4 s).
-  The transformation is two angles on the rock, `F1` (leading) and `F2` (trailing); crystal lives between them.
-  `abStep` advances them each frame (a new run mid-retreat makes the crystal grow back). `LT` = light theme (softer
-  aura, darker sparks). If frames run slow while busy, the canvas resolution steps down (`st.q`, min 0.55).
-  Reduced motion: slower, no burst, little sparkle. Hover swells it, drag spins it, a tap lists runs.
-  The old CSS ring pulses and morph bounce are gone (the shader does it). Without WebGL a CSS orb stands in.
-  The glow is a separate `.ab-glow` element (a CSS `filter` boxed the canvas on some GPUs).
+- **AI ball** (`makeBall`, `AIB`, shaders `AIB_VS` / `AIB_FS`): replaces the logo in the sidebar brand spot, as the big
+  Home emblem, on the start screen, and floating bottom-right on screens ≤860px. Since 16 Dec it is a **particle AI
+  structure** (modelled on the user's reference: an organic cluster of thousands of small spheres), not a rock.
+  - Every particle's position, colour and glow is computed in the vertex shader each frame from its index (no
+    simulation state), so it is cheap: `AIB_COUNT` (hero 9000, boot 4200, float 2400, brand 1500), sizes `AIB_SIZE`.
+  - Colours, coherent patches: pearl clumps, indigo-violet swathes, graphite particles in the cavities. Lit by one
+    key light + rim, each particle shaded as a little sphere.
+  - Playable: pointer dents the front and leaves a wake (6-point trail `PT`, stronger with speed), drag spins,
+    tap = burst (+ the run list while something runs; the list opens 280 ms later so a double-tap can cancel it),
+    hold ≥260 ms = charge (squeeze + tremble), release = big burst, double-tap = reshape
+    (`FA`/`FM`: 0 cluster → 1 neural lattice → 2 double helix → 3 torus). Bursts are capped at the canvas edge.
+  - Processing (`B` from `aibRunning()`): start shockwave (`K`), scan shells from a glowing core, 7 signals
+    racing over the structure, "attention" patches, links between Fibonacci-lattice neighbours flash (each line
+    vertex knows its partner `pid`; stretched links fade), ~10% of particles leave to orbit as 3 data rings,
+    ~8% stream into the core as tokens. Settles back when runs end. Light theme blends the glow instead of adding.
+  - Draw order: spheres (depth) → links + glow sprites (additive in dark) → core (no depth test).
+  Without WebGL a dotted CSS orb stands in (`.ai-ball.nogl::before`). `.ab-glow` is the soft halo behind.
 - **Logo:** only the favicon now (a charcoal orb mark, `<link rel="icon" href=... type="image/png">`; keep `href`
   first — `embed.html` matches that exact order). It pulses while runs are going (`favPulse`). The user linked a
   claude.ai plugin (`plugin_014waQrxHUJk2ha7LezjD7qy`) to redesign the logo with; it wasn't reachable from the

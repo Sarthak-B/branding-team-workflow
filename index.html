@@ -3194,7 +3194,8 @@ body.light .ab-glow{opacity:calc(var(--act) * .4 + var(--hov) * .15)}
   background:#2c3050;color:#e9ebff;font:600 11px/18px var(--sf);text-align:center;box-shadow:inset 0 0 0 1px rgba(150,160,255,.35);animation:mPop .3s var(--m-spring) backwards}
 .ai-ball.nogl canvas{display:none}
 .ai-ball.nogl::before{z-index:1;content:"";position:absolute;inset:12%;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;
-  background:radial-gradient(60% 50% at 70% 70%,rgba(80,110,255,calc(.25 + var(--act) * .6)),transparent 70%),radial-gradient(40% 30% at 35% 15%,rgba(255,120,40,.5),transparent 70%),radial-gradient(circle at 35% 30%,#3a3b42,#111216 70%);
+  background:radial-gradient(45% 40% at 34% 30%,rgba(238,240,255,.95),transparent 62%),radial-gradient(60% 55% at 66% 70%,rgba(88,104,255,calc(.6 + var(--act) * .4)),transparent 72%),radial-gradient(circle at 50% 50%,#40458a,#15172a 72%);
+  -webkit-mask:radial-gradient(circle,#000 1.3px,transparent 1.8px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.3px,transparent 1.8px) 0 0/5px 5px;
   animation:abBlob 6s ease-in-out infinite}
 .ai-ball.nogl.busy::before{animation-duration:2s;border-radius:50%}
 @keyframes abBlob{50%{border-radius:55% 45% 48% 52%/45% 55% 45% 55%;transform:rotate(12deg)}}
@@ -11179,14 +11180,15 @@ setInterval(() => skPush(), 30000);
 
 /* =========================================================
    AI BALL — stands where the logo used to be (sidebar, Home, start screen; a floating one on phones).
-   Idle: a chipped charcoal rock tumbling slowly, an ember glowing in the cracks of its top ridge.
-   When any run starts (here, on a teammate's device, or on this computer for the team) it transforms:
-   a flash and a shockwave where the energy hits, glowing cracks race through the stone ahead of a white-hot
-   front, and faceted sapphire/amethyst crystals erupt behind it until the whole rock is a living geode.
-   While runs go: energy ripples sweep the facets, facets sparkle, sparks orbit, a blue aura breathes.
-   When everything is done a second front sweeps across and the crystals sink back into the stone.
-   The fronts are angles on the rock (F1 leads, F2 trails); the crystal lives between them (abStep).
-   Hover: it swells and leans its light toward you. Drag: spin it. Tap while something runs: the list.
+   A living AI structure: thousands of little lit spheres (pearl, indigo-violet, graphite in the cavities) in an
+   organic cluster that drifts and breathes. Every particle is computed on the GPU each frame (AIB_VS), so it costs
+   almost nothing. Playable: the pointer dents it and leaves a wake, drag spins it, tap bursts it (and lists the
+   runs while something runs), hold to charge then let go for a big burst, double-tap to reshape it (cluster →
+   neural lattice → double helix → torus → back).
+   When a run starts (here, on a teammate's device, or on this computer for the team) it starts thinking: a
+   shockwave rolls through it, scan shells pulse out from a glowing core, signals race across the network and the
+   links between particles flash, some particles leave to orbit as data rings and others stream into the core as
+   tokens. When everything is done it settles back into the calm cluster.
    The logo now lives only in the browser tab (favicon), which pulses while runs are going.
    ========================================================= */
 const AIB = {busy: 0, list: [], balls: []};
@@ -11202,142 +11204,129 @@ function aibPopHTML(){
     const last = (r.events || []).slice(-1)[0];
     return `<button type="button" class="ab-row" data-ab-go="${esc(r.id || '')}"><span class="ab-dot"></span><span><b>${esc(r.title || TOOLN[r.tool] || 'Run')}</b><small>${esc(TOOLN[r.tool] || r.tool || '')} · ${esc(r.dev || '')}${last ? ' · ' + esc(String(last.text || '').replace(/<[^>]+>/g, '').slice(0, 60)) : ''}</small></span></button>`; }).join('');
 }
-const AIB_FS = `#version 300 es
-precision highp float;out vec4 o;
-uniform vec2 R,M;uniform float T,H,S,F1,F2,B,K,LT;uniform vec3 OG;uniform mat3 RO;
-// F1/F2: leading/trailing transformation fronts (angle from the origin OG, object space). Crystal lives between them.
-// B: how busy (0..1, eased). K: burst right after a run starts (1 -> 0). H: hover. M: pointer. LT: light theme.
+const AIB_VS = `#version 300 es
+precision highp float;
+in float id;in float pid;
+uniform float N,T,B,K,H,S,CH,FM,MODE,SZ;
+uniform vec2 R,PV;
+uniform vec3 BU,FA;
+uniform vec4 PT[6];
+uniform mat3 RO;
+out vec3 vC;out float vE;out float vZ;
+float h1(float n){return fract(sin(n*12.9898+4.1414)*43758.5453);}
 float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.07+vec3(1.7,9.2,3.1);a*=.5;}return s;}
-vec3 h3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
-// voronoi with the exact distance to the nearest cell wall: walls are planes, so crystals get flat facets
-vec2 vorB(vec3 x,out vec3 id){vec3 i=floor(x),f=fract(x),mg=vec3(0),mr=vec3(0);float md=9.;
- for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int l=-1;l<=1;l++){vec3 g=vec3(l,j,k),r=g+h3(i+g)*.8-f;float d=dot(r,r);if(d<md){md=d;mr=r;mg=g;}}
- id=i+mg;float mb=9.;
- for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int l=-1;l<=1;l++){vec3 g=mg+vec3(l,j,k),r=g+h3(i+g)*.8-f;vec3 dr=r-mr;if(dot(dr,dr)>1e-5)mb=min(mb,dot(.5*(mr+r),normalize(dr)));}
- return vec2(mb,sqrt(md));}
-const float MAXF=3.94;
-float LIVE;
-float ang(vec3 q){return acos(clamp(dot(normalize(q),OG),-1.,1.))+(fbm(q*2.6+3.7)-.5)*.95;}
-float smax(float a,float b,float k){float h=clamp(.5-.5*(b-a)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
-float rockD(vec3 q){float d=length(q*vec3(.80,1.05,.93))-.6-H*.03;d+=(fbm(q*1.9)-.5)*.42;
- d=smax(d,dot(q,vec3(.92,.36,.16))-.5,.07);d=smax(d,dot(q,vec3(-.4,.86,-.32))-.55,.07);d=smax(d,dot(q,vec3(-.72,-.5,.48))-.5,.07);
- d=smax(d,dot(q,vec3(.18,-.8,-.57))-.5,.07);d=smax(d,dot(q,vec3(.3,.1,.95))-.53,.07);
- float r=1.-abs(n(q*4.3)*2.-1.);return d-r*r*.04+(n(q*9.)-.5)*.025;}
-float growA(float a){return smoothstep(0.,.75,F1-a)*smoothstep(0.,.6,a-F2);}
-float crysH(vec3 q,float g,out vec3 id,out float e){vec2 v=vorB(q*7.,id);e=v.x;float hc=.2+.8*h(id*1.3);
- return g*hc*(.6+.7*n(q*2.4))*(.03+.2*clamp(e*3.6,0.,1.));}
-float map(vec3 p){vec3 q=RO*p;float d=rockD(q);
- if(LIVE>0.&&d<.24){float g=growA(ang(q));if(g>.002){vec3 id;float e;return (d-crysH(q,g,id,e))*.36;}}
- return d*.7;}
-void main(){
- LIVE=step(.001,F1-F2);
- vec2 uv=(gl_FragCoord.xy*2.-R)/R.y*S;
- vec3 ro=vec3(0,0,2.25),rd=normalize(vec3(uv,-1.7));
- vec3 col=vec3(0);float al=0.,tH=1e9,dm=length(cross(rd,ro))-.62;
- float bb=dot(ro,rd),disc=bb*bb-dot(ro,ro)+1.;
- if(disc>0.){
-  float t=-bb-sqrt(disc),tE=-bb+sqrt(disc),d;bool hit=false;
-  for(int i=0;i<150;i++){d=map(ro+rd*t);dm=min(dm,d);if(d<.001){hit=true;break;}t+=d;if(t>tE)break;}
-  if(hit){
-   tH=t;al=1.;vec3 p=ro+rd*t;vec2 e=vec2(.002,0);
-   vec3 N=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
-   vec3 q=RO*p,qn=normalize(q);
-   vec3 L1=normalize(vec3(-.6+M.x*.3*H,.78+M.y*.3*H,.5)),L2=normalize(vec3(.8,-.15,-.5));
-   // crystal coverage first: the rock only needs its pores where it is still rock
-   float g=0.,a=9.,eg=1.;vec3 id=vec3(0);
-   if(LIVE>0.){a=ang(q);g=growA(a);if(g>.002)crysH(q,g,id,eg);}
-   float cm=smoothstep(0.,.3,g);
-   // ---- rock: porous charcoal, hard key light, cool fill, ember glowing in the top ridge's crevices
-   vec3 Nr=N;
-   {vec3 z=q*30.;float c=n(z);vec3 gd=vec3(n(z+vec3(.35,0,0)),n(z+vec3(0,.35,0)),n(z+vec3(0,0,.35)))-c;Nr=normalize(N-transpose(RO)*gd*.9);}
-   float po=n(q*30.)*.6+n(q*11.)*.4;
-   vec3 alb=vec3(.092,.094,.104)*(.35+1.2*po)+smoothstep(.8,.97,n(q*60.))*.06;
-   float dr=max(dot(Nr,L1),0.),ndr=max(dot(Nr,-rd),0.);
-   vec3 rock=alb*(.10+1.9*dr)+alb*vec3(.5,.5,.8)*(Nr.y*.5+.5)*.45+vec3(.5,.55,.85)*pow(1.-ndr,4.)*.12;
-   float em=smoothstep(.72,.98,qn.y+(fbm(q*3.+vec3(0,T*.2,0))-.5)*.6);
-   float wl=pow(max(dot(Nr,normalize(vec3(.15,1.,.25))),0.),2.);
-   rock+=alb*vec3(1.,.42,.12)*wl*em*9.+vec3(1.,.3,.05)*em*smoothstep(.45,.12,po)*(.55+.25*sin(T*1.6+q.x*3.));
-   // ---- crystal: sapphire -> amethyst, flat facets, glassy reflections, inner sparkle
-   float c1=h(id*1.31),c2=h(id*2.17+4.),ndv=max(dot(N,-rd),0.);
-   vec3 base=mix(vec3(.03,.11,.95),vec3(.3,.13,.95),c1);base=mix(base,vec3(.22,.65,1.),step(.9,c2)*.6);
-   vec3 rf=reflect(rd,N);float fr=.06+.94*pow(1.-ndv,5.);
-   vec3 env=mix(vec3(.01,.01,.035),vec3(.28,.34,.85),smoothstep(-.3,.9,rf.y))+vec3(1.,.9,.8)*pow(max(dot(rf,L1),0.),90.)*6.;
-   float sp2=pow(max(dot(rf,L2),0.),24.);
-   vec3 ir=refract(rd,N,.62);
-   float gl=pow(n(q*26.+ir*3.+T*.25),14.)*7.;
-   float ed=smoothstep(.035,0.,eg)*smoothstep(0.,.5,g);
-   float tw=pow(.5+.5*sin(T*2.6+c1*50.),140.);
-   vec3 inner=base*(.10+.35*pow(max(dot(-ir,L1),0.),2.)+.3*max(dot(N,L1),0.));
-   float ao=.3+.7*smoothstep(0.,.16,eg);
-   vec3 cr=(inner+base*(.10+.14*B))*ao+env*fr+base*gl+vec3(.55,.8,1.)*(ed*.95+sp2*.5)+base*tw*2.5;
-   // processing: energy ripples run out from the pole, facets catch them
-   float rip=pow(.5+.5*sin(acos(clamp(dot(qn,normalize(vec3(sin(T*.31),.8,cos(T*.31)))),-1.,1.))*7.-T*3.4),22.);
-   cr+=(base*1.6+vec3(.25,.45,.7))*rip*(.35+.65*ndv)*1.05*B;
-   // freshly grown crystal is white-hot and cools as the front moves on
-   float fresh=exp(-max(F1-a,0.)*2.3)*step(F1,MAXF-.05);
-   cr+=(base*1.2+vec3(.25,.5,.8))*fresh*.85;
-   col=mix(rock,cr,cm);
-   if(LIVE>0.){
-    // glowing cracks race through the stone just ahead of the front
-    vec3 cid;vec2 vb=vorB(q*3.1+1.7,cid);float ck=smoothstep(.035,0.,vb.x)*smoothstep(F1+.7,F1,a)*step(F1,MAXF-.05)*(1.-cm);
-    col+=vec3(.35,.62,1.)*ck*(1.6+.8*n(q*15.+T*5.));
-    // the fronts themselves: a white-hot core in a violet glow
-    float aL=step(F1,MAXF-.05),aT=step(-.79,F2);
-    col+=vec3(.75,.9,1.)*(exp(-pow((a-F1)/.05,2.))*aL*2.4+exp(-pow((a-F2)/.05,2.))*aT*1.5)*(.6+.8*n(q*22.+T*4.));
-    col+=vec3(.45,.3,1.)*(exp(-pow((a-F1)/.2,2.))*aL+exp(-pow((a-F2)/.2,2.))*aT*.7)*.45;
-   }
-   col+=vec3(.75,.9,1.)*K*K*exp(-acos(clamp(dot(qn,OG),-1.,1.))*7.)*3.5;
-  }
- }
- // aura that follows the outline, a shockwave off the silhouette at the start, orbiting motes
- vec3 gw=vec3(0);
- if(al<.5){float dd=max(dm,0.);
-  gw+=mix(vec3(.2,.32,1.),vec3(.5,.28,1.),.5+.5*sin(T*.7))*exp(-dd*10.)*.45*B*(1.-.65*LT);
-  float dc=length(cross(rd,ro));
-  vec3 sw=mix(mix(vec3(.6,.85,1.),vec3(.5,.35,1.),1.-K),vec3(.2,.3,.95),LT);
-  gw+=sw*exp(-pow((dc-.62-(1.-K)*.45)/.022,2.))*K*1.1+vec3(.5,.65,1.)*K*K*exp(-max(dc-.6,0.)*5.)*.7*(1.-.7*LT);}
- vec3 mc=vec3(0);
- if(B>.01){for(int i=0;i<14;i++){float fi=float(i);vec3 hh=h3(vec3(fi,fi*1.7,3.1));
-  vec3 ax=normalize(hh*2.-1.),u=normalize(cross(ax,vec3(.3,1.,.2))),v=cross(ax,u);
-  float r=mix(.42,.78+.22*hh.x,smoothstep(0.,1.,B)),w=(.5+.9*hh.y)*(hh.z>.5?1.:-1.);
-  for(int k=0;k<6;k++){float ph=hh.z*6.283+T*w-float(k)*.06*sign(w);vec3 P=(u*cos(ph)+v*sin(ph))*r;
-   float z=2.25-P.z;vec2 sp=P.xy*1.7/z;float dd=length(uv-sp),sz=.014*1.7/z*(1.-float(k)*.13);
-   float oc=(al>.5&&length(P-ro)>tH)?0.:1.;
-   mc+=mix(mix(vec3(.6,.85,1.),vec3(.72,.5,1.),hh.x),vec3(.2,.3,.95),LT*.75)*(sz*sz/(dd*dd+sz*sz))*(1.-float(k)*.16)*oc;}}
-  mc*=B*.9;}
- if(al>.5){col+=mc;col=1.-exp(-col*1.5);col=pow(col,vec3(.92));o=vec4(col,1.);}
- else{gw+=mc;gw=1.-exp(-gw*1.6);float ga=clamp(max(gw.r,max(gw.g,gw.b)),0.,1.);o=vec4(min(gw,vec3(ga)),ga);}
-}`;
-const AB_MIN = -0.8, AB_MAX = Math.PI + 0.8;
-function abObj(RO, w){ const x = RO[0]*w[0] + RO[3]*w[1] + RO[6]*w[2], y = RO[1]*w[0] + RO[4]*w[1] + RO[7]*w[2], z = RO[2]*w[0] + RO[5]*w[1] + RO[8]*w[2];
-  const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }
-const AB_FACE = [0.62, -0.12, 0.78];   // where the transformation starts: the side of the rock facing you, a little right
-function abStep(st, dt, on, RO, RM){
-  if (on && !st.was){ st.k = 1; if (st.f1 <= AB_MIN + 1e-3) st.org = abObj(RO, AB_FACE); }
-  if (!on && st.was && st.f1 >= AB_MAX - 1e-3 && st.f2 <= AB_MIN + 1e-3) st.org = abObj(RO, AB_FACE);   // fully crystal: the wave leaves from the side facing you
-  st.was = on;
-  if (on){
-    const v = 0.45 + 1.75 * Math.min(1, Math.max(0, (st.f1 - AB_MIN) / 1.7));      // nucleates slowly, then races around the rock
-    st.f1 = Math.min(AB_MAX, st.f1 + dt * v * (RM ? 1.5 : 1));
-    st.f2 = Math.max(AB_MIN, st.f2 - dt * 2.2);
-  } else if (st.f1 > AB_MIN){
-    st.f2 = Math.min(st.f1, st.f2 + dt * 1.95 * (RM ? 1.5 : 1));
-    if (st.f2 >= st.f1 - 1e-3) st.f1 = st.f2 = AB_MIN;
-  }
-  st.b += ((on ? 1 : 0) - st.b) * (1 - Math.exp(-dt * (on ? 1.3 : 1.8)));
-  st.k = Math.max(0, st.k - dt * 1.9);
+float fbm(vec3 p){return .55*n3(p)+.3*n3(p*2.1+3.7)+.15*n3(p*4.3+1.3);}
+vec3 fib(float i,float n){float y=1.-2.*(i+.5)/n,r=sqrt(max(0.,1.-y*y)),a=2.39996323*i;return vec3(cos(a)*r,y,sin(a)*r);}
+// the shapes it can take: 0 organic cluster (lobes + cavities), 1 neural lattice, 2 double helix, 3 torus
+vec3 form(float f,vec3 u,float rr,float s,float hA,float hB,float hC,float t,float cav){
+ if(f<.5){float lob=fbm(u*1.5+vec3(0.,t*.05,t*.035));return u*.65*(1.+.95*(lob-.5))*rr*(1.-.45*smoothstep(.48,.28,cav));}
+ if(f<1.5)return u*(.46+.11*floor(hA*3.));
+ if(f<2.5){float a=s*9.4+step(.5,hB)*3.1416+t*.35;return vec3(cos(a)*.3,s*.8,sin(a)*.3)+(vec3(hA,hC,h1(hB*91.))-.5)*.1;}
+ float a=s*81.68,b=hA*6.2832,r=.18*sqrt(hB);return vec3((.52+r*cos(b))*cos(a),r*sin(b),(.52+r*cos(b))*sin(a));
 }
+// one particle: world position, energy (how lit it is) and colour
+vec3 particle(float i,out float e,out vec3 col,out float dep){
+ bool core=i>N-.5;
+ float hA=h1(i*1.13+.3),hB=h1(i*2.71+1.7),hC=h1(i*5.33+4.1),s=i/N*2.-1.;
+ vec3 u=normalize(fib(i,N)+(vec3(hA,hB,hC)-.5)*.09);
+ float rr=.56+.44*pow(hB,.3),t=T,bb=smoothstep(0.,1.,B);
+ float cav=fbm(u*2.4+vec3(7.3+t*.04,1.1,2.9));
+ vec3 q=mix(form(FA.x,u,rr,s,hA,hB,hC,t,cav),form(FA.y,u,rr,s,hA,hB,hC,t,cav),smoothstep(hC*.45,hC*.45+.55,FM));
+ // alive: every particle drifts on its own small orbit, faster while it thinks
+ float sp=1.+2.2*bb;
+ q+=(.012+.01*bb)*vec3(sin(t*sp*1.3+hA*40.),sin(t*sp*1.1+hB*40.),sin(t*sp*1.7+hC*40.));
+ // processing: some particles leave to orbit as data rings, some stream into the core as tokens
+ float ring=step(hA,.1),tok=step(.1,hA)*step(hA,.18),ri=floor(hB*3.);
+ vec3 ax=normalize(vec3(sin(ri*2.1+.3),1.2,cos(ri*1.7))),e1=normalize(cross(ax,vec3(.2,.1,1.))),e2=cross(ax,e1);
+ float ra=hC*6.2832+t*(.8+.3*ri)*(ri==1.?-1.:1.);
+ vec3 rp=(e1*cos(ra)+e2*sin(ra))*(.7+.06*ri)+ax*(hA-.05)*.2;
+ float rb=ring*smoothstep(hC*.55,hC*.55+.4,bb);
+ q=mix(q,rp,rb);
+ float ph=fract(t*(.28+.3*hC)+hB);
+ q=mix(q,normalize(q+1e-4)*mix(.95,.06,ph*ph),tok*bb);
+ // the moment it starts: a shockwave rolls out through the volume
+ q*=1.+K*.3*exp(-pow((length(q)-(1.-K)*.9)*5.,2.));
+ // hold to charge (it squeezes and trembles), tap / release to burst (it flies apart and pulls back together)
+ q*=1.-.3*CH;q+=CH*.012*vec3(sin(t*47.+hA*70.),sin(t*53.+hB*70.),sin(t*59.+hC*70.));
+ float ba=BU.x-hC*.1,fb=0.;
+ if(ba>0.){fb=(1.-exp(-ba*15.))*exp(-ba*2.3)*BU.y;vec3 dn=normalize(q+1e-4);float lq0=length(q),room=max(.02,.98-lq0),out1=fb*(.25+.35*hA);
+  q+=dn*room*(1.-exp(-out1/room))+cross(dn,vec3(0,1,0))*min(fb,.6)*.12*(hB-.5);}                // flies out, but never past the edge
+ q*=1.+H*.05;
+ if(core)q=vec3(0);
+ vec3 p=transpose(RO)*q;
+ // the pointer pushes particles aside: a soft dent where it rests, a wake where it moves
+ vec3 ro=vec3(0,0,2.25);
+ for(int j=0;j<6;j++){if(PT[j].z<=.01)continue;vec3 rd=normalize(vec3(PT[j].xy,-1.7)),v=p-ro;float tv=dot(v,rd);vec3 d=v-rd*tv;float dl=length(d)+1e-4,f=exp(-dl*dl/.022)*PT[j].z*smoothstep(2.55,1.75,tv);
+  p+=d/dl*f*.11+vec3(PV,0.)*f*.03;}
+ // energy: signals racing across the network, clusters firing, rings and tokens lit
+ vec3 qn=normalize(q+1e-4);e=0.;
+ for(int k=0;k<7;k++){float fk=float(k);vec3 a1=normalize(vec3(sin(fk*1.7+1.),cos(fk*2.3),sin(fk*3.1+2.))),s0=normalize(cross(a1,vec3(.3,.8,.5)));
+  float an=t*(.55+.2*fk)*(1.+1.8*bb)+fk*1.3;vec3 sc=s0*cos(an)+cross(a1,s0)*sin(an);
+  e+=exp(-(1.-dot(qn,sc))*26.)*(k==0?.35+.65*bb:bb)*1.2;}
+ float lq=length(q);
+ e+=smoothstep(.7,.9,n3(qn*3.2+vec3(t*.9,-t*.6,t*.5)))*bb*.7+rb*.45+tok*bb*(.35+.4*ph)+K*.3+CH*.3+fb*.9;
+ e+=bb*1.1*exp(-pow((lq-fract(t*.55)*1.1)*13.,2.));                 // scan shells pulsing out from the core
+ e+=K*2.*exp(-pow((lq-(1.-K)*.9)*6.,2.));                           // the start shockwave front flashes
+ if(core)e=bb*(.9+.3*sin(t*3.2))+K*1.4+CH*.8+.1;
+ // colour in coherent patches like the reference: pearl clumps, indigo-violet swathes, graphite in the cavities
+ float cf=fbm(u*2.1+vec3(3.1,0.,t*.03))+(hA-.5)*.08;
+ vec3 acc=mix(vec3(.26,.34,1.),vec3(.5,.33,1.),hC),pearl=mix(vec3(.84,.86,.96),vec3(.97,.97,1.),hC);
+ col=mix(acc,pearl,smoothstep(.47,.57,cf));
+ col=mix(col,vec3(.04,.045,.06),smoothstep(.47,.31,cav)*(1.-.5*bb)*(1.-step(.5,FA.y)*FM*.6));
+ col=mix(col,acc*1.1,bb*.25);
+ vec3 nw=normalize(transpose(RO)*q+1e-4);
+ col*=.5+.62*max(dot(nw,normalize(vec3(-.45,.6,.65))),0.)+.22*pow(1.-abs(nw.z),3.);
+ dep=rr;
+ return p;
+}
+void main(){
+ float e,dep;vec3 col;
+ vec3 p=particle(id,e,col,dep);
+ if(MODE>1.5){float e2,d2;vec3 c2;vec3 p2=particle(pid,e2,c2,d2);e=min(e,e2)*smoothstep(.22,.08,length(p-p2));}
+ vC=col*mix(.6,1.,smoothstep(.56,1.,dep));vE=clamp(e,0.,2.5);
+ float z=2.25-p.z;vec2 uv=p.xy*1.7/z;
+ gl_Position=vec4(uv/S*vec2(R.y/R.x,1.),-p.z*.35,1.);
+ vZ=clamp(.5+p.z*.7,0.,1.);
+ float hB=h1(id*2.71+1.7),sz=SZ*(.6+.75*hB);
+ if(MODE>.5)sz*=1.8+vE*.6;
+ if(id>N-.5)sz=MODE>.5?SZ*(16.+10.*B+14.*K):0.;
+ gl_PointSize=max(1.,sz*1.7/z/S*R.y*.5);
+}`;
+const AIB_FS = `#version 300 es
+precision highp float;
+in vec3 vC;in float vE;in float vZ;out vec4 o;
+uniform float MODE,LT;
+void main(){
+ vec3 gc=LT>.5?vec3(.22,.28,.92):vec3(.5,.6,1.);
+ if(MODE>1.5){if(vE<.04)discard;float a=min(vE,1.4)*.36;o=vec4(gc*a,a);return;}
+ vec2 c=gl_PointCoord*2.-1.;float r2=dot(c,c);if(r2>1.)discard;
+ if(MODE<.5){
+  vec3 n=vec3(c.x,-c.y,sqrt(1.-r2)),L=normalize(vec3(-.5,.65,.6));
+  float dif=max(dot(n,L),0.),sp=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),20.),lum=dot(vC,vec3(.3,.5,.2));
+  vec3 col=vC*(.16+.95*dif)+sp*(.12+.5*lum)+vec3(.5,.72,1.)*min(vE,1.5)*.5*(.5+.5*n.z);
+  col*=mix(.42,1.,vZ);
+  o=vec4(1.-exp(-col*1.55),1.);
+ }else{
+  if(vE<.03)discard;
+  float a=exp(-r2*3.4)*min(vE,1.5)*.32;o=vec4(gc*a,a);
+ }
+}`;
+// particles per ball (they are all computed on the GPU each frame, so this is cheap)
+const AIB_COUNT = {'ab-hero': 9000, 'ab-boot': 4200, 'ab-float': 2400, 'ab-brand': 1500};
+const AIB_SIZE = {'ab-hero': .021, 'ab-boot': .026, 'ab-float': .036, 'ab-brand': .048};
 function makeBall(host, opt = {}){
   const wrap = document.createElement('div');
-  wrap.className = 'ai-ball ' + (opt.cls || ''); if (opt.interactive){ wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'AI activity'); }
-  wrap.innerHTML = '<span class="ab-glow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="ab-ring" aria-hidden="true"></span>' + (opt.pop ? '<div class="ab-pop" hidden></div>' : '');
+  wrap.className = 'ai-ball ' + (opt.cls || ''); if (opt.interactive){ wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'AI activity — tap to burst, hold to charge, double-tap to reshape'); }
+  wrap.innerHTML = '<span class="ab-glow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas>' + (opt.pop ? '<div class="ab-pop" hidden></div>' : '');
   host.appendChild(wrap);
   const cv = wrap.querySelector('canvas'), pop = wrap.querySelector('.ab-pop');
-  const st = {b: 0, f1: AB_MIN, f2: AB_MIN, k: 0, org: [0.6, -0.15, 0.8], was: 0, q: 1, slow: 0, hov: 0, hovT: 0, yaw: Math.random() * 6, pitch: -0.35, vy: 0, vp: 0, mx: 0, my: 0, drag: null, moved: 0, t: Math.random() * 50, spin: 0};
+  const st = {b: 0, k: 0, was: 0, hov: 0, hovT: 0, yaw: Math.random() * 6, pitch: -0.3, vy: 0, vp: 0, drag: null, moved: 0, t: Math.random() * 50, spin: 0,
+    over: false, ux: 0, uy: 0, pux: 0, puy: 0, pts: 0, pvx: 0, pvy: 0, tt: 0, trail: Array.from({length: 6}, () => ({x: 0, y: 0, s: 0})),
+    bu: {age: 9, str: 0}, charge: 0, fA: 0, fB: 0, fm: 1, lastTap: 0, popT: 0};
   const ball = {wrap, st, pop, visible: true};
+  const S = opt.zoom || .86;
   if (pop){
     pop.addEventListener('click', e => { const r = e.target.closest('[data-ab-go]'); if (!r) return; e.stopPropagation(); openPop(false);
       if (r.dataset.abGo) try{ jOpen.add(r.dataset.abGo); }catch(_){}
@@ -11346,53 +11335,100 @@ function makeBall(host, opt = {}){
   }
   function openPop(on){ if (!pop) return; on = on && AIB.list.length > 0; pop.hidden = !on; wrap.classList.toggle('open', on); if (on){ pop.innerHTML = pop.dataset.h = aibPopHTML(); } }
   ball.openPop = openPop;
-  const tap = () => { if (AIB.list.length && pop) openPop(pop.hidden); else st.spin = 3.2; };   // nothing running: it just does a happy spin
+  const reshape = () => { st.fA = st.fm < 1 && st.fm < .5 ? st.fA : st.fB; st.fB = (st.fB + 1) % 4; st.fm = 0; };
+  ball.reshape = reshape;
+  // tap: a little burst (and the run list while something runs); double-tap: a new shape
+  const tap = () => { const now = performance.now(); st.bu = {age: 0, str: .4}; st.spin += 1.2;
+    if (now - st.lastTap < 340){ st.lastTap = 0; clearTimeout(st.popT); reshape(); return; }
+    st.lastTap = now;
+    if (AIB.list.length && pop){ clearTimeout(st.popT); st.popT = setTimeout(() => openPop(pop.hidden), 280); } };
+  ball.tap = tap;
+  const where = e => { const r = cv.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = 1 - ((e.clientY - r.top) / r.height) * 2;
+    return [nx * S * (r.width / Math.max(1, r.height)), ny * S, r]; };
   if (opt.interactive){
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } else if (e.key === 'Escape') openPop(false); });
-    cv.addEventListener('pointerenter', () => { st.hovT = 1; });
-    cv.addEventListener('pointerleave', () => { if (!st.drag) st.hovT = 0; });
+    cv.addEventListener('pointerenter', e => { st.hovT = 1; st.over = true; const [x, y] = where(e); st.ux = st.pux = x; st.uy = st.puy = y; st.pts = e.timeStamp; });
+    cv.addEventListener('pointerleave', () => { if (!st.drag){ st.hovT = 0; st.over = false; } });
     cv.addEventListener('pointermove', e => {
-      const r = cv.getBoundingClientRect(); st.mx = ((e.clientX - r.left) / r.width) * 2 - 1; st.my = 1 - ((e.clientY - r.top) / r.height) * 2;
+      const [x, y, r] = where(e); const dtE = Math.max(.008, (e.timeStamp - st.pts) / 1000);
+      st.pvx += (Math.max(-6, Math.min(6, (x - st.pux) / dtE)) - st.pvx) * .5; st.pvy += (Math.max(-6, Math.min(6, (y - st.puy) / dtE)) - st.pvy) * .5;
+      st.ux = st.pux = x; st.uy = st.puy = y; st.pts = e.timeStamp; st.over = true;
       if (st.drag){ const dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y; st.drag.x = e.clientX; st.drag.y = e.clientY; st.moved += Math.abs(dx) + Math.abs(dy);
-        const k = 3 / Math.max(40, r.width); st.vy = dx * k; st.vp = dy * k * .7; st.yaw += dx * k; st.pitch = Math.max(-1.2, Math.min(1.2, st.pitch + dy * k * .7)); }
+        if (st.moved > 5){ const k = 3 / Math.max(40, r.width); st.vy = dx * k; st.vp = dy * k * .7; st.yaw += dx * k; st.pitch = Math.max(-1.2, Math.min(1.2, st.pitch + dy * k * .7)); } }
     });
-    cv.addEventListener('pointerdown', e => { e.stopPropagation(); st.drag = {x: e.clientX, y: e.clientY}; st.moved = 0; cv.setPointerCapture(e.pointerId); wrap.classList.add('press'); });
-    cv.addEventListener('pointerup', () => { const t = st.drag && st.moved < 5; st.drag = null; wrap.classList.remove('press'); if (t) tap(); });
+    cv.addEventListener('pointerdown', e => { e.stopPropagation(); st.drag = {x: e.clientX, y: e.clientY, t0: performance.now()}; st.moved = 0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} wrap.classList.add('press'); });
+    cv.addEventListener('pointerup', () => {
+      const still = st.drag && st.moved < 5, held = still && performance.now() - st.drag.t0 > 260;
+      st.drag = null; wrap.classList.remove('press');
+      if (held && st.charge > .12){ st.bu = {age: 0, str: .5 + 1.25 * st.charge}; st.spin += 2.5 * st.charge; st.charge = 0; }   // release the charge
+      else if (still) tap(); });
     cv.addEventListener('pointercancel', () => { st.drag = null; wrap.classList.remove('press'); });
     cv.addEventListener('click', e => e.stopPropagation());
   }
   // only draw while it can be seen
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(x => { ball.visible = x.isIntersecting; }), {threshold: 0}).observe(wrap);
-  const gl = cv.getContext('webgl2', {alpha: true, premultipliedAlpha: true, antialias: false});
+  const gl = cv.getContext('webgl2', {alpha: true, premultipliedAlpha: true, antialias: false, depth: true});
   if (!gl){ wrap.classList.add('nogl'); AIB.balls.push(ball); return ball; }
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   let P;
-  try{ P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, AIB_FS));
-    gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
+  try{ P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, AIB_VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, AIB_FS));
+    gl.bindAttribLocation(P, 0, 'id'); gl.bindAttribLocation(P, 1, 'pid'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch(err){ console.warn('AI ball off:', err.message); wrap.classList.add('nogl'); AIB.balls.push(ball); return ball; }
-  const U = {}; ['R', 'M', 'T', 'H', 'S', 'F1', 'F2', 'B', 'K', 'LT', 'OG', 'RO'].forEach(k => U[k] = gl.getUniformLocation(P, k));
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ['N', 'T', 'B', 'K', 'H', 'S', 'CH', 'FM', 'MODE', 'SZ', 'R', 'PV', 'BU', 'FA', 'PT', 'RO', 'LT'].forEach(k => U[k] = gl.getUniformLocation(P, k));
+  const N = AIB_COUNT[opt.cls] || 2000, SZ = AIB_SIZE[opt.cls] || .04;
+  const ids = new Float32Array(N + 1); for (let i = 0; i <= N; i++) ids[i] = i;   // the last one is the glowing core
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, ids, gl.STATIC_DRAW);
+  const usePoints = () => { gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1); gl.vertexAttrib1f(1, 0); };
+  const useLines = () => { gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 8, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 8, 4); };
+  // neural links between Fibonacci-lattice neighbours (index + 21/34/55/89 sit next to each other on the sphere);
+  // each line vertex also carries its partner's index, so a link that gets stretched (rings, tokens, new shapes) fades out
+  const OFF = [21, 34, 55, 89], lv = [];
+  for (let i = 0; i < N; i++){ const j = i + OFF[(i * 7 + (i >> 3)) % 4]; if (j < N) lv.push(i, j, j, i); }
+  const lb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lv), gl.STATIC_DRAW);
+  const nLines = lv.length / 2;
+  const ptBuf = new Float32Array(24);
   const dprMax = opt.dpr || 2;
-  ball.size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(dprMax, devicePixelRatio || 1) * st.q;
+  ball.size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(dprMax, devicePixelRatio || 1);
     const w = Math.max(2, Math.round(r.width * dpr)), hh = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== hh){ cv.width = w; cv.height = hh; } };
   ball.draw = dt => {
     if (!ball.visible || !cv.offsetParent && !opt.fixed) return;
-    // a slow computer gets a lighter picture instead of a stutter (the crystal geode is the heavy part)
-    if (st.b > .2 && dt > 1 / 34){ st.slow += dt; if (st.slow > 1.2 && st.q > .55){ st.q = Math.max(.55, st.q * .8); st.slow = 0; } } else st.slow = Math.max(0, st.slow - dt * .5);
     ball.size();
-    const RM = reduced;
+    const RM = reduced, on = AIB.busy ? 1 : 0, now = performance.now();
+    if (on && !st.was) st.k = 1;                                    // processing starts: shockwave
+    st.was = on;
+    st.b += (on - st.b) * (1 - Math.exp(-dt * (on ? 1.4 : 1.1)));
+    st.k = Math.max(0, st.k - dt * 1.3);
     st.hov += (st.hovT - st.hov) * (1 - Math.exp(-dt * 8));
+    if (st.drag && st.moved < 5 && now - st.drag.t0 > 260) st.charge = Math.min(1, st.charge + dt / 1.1); else if (!st.drag) st.charge *= Math.exp(-dt * 7);
+    st.bu.age += dt; st.fm = Math.min(1, st.fm + dt / 1.7);
+    st.tt += dt;
+    if (st.over && st.tt > .035){ st.tt = 0; st.trail.unshift({x: st.ux, y: st.uy, s: Math.min(1, .18 + Math.hypot(st.pvx, st.pvy) * .45)}); st.trail.length = 6; }
+    st.trail.forEach(p => { p.s *= Math.exp(-dt * 3.2); });
+    st.pvx *= Math.exp(-dt * 5); st.pvy *= Math.exp(-dt * 5);
+    st.t += dt * (0.7 + st.b * 0.9) * (RM ? .4 : 1);
+    if (!st.drag){ st.vy *= Math.pow(0.04, dt); st.vp *= Math.pow(0.04, dt); st.spin *= Math.pow(0.2, dt);
+      st.yaw += ((0.16 + st.b * 0.45) * (RM ? .3 : 1) + st.vy * 8 + st.spin) * dt; st.pitch += st.vp * dt * 4 + Math.sin(st.t * 0.4) * 0.0015; }
     const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
-    const RO = [cy, sy * sp, -sy * cp, 0, cp, sp, sy, -cy * sp, cy * cp];
-    abStep(st, dt, AIB.busy ? 1 : 0, RO, RM);
-    st.t += dt * (0.7 + st.b * 1.1) * (RM ? .3 : 1);
-    if (!st.drag){ st.vy *= Math.pow(0.04, dt); st.vp *= Math.pow(0.04, dt); st.spin *= Math.pow(0.15, dt);
-      st.yaw += ((0.22 + st.b * 0.5) * (RM ? .3 : 1) + st.vy * 8 + st.spin) * dt; st.pitch += st.vp * dt * 4 + Math.sin(st.t * 0.4) * 0.002; }
-    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(P); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.M, st.mx, st.my); gl.uniform1f(U.T, st.t); gl.uniform1f(U.H, st.hov); gl.uniform1f(U.S, opt.zoom || .86);
-    gl.uniform1f(U.F1, st.f1); gl.uniform1f(U.F2, st.f2); gl.uniform1f(U.B, RM ? st.b * .35 : st.b); gl.uniform1f(U.K, RM ? 0 : st.k); gl.uniform1f(U.LT, document.body.classList.contains('light') ? 1 : 0); gl.uniform3fv(U.OG, st.org);
-    gl.uniformMatrix3fv(U.RO, false, RO); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    st.trail.forEach((p, j) => { ptBuf[j * 4] = p.x; ptBuf[j * 4 + 1] = p.y; ptBuf[j * 4 + 2] = RM ? p.s * .5 : p.s; ptBuf[j * 4 + 3] = 0; });
+    const LT = document.body.classList.contains('light') ? 1 : 0;
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(P);
+    gl.uniform1f(U.N, N); gl.uniform1f(U.T, st.t); gl.uniform1f(U.B, RM ? st.b * .5 : st.b); gl.uniform1f(U.K, RM ? 0 : st.k); gl.uniform1f(U.H, st.hov); gl.uniform1f(U.S, S);
+    gl.uniform1f(U.CH, st.charge); gl.uniform1f(U.FM, st.fm); gl.uniform1f(U.SZ, SZ); gl.uniform1f(U.LT, LT);
+    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.PV, st.pvx, st.pvy);
+    gl.uniform3f(U.BU, st.bu.age, RM ? st.bu.str * .4 : st.bu.str, 0); gl.uniform3f(U.FA, st.fA, st.fB, 0);
+    gl.uniform4fv(U.PT, ptBuf);
+    gl.uniformMatrix3fv(U.RO, false, [cy, sy * sp, -sy * cp, 0, cp, sp, sy, -cy * sp, cy * cp]);
+    // 1. the particles: little lit spheres, depth-sorted
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+    usePoints(); gl.uniform1f(U.MODE, 0); gl.drawArrays(gl.POINTS, 0, N);
+    // 2. light on top: links that carry signals, glowing particles, the core (light theme blends, dark adds)
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    if (LT) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
+    useLines(); gl.uniform1f(U.MODE, 2); gl.drawArrays(gl.LINES, 0, nLines);
+    usePoints(); gl.uniform1f(U.MODE, 1); gl.drawArrays(gl.POINTS, 0, N);
+    gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.POINTS, N, 1);
+    gl.depthMask(true);
     wrap.style.setProperty('--act', st.b.toFixed(3)); wrap.style.setProperty('--hov', st.hov.toFixed(3));
   };
   AIB.balls.push(ball);
@@ -11401,7 +11437,7 @@ function makeBall(host, opt = {}){
 (() => {
   // where the logo used to be
   $$('[data-ai-ball]').forEach(h => { const k = h.dataset.aiBall;
-    makeBall(h, {brand: {interactive: true, pop: true, cls: 'ab-brand', zoom: .8}, hero: {interactive: true, pop: true, cls: 'ab-hero', zoom: .78, dpr: 1.25}, boot: {cls: 'ab-boot', zoom: .8, fixed: true}}[k] || {}); });
+    makeBall(h, {brand: {interactive: true, pop: true, cls: 'ab-brand', zoom: .8}, hero: {interactive: true, pop: true, cls: 'ab-hero', zoom: .78, dpr: 2}, boot: {cls: 'ab-boot', zoom: .8, fixed: true}}[k] || {}); });
   // phones: the sidebar's brand spot is hidden, so the ball floats in the corner there
   makeBall(document.body, {interactive: true, pop: true, cls: 'ab-float', fixed: true});
   let last = 0;
