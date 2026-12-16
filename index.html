@@ -3255,6 +3255,8 @@ body[data-sec="thumb"],body #page-thumb,body .launch[data-go="thumb"],body .nav-
 body.light[data-sec="thumb"],body.light #page-thumb,body.light .launch[data-go="thumb"],body.light .nav-btn[data-page="thumb"],body.light .pj-step[data-pj-step="thumb"]{--s1:#e0313f;--s2:#f06a1c;--s3:#f59e0b;--sg:235,100,40;--tint-a:rgba(235,100,40,0.12);--tint-b:rgba(235,100,40,0.05)}
 body[data-sec="broll"],body #page-broll,body .launch[data-go="broll"],body .nav-btn[data-page="broll"],body .pj-step[data-pj-step="broll"]{--s1:#0ea5a0;--s2:#22d3c5;--s3:#a6f6e8;--sg:34,211,197;--tint-a:rgba(34,211,197,0.2);--tint-b:rgba(34,211,197,0.08)}
 body.light[data-sec="broll"],body.light #page-broll,body.light .launch[data-go="broll"],body.light .nav-btn[data-page="broll"],body.light .pj-step[data-pj-step="broll"]{--s1:#0b8783;--s2:#0fa89c;--s3:#14c2b0;--sg:15,150,140;--tint-a:rgba(15,150,140,0.12);--tint-b:rgba(15,150,140,0.05)}
+body[data-sec="edit"],body #page-edit,body .launch[data-go="edit"],body .nav-btn[data-page="edit"]{--s1:#f59e0b;--s2:#fbbf24;--s3:#fde68a;--sg:245,170,40;--tint-a:rgba(245,170,40,0.18);--tint-b:rgba(245,170,40,0.07)}
+body.light[data-sec="edit"],body.light #page-edit,body.light .launch[data-go="edit"],body.light .nav-btn[data-page="edit"]{--s1:#c26a00;--s2:#d98a00;--s3:#b45309;--sg:200,120,10;--tint-a:rgba(200,120,10,0.12);--tint-b:rgba(200,120,10,0.05)}
 body[data-sec="script"],body #page-script,body .launch[data-go="script"],body .nav-btn[data-page="script"],body .pj-step[data-pj-step="script"]{--s1:#a23cff;--s2:#d46bff;--s3:#f3c4ff;--sg:200,100,255;--tint-a:rgba(200,100,255,0.2);--tint-b:rgba(200,100,255,0.08)}
 body.light[data-sec="script"],body.light #page-script,body.light .launch[data-go="script"],body.light .nav-btn[data-page="script"],body.light .pj-step[data-pj-step="script"]{--s1:#8a2be2;--s2:#a944e6;--s3:#c264ef;--sg:150,60,230;--tint-a:rgba(150,60,230,0.12);--tint-b:rgba(150,60,230,0.05)}
 body[data-sec="compress"],body #page-compress,body .launch[data-go="compress"],body .nav-btn[data-page="compress"]{--s1:#2563ff;--s2:#38bdf8;--s3:#a5f3fc;--sg:56,170,255;--tint-a:rgba(56,170,255,0.2);--tint-b:rgba(56,170,255,0.08)}
@@ -3380,6 +3382,83 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
 .cli-card > .small-btn{margin-top:4px}
 
 
+/* =========================================================
+   B-ROLL LAB SOURCES & ASSET FINDER · EDITING STUDIO
+   ========================================================= */
+#page-edit #bAdBox [data-only][hidden]{display:none!important}
+.bsrc{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.bsrc-i{flex:0 0 auto;width:min(230px,70vw);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:14px;border:.5px solid var(--line-2);background:var(--fill);color:var(--text);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.bsrc-i:hover{transform:translateY(-1px);border-color:rgba(var(--sg),.5)}
+.bsrc-i.on{border-color:var(--s2);background:rgba(var(--sg),.12);box-shadow:0 0 0 1px rgba(var(--sg),.35) inset}
+.bsrc-i b{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bsrc-i small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsrc-k{align-self:flex-start;font:600 10px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px}
+.bsrc-k.sc{background:rgba(200,100,255,.16);color:#d9a6ff}.bsrc-k.cp{background:rgba(255,80,130,.16);color:#ff9cbc}
+body.light .bsrc-k.sc{color:#7b22c9}body.light .bsrc-k.cp{color:#c3124a}
+.bsrc-none{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.bas{margin-top:18px}
+.bas-intro{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+.bas-src{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.bas-box,.bas-kw{padding:12px 14px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2)}
+.bas-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.bas-h b{font-size:14px}.bas-h small{font-size:12px;color:var(--muted)}
+.bas-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bas-row .input{flex:1 1 220px;min-width:0}
+.bas-kw{margin-bottom:12px}
+.bas-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ba-kw{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 11px;border-radius:99px;font-size:12.5px;background:rgba(var(--sg),.14);border:.5px solid rgba(var(--sg),.4);color:var(--text)}
+.ba-kw button{width:20px;height:20px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:11px}.ba-kw button:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.ba-none{font-size:12.5px;color:var(--muted)}
+.bas-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.bas-bar .seg{min-width:260px}.bas-bar .sk-chk{margin:0}
+.bas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ba-c{position:relative;border-radius:16px;overflow:hidden;background:var(--fill);border:.5px solid var(--line-2);cursor:zoom-in;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;outline:none}
+.ba-c:hover,.ba-c:focus-visible{transform:translateY(-2px);border-color:rgba(var(--sg),.6);box-shadow:0 10px 30px -12px rgba(var(--sg),.6)}
+.ba-c.miss{opacity:.7}
+.ba-m{position:relative;aspect-ratio:4/5;background:#0b0b10;overflow:hidden}
+.ba-m img,.ba-m video{width:100%;height:100%;object-fit:cover;display:block}
+.ba-play{position:absolute;inset:auto auto 10px 10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);transition:opacity .2s}
+.ba-c.playing .ba-play{opacity:0}
+.ba-k,.ba-s{position:absolute;top:8px;font:600 10px/1 var(--mono,monospace);letter-spacing:.06em;padding:5px 7px;border-radius:99px;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.ba-k{left:8px}.ba-s{right:8px}
+.ba-t{padding:9px 11px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ba-t b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba-t small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba-hit{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.ba-hit i{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(var(--sg),.16);color:var(--s3)}
+body.light .ba-hit i{color:var(--s1)}
+.ba-empty{grid-column:1/-1}
+.ba-more{grid-column:1/-1;justify-self:center;margin-top:4px}
+.ba-box{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:rgba(4,4,10,.72);backdrop-filter:blur(10px);animation:rise .25s var(--ease) both}
+.ba-box-in{max-width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:var(--panel,#121218);border:.5px solid var(--line-2)}
+.ba-box-h{display:flex;align-items:center;gap:10px}.ba-box-h b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ba-box-h small{font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ba-box-in img,.ba-box-in video{max-width:100%;max-height:calc(100vh - 140px);border-radius:12px;object-fit:contain;background:#000}
+@media (max-width:720px){.bas-src{grid-template-columns:1fr}.bas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bas-bar .seg{min-width:0;flex:1}}
+
+
+/* caption editor: the word menu floats above the caption as its own dialog (right-click / long press) */
+.ced-pop{position:fixed;z-index:40;max-height:calc(100vh - 16px);overflow:auto;border-radius:20px;filter:drop-shadow(0 24px 48px rgba(0,0,0,.55));animation:cedPopIn .22s var(--out,ease) both;scrollbar-width:thin}
+@keyframes cedPopIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.ced-pop.below{animation-name:cedPopInB}@keyframes cedPopInB{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.ced .ced-pop .ced-menu{margin:0!important;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
+.ced .ced-blk.open{outline:0}
+
+
+/* =========================================================
+   READABLE ACCENT BUTTONS — the final theme's --neon is almost white in dark mode, so every "filled" button that sat
+   on it with white text (Edit captions, the Transcript tab, the tour's Next, picked chips…) was unreadable. They take
+   the open section's colour gradient instead, with white text, in both themes.
+   ========================================================= */
+.trc-acts .btn-dl:not(.alt):not(.play),.pv .btn-dl:not(.alt):not(.play),.tr-tabs button.on,.cs-seg button.on,.adm-tabs button.on,.cs-al button.on,
+.tour-acts .tour-next,.mic-done,.hk-badge,.tgd-step>b,.setup-track li.on i,.ced-play{
+  background:linear-gradient(135deg,var(--s1,#6d5cff),var(--s2,#8f7dff))!important;border-color:transparent!important;color:#fff!important;
+  box-shadow:0 8px 22px -10px rgba(var(--sg,110,95,255),.75)!important;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.ch.on{background:linear-gradient(135deg,var(--s1,#6d5cff),var(--s2,#8f7dff))!important;color:#fff!important;border-color:transparent!important}
+.trc-acts .btn-dl:not(.alt):not(.play) svg,.tour-acts .tour-next svg,.ced-play svg{color:#fff;stroke:currentColor}
+.ced-dl{background:linear-gradient(135deg,var(--s1,#6d5cff),var(--s2,#8f7dff))!important}.ced-dl span{color:#fff!important}
+.tour-acts .tour-back{color:var(--text)!important;background:var(--fill-2,rgba(255,255,255,.08))!important}
+.tour-acts .tour-next:hover,.trc-acts .btn-dl:not(.alt):not(.play):hover{filter:brightness(1.08) saturate(1.05)}
+.tour-dots i.on{background:var(--s2,#8f7dff)!important}
+.tour-acts button:focus-visible{outline-color:var(--s3,#cfc4ff)!important}
+
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -3417,13 +3496,15 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg><span class="txt">Thumbnails</span></button>
       <button class="nav-btn" data-page="broll"><span class="ix">03</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="txt">B-roll Lab</span></button>
-      <button class="nav-btn" data-page="script"><span class="ix">04</span>
+      <button class="nav-btn" data-page="edit"><span class="ix">04</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span class="txt">Editing Studio</span></button>
+      <button class="nav-btn" data-page="script"><span class="ix">05</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Script Studio</span></button>
-      <button class="nav-btn" data-page="compress"><span class="ix">05</span>
+      <button class="nav-btn" data-page="compress"><span class="ix">06</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/></svg><span class="txt">Compressor</span></button>
-      <button class="nav-btn" data-page="captions"><span class="ix">06</span>
+      <button class="nav-btn" data-page="captions"><span class="ix">07</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="txt">Captions</span></button>
-      <button class="nav-btn" data-page="runs"><span class="ix">07</span>
+      <button class="nav-btn" data-page="runs"><span class="ix">08</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">Runs</span></button>
     </nav>
     <div class="side-foot">
@@ -3486,7 +3567,14 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
           <div class="num" style="margin-top:16px">BETA</div>
           <h4>B-roll Lab</h4>
-          <p>Turn a reel script into a timed 9:16 shot list with AI prompts.</p>
+          <p>Pull in a script or captions, find matching photos and videos, get a timed 9:16 shot list.</p>
+          <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+        <button class="launch rise" data-go="edit" style="--c:var(--acid)" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></div>
+          <div class="num" style="margin-top:16px">NEW</div>
+          <h4>Editing Studio</h4>
+          <p>Edit a talking clip into a finished reel, or make an SB Ads ad.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
         <button class="launch rise" data-go="script" style="--c:var(--mag)" data-tilt>
@@ -3616,16 +3704,19 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="B-roll Lab">B-roll <em>Lab</em></div>
-          <div class="sub">Turn a reel script into a timed 9:16 shot list, or a talking clip into a finished ad with SB Ads.</div>
+          <div class="sub">Pull in a script or captions, find the matching photos and videos in your folders, and turn every line into a timed 9:16 shot.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
           <div class="panel-h"><h3 id="bLeftH">Script</h3></div>
-          <div class="seg br-mode" data-seg="bMode" id="bModeSeg" hidden><div class="seg-pill"></div><button type="button" data-v="list" class="on">Shot list</button></div>
           <div class="runset" data-tool="broll"></div>
           <div class="form-sep"></div>
           <div id="bListBox">
+          <div class="field">
+            <label>Fetch from <em id="bSrcNote">scripts and captions you made</em></label>
+            <div class="bsrc" id="bSrc"></div>
+          </div>
           <div class="field">
             <label>Context for the AI <em>optional · what the video is about, who it’s for, what must be shown</em></label>
             <textarea id="bContext" style="min-height:70px" maxlength="4000" placeholder="e.g. A 60-second reel for small business owners on why tracking ads matters — show the dashboard, the ₹ numbers and a checkout."></textarea>
@@ -3649,37 +3740,6 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
           </div>
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
           </div>
-          <div id="bAdBox" hidden>
-            <p class="br-ad-intro" id="bAdIntro"></p>
-            <div class="field key"><label>Talking clip <em>required · the raw video of the speaker</em></label>
-              <label class="cmp-drop" id="bAdClipDrop" data-br-drop="clip"><input type="file" id="bAdClip" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg>
-                <b>Choose the clip</b><small>or drop it here · .mp4 or .mov</small></label>
-              <div class="cmp-picked" id="bAdClipPicked"></div></div>
-            <div class="field"><label>Assets to use <em>phone demos, screen recordings, photos, proof · as many as you have</em></label>
-              <label class="cmp-drop" id="bAdAssetDrop" data-br-drop="assets"><input type="file" id="bAdAssets" accept="video/*,image/*,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp" multiple hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
-                <b>Add assets</b><small>videos and images · or drop them here</small></label>
-              <div class="cmp-picked" id="bAdAssetPicked"></div></div>
-            <div class="field"><label>Link <em>optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none</em></label>
-              <input class="input" id="bAdLink" type="url" inputmode="url" spellcheck="false" placeholder="https://…"></div>
-            <div class="field"><label>What the ad is for <em>optional · the offer, who it’s for, the date and time</em></label>
-              <textarea id="bAdContext" style="min-height:64px" maxlength="3000" placeholder="e.g. Free 2-hour live workshop on 20 December, 7 PM: build an AI-automated business just by chatting."></textarea></div>
-            <div class="row2">
-              <div class="field"><label>The speaker talks in</label><select id="bAdLang"><option value="hi">Hindi / Hinglish</option><option value="en">English</option></select></div>
-              <div class="field"><label>Captions</label><select id="bAdCaps"><option value="en">English</option><option value="hinglish">Hinglish (Latin letters)</option><option value="none">No captions</option></select></div>
-            </div>
-            <div class="field" data-sb-only><label>Red top banner <em>optional · | starts a new line</em></label><input class="input" id="bAdBanner" maxlength="90" placeholder="Automate your business…|Just by chatting?"></div>
-            <div class="row2" data-sb-only>
-              <div class="field"><label>Button <em>empty: no button</em></label><input class="input" id="bAdBtn" maxlength="30" value="REGISTER NOW"></div>
-              <div class="field"><label>Under the button <em>optional</em></label><input class="input" id="bAdSub" maxlength="60" placeholder="20 December, 7 PM"></div>
-            </div>
-            <div class="field"><label>Music <em>optional · mixed quietly under the voice</em></label>
-              <label class="cmp-drop br-drop-sm" id="bAdMusicDrop" data-br-drop="music"><input type="file" id="bAdMusic" accept="audio/*,.mp3,.wav,.m4a" hidden><b>Choose a music file</b><small>.mp3, .wav or .m4a</small></label>
-              <div class="cmp-picked" id="bAdMusicPicked"></div></div>
-            <div class="br-ready" id="bAdReady" aria-live="polite"></div>
-            <button class="btn full" id="bAdGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg><span class="lbl">Make the ad</span></button>
-          </div>
         </div>
         <div class="panel m rise">
           <div class="panel-h"><h3>Your B-roll</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="broll" title="Clear these results">Clear</button><span class="tag" id="bStatus">IDLE</span></span></div>
@@ -3688,6 +3748,87 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
             <div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
               <h4>Your shot list shows here</h4>Every line of the script becomes a timed shot with a prompt to copy.</div>
           </div>
+        </div>
+      </div>
+      <div class="panel rise bas" id="bAssets">
+        <div class="panel-h"><h3>Assets for this B-roll</h3><span class="ph-r"><span class="tag" id="baCount">NO SOURCE</span></span></div>
+        <p class="bas-intro">Pick a folder on this computer and / or a Google Drive folder. The keywords from the script or captions above are matched against every file and folder name, and the matching photos and videos show below. Hover a video to play it.</p>
+        <div class="bas-src">
+          <div class="bas-box"><div class="bas-h"><b>On this computer</b><small id="baPcNote">No folder yet</small></div>
+            <div class="bas-row"><button class="btn o" type="button" id="baPick"><span class="lbl">Choose a folder</span></button><button class="small-btn" type="button" id="baRescan" hidden>Look again</button><button class="small-btn" type="button" id="baPcOff" hidden>Remove</button>
+              <input type="file" id="baDirIn" webkitdirectory multiple hidden><input type="file" id="baFilesIn" multiple accept="image/*,video/*" hidden></div></div>
+          <div class="bas-box"><div class="bas-h"><b>Google Drive</b><small id="baDrNote">Paste a folder link</small></div>
+            <div class="bas-row"><input class="input" id="baDrive" type="url" inputmode="url" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…"><button class="btn o" type="button" id="baDrGo"><span class="lbl">Load</span></button></div></div>
+        </div>
+        <div class="bas-kw"><div class="bas-h"><b>Keywords</b><small id="baKwNote">from the script and context above</small></div>
+          <div class="bas-chips" id="baKw"></div>
+          <div class="bas-row"><input class="input" id="baKwAdd" maxlength="40" placeholder="Add a keyword and press Enter"><button class="small-btn" type="button" id="baKwRe">Read the keywords again</button></div></div>
+        <div class="bas-bar"><div class="seg" data-seg="baKind"><div class="seg-pill"></div><button type="button" data-v="all" class="on">All</button><button type="button" data-v="video">Videos</button><button type="button" data-v="image">Photos</button></div>
+          <label class="sk-chk"><input type="checkbox" id="baAll"> Show files without a keyword too</label></div>
+        <div class="bas-grid" id="baGrid"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-edit">
+      <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+
+      <div class="page-head">
+        <div>
+          <div class="kicker">TOOL</div>
+          <div class="title glitch" data-text="Editing Studio">Editing <em>Studio</em></div>
+          <div class="sub">Edit a talking clip into a finished reel, or make an SB Ads ad. Claude Code does the edit on the computer that runs it.</div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel rise">
+          <div class="panel-h"><h3 id="bLeftH">Your clip</h3></div>
+          <div class="seg br-mode" data-seg="eMode" id="bModeSeg"><div class="seg-pill"></div><button type="button" data-v="reels" class="on">Reels</button></div>
+          <div class="runset" data-tool="edit"></div>
+          <div class="form-sep"></div>
+          <div id="bAdBox">
+            <p class="br-ad-intro" id="bAdIntro"></p>
+            <div class="row2" data-only="reels">
+              <div class="field"><label>Edit type</label><select id="eKind"><option value="reel">Make a reel</option><option value="ad">Edit an ad</option><option value="event">Event edit</option></select></div>
+              <div class="field"><label>Style</label><select id="eStyle"><option value="auto">Auto (Claude picks)</option><option value="kallaway">Kallaway explainer</option><option value="premium">Premium talking head</option><option value="podcast">Podcast clip</option></select></div>
+            </div>
+            <div class="field" data-only="reels"><label>What you want <em>optional · the hook, what to show, what to cut</em></label>
+              <textarea id="ePrompt" style="min-height:64px" maxlength="3000" placeholder="e.g. Punchy hook in the first 2 seconds, show the dashboard when I say 20 minutes, end on the comment keyword."></textarea></div>
+            <div class="field key"><label>Talking clip <em>required · the raw video of the speaker</em></label>
+              <label class="cmp-drop" id="bAdClipDrop" data-br-drop="clip"><input type="file" id="bAdClip" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg>
+                <b>Choose the clip</b><small>or drop it here · .mp4 or .mov</small></label>
+              <div class="cmp-picked" id="bAdClipPicked"></div></div>
+            <div class="field" data-only="ad"><label>Assets to use <em>phone demos, screen recordings, photos, proof · as many as you have</em></label>
+              <label class="cmp-drop" id="bAdAssetDrop" data-br-drop="assets"><input type="file" id="bAdAssets" accept="video/*,image/*,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp" multiple hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
+                <b>Add assets</b><small>videos and images · or drop them here</small></label>
+              <div class="cmp-picked" id="bAdAssetPicked"></div></div>
+            <div class="field"><label>Link <em id="eLinkNote">optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none</em></label>
+              <input class="input" id="bAdLink" type="url" inputmode="url" spellcheck="false" placeholder="https://…"></div>
+            <div class="field"><label id="eCtxLabel">What the ad is for <em>optional · the offer, who it’s for, the date and time</em></label>
+              <textarea id="bAdContext" style="min-height:64px" maxlength="3000" placeholder="e.g. Free 2-hour live workshop on 20 December, 7 PM: build an AI-automated business just by chatting."></textarea></div>
+            <div class="row2">
+              <div class="field"><label>The speaker talks in</label><select id="bAdLang"><option value="hi">Hindi / Hinglish</option><option value="en">English</option></select></div>
+              <div class="field" data-only="ad"><label>Captions</label><select id="bAdCaps"><option value="en">English</option><option value="hinglish">Hinglish (Latin letters)</option><option value="none">No captions</option></select></div>
+            </div>
+            <div class="field" data-only="sb"><label>Red top banner <em>optional · | starts a new line</em></label><input class="input" id="bAdBanner" maxlength="90" placeholder="Automate your business…|Just by chatting?"></div>
+            <div class="row2" data-only="sb">
+              <div class="field"><label>Button <em>empty: no button</em></label><input class="input" id="bAdBtn" maxlength="30" value="REGISTER NOW"></div>
+              <div class="field"><label>Under the button <em>optional</em></label><input class="input" id="bAdSub" maxlength="60" placeholder="20 December, 7 PM"></div>
+            </div>
+            <div class="field" data-only="ad"><label>Music <em>optional · mixed quietly under the voice</em></label>
+              <label class="cmp-drop br-drop-sm" id="bAdMusicDrop" data-br-drop="music"><input type="file" id="bAdMusic" accept="audio/*,.mp3,.wav,.m4a" hidden><b>Choose a music file</b><small>.mp3, .wav or .m4a</small></label>
+              <div class="cmp-picked" id="bAdMusicPicked"></div></div>
+            <div class="br-ready" id="bAdReady" aria-live="polite"></div>
+            <button class="btn full" id="bAdGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg><span class="lbl">Make the ad</span></button>
+          </div>
+        </div>
+        <div class="panel m rise">
+          <div class="panel-h"><h3>Your edit</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="edit" title="Clear this result">Clear</button><span class="tag" id="eStatus">IDLE</span></span></div>
+          <div class="pipeline" style="--n:7" id="ePipe"></div>
+          <div id="eOut"></div>
         </div>
       </div>
     </section>
@@ -4036,7 +4177,7 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
   </div>
   <div class="set-block ai-set sk-set" id="blkSkills">
     <h4>Skills</h4>
-    <p>Skills are instruction folders the AI reads <b>before</b> it works. They live in the team’s GitHub repo with a public link, so the runners and <b>any Claude or GPT</b> can fetch them. Import more from a .zip, a .skill file or a folder; remove the ones you don’t need. A skill can also be an edit option in <b>B-roll Lab</b>.</p>
+    <p>Skills are instruction folders the AI reads <b>before</b> it works. They live in the team’s GitHub repo with a public link, so the runners and <b>any Claude or GPT</b> can fetch them. Import more from a .zip, a .skill file or a folder; remove the ones you don’t need. A skill can also be an edit option in <b>Editing Studio</b>.</p>
     <div id="skList"></div>
     <div class="sk-add" id="skAdd"></div>
   </div>
@@ -4220,7 +4361,7 @@ document.getElementById('themeBtn').addEventListener('click', () => { const t = 
    status in it) and picks the most specific reason. Shown in toasts, result panels, Captions/Compressor cards,
    Thumbnails, Runs and the Drive picker; anything unexpected in the page itself is caught as APP-JS.
    ========================================================= */
-var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP', runs: 'RUN', settings: 'SET'};
+var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', edit: 'EDS', script: 'SCR', compress: 'CMP', captions: 'CAP', runs: 'RUN', settings: 'SET'};
 var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP'};
 // most specific first. [kind, test, why, fix]
 var ERR_RULES = [
@@ -4377,9 +4518,9 @@ renderFeed(); renderBars();
 /* =========================================================
    Navigation
    ========================================================= */
-const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
-const ORDER = ['home','thumb','broll','script','compress','captions','runs'];
-const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
+const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', edit:'Studio / Editing Studio', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
+const ORDER = ['home','thumb','broll','edit','script','compress','captions','runs'];
+const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', edit:'editing-studio', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
 const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
 let current = 'home';
 /* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
@@ -4542,8 +4683,9 @@ function renderRunSettings(){
       h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
     } else if (cfg.mode === 'local'){
-      h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude'],['codex','Codex'],['antigravity','Antigravity']], cfg.provider)}</div>`;
-      h += `<div class="rs-note">Model and effort: in <b>Build with</b>, just above the run button.</div>`;
+      if (tool === 'edit') h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">Claude Code</span></div><div class="rs-note">Edits always run on Claude Code, on the computer that does the work.</div>`;
+      else { h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude'],['codex','Codex'],['antigravity','Antigravity']], cfg.provider)}</div>`;
+      h += `<div class="rs-note">Model and effort: in <b>Build with</b>, just above the run button.</div>`; }
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
@@ -5646,6 +5788,7 @@ const OUT_EMPTY = {};
 function clearOut(tool){
   if (tool === 'compress'){ cmpJobs = cmpJobs.filter(j => CMP_ACTIVE.includes(j.status)); cmpSave(); renderCmpOut(); return; }
   if (tool === 'thumb'){ if (isActive()) { toast('A cover run is still going — cancel it first.', 'err'); return; } dropThumbLive(); syncAll(); return; }
+  if (tool === 'edit'){ const p = pjA(); if (p.run.edit){ toast('An edit is still running.', 'err'); return; } if (BRA.mode === 'reels') delete p.reel; else delete p.ad; pjTouch(p); brShowOut(); return; }
   if (tool === 'broll'){ store.set('fsa_out_broll', null); lastShots = []; $('#bOut').innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE'; }
   if (tool === 'script'){ store.set('fsa_out_script', null); lastScript = ''; lastSpoken = ''; const o = $('#sOut'); o.classList.remove('script-doc'); o.innerHTML = OUT_EMPTY.script; ['#sWords', '#sSecs'].forEach(k => { if ($(k)) $(k).textContent = '0'; }); if ($('#sTime')) $('#sTime').textContent = '0:00'; }
 }
@@ -6896,7 +7039,7 @@ function trFileCard(job, f, single){
         : `<div class="tr-text" data-tr-scroll="${id}">${esc(trClean(res.text, 'txt'))}</div>`}
       <div class="trc-acts"><button class="btn-dl play" type="button" data-tr-play="${id}" ${dis}>${IC.play}Play with captions</button><button class="btn-dl" type="button" data-tr-edit="${id}" ${dis}>${IC.edit}Edit captions</button><button class="btn-dl alt" type="button" data-tr-dl="${id}:srt" ${dis}>${TR_DL}Download SRT</button>
         <button class="small-btn" type="button" data-tr-dl="${id}:txt" ${dis}>${ICON_DOWN}TXT</button><button class="small-btn" type="button" data-tr-dl="${id}:vtt" ${dis}>${ICON_DOWN}VTT</button>
-        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button></div>`;
+        <button class="small-btn" type="button" data-tr-copy="${id}" ${dis}>Copy text</button><button class="small-btn" type="button" data-tr-tobroll="${id}" ${dis}>Send to B-roll →</button></div>`;
   }
   const cancel = single && TR_ACTIVE.includes(job.status) ? `<button class="small-btn lv-cancel" type="button" data-tr-cancel="${job.key}">Cancel</button>` : '';
   return `<div class="trc" data-key="${esc(job.key)}:${f.i}" data-status="${st}">
@@ -7627,10 +7770,52 @@ function cedRenderList(){
           <i class="ts-arrow">${IC.arrow}</i><span class="ts-pill"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:-0.1" aria-label="End earlier">${IC.minus}</button><input class="ced-tin" data-ced-time="${i}:b" value="${cedClock(c.b)}" aria-label="End"><button type="button" class="ced-mini" data-ced-nudge="${i}:b:0.1" aria-label="End later">${IC.plus}</button></span></span>
         <button type="button" class="ced-mini del" data-ced-delblk="${i}" title="Delete this block" aria-label="Delete this block">${IC.x}</button></div>
       <div class="ced-words">${c.words.map((w, j) => `${j && w.br ? '<i class="ced-br" title="Line break">⤶</i>' : ''}<button type="button" class="ced-w${w.e ? ' em' : ''}${sel && sel[0] === i && sel[1] === j ? ' sel' : ''}${w.dx || w.dy ? ' moved' : ''}" data-ced-w="${i}:${j}" style="--wi:${j};${w.c ? `--wc:${w.c};color:${w.c}` : ''}">${esc(w.t)}</button>`).join('')}</div>
-      ${sel && sel[0] === i && c.words[sel[1]] ? cedMenu(c, sel[1]) : ''}</div>`).join(''));
+      </div>`).join(''));
   el.querySelectorAll('.ced-tin').forEach(x => { if (x !== document.activeElement){ const [i, w] = x.dataset.cedTime.split(':'); const c = cs[+i]; if (c) x.value = cedClock(c[w]); } });
-  const inp = el.querySelector('.ced-edit-in'); if (inp && CED.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
+  cedPopRender();
 }
+/* The word menu: a dialog that floats above the caption block — opened by right-click (or a long press on touch).
+   A plain click only selects the word and moves the video there; the block itself never grows. */
+function cedPopRender(){
+  const C = CED, root = $('#ced'); if (!C || !root) return;
+  let pop = $('#cedPop');
+  const c = C.sel && C.p.cues[C.sel[0]], w = c && c.words[C.sel[1]];
+  if (!C.menu || !w){ if (pop) pop.remove(); return; }
+  if (!pop){ pop = document.createElement('div'); pop.id = 'cedPop'; pop.className = 'ced-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Word options'); root.appendChild(pop); }
+  morph(pop, cedMenu(c, C.sel[1]));
+  cedPopPlace();
+  const inp = pop.querySelector('.ced-edit-in'); if (inp && C.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
+}
+function cedPopPlace(){
+  const pop = $('#cedPop'), C = CED; if (!pop || !C || !C.sel) return;
+  const a = $(`#cedList [data-ced-w="${C.sel[0]}:${C.sel[1]}"]`); if (!a){ pop.remove(); C.menu = false; return; }
+  const r = a.getBoundingClientRect(), blk = (a.closest('.ced-blk') || a).getBoundingClientRect();
+  const W = Math.min(360, innerWidth - 16); pop.style.width = W + 'px';
+  pop.style.maxHeight = '';
+  const full = Math.min(pop.scrollHeight, innerHeight - 16), room = blk.top - 18;   // above the caption first, scrolling inside if it must
+  const above = room >= Math.min(full, 320), below = !above && innerHeight - r.bottom - 18 >= Math.min(full, 320);
+  const h = above ? Math.min(full, room) : below ? Math.min(full, innerHeight - r.bottom - 18) : full;
+  pop.style.maxHeight = h + 'px';
+  const top = above ? blk.top - 10 - h : below ? r.bottom + 10 : 8;
+  pop.style.top = Math.round(top) + 'px'; pop.style.left = Math.round(Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2))) + 'px';
+  pop.style.setProperty('--ax', Math.round(Math.max(18, Math.min(W - 18, r.left + r.width / 2 - parseFloat(pop.style.left)))) + 'px');
+  pop.classList.toggle('below', !above);
+}
+function cedMenuOpen(i, j){
+  const C = CED; if (!C || !C.p.cues[i] || !C.p.cues[i].words[j]) return;
+  C.sel = [i, j]; C.menu = true; C.editing = false; cedRenderList(); cedSeek(C.p.cues[i].words[j].a + 0.01);
+}
+document.addEventListener('contextmenu', e => {
+  const b = CED && e.target.closest('#cedList [data-ced-w]'); if (!b) return;
+  e.preventDefault(); const [i, j] = b.dataset.cedW.split(':').map(Number); cedMenuOpen(i, j);
+});
+{ let t = 0, at = null;
+  document.addEventListener('pointerdown', e => { const b = CED && e.pointerType !== 'mouse' && e.target.closest('#cedList [data-ced-w]'); clearTimeout(t); if (!b) return;
+    at = [e.clientX, e.clientY]; t = setTimeout(() => { const [i, j] = b.dataset.cedW.split(':').map(Number); b.dataset.lp = '1'; cedMenuOpen(i, j); }, 480); });
+  document.addEventListener('pointermove', e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10){ clearTimeout(t); at = null; } });
+  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { clearTimeout(t); at = null; })); }
+document.addEventListener('scroll', () => { if (CED && CED.menu) cedPopPlace(); }, true);
+addEventListener('resize', () => { if (CED && CED.menu) cedPopPlace(); });
 function cedMenu(c, j){
   const w = c.words[j], editing = CED.editing, i = CED.sel[0];
   const tile = (act, ic, title, sub, on = true, extra = '') => `<button type="button" class="cm-tile${extra}" data-ced="${act}" ${on ? '' : 'disabled'}><i class="cm-well">${ic}</i><span><b>${title}</b><small>${sub}</small></span></button>`;
@@ -7698,7 +7883,8 @@ document.addEventListener('click', e => {
     if (tplWrite(tplAll().filter(x => !x.preset && x.id !== id))){ if (C.p.tpl === id) C.p.tpl = ''; cedSave(); cedRenderTpls(); toast(`Deleted “${t.name}”.`, 'ok'); }
     return; }
   if ((b = e.target.closest('[data-ced-dl]'))){ const ok = cedDownload({...C.p, vw: C.vw, vh: C.vh}, b.dataset.cedDl); if (ok) toast(`${b.dataset.cedDl.toUpperCase()} downloaded.`, 'ok'); return; }
-  if ((b = e.target.closest('[data-ced-w]'))){ const [i, j] = b.dataset.cedW.split(':').map(Number); const c = C.p.cues[i]; if (!c || !c.words[j]) return; C.sel = C.sel && C.sel[0] === i && C.sel[1] === j ? null : [i, j]; C.editing = false; cedRenderList(); cedSeek(c.words[j].a + 0.01); return; }
+  if ((b = e.target.closest('[data-ced-w]'))){ if (b.dataset.lp){ delete b.dataset.lp; return; } const [i, j] = b.dataset.cedW.split(':').map(Number); const c = C.p.cues[i]; if (!c || !c.words[j]) return; const same = C.sel && C.sel[0] === i && C.sel[1] === j; C.sel = same && !C.menu ? null : [i, j]; C.menu = false; C.editing = false; cedRenderList(); cedSeek(c.words[j].a + 0.01); return; }
+  if (C.menu && !e.target.closest('#cedPop')){ C.menu = false; C.editing = false; cedPopRender(); }
   if ((b = e.target.closest('[data-ced-color]'))){ if (!C.sel) return; const [i, j] = C.sel; const v = b.dataset.cedColor; cedApply(() => { const w = C.p.cues[i].words[j]; if (v) w.c = v; else delete w.c; }); return; }
   if ((b = e.target.closest('[data-ced-merge]'))){ const [i, d] = b.dataset.cedMerge.split(':').map(Number); const cs = C.p.cues; if (!cs[i] || !cs[i + d]) return; C.sel = null; cedApply(() => { const x = cs[Math.min(i, i + d)], y = cs[Math.max(i, i + d)]; x.words = x.words.concat(y.words); x.b = Math.max(x.b, y.b); cs.splice(cs.indexOf(y), 1); }); return; }
   if ((b = e.target.closest('[data-ced-nudge]'))){ const [i, k, d] = b.dataset.cedNudge.split(':'); const c = C.p.cues[+i]; if (!c) return; cedApply(() => { k === 'a' ? cedRetime(c, Math.max(0, Math.min(c.b - 0.1, c.a + +d)), c.b) : cedRetime(c, c.a, Math.max(c.a + 0.1, c.b + +d)); }); return; }
@@ -7730,7 +7916,7 @@ document.addEventListener('click', e => {
     const t = C.t, cur = C.p.cues.find(c => t >= c.a && t < c.b), a = cur ? cur.b : t, nx = C.p.cues.find(c => c.a > a + 0.01);
     const end = Math.max(a + 0.4, Math.min(a + 1.6, nx ? nx.a : Infinity)), nb = {a, b: end, words: [{t: 'new', a, b: end}]};
     cedTab('caps'); cedApply(() => { C.p.cues.push(nb); });
-    const i = C.p.cues.indexOf(nb); if (i >= 0){ C.sel = [i, 0]; C.editing = true; cedRenderList(); cedSeek(a + 0.01); const el = $$('#cedList .ced-blk')[i]; if (el) el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }
+    const i = C.p.cues.indexOf(nb); if (i >= 0){ C.sel = [i, 0]; C.editing = true; C.menu = true; cedRenderList(); cedSeek(a + 0.01); const el = $$('#cedList .ced-blk')[i]; if (el) el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }
   else if (!w && ['editword', 'saveword', 'emph', 'split', 'toprev', 'tonext', 'br', 'copystyle', 'pastestyle', 'delword'].includes(act)) return;
   else if (act === 'toprev'){ const i = sel[0], j = sel[1], pv = C.p.cues[i - 1]; if (!pv) return; let ni = 0;
     cedApply(() => { const moved = c.words.splice(0, j + 1); moved.forEach(x => delete x.br); ni = pv.words.length + j; pv.words.push(...moved); pv.b = Math.max(pv.b, moved[moved.length - 1].b);
@@ -7759,7 +7945,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? cedRestore(CED.redo, CED.undo) : cedRestore(CED.undo, CED.redo); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); cedRestore(CED.redo, CED.undo); }
   else if (e.key === ' ' && !e.target.closest('#cedSet')){ e.preventDefault(); const b = $('[data-ced="play"]'); if (b) b.click(); }
-  else if (e.key === 'Escape'){ if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else cedClose(); }
+  else if (e.key === 'Escape'){ if (CED.menu){ CED.menu = false; CED.editing = false; cedPopRender(); } else if (CED.sel){ CED.sel = null; CED.editing = false; cedRenderList(); } else cedClose(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-edit]'); if (!b) return; const {job, f} = trPickFile(b.dataset.trEdit); if (job && f) openCaptionEditor(job, f); });
 /* ---------- subtitle files → editable captions ---------- */
@@ -9023,7 +9209,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.33';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.34';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -9786,6 +9972,7 @@ function pjBox(tool, pid){
   return s;
 }
 function pjOutRender(tool, p){
+  if (tool === 'edit'){ if (window.__brReady && p.id === PJ.active) brShowOut(); return; }
   if (tool === 'script'){
     if (p.script){ showScript(p.script); return; }
     lastScript = ''; lastSpoken = ''; const o = $('#sOut'); o.classList.remove('script-doc');
@@ -9795,7 +9982,6 @@ function pjOutRender(tool, p){
   }
   const o = $('#bOut');
   if (p.run.broll){ o.innerHTML = working('Working on this project’s B-roll…', 'The result shows here when it’s done.'); return; }
-  if (window.__brReady && BRA.mode !== 'list'){ brShowOut(); return; }
   if (p.shots && p.shots.length){ lastShots = p.shots; try{ renderBrollOut(p.shots); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} return; }
   lastShots = []; o.innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE';
 }
@@ -9828,7 +10014,7 @@ function pjApply(){
   // B-roll Lab: this project's script
   const bs = p.bScript != null ? p.bScript : pjSpoken(p).split('\n').filter(Boolean).join(' ');
   $('#bScript').value = bs; pjAutoB = p.bScript != null ? null : bs; $('#bScript').dispatchEvent(new Event('input'));
-  busy($('#bGo'), !!p.run.broll); busy($('#bAdGo'), !!p.run.broll);
+  busy($('#bGo'), !!p.run.broll); busy($('#bAdGo'), !!p.run.edit); if (window.__brReady) brApplyMode();
   // Thumbnails: the hook as the reel idea, this project's folder
   const idea = $('#tIdea'), hook = pjHook(p);
   if (!idea.value.trim() || idea.value === pjAutoIdea){ idea.value = hook; pjAutoIdea = hook; }
@@ -10287,7 +10473,7 @@ const rzAll = () => store.get(RZ_KEY, {}) || {};
 function rzAdd(meta){ const a = rzAll(); a[meta.id] = {...meta, at: meta.at || Date.now()}; store.set(RZ_KEY, a); }
 function rzDel(id){ const a = rzAll(); if (a[id]){ delete a[id]; store.set(RZ_KEY, a); } }
 const rzId = () => 'r' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-const RZ_RUN = {script: 'script', list: 'broll', edit: 'broll', ad: 'broll'};
+const RZ_RUN = {script: 'script', list: 'broll', edit: 'broll', ad: 'edit', reel: 'edit'};
 function rzApply(m, res){
   const p = pjGet(m.pid); rzDel(m.id);
   const r = m.jr && journal.find(j => j.id === m.jr);
@@ -10304,12 +10490,13 @@ function rzApply(m, res){
     if (here){ lastShots = shots; renderBrollOut(shots); store.set('fsa_out_broll', shots); } else pjDropStash('broll', p.id);
   } else if (m.kind === 'edit'){
     p.broll = {kind: 'edit', at: Date.now()};   // a video edit started before B-roll Lab was simplified
-  } else if (m.kind === 'ad'){
-    p.ad = {job: res.job || m.job, via: m.via, skill: m.skill || 'sb-ads', out: res.result || {}, at: Date.now()}; p.broll = {kind: 'ad', at: Date.now()};
-    if (here && window.__brReady && BRA.mode === 'sk:' + p.ad.skill) adShowResult(p.ad); else pjDropStash('broll', p.id);
+  } else if (m.kind === 'ad' || m.kind === 'reel'){
+    const r = {job: res.job || m.job, via: m.via, skill: m.kind === 'reel' ? 'reels' : m.skill || 'sb-ads', out: {title: m.title, ...(res.result || {})}, at: Date.now()};
+    if (m.kind === 'reel') p.reel = r; else p.ad = r;
+    if (here && window.__brReady && BRA.mode === (m.kind === 'reel' ? 'reels' : 'sk:' + r.skill)) adShowResult(r); else pjDropStash('edit', p.id);
   }
   pjTouch(p); if (r) jEnd(r, 'done');
-  toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video', ad: 'Ad'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
+  toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video', ad: 'Ad', reel: 'Edited reel'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
 }
 function rzFail(m, msg){
   const p = pjGet(m.pid); rzDel(m.id); if (p){ delete p.run[RZ_RUN[m.kind]]; pjBox(RZ_RUN[m.kind], p.id).innerHTML = failed(msg, RZ_RUN[m.kind]); pjTouch(p); }
@@ -10655,7 +10842,7 @@ function aiPickHTML(tool){
       : a ? `<div class="aip-use">${IC.spark || ''}<span>${esc(a.name)} used <b>${kfmt(u.today.tokens)}</b> today · <b>${kfmt(u.month.tokens)}</b> this month</span></div>` : ''}`;
 }
 function aiRenderPickers(){
-  [['tGo', 'thumbnail'], ['bGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions']].forEach(([btn, tool]) => {
+  [['tGo', 'thumbnail'], ['bGo', 'broll'], ['bAdGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions']].forEach(([btn, tool]) => {
     const b = $('#' + btn); if (!b) return;
     let el = b.parentElement.querySelector(`.aipick[data-tool="${tool}"]`);
     if (!el){ el = document.createElement('div'); el.className = 'aipick'; el.dataset.tool = tool; b.before(el); }
@@ -11353,12 +11540,12 @@ function skRender(){
     const link = `${SK_RAW()}${x.id}/SKILL.md`, nf = (x.files || []).length;
     return `<div class="sk${x.on === false ? ' off' : ''}" data-sk="${esc(x.id)}">
       <div class="sk-top">${can ? `<label class="sk-on" title="On or off"><input type="checkbox" data-sk-on ${x.on !== false ? 'checked' : ''} aria-label="${esc(x.name)} on"><span></span></label>` : ''}
-        <div class="sk-tt"><b>${esc(x.name)}</b><small>${x.builtin ? 'Built in' : 'Imported'}${nf ? ` · ${nf} file${nf === 1 ? '' : 's'}` : ''}${x.kb ? ` · ${skKb(x.kb)}` : ''}${x.broll ? ` · B-roll Lab option` : ''}${x.on === false ? ' · off' : ''}</small></div>
+        <div class="sk-tt"><b>${esc(x.name)}</b><small>${x.builtin ? 'Built in' : 'Imported'}${nf ? ` · ${nf} file${nf === 1 ? '' : 's'}` : ''}${x.kb ? ` · ${skKb(x.kb)}` : ''}${x.broll ? ` · Editing Studio option` : ''}${x.on === false ? ' · off' : ''}</small></div>
         ${can && !x.builtin ? `<button class="small-btn aia-rm" type="button" data-sk-rm>Remove</button>` : ''}</div>
       ${x.desc ? `<p class="sk-desc">${esc(x.desc)}</p>` : ''}
       ${can ? `<div class="sk-row"><span>Read first by</span><div class="gr-chips">${SK_TOOLS.map(([t, l]) => chip((x.tools || []).includes(t), `data-sk-tool="${t}"`, l)).join('')}</div></div>
       <div class="sk-row"><span>Which AI</span><div class="gr-chips">${chip((x.clis || []).includes('claude'), 'data-sk-cli="claude"', 'Claude')}${chip((x.clis || []).includes('gpt'), 'data-sk-cli="gpt"', 'GPT')}</div></div>
-      <div class="sk-row"><span>B-roll Lab</span><div class="gr-chips">${chip(!!x.broll, 'data-sk-broll', x.broll ? `Edit option “${x.broll}”` : 'Show as an edit option')}</div></div>` : ''}
+      <div class="sk-row"><span>Editing Studio</span><div class="gr-chips">${chip(!!x.broll, 'data-sk-broll', x.broll ? `Edit option “${x.broll}”` : 'Show as an edit option')}</div></div>` : ''}
       <div class="sk-link"><code title="${esc(link)}">${esc(link.replace(/^https:\/\//, ''))}</code>
         <div class="sk-link-b"><button class="small-btn" type="button" data-sk-copy="link">Copy link</button><button class="small-btn" type="button" data-sk-copy="prompt">Copy prompt for any AI</button><button class="small-btn" type="button" data-sk-more aria-expanded="${SK.open === x.id}">${SK.open === x.id ? 'Hide' : 'Install in Claude Code / Codex'}</button></div></div>
       ${SK.open === x.id ? skInstallHTML(x) : ''}
@@ -11369,13 +11556,13 @@ function skRender(){
     : SK.busy ? `<div class="sk-busy"><span class="spin"></span> ${esc(SK.busy)}</div>`
     : A && A.paste ? `<div class="aic"><div class="field"><label>Skill name</label><input class="input" id="skName" maxlength="60" value="${esc(A.name || '')}"></div>
        <div class="field"><label>SKILL.md <em>the instructions, ideally starting with a name / description header</em></label><textarea class="input aic-paste" id="skText" spellcheck="false" style="min-height:160px">${esc(A.text || '')}</textarea></div>
-       <label class="sk-chk"><input type="checkbox" id="skPasteBroll"> Show it in B-roll Lab as an edit option</label>
+       <label class="sk-chk"><input type="checkbox" id="skPasteBroll"> Show it in Editing Studio as an edit option</label>
        <div class="adm-row"><button class="small-btn" type="button" data-sk-cancel>Cancel</button><button class="btn" type="button" data-sk-save><span class="lbl">Save skill</span></button></div></div>`
     : A ? `<div class="aic sk-prev"><b class="sk-prev-h">Found ${A.skills.length} skill${A.skills.length === 1 ? '' : 's'}</b>
        ${A.skills.map((s, i) => `<div class="sk-prev-row" data-sk-i="${i}"><div class="field"><label>Name</label><input class="input" data-sk-name value="${esc(s.name)}" maxlength="60"></div>
          <small>${esc(s.id)} · ${s.files.length} file${s.files.length === 1 ? '' : 's'} · ${skKb(s.kb)}${s.imgs ? ` · ${s.imgs} image${s.imgs === 1 ? '' : 's'}` : ''}${s.replace ? ` · <b>replaces the ${s.builtin ? 'built-in ' : ''}skill “${esc(s.name)}”</b>` : ''}</small>
          ${s.desc ? `<p class="sk-desc">${esc(s.desc.slice(0, 280))}${s.desc.length > 280 ? '…' : ''}</p>` : ''}
-         <label class="sk-chk"><input type="checkbox" data-sk-brollnew ${s.broll ? 'checked' : ''}> Show it in B-roll Lab as an edit option</label></div>`).join('')}
+         <label class="sk-chk"><input type="checkbox" data-sk-brollnew ${s.broll ? 'checked' : ''}> Show it in Editing Studio as an edit option</label></div>`).join('')}
        ${A.warn.length ? `<p class="aic-note">${A.warn.map(esc).join('<br>')}</p>` : ''}
        <p class="aic-note">Skills are saved in the team’s GitHub repo, which is public: anyone with the link can read them.</p>
        <div class="adm-row"><button class="small-btn" type="button" data-sk-cancel>Cancel</button><button class="btn" type="button" data-sk-import><span class="lbl">${A.skills.some(s => s.replace) ? 'Import and replace' : 'Import'}</span></button></div></div>`
@@ -11524,7 +11711,7 @@ function cliRender(){
       ${teamOK() ? `<button class="small-btn" type="button" data-aic-new="${c.k === 'codex' ? 'gpt' : 'claude'}">Connect a ${c.k === 'codex' ? 'GPT' : 'Claude'} account to the dashboard ↓</button>` : ''}</div>`;
   const h2 = `${status}<div class="aic-tabs"><button type="button" class="${os === 'mac' ? 'on' : ''}" data-cli-os="mac">Mac / Linux</button><button type="button" class="${os === 'win' ? 'on' : ''}" data-cli-os="win">Windows</button></div>
     ${CLI_KINDS.map(card).join('')}
-    <div class="cli-card"><div class="cli-h"><b>For SB Ads</b><span class="aia-kind claude">B-roll Lab</span></div>
+    <div class="cli-card"><div class="cli-h"><b>For SB Ads</b><span class="aia-kind claude">Editing Studio</span></div>
       <p class="aic-note">On the computer that makes the ads. The SB Ads skill itself needs no install: the runner fetches it from the repo. Restart the runner once after it updates so the speech model is installed.</p>
       ${CLI_EXTRAS(os).map(([t, cmd]) => `<div class="sk-inst-h">${esc(t)}</div>${skCopyBox(cmd)}`).join('')}</div>`;
   if (box.dataset.h !== h2){ box.dataset.h = h2; box.innerHTML = h2; }
@@ -11535,51 +11722,64 @@ document.addEventListener('click', e => {
 });
 window.__cliReady = true;
 
-/* ---- B-roll Lab → a skill as an edit option (SB Ads, and any skill marked "Show as an edit option" in Settings → Skills).
-   The talking clip, the assets and the music go to the computer that does the work: this computer's runner
-   (localhost upload) or the Studio device (git blob pieces, like Captions). The runner fetches the skill, reads the
-   link, and Claude Code makes the finished 9:16 video (agent/sbads.py). */
-const BRA = {mode: 'list', clip: null, assets: [], music: null};
+/* =========================================================
+   EDITING STUDIO — the editing tools: Reels (agent/edit.py with the viral-video-editor skill: the runner writes the
+   words down itself, frames the face, plans with Claude Code and renders with HyperFrames) and every skill shown as an
+   edit option in Settings → Skills (SB Ads → agent/sbads.py; any other skill → Claude follows it end to end).
+   The clip, assets and music go to the computer that does the work: this computer's runner (localhost upload) or the
+   Studio device (git blob pieces). Results live on the project: P.reel and P.ad; the run flag is P.run.edit.
+   ========================================================= */
+const BRA = {mode: 'reels', clip: null, assets: [], music: null};
 const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (Claude + SB Ads)', 'Build & check', 'Render', 'Deliver'];
 const SKILL_STEPS = ['Get the clip', 'Assets', 'Claude + skill', 'Deliver'];
-const BR_LIST_STEPS = ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'];
+const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
+PJ_BOX.edit = '#eOut'; PJ_STASH.edit = {};
 const brSkill = () => BRA.mode.startsWith('sk:') ? skList().find(x => x.id === BRA.mode.slice(3) && x.broll && x.on !== false) || null : null;
 const brIsSB = sk => !!sk && (sk.engine === 'sbads' || sk.id === 'sb-ads');
-OUT_EMPTY.ad = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div><h4>Your ad shows here</h4>Add the talking clip and your assets, then make the ad. It takes 20–40 minutes; you can leave this page.</div>`;
+const ED_ORB = '<div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></div>';
+const edEmpty = () => brSkill() ? `<div class="empty">${ED_ORB}<h4>Your ${brIsSB(brSkill()) ? 'ad' : 'video'} shows here</h4>Add the talking clip${brIsSB(brSkill()) ? ' and your assets' : ''}, then press the button. It takes 20–40 minutes; you can leave this page.</div>`
+  : `<div class="empty">${ED_ORB}<h4>Your edited reel shows here</h4>Add the talking clip and say what you want. The runner writes down the words, frames the face, and Claude plans and renders the edit: 15–40 minutes.</div>`;
 function brModes(){
   const seg = $('#bModeSeg'); if (!seg) return;
   const opts = skBrollOpts();
-  if (BRA.mode !== 'list' && !brSkill()) BRA.mode = 'list';
-  const h = `<div class="seg-pill"></div><button type="button" data-v="list" class="${BRA.mode === 'list' ? 'on' : ''}">Shot list</button>`
+  if (BRA.mode !== 'reels' && !brSkill()) BRA.mode = 'reels';
+  const h = `<div class="seg-pill"></div><button type="button" data-v="reels" class="${BRA.mode === 'reels' ? 'on' : ''}">Reels</button>`
     + opts.map(x => `<button type="button" data-v="sk:${esc(x.id)}" class="${BRA.mode === 'sk:' + x.id ? 'on' : ''}">${esc(x.broll)}</button>`).join('');
   if (seg.dataset.h !== h){ seg.dataset.h = h; seg.innerHTML = h; }
-  seg.hidden = !opts.length;
   requestAnimationFrame(() => placeSeg(seg));
   brApplyMode();
 }
 function brApplyMode(){
-  const sk = brSkill(), sb = brIsSB(sk), P = pjA();
-  $('#bListBox').hidden = !!sk; $('#bAdBox').hidden = !sk;
-  $('#bLeftH').textContent = sk ? 'Talking clip & assets' : 'Script';
-  $$('#bAdBox [data-sb-only]').forEach(el => { el.hidden = !sb; });
-  if (sk) $('#bAdIntro').innerHTML = sb
-    ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; Claude animates only what’s missing. It runs on Claude Code, whichever AI is picked above.'
+  const sk = brSkill(), sb = brIsSB(sk), reels = !sk, P = pjA();
+  $$('#bAdBox [data-only]').forEach(el => { const o = el.dataset.only; el.hidden = o === 'reels' ? !reels : o === 'ad' ? reels : o === 'sb' ? !sb : false; });
+  $('#bLeftH').textContent = reels ? 'Your clip' : 'Talking clip & assets';
+  $('#bAdIntro').innerHTML = reels
+    ? 'Edits a talking clip into a finished <b>9:16 reel</b>: the runner writes down every word and frames the face, Claude Code plans the cuts, captions, B-roll and motion graphics with the video-editor skill, and HyperFrames renders it.'
+    : sb ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; Claude animates only what’s missing.'
     : `Makes a finished <b>9:16 video</b> from a talking clip with the <b>${esc(sk.name)}</b> skill. ${esc(sk.desc || '')}`;
-  const want = sk ? (sb ? SB_STEPS : SKILL_STEPS) : BR_LIST_STEPS, pipe = $('#bPipe');
-  if (pipe.dataset.steps !== want.join('|') && !(P && P.run.broll)){ pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length); }
-  if (!(P && P.run.broll)) brShowOut();
+  $('#eLinkNote').textContent = reels ? 'optional · a page to read for context and images (your site, the offer)' : 'optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none';
+  $('#eCtxLabel').firstChild.textContent = reels ? 'What the video is about ' : 'What the ad is for ';
+  $('#bAdGo .lbl').textContent = reels ? 'Edit the reel' : sb ? 'Make the ad' : 'Make the video';
+  const want = reels ? REEL_STEPS : sb ? SB_STEPS : SKILL_STEPS, pipe = $('#ePipe');
+  if (pipe.dataset.steps !== want.join('|') && !(P && P.run.edit)){ pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length); }
+  if (!(P && P.run.edit)) brShowOut();
   brRenderPicked();
 }
+function edResult(P){
+  if (!P) return null;
+  if (BRA.mode === 'reels') return P.reel && P.reel.out ? P.reel : null;
+  return P.ad && P.ad.out && P.ad.skill === BRA.mode.slice(3) ? P.ad : null;
+}
 function brShowOut(){
-  const P = pjA(), o = $('#bOut');
-  if (BRA.mode === 'list'){ if (P) pjOutRender('broll', P); else o.innerHTML = OUT_EMPTY.broll; return; }
-  if (P && P.ad && P.ad.out && P.ad.skill === BRA.mode.slice(3)){ adShowResult(P.ad); $('#bStatus').textContent = 'LAST RUN'; return; }
-  o.innerHTML = OUT_EMPTY.ad; $('#bStatus').textContent = 'IDLE';
+  const P = pjA(), r = edResult(P);
+  if (P && P.run.edit){ $('#eOut').innerHTML = working('Working on this project’s edit…', 'The result shows here when it’s done.'); return; }
+  if (r){ adShowResult(r); $('#eStatus').textContent = 'LAST RUN'; return; }
+  $('#eOut').innerHTML = edEmpty(); $('#eStatus').textContent = 'IDLE';
 }
 $('#bModeSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   if (BRA.mode === b.dataset.v) return;
-  BRA.mode = b.dataset.v; store.set('fsa_br_mode', BRA.mode); brApplyMode();
+  BRA.mode = b.dataset.v; store.set('fsa_ed_mode', BRA.mode); brApplyMode();
 });
 function brRenderPicked(){
   const row = (f, attr) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" ${attr} aria-label="Remove ${esc(f.name)}">✕</button></div>`;
@@ -11652,70 +11852,76 @@ async function brSend(files, via, say){
   }
   return out;
 }
-async function brAdReady(via){
+async function brAdReady(via, reels){
   if (via === 'studio') return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
-  if (!h.sbads || verLess(h.version || '0', '1.33')){
+  if (!h.sbads || verLess(h.version || '0', '1.34')){
     fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
     return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
   }
   if (!h.sbads.ok && brIsSB(brSkill())) return h.sbads.why || 'This computer can’t make SB Ads yet.';
+  if (reels && h.edit && !h.edit.ok) return h.edit.why || 'This computer can’t edit videos yet.';
   return '';
 }
 $('#bAdGo').addEventListener('click', async () => {
-  const sk = brSkill(); if (!sk) return;
+  const sk = brSkill(), reels = !sk, sb = brIsSB(sk);
   if (!toolOK('broll')){ gateOpen(); return; }
   if (!BRA.clip){ toast('Add the talking clip first.', 'err'); $('#bAdClipDrop').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'}); return; }
-  if (cfg.mode !== 'local'){ toast('Ads are made on this computer or the Studio device — pick one in Settings.', 'err'); openDrawer(); return; }
+  if (cfg.mode !== 'local'){ toast('Edits are made on this computer or the Studio device — pick one in Settings.', 'err'); openDrawer(); return; }
   const link = ($('#bAdLink').value || '').trim();
   if (link && !/^https?:\/\/\S+$/i.test(link)){ toast('The link should start with https://', 'err'); $('#bAdLink').focus(); return; }
-  const via = cfg.via === 'studio' ? 'studio' : 'this', sb = brIsSB(sk);
-  const btn = $('#bAdGo'), P0 = pjA(), pid = P0.id;
-  const title = (($('#bAdContext').value || '').trim().split(/[.!?\n]/)[0] || BRA.clip.name.replace(/\.[^.]+$/, '')).slice(0, 60) || sk.name;
-  busy(btn, true); P0.run.broll = true; pjRender(); $('#bStatus').textContent = 'STARTING';
-  const pipe = $('#bPipe'), want = sb ? SB_STEPS : SKILL_STEPS; pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length);
-  const jr = jStart('broll', `${sk.broll || sk.name} · ${title}`);
-  const box = pjBox('broll', pid);
-  box.innerHTML = working(`Getting the ${sb ? 'ad' : 'video'} started…`, 'Checking the computer that makes it.') ;
+  const via = cfg.via === 'studio' ? 'studio' : 'this';
+  const btn = $('#bAdGo'), P0 = pjA(), pid = P0.id, ctx = ($('#bAdContext').value || '').trim();
+  const what = reels ? 'reel' : sb ? 'ad' : 'video';
+  const title = (ctx.split(/[.!?\n]/)[0] || BRA.clip.name.replace(/\.[^.]+$/, '')).slice(0, 60) || (sk ? sk.name : 'Reel');
+  busy(btn, true); P0.run.edit = true; pjRender(); $('#eStatus').textContent = 'STARTING';
+  const pipe = $('#ePipe'), want = reels ? REEL_STEPS : sb ? SB_STEPS : SKILL_STEPS; pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length);
+  const jr = jStart('broll', `${reels ? 'Reel edit' : sk.broll || sk.name} · ${title}`);
+  const box = pjBox('edit', pid);
+  box.innerHTML = working(`Getting the ${what} started…`, 'Checking the computer that makes it.');
   const say = h => { const n = box.querySelector('.empty h4'); if (n) n.innerHTML = h; };
   try{
-    const why = await brAdReady(via); if (why) throw new Error(why);
-    const clip = BRA.clip, assets = BRA.assets.slice(), music = BRA.music;
-    $('#bStatus').textContent = 'UPLOADING';
+    const why = await brAdReady(via, reels); if (why) throw new Error(why);
+    const clip = BRA.clip, assets = reels ? [] : BRA.assets.slice(), music = reels ? null : BRA.music;
+    $('#eStatus').textContent = 'UPLOADING';
     const sent = await brSend([clip, ...assets, ...(music ? [music] : [])], via, say);
-    say(sb ? 'Making your ad…' : 'Making your video…');
-    const body = {engine: sb ? 'sbads' : 'skill', skill: sk.id, title, video: sent[0], assets: sent.slice(1, 1 + assets.length), ...(music ? {music: sent[sent.length - 1]} : {}),
-      link, context: ($('#bAdContext').value || '').trim().slice(0, 3000), lang: $('#bAdLang').value, captions: $('#bAdCaps').value, topic: P0.topic || '',
-      ...(sb ? {banner: ($('#bAdBanner').value || '').trim(), cta: {button: ($('#bAdBtn').value || '').trim(), sub: ($('#bAdSub').value || '').trim()}} : {}),
-      _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
-    const res = await runLocalJob('broll', body, pipe, liveFeed(box), $('#bStatus'), jr);
-    P0.ad = {job: res.job, via, skill: sk.id, out: res.result || {}, at: Date.now()};
-    P0.broll = {kind: 'ad', at: Date.now()};
+    say(reels ? 'Editing your reel…' : sb ? 'Making your ad…' : 'Making your video…');
+    const lang = $('#bAdLang').value;
+    const body = reels
+      ? {engine: 'edit', edit_kind: $('#eKind').value, style: $('#eStyle').value, prompt: ($('#ePrompt').value || '').trim().slice(0, 3000), context: ctx.slice(0, 3000),
+         title, video: sent[0], links: link ? [link] : [], output: lang === 'en' ? 'english' : 'auto', pixabay: false, _rz: {id: rzId(), kind: 'reel', pid, title}}
+      : {engine: sb ? 'sbads' : 'skill', skill: sk.id, title, video: sent[0], assets: sent.slice(1, 1 + assets.length), ...(music ? {music: sent[sent.length - 1]} : {}),
+         link, context: ctx.slice(0, 3000), lang, captions: $('#bAdCaps').value, topic: P0.topic || '',
+         ...(sb ? {banner: ($('#bAdBanner').value || '').trim(), cta: {button: ($('#bAdBtn').value || '').trim(), sub: ($('#bAdSub').value || '').trim()}} : {}),
+         _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
+    const res = await runLocalJob('broll', body, pipe, liveFeed(box), $('#eStatus'), jr);
+    const r = {job: res.job, via, skill: reels ? 'reels' : sk.id, out: {title, ...(res.result || {})}, at: Date.now()};
+    if (reels) P0.reel = r; else P0.ad = r;
     BRA.clip = null; BRA.assets = []; BRA.music = null; brRenderPicked();
-    if (pid === PJ.active && BRA.mode === 'sk:' + sk.id) adShowResult(P0.ad); else pjDropStash('broll', pid);
+    if (pid === PJ.active && BRA.mode === (reels ? 'reels' : 'sk:' + sk.id)) adShowResult(r); else pjDropStash('edit', pid);
     jEnd(jr, 'done', []);
-    $('#bStatus').textContent = 'DONE';
-    record('broll', title, 'success', 1, sb ? 'Ad ready' : 'Video ready');
-    toast(`${esc(sk.broll || sk.name)}: your ${sb ? 'ad' : 'video'} is ready.`, 'ok');
-    $('#bOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+    $('#eStatus').textContent = 'DONE';
+    record('broll', title, 'success', 1, reels ? 'Reel edited' : sb ? 'Ad ready' : 'Video ready');
+    toast(`${reels ? 'Your edited reel' : esc(sk.broll || sk.name) + ': your ' + what} is ready.`, 'ok');
+    $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   }catch(err){
-    $('#bStatus').textContent = 'FAILED'; box.innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message);
+    $('#eStatus').textContent = 'FAILED'; box.innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message);
     if (!err.logged) toast(esc(err.message), 'err');
     record('broll', title, 'failure', 0);
   }
-  delete P0.run.broll; pjTouch(P0);
+  delete P0.run.edit; pjTouch(P0);
   if (pid === PJ.active) busy(btn, false);
 });
 function adShowResult(ad){
   const o = ad.out || {}, jid = ad.job, sk = skList().find(x => x.id === ad.skill);
   const prev = o.preview ? fileUrl(jid, o.preview.id) : '', full = o.video ? fileUrl(jid, o.video.id) : '', sheet = o.sheet ? fileUrl(jid, o.sheet.id) : '';
-  const src = prev || full, n = +o.assets || 0;
-  $('#bOut').innerHTML = `<div class="be-out ad-out">
+  const src = prev || full, n = typeof o.assets === 'object' && o.assets ? Object.values(o.assets).reduce((t, v) => t + (+v || 0), 0) : +o.assets || 0;
+  $('#eOut').innerHTML = `<div class="be-out ad-out">
       ${src ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : `<div class="empty"><h4>Finished</h4>The video is too big to send back through the team channel — it’s saved on the Studio device${o.saved_to ? ` in <code>${esc(o.saved_to)}</code>` : ''}.</div>`}
-      <div><div class="g-top"><span><b>${esc(o.title || (sk && sk.broll) || 'Ad')}</b>${o.duration ? ` · ${fmt(o.duration)}` : ''}${o.scenes ? ` · ${o.scenes} scenes` : ''}</span></div>
-        <ul><li>Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
-          <li>${n} asset${n === 1 ? '' : 's'} on the contact sheets${o.link === 'page' ? ' · the link was read for context and images' : o.link === 'drive' ? ' · files from the Drive link' : o.link === 'file' ? ' · the linked file' : ''}</li>
+      <div><div class="g-top"><span><b>${esc(o.title || (sk && sk.broll) || 'Edit')}</b>${o.duration ? ` · ${fmt(o.duration)}` : ''}${o.scenes ? ` · ${o.scenes} scenes` : ''}</span></div>
+        <ul><li>${ad.skill === 'reels' ? 'Edited with the video-editor skill' : `Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill`}${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
+          <li>${n} asset${n === 1 ? '' : 's'} used${o.link === 'page' ? ' · the link was read for context and images' : o.link === 'drive' ? ' · files from the Drive link' : o.link === 'file' ? ' · the linked file' : ''}</li>
           ${o.saved_to ? `<li>Saved on ${ad.via === 'studio' ? 'the Studio device' : 'this computer'}: <code>${esc(o.saved_to)}</code></li>` : ''}</ul>
         ${o.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(o.notes)}</p></div>` : ''}
         <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(o.video.name)}" target="_blank" rel="noopener">${ICON_DOWN}Download full quality</a>` : ''}
@@ -11724,17 +11930,265 @@ function adShowResult(ad){
         ${sheet ? `<details class="ad-more"><summary>Every scene at a glance</summary><img src="${esc(sheet)}" alt="Stills of every scene of the ad" loading="lazy"></details>` : ''}
         ${o.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(o.plan)}</pre></details>` : ''}</div></div>`;
 }
-BRA.mode = store.get('fsa_br_mode', 'list') || 'list';
+BRA.mode = store.get('fsa_ed_mode', 'reels') || 'reels';
 window.__brReady = true;
 brModes();
+
+/* =========================================================
+   B-ROLL LAB — context and assets. "Fetch from" lists every script (Script Studio, per project) and every finished
+   caption transcript (Captions) made in this browser; the newest new one is fetched by itself, and "Send to B-roll"
+   on either page picks it. Keywords come from that text + the context. The asset finder reads a folder on this
+   computer in the browser (nothing is uploaded; Chrome remembers the folder) and a Google Drive folder through this
+   computer's runner (/drive/assets, thumbnails and streaming via /drive/thumb and /drive/stream), matches the keywords
+   against every file and folder name, and shows the hits at the bottom. Videos play while the pointer is on them.
+   ========================================================= */
+const BA = {src: store.get('fsa_ba_src', ''), seen: new Set(store.get('fsa_ba_seen', [])), kws: store.get('fsa_ba_kws', null), pc: [], pcName: '', pcState: '', dir: null,
+  drive: [], dlink: store.get('fsa_ba_drive', ''), dState: '', dErr: '', kind: 'all', all: false, urls: new Map(), shown: 120};
+const BA_STOP = new Set(('a an the and or but if so to of in on at for from by with as is are was were be been being am i me my we our you your he she it its they them their this that these those there here what which who whom how why when where all any each few more most other some such no nor not only own same than too very can will just do does did doing have has had having should would could get got make made into about over under again then once also up down out off yes okay ok like really thing things much many lot lots even still well now today yesterday tomorrow going gonna want need know see let lets one two three hai hain ho hota hoti hote tha thi the ki ka ke ko se aur ya ye yeh wo woh vo mein main mai me hum ham aap tum tu apna apne apni mera meri mere tera teri kya kyu kyun kaise kaisa kab jab tab toh to bhi nahi nahin na haan ek do teen sab bas sirf abhi phir par pe liye wala wale wali kar karo karna karke kiya kiye karte karta karti raha rahe rahi hua hue hui ho gaya gaye gayi diya diye dena lena le de iska uska inka unka yaha yahan waha wahan kuch koi aisa aise waisa jaise bahut bohot zyada kam hi bhai dosto guys'.split(' ')));
+const baIdx = () => new Promise((ok, no) => { const r = indexedDB.open('fsa_ba', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function baKV(k, v){ try{ const db = await baIdx(); return await new Promise((ok, no) => { const tx = db.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = tx.objectStore('kv');
+  const r = v === undefined ? st.get(k) : v === null ? st.delete(k) : st.put(v, k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }catch(_){ return undefined; } }
+/* ---- the scripts and captions this browser made ---- */
+function baSources(){
+  const out = [];
+  for (const p of PJ.list) if (p.script && p.script.sections && p.script.sections.length)
+    out.push({key: 's:' + p.id, kind: 'Script', title: p.topic || p.name, sub: p.name, text: pjSpoken(p).split('\n').filter(Boolean).join(' '), at: p.upd || p.created || 0});
+  for (const j of trJobs) for (const f of j.files || []){
+    if (f.status !== 'done') continue;
+    const r = trResult(j, f); if (!r || !r.text) continue;
+    out.push({key: `c:${j.key}:${f.i}`, kind: 'Captions', title: f.name, sub: j.proj ? pjName(j) : (j.on || ''), text: trClean(r.text, 'txt'), at: j.started || 0});
+  }
+  return out.sort((a, b) => b.at - a.at).slice(0, 16);
+}
+function baUse(key, quiet){
+  const s = baSources().find(x => x.key === key); if (!s) return false;
+  BA.src = key; store.set('fsa_ba_src', key);
+  BA.seen.add(key); store.set('fsa_ba_seen', [...BA.seen].slice(-200));
+  const p = pjA(); $('#bScript').value = s.text; p.bScript = s.text; pjSave(); $('#bScript').dispatchEvent(new Event('input'));
+  BA.kws = null; store.set('fsa_ba_kws', null); baRender();
+  if (!quiet) toast(`${s.kind === 'Script' ? 'Script' : 'Captions'} fetched: ${esc(s.title)}`, 'ok');
+  return true;
+}
+function baAuto(){   // the newest script or caption nobody has fetched yet comes in by itself
+  const list = baSources(), fresh = list.find(s => !BA.seen.has(s.key));
+  if (fresh){ list.forEach(s => BA.seen.add(s.key)); baUse(fresh.key, true); toast(`B-roll fetched the newest ${fresh.kind === 'Script' ? 'script' : 'captions'}: ${esc(fresh.title)}${list.length > 1 ? ' · pick another under Fetch from' : ''}`, 'ok'); }
+}
+function baRenderSrc(){
+  const box = $('#bSrc'); if (!box) return;
+  const list = baSources();
+  const h = !list.length ? `<p class="bsrc-none">Nothing yet. Scripts from Script Studio and captions from Captions show up here by themselves, or paste a script below.</p>`
+    : list.map(s => `<button type="button" class="bsrc-i${s.key === BA.src ? ' on' : ''}" data-ba-src="${esc(s.key)}"><span class="bsrc-k ${s.kind === 'Script' ? 'sc' : 'cp'}">${s.kind}</span><b>${esc(s.title)}</b><small>${s.text.split(/\s+/).filter(Boolean).length} words${s.sub && s.sub !== s.title ? ' · ' + esc(s.sub) : ''}</small></button>`).join('');
+  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+  $('#bSrcNote').textContent = list.length > 1 ? `${list.length} to choose from · the newest comes in by itself` : 'scripts and captions you made';
+}
+/* ---- keywords ---- */
+function baAutoKws(){
+  const text = `${$('#bContext').value} ${$('#bScript').value}`.replace(/https?:\/\/\S+/g, ' ');
+  const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [], n = new Map(), caps = new Set();
+  const ok = w => w.length > 2 && !BA_STOP.has(w) && !/^\d+$/.test(w);
+  words.forEach((raw, i) => {
+    const w = raw.toLowerCase().replace(/['’]s$/, '');
+    if (/^[A-Z]{2,}$/.test(raw) || /^[A-Z][a-z]+[A-Z]/.test(raw)) caps.add(w);
+    if (ok(w)) n.set(w, (n.get(w) || 0) + 1 + (raw.length > 6 ? .3 : 0));
+    const nx = words[i + 1] && words[i + 1].toLowerCase();
+    if (nx && ok(w) && ok(nx)) n.set(w + ' ' + nx, (n.get(w + ' ' + nx) || 0) + .9);
+  });
+  caps.forEach(w => { if (w.length > 1 && !BA_STOP.has(w)) n.set(w, (n.get(w) || 0) + 2); });
+  const top = [...n].filter(([k, v]) => !k.includes(' ') || v >= 1.8).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const out = [];
+  for (const k of top){ if (out.some(o => o.includes(k) || k.includes(o))) continue; out.push(k); if (out.length >= 14) break; }
+  return out;
+}
+const baKws = () => BA.kws || baAutoKws();
+const baStem = w => w.replace(/(ings|ing|ies|es|s|ed)$/, '');
+const baTokens = s => String(s).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t => t.length > 1).map(baStem);
+function baScore(a, kws){
+  const toks = a.toks || (a.toks = baTokens(`${a.path} ${a.name}`)), hit = [];
+  let sc = 0;
+  for (const k of kws){
+    const parts = baTokens(k); if (!parts.length) continue;
+    const m = parts.filter(p => toks.some(t => t === p || (p.length >= 4 && t.startsWith(p)) || (t.length >= 4 && p.startsWith(t))));
+    if (m.length === parts.length){ hit.push(k); sc += parts.length > 1 ? 3 : 1 + (toks.includes(parts[0]) ? .5 : 0); }
+  }
+  return [sc, hit];
+}
+/* ---- a folder on this computer ---- */
+const BA_V = /\.(mp4|mov|m4v|webm|mkv)$/i, BA_I = /\.(png|jpe?g|webp|gif|avif)$/i;
+async function baWalk(dir, path, out){
+  for await (const [name, h] of dir.entries()){
+    if (out.length >= 5000 || name.startsWith('.')) continue;
+    if (h.kind === 'directory'){ if (!/^(node_modules|__MACOSX)$/.test(name)) await baWalk(h, path ? `${path}/${name}` : name, out); }
+    else if (BA_V.test(name) || BA_I.test(name)) out.push({src: 'pc', name, path, kind: BA_V.test(name) ? 'video' : 'image', h});
+  }
+}
+async function baScanDir(){
+  if (!BA.dir) return;
+  BA.pcState = 'loading'; baRender();
+  try{ const out = []; await baWalk(BA.dir, '', out); baRevoke('pc'); BA.pc = out; BA.pcName = BA.dir.name; BA.pcState = 'ok'; }
+  catch(e){ BA.pcState = 'error'; toast('Couldn’t read that folder: ' + esc(e.message), 'err'); }
+  baRender();
+}
+async function baPick(){
+  if (window.showDirectoryPicker){
+    try{ const h = await window.showDirectoryPicker({id: 'broll-assets', mode: 'read'}); BA.dir = h; baKV('dir', h); return baScanDir(); }
+    catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  (BA_TOUCH ? $('#baFilesIn') : $('#baDirIn')).click();   // phones and tablets have no folder picker: pick the files
+}
+const BA_TOUCH = matchMedia('(pointer:coarse)').matches && !window.showDirectoryPicker;
+$('#baPick').addEventListener('click', async () => {
+  if (BA.dir && BA.pcState === 'perm'){ try{ if (await BA.dir.requestPermission({mode: 'read'}) === 'granted') return baScanDir(); }catch(_){} }
+  baPick();
+});
+$('#baRescan').addEventListener('click', () => BA.dir ? baScanDir() : (BA_TOUCH ? $('#baFilesIn') : $('#baDirIn')).click());
+$('#baPcOff').addEventListener('click', () => { BA.dir = null; baKV('dir', null); baRevoke('pc'); BA.pc = []; BA.pcName = ''; BA.pcState = ''; baRender(); });
+$('#baFilesIn').addEventListener('change', e => {
+  const fs = [...e.target.files].filter(f => BA_V.test(f.name) || BA_I.test(f.name) || /^(image|video)\//.test(f.type)).slice(0, 5000);
+  baRevoke('pc');
+  BA.pc = fs.map(f => ({src: 'pc', name: f.name, path: '', kind: BA_V.test(f.name) || /^video\//.test(f.type) ? 'video' : 'image', file: f}));
+  BA.dir = null; BA.pcName = `${fs.length} picked file${fs.length === 1 ? '' : 's'}`; BA.pcState = 'ok'; e.target.value = ''; baRender();
+});
+$('#baDirIn').addEventListener('change', e => {
+  const fs = [...e.target.files].filter(f => BA_V.test(f.name) || BA_I.test(f.name)).slice(0, 5000);
+  const top = ((e.target.files[0] && e.target.files[0].webkitRelativePath) || '').split('/')[0];
+  baRevoke('pc');
+  BA.pc = fs.map(f => ({src: 'pc', name: f.name, path: (f.webkitRelativePath || '').split('/').slice(1, -1).join('/'), kind: BA_V.test(f.name) ? 'video' : 'image', file: f}));
+  BA.dir = null; BA.pcName = top || 'the folder'; BA.pcState = 'ok'; e.target.value = ''; baRender();
+});
+/* ---- a Google Drive folder, through this computer's runner ---- */
+async function baDrive(){
+  const link = ($('#baDrive').value || '').trim();
+  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(link)){ toast('Paste a Google Drive folder link.', 'err'); return; }
+  BA.dlink = link; store.set('fsa_ba_drive', link);
+  if (!cfg.runnerToken){ BA.dState = 'error'; BA.dErr = 'Drive folders are read by this computer’s runner: set it up in Settings first.'; return baRender(); }
+  BA.dState = 'loading'; BA.dErr = ''; baRender();
+  try{
+    const tok = encodeURIComponent(cfg.runnerToken);
+    const r = await fetch(`${runnerBase()}/drive/assets?link=${encodeURIComponent(link)}&token=${tok}`, {cache: 'no-store'});
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 404) throw new Error('This computer’s runner needs an update for Drive assets — restart it once.');
+    if (!r.ok) throw new Error(j.error || `The runner said ${r.status}`);
+    BA.drive = (j.files || []).map(f => ({src: 'drive', name: f.name, path: f.path || '', kind: f.kind, id: f.id, dur: f.dur || 0,
+      thumb: f.thumb ? `${runnerBase()}/drive/thumb?id=${encodeURIComponent(f.id)}&token=${tok}` : '', url: `${runnerBase()}/drive/stream?id=${encodeURIComponent(f.id)}&token=${tok}`}));
+    BA.dState = 'ok';
+  }catch(e){ BA.dState = 'error'; BA.dErr = /Failed to fetch|NetworkError|Load failed/.test(e.message) ? 'This computer’s runner isn’t answering — start it (Settings), then press Load again.' : e.message; }
+  baRender();
+}
+$('#baDrGo').addEventListener('click', baDrive);
+$('#baDrive').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); baDrive(); } });
+/* ---- keywords editing ---- */
+$('#baKwAdd').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; e.preventDefault();
+  const v = e.target.value.trim().toLowerCase().slice(0, 40); if (!v) return;
+  BA.kws = [...new Set([...baKws(), v])]; store.set('fsa_ba_kws', BA.kws); e.target.value = ''; baRender();
+});
+$('#baKwRe').addEventListener('click', () => { BA.kws = null; store.set('fsa_ba_kws', null); baRender(); });
+$('#baAll').addEventListener('change', e => { BA.all = e.target.checked; BA.shown = 120; baRender(); });
+$('[data-seg="baKind"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b){ BA.kind = b.dataset.v; BA.shown = 120; baRender(); } });
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-ba-src]'); if (s) return baUse(s.dataset.baSrc);
+  const x = e.target.closest('[data-ba-kw-x]'); if (x){ BA.kws = baKws().filter(k => k !== x.dataset.baKwX); store.set('fsa_ba_kws', BA.kws); return baRender(); }
+  const m = e.target.closest('[data-ba-more]'); if (m){ BA.shown += 120; return baRender(); }
+  const c = e.target.closest('#baGrid .ba-c'); if (c) return baOpen(+c.dataset.ba);
+  const z = e.target.closest('[data-ba-close]') || (e.target.id === 'baBox' ? e.target : null); if (z){ const b = $('#baBox'); if (b) b.remove(); }
+});
+let baTimer = 0;
+['#bScript', '#bContext'].forEach(sel => $(sel).addEventListener('input', () => { if (BA.kws) return; clearTimeout(baTimer); baTimer = setTimeout(baRender, 500); }));
+/* ---- the gallery ---- */
+function baRevoke(src){ for (const [k, u] of BA.urls) if (k.startsWith(src + ':')){ URL.revokeObjectURL(u); BA.urls.delete(k); } }
+async function baUrl(a){
+  if (a.src === 'drive') return a.kind === 'image' ? (a.thumb || a.url) : a.url;
+  const key = `pc:${a.path}/${a.name}`;
+  if (!BA.urls.has(key)){ const f = a.file || await a.h.getFile(); BA.urls.set(key, URL.createObjectURL(f)); }
+  return BA.urls.get(key);
+}
+let BA_LIST = [];
+const baIO = 'IntersectionObserver' in window ? new IntersectionObserver(ents => ents.forEach(async en => {
+  if (!en.isIntersecting) return; baIO.unobserve(en.target);
+  const a = BA_LIST[+en.target.dataset.ba]; if (!a) return;
+  const m = en.target.querySelector('img,video'); if (!m) return;
+  try{
+    if (a.kind === 'image') m.src = await baUrl(a);
+    else if (a.src === 'drive'){ if (a.thumb) m.poster = a.thumb; }
+    else { m.preload = 'metadata'; m.src = (await baUrl(a)) + '#t=0.3'; }
+  }catch(_){}
+}), {rootMargin: '300px'}) : null;
+function baHover(card, on){
+  const v = card.querySelector('video'); if (!v) return;
+  const a = BA_LIST[+card.dataset.ba]; if (!a) return;
+  if (on){ (async () => { if (!v.dataset.live){ v.dataset.live = '1'; if (a.src === 'drive'){ v.preload = 'auto'; v.src = a.url; } else if (!v.src) v.src = await baUrl(a); } v.muted = true; v.play().catch(() => {}); card.classList.add('playing'); })(); }
+  else { v.pause(); card.classList.remove('playing'); }
+}
+$('#baGrid').addEventListener('pointerover', e => { const c = e.target.closest('.ba-c'); if (c && e.pointerType !== 'touch' && !c.contains(e.relatedTarget)) baHover(c, true); });
+$('#baGrid').addEventListener('pointerout', e => { const c = e.target.closest('.ba-c'); if (c && e.pointerType !== 'touch' && !c.contains(e.relatedTarget)) baHover(c, false); });
+async function baOpen(i){
+  const a = BA_LIST[i]; if (!a) return;
+  const old = $('#baBox'); if (old) old.remove();
+  const u = a.kind === 'image' && a.src === 'drive' ? a.url : await baUrl(a).catch(() => '');
+  const el = document.createElement('div'); el.id = 'baBox'; el.className = 'ba-box';
+  el.innerHTML = `<div class="ba-box-in" role="dialog" aria-label="${esc(a.name)}"><div class="ba-box-h"><b>${esc(a.name)}</b><small>${esc(a.path || (a.src === 'drive' ? 'Drive folder' : BA.pcName))} · ${a.src === 'drive' ? 'Google Drive' : 'this computer'}</small><button class="icon-btn" type="button" data-ba-close aria-label="Close">✕</button></div>
+    ${a.kind === 'video' ? `<video src="${esc(u)}" controls autoplay playsinline></video>` : `<img src="${esc(u)}" alt="${esc(a.name)}">`}</div>`;
+  document.body.appendChild(el);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const b = $('#baBox'); if (b) b.remove(); } });
+function baRender(){
+  if (!$('#baGrid')) return;
+  baRenderSrc();
+  const kws = baKws();
+  $('#baKw').innerHTML = kws.length ? kws.map(k => `<span class="ba-kw">${esc(k)}<button type="button" data-ba-kw-x="${esc(k)}" aria-label="Remove ${esc(k)}">✕</button></span>`).join('') : '<small class="ba-none">Keywords appear when there is a script or context above.</small>';
+  $('#baKwNote').textContent = BA.kws ? 'edited by you' : 'from the script and context above';
+  // sources
+  const pcN = BA.pc.length;
+  $('#baPcNote').textContent = BA.pcState === 'loading' ? 'Reading the folder…' : BA.pcState === 'perm' ? `${BA.pcName}: press Open again to allow reading` : BA.pcName ? `${BA.pcName} · ${pcN} photo${pcN === 1 ? '' : 's'} and video${pcN === 1 ? '' : 's'}` : 'No folder yet';
+  $('#baPick .lbl').textContent = BA.pcState === 'perm' ? `Open ${BA.pcName} again` : BA_TOUCH ? (BA.pcName ? 'Pick other files' : 'Pick photos & videos') : BA.pcName ? 'Choose another folder' : 'Choose a folder';
+  const pcH = $('#baPick').closest('.bas-box').querySelector('.bas-h b'); if (pcH) pcH.textContent = BA_TOUCH ? 'On this device' : 'On this computer';
+  $('#baRescan').hidden = !BA.pcName || BA.pcState === 'perm'; $('#baPcOff').hidden = !BA.pcName;
+  if ($('#baDrive') !== document.activeElement && !$('#baDrive').value) $('#baDrive').value = BA.dlink;
+  const dN = BA.drive.length;
+  $('#baDrNote').innerHTML = BA.dState === 'loading' ? 'Listing the folder…' : BA.dState === 'error' ? `<span class="bad">${esc(BA.dErr)}</span>` : BA.dState === 'ok' ? `${dN} photo${dN === 1 ? '' : 's'} and video${dN === 1 ? '' : 's'}, sub-folders included` : 'Paste a folder link';
+  // the matches
+  const all = [...BA.pc, ...BA.drive].filter(a => BA.kind === 'all' || a.kind === BA.kind);
+  const scored = all.map(a => { const [sc, hit] = baScore(a, kws); return {a, sc, hit}; });
+  const hits = scored.filter(x => x.sc > 0).sort((x, y) => y.sc - x.sc), rest = BA.all ? scored.filter(x => !x.sc) : [];
+  const show = [...hits, ...rest];
+  BA_LIST = show.map(x => x.a);
+  const total = BA.pc.length + BA.drive.length;
+  $('#baCount').textContent = !total ? (BA.pcState === 'loading' || BA.dState === 'loading' ? 'READING…' : 'NO SOURCE') : `${hits.length} MATCH${hits.length === 1 ? '' : 'ES'} · ${total} FILES`;
+  const card = (x, i) => { const a = x.a;
+    return `<div class="ba-c${x.sc ? '' : ' miss'}" data-ba="${i}" tabindex="0"><div class="ba-m">${a.kind === 'video' ? `<video muted loop playsinline preload="none"></video><span class="ba-play">▶</span>` : '<img alt="" loading="lazy" decoding="async">'}<span class="ba-k">${a.kind === 'video' ? (a.dur ? fmt(a.dur) : 'VIDEO') : 'PHOTO'}</span><span class="ba-s">${a.src === 'drive' ? 'Drive' : 'PC'}</span></div>
+      <div class="ba-t"><b title="${esc(a.name)}">${esc(a.name)}</b>${a.path ? `<small title="${esc(a.path)}">${esc(a.path)}</small>` : ''}${x.hit.length ? `<div class="ba-hit">${x.hit.slice(0, 3).map(h => `<i>${esc(h)}</i>`).join('')}</div>` : ''}</div></div>`; };
+  const grid = $('#baGrid');
+  const h = !total ? `<div class="empty ba-empty">${BA.pcState === 'loading' || BA.dState === 'loading' ? '<span class="spin"></span> Reading your files…' : '<h4>Pick where your footage lives</h4>Choose a folder on this computer or paste a Google Drive folder link above. The photos and videos that match the keywords show here.'}</div>`
+    : !show.length ? `<div class="empty ba-empty"><h4>Nothing matches the keywords yet</h4>${kws.length ? 'Add a keyword, or tick “Show files without a keyword too”.' : 'Fetch a script or captions above, or add a keyword.'}</div>`
+    : show.slice(0, BA.shown).map(card).join('') + (show.length > BA.shown ? `<button type="button" class="small-btn ba-more" data-ba-more>Show ${Math.min(120, show.length - BA.shown)} more of ${show.length - BA.shown}</button>` : '');
+  if (grid.dataset.h === h) return;
+  grid.dataset.h = h; grid.innerHTML = h;
+  grid.querySelectorAll('.ba-c').forEach(c => baIO ? baIO.observe(c) : null);
+  grid.querySelectorAll('.ba-c').forEach(c => c.addEventListener('touchstart', () => { const v = c.querySelector('video'); if (v) baHover(c, v.paused); }, {passive: true}));
+}
+(async () => {   // the folder Chrome remembers from last time
+  const h = await baKV('dir');
+  if (h && h.queryPermission){ BA.dir = h; BA.pcName = h.name;
+    try{ if (await h.queryPermission({mode: 'read'}) === 'granted') return baScanDir(); }catch(_){}
+    BA.pcState = 'perm'; baRender(); }
+})();
+{ const goBa = go; go = function(page, opts){ const r = goBa(page, opts); if (page === 'broll'){ baAuto(); baRender(); if (BA.dlink && !BA.dState && cfg.runnerToken){ $('#baDrive').value = BA.dlink; baDrive(); } } return r; }; }
+$('#sToBroll').onclick = () => {
+  const p = pjA(); if (!pjSpoken(p)){ toast('Write a script first.', 'err'); return; }
+  go('broll'); baUse('s:' + p.id);
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-tr-tobroll]'); if (!b) return; go('broll'); if (!baUse('c:' + b.dataset.trTobroll)) toast('That transcript isn’t on this device.', 'err'); });
+window.__baReady = true;
+baRender();
 
 /* =========================================================
    AI BALL — stands where the logo used to be (sidebar, Home, start screen; a floating one on phones).
    A living AI structure: thousands of little lit spheres (pearl, indigo-violet, graphite in the cavities) in an
    organic cluster that drifts and breathes. Every particle is computed on the GPU each frame (AIB_VS), so it costs
    almost nothing. Playable: the pointer dents it and leaves a wake, drag spins it, tap bursts it (and lists the
-   runs while something runs), hold to charge then let go for a big burst, double-tap to reshape it (cluster →
-   neural lattice → double helix → torus → back).
+   runs while something runs), hold to charge then let go for a big burst, double-tap for the next shape. By itself it morphs into a new
+   shape every few seconds (twelve of them: cluster, lattice, helix, torus, galaxy, cube, wave, atom, knot, network,
+   brain, starburst); while a run goes it becomes the thinking core, a shape it takes for nothing else.
    When a run starts (here, on a teammate's device, or on this computer for the team) it starts thinking: a
    shockwave rolls through it, scan shells pulse out from a glowing core, signals race across the network and the
    links between particles flash, some particles leave to orbit as data rings and others stream into the core as
@@ -11769,12 +12223,46 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return .55*n3(p)+.3*n3(p*2.1+3.7)+.15*n3(p*4.3+1.3);}
 vec3 fib(float i,float n){float y=1.-2.*(i+.5)/n,r=sqrt(max(0.,1.-y*y)),a=2.39996323*i;return vec3(cos(a)*r,y,sin(a)*r);}
-// the shapes it can take: 0 organic cluster (lobes + cavities), 1 neural lattice, 2 double helix, 3 torus
+// the shapes it can take. 0-11 it cycles through by itself: organic cluster, neural lattice shells, double helix,
+// torus, galaxy, cube lattice, wave sheet, atom, torus knot, network layers, brain, starburst.
+// 12 is only for runs: the thinking core, gyroscope rings spinning on their own axes around a dense core, with data
+// streams spiralling in.
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 form(float f,vec3 u,float rr,float s,float hA,float hB,float hC,float t,float cav){
  if(f<.5){float lob=fbm(u*1.5+vec3(0.,t*.05,t*.035));return u*.65*(1.+.95*(lob-.5))*rr*(1.-.45*smoothstep(.48,.28,cav));}
  if(f<1.5)return u*(.46+.11*floor(hA*3.));
  if(f<2.5){float a=s*9.4+step(.5,hB)*3.1416+t*.35;return vec3(cos(a)*.3,s*.8,sin(a)*.3)+(vec3(hA,hC,h1(hB*91.))-.5)*.1;}
- float a=s*81.68,b=hA*6.2832,r=.18*sqrt(hB);return vec3((.52+r*cos(b))*cos(a),r*sin(b),(.52+r*cos(b))*sin(a));
+ if(f<3.5){float a=s*81.68,b=hA*6.2832,r=.18*sqrt(hB);vec3 q=vec3((.52+r*cos(b))*cos(a),r*sin(b),(.52+r*cos(b))*sin(a));q.yz*=rot(-.62);return q;}
+ if(f<4.5){                                                       // galaxy: three arms and a bulge
+  if(hA>.86)return u*.16*pow(hB,.4);
+  float r=.08+.72*pow(hB,.55),a=r*5.2+floor(hA*3.)*2.0944+t*.18+(hC-.5)*.55/(.4+r);
+  vec3 q=vec3(cos(a)*r,(h1(hC*37.)-.5)*.07*(1.-r),sin(a)*r);q.yz*=rot(-1.02);return q;}
+ if(f<5.5){                                                       // cube lattice: particles along the grid lines
+  vec2 g=floor(vec2(hA,hC)*5.)/4.-.5;float l=(h1(hB*53.)-.5),ax=floor(hB*3.);
+  vec3 q=ax<.5?vec3(l,g.x,g.y):ax<1.5?vec3(g.x,l,g.y):vec3(g.x,g.y,l);q*=.78;q.xz*=rot(t*.12);return q;}
+ if(f<6.5){                                                       // wave sheet
+  float x=(hA-.5)*1.45,z=(hC-.5)*1.45;vec3 q=vec3(x,.16*sin(x*5.+t*1.6)*cos(z*4.-t*1.1)+(hB-.5)*.025,z);q.yz*=rot(-.8);return q;}
+ if(f<7.5){                                                       // atom: nucleus and three orbits
+  if(hC<.16)return u*.15*pow(hB,.3);
+  float ri=floor(hA*3.),a=hB*6.2832+t*(.7+.25*ri);vec3 q=vec3(cos(a)*.66,(h1(hC*19.)-.5)*.02,sin(a)*.66);
+  q.yz*=rot(1.05);q.xz*=rot(ri*2.0944);return q;}
+ if(f<8.5){                                                       // trefoil torus knot, a thick tube
+  float a=hB*6.2832+t*.1,r=.36+.14*cos(3.*a);vec3 c=vec3(r*cos(2.*a),.17*sin(3.*a),r*sin(2.*a));
+  vec3 off=(vec3(hA,hC,h1(hA*77.))-.5)*.09;return c*1.15+off;}
+ if(f<9.5){                                                       // network layers with the wires between them
+  float L=floor(hA*4.);vec2 nd=(floor(vec2(hB,hC)*4.)+.5)/4.-.5;vec3 a1=vec3(L/3.-.5,nd*.85);
+  if(h1(hA*311.)>.62&&L<2.5){vec2 nd2=(floor(vec2(h1(hB*13.),h1(hC*17.))*4.)+.5)/4.-.5;vec3 a2=vec3((L+1.)/3.-.5,nd2*.85);vec3 q=mix(a1,a2,fract(hC*7.+t*.4))*vec3(1.25,1.,1.);q.xz*=rot(.55);return q;}
+  vec3 q=a1*vec3(1.25,1.,1.)+(vec3(hA,hB,hC)-.5)*.02;q.xz*=rot(.55);return q;}
+ if(f<10.5){                                                      // brain: two folded halves
+  vec3 q=u*vec3(.5,.42,.62)*(1.+.07*sin(u.y*22.+u.z*15.)*sin(u.x*9.));q.x+=sign(u.x+1e-4)*.05;q*=.62+.38*pow(rr,.5);return q*1.05;}
+ if(f<11.5){                                                      // starburst: spikes out of a small heart
+  vec3 d=fib(floor(hA*70.),70.);return d*(.1+.68*pow(hB,.75))+(vec3(hC,h1(hC*9.),h1(hC*23.))-.5)*.02;}
+ // 12: the thinking core (runs only)
+ if(hC<.26)return u*.22*pow(hB,.35);                              // dense glowing core
+ if(hC<.42){float ph=fract(t*.35+hB),a=hA*6.2832+ph*9.;float r=.8*(1.-ph);return vec3(cos(a)*r,(hA-.5)*.5*(1.-ph),sin(a)*r);}  // streams spiralling in
+ float ri=floor(hA*4.),a=hB*6.2832+t*(1.1+.45*ri)*(mod(ri,2.)<.5?1.:-1.);
+ vec3 q=vec3(cos(a),(h1(hC*29.)-.5)*.05,sin(a))*(.42+.1*ri);
+ q.yz*=rot(.6+ri*.9+t*(.25+.1*ri));q.xy*=rot(ri*.8-t*.18);return q;
 }
 // one particle: world position, energy (how lit it is) and colour
 vec3 particle(float i,out float e,out vec3 col,out float dep){
@@ -11885,7 +12373,7 @@ function makeBall(host, opt = {}){
   }
   function openPop(on){ if (!pop) return; on = on && AIB.list.length > 0; pop.hidden = !on; wrap.classList.toggle('open', on); if (on){ pop.innerHTML = pop.dataset.h = aibPopHTML(); } }
   ball.openPop = openPop;
-  const reshape = () => { st.fA = st.fm < 1 && st.fm < .5 ? st.fA : st.fB; st.fB = (st.fB + 1) % 4; st.fm = 0; };
+  const reshape = () => { if (AIB.busy) return; st.fA = st.fm < .5 ? st.fA : st.fB; st.fB = (st.fB + 1) % 12; st.fm = 0; st.cyc = 0; };
   ball.reshape = reshape;
   // tap: a little burst (and the run list while something runs); double-tap: a new shape
   const tap = () => { const now = performance.now(); st.bu = {age: 0, str: .4}; st.spin += 1.2;
@@ -11950,7 +12438,12 @@ function makeBall(host, opt = {}){
     st.k = Math.max(0, st.k - dt * 1.3);
     st.hov += (st.hovT - st.hov) * (1 - Math.exp(-dt * 8));
     if (st.drag && st.moved < 5 && now - st.drag.t0 > 260) st.charge = Math.min(1, st.charge + dt / 1.1); else if (!st.drag) st.charge *= Math.exp(-dt * 7);
-    st.bu.age += dt; st.fm = Math.min(1, st.fm + dt / 1.7);
+    st.bu.age += dt; st.fm = Math.min(1, st.fm + dt / 1.5);
+    // it never sits still: a new shape every few seconds, and a shape of its own while something runs
+    if (on && st.fB !== 12){ st.fA = st.fm > .5 ? st.fB : st.fA; st.fB = 12; st.fm = 0; }
+    else if (!on && st.fB === 12 && st.fm >= 1){ st.fA = 12; st.fB = 0; st.fm = 0; st.cyc = 0; }
+    else if (!on && st.fB !== 12){ st.cyc = (st.cyc || 0) + dt;
+      if (st.cyc > (RM ? 9 : 3.2) && st.fm >= 1 && !st.drag){ st.cyc = 0; st.fA = st.fB; let n = st.fA; while (n === st.fA) n = Math.floor(Math.random() * 12); st.fB = n; st.fm = 0; } }
     st.tt += dt;
     if (st.over && st.tt > .035){ st.tt = 0; st.trail.unshift({x: st.ux, y: st.uy, s: Math.min(1, .18 + Math.hypot(st.pvx, st.pvy) * .45)}); st.trail.length = 6; }
     st.trail.forEach(p => { p.s *= Math.exp(-dt * 3.2); });

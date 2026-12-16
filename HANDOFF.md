@@ -85,6 +85,18 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
   contact sheet of every scene, scene list; resumes after a refresh (`_rz` kind `ad`, `P.ad`). State object `BRA`
   (not `BR`: that's the compressor's Drive picker). Removed earlier and still only in the runner: Edit a video
   (`agent/edit.py`), Pixabay, stock library, Flow clips.
+- **Dec 17 split:** B-roll Lab (`#page-broll`) is only for B-roll now: *Fetch from* lists every script (projects) and
+  caption transcript (`trJobs` results) made in this browser; the newest unseen one is fetched by itself (`baAuto`,
+  `fsa_ba_seen`), Script Studio's and Captions' **Send to B-roll** pick one (`baUse`). Keywords are extracted locally
+  from the script + context (English + Hinglish stop words, editable chips). The asset finder (`BA`, panel `#bAssets`
+  under the split) reads a folder on this computer in the browser (`showDirectoryPicker`, handle kept in IndexedDB
+  `fsa_ba`; `webkitdirectory` fallback; phones pick files) and a Google Drive folder via the runner's new
+  `/drive/assets` (recursive, images + videos; thumbs `/drive/thumb`, playback `/drive/stream`), matches keywords
+  against file + folder names, and shows hits at the bottom; videos play on hover, click opens a viewer.
+  **Editing Studio** (`#page-edit`, nav 04, amber palette, slug `editing-studio`) holds the editing modes: **Reels**
+  (`engine: 'edit'`, agent/edit.py; it now accepts `video.local_id` and transcribes with faster-whisper when no
+  words come) and every skill marked as an edit option (SB Ads…). It reuses the old `#bAd*` / `#bModeSeg` ids; output
+  `#eOut` / `#ePipe` / `#eStatus`; results `P.reel` / `P.ad`, run flag `P.run.edit`, resume kinds `reel` / `ad`.
 - **Settings** (reset, then two blocks back): Start the runner, passcode, Studio device / This computer, set up this
   computer, Share this laptop / Team Studio device, then **AI CLIs · Claude & GPT** (`#blkCLI`: copy-paste install /
   sign-in / `claude setup-token` commands for Mac and Windows, a prompt for an AI with terminal access, SB Ads extras,
@@ -116,7 +128,7 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
   editor opens and every minute while it's open; `fsa_tpl_seen` tracks what this browser has seen, so deletions spread).
 - **Projects:** "Reel N" names take the lowest free number; auto-named projects are renumbered on load.
 
-**Runner (1.32):** `agent/sbads.py` runs `/run/broll` with `engine: 'sbads'` (7 steps: clip, assets + link, the skill's
+**Runner (1.34):** `agent/sbads.py` runs `/run/broll` with `engine: 'sbads'` (7 steps: clip, assets + link, the skill's
 prep, Claude Code plans with the skill and runs build, build + HyperFrames check with one fix round, render + Claude's
 look at the final contact sheet (one more render if it fixes something), deliver preview / sheet / full file to
 `~/Movies/Creator Studio Ads/<date>-<title>/`) and `engine: 'skill'` (any other skill: Claude Code follows it end to
@@ -125,6 +137,12 @@ only when `sbads.ok`. `skills.ensure(ids)` fetches a skill folder fresh from Git
 2-minute memo, uses `~/.creator-studio/github.key` when present, raw files checked against their blob SHA) into
 `~/.creator-studio/skills-repo/<id>`, so a skill imported a minute ago works without a runner restart.
 Tested end to end in a Linux sandbox with a stand-in Claude and speech model (real prep, build, check, render).
+
+**Look fixes (Dec 17):** filled accent buttons (Edit captions, Transcript tab, tour Next, picked chips…) use the
+section gradient (`READABLE ACCENT BUTTONS` CSS layer) because the final theme's `--neon` is near-white. The caption
+editor's word menu is a floating dialog (`#cedPop`, `cedPopRender/cedPopPlace`) opened by right-click or long press,
+placed above the caption block when it fits; a plain click only selects. The AI ball cycles through 12 shapes by
+itself every ~3 s (`st.cyc`); shape 12, the thinking core, is only used while something runs.
 
 ## 5. Team / Studio device jobs (where most debugging went)
 

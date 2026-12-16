@@ -199,6 +199,13 @@ def get_video(body: dict, work: Path, log) -> Path:
     try:
         if v.get("local") and Path(v["local"]).exists():          # this computer's own file (local runs only)
             shutil.copy(v["local"], src)
+        elif v.get("local_id"):                                    # handed over by this computer's dashboard (/local/upload)
+            d = Path.home() / ".creator-studio" / "incoming" / str(v["local_id"])
+            got = next((p for p in sorted(d.glob("*")) if p.is_file()), None) if re.fullmatch(r"[a-f0-9]{12}", str(v["local_id"])) and d.is_dir() else None
+            if not got:
+                raise EditError("The video isn't on this computer any more — add it again.")
+            shutil.move(str(got), str(src))
+            shutil.rmtree(d, ignore_errors=True)
         elif v.get("blobs"):
             log(f"getting the upload ({len(v['blobs'])} piece{'s' if len(v['blobs']) > 1 else ''})")
             fetch_upload(list(v["blobs"]), str(v.get("repo") or ""), src, log)
@@ -417,8 +424,18 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
 
     set_step(1)
     n = words_file(body, work)
-    if not n:
-        raise EditError("No transcript came with the job — make the captions first, then press “Send to B-roll Lab”.")
+    if not n:                       # Editing Studio sends just the clip: write the words down here
+        from .transcribe import local_transcribe, norm_settings, TranscribeError
+        log("writing down every word with the on-device speech model (the first time it downloads about 1.6 GB)…")
+        try:
+            res = local_transcribe(src, dur, norm_settings({"output": body.get("output") or "auto", "context": body.get("context") or "", "verify": False}), log)
+        except TranscribeError as e:
+            raise EditError(str(e))
+        body["words"] = [w for sg in res["segments"] for w in (sg.get("words") or [])]
+        body["text"] = body.get("text") or " ".join(sg["text"] for sg in res["segments"])
+        n = words_file(body, work)
+        if not n:
+            raise EditError("No speech found in the video — Reels edits are timed to the speaker's words.")
     log(f"✓ transcript: {n} words")
     r = _run([py, str(SKILL / "scripts" / "face_track.py"), str(src)], work, timeout=900)
     log("✓ face tracked — every speaker shot is framed around it" if (work / "raw.faces.json").exists() else "⚠ no face found — static framing")

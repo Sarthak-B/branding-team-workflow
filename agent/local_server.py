@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads
 
-VERSION = "1.33"
+VERSION = "1.34"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -970,6 +970,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(409, {"error": "Google Drive isn't connected on this computer."})
             try:
                 return self._send(200, {"files": drive_live.list_link(q.get("link", [""])[0], q.get("audio", ["0"])[0] == "1")})
+            except drive_live.LiveError as e:
+                return self._send(400, {"error": str(e)})
+            except Exception as e:
+                return self._send(502, {"error": f"Drive didn't answer ({type(e).__name__})"})
+        if u.path == "/drive/assets":          # B-roll Lab: every photo and video in a folder (and its sub-folders)
+            from agent import drive_live
+            if not drive_connected():
+                return self._send(409, {"error": "Google Drive isn't connected on this computer yet — it connects by itself once this computer is unlocked with the team access code."})
+            try:
+                return self._send(200, {"files": drive_live.list_assets(q.get("link", [""])[0])})
             except drive_live.LiveError as e:
                 return self._send(400, {"error": str(e)})
             except Exception as e:

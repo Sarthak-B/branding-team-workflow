@@ -135,3 +135,43 @@ def stream(fid: str, range_header: str | None):
         r.close()
         raise LiveError("This computer's Drive can't open that video.")
     return r
+
+
+IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".heic"}
+VID_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+
+
+def list_assets(link: str, cap: int = 2000) -> list[dict]:
+    """Every photo and video behind a folder link, sub-folders included (B-roll Lab's asset finder). Each one carries
+    its folder path, so a keyword can match the folder name as well as the file name."""
+    meta = _get(file_id(link))
+    kind = lambda f: "video" if f.get("mimeType", "").startswith("video/") or Path(f["name"]).suffix.lower() in VID_EXT else \
+        "image" if f.get("mimeType", "").startswith("image/") or Path(f["name"]).suffix.lower() in IMG_EXT else ""
+    if meta.get("mimeType") != "application/vnd.google-apps.folder":
+        if not kind(meta):
+            raise LiveError("That link isn't a folder, a photo or a video.")
+        return [{**card(meta), "kind": kind(meta), "path": ""}]
+    out, todo, seen = [], [(meta["id"], "")], set()
+    while todo and len(out) < cap and len(seen) < 300:
+        fid, path = todo.pop(0)
+        if fid in seen:
+            continue
+        seen.add(fid)
+        page = None
+        while True:
+            params = {"q": f"'{fid}' in parents and trashed = false", "fields": f"nextPageToken,files({FIELDS})",
+                      "pageSize": 1000, "orderBy": "name_natural", "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"}
+            if page:
+                params["pageToken"] = page
+            r = requests.get(API, params=params, headers=_auth(), timeout=30)
+            r.raise_for_status()
+            j = r.json()
+            for f in j.get("files", []):
+                if f.get("mimeType") == "application/vnd.google-apps.folder":
+                    todo.append((f["id"], f"{path}/{f['name']}".strip("/")))
+                elif kind(f):
+                    out.append({**card(f), "kind": kind(f), "path": path})
+            page = j.get("nextPageToken")
+            if not page or len(out) >= cap:
+                break
+    return out[:cap]
