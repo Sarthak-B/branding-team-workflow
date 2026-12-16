@@ -9219,7 +9219,11 @@ const PJ_STEPS = [
 const PJ_PAGES = ['script', 'captions', 'broll', 'thumb'];
 const pjSvg = ic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
 var PJ = store.get(PJ_KEY, null), PJ_READY = false, PJ_LATER = [];   // var: other parts may ask before this line has run
-function pjNew(){ PJ.n = (PJ.n || 0) + 1; return {id: 'p' + Date.now().toString(36) + rnd(3, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: `Reel ${PJ.n}`, auto: true,
+function pjFreeNo(){   // the lowest "Reel N" not in the list: removing projects never makes the numbers climb
+  const used = new Set((PJ.list || []).map(p => (/^Reel (\d+)$/.exec(p.name || '') || [])[1]).filter(Boolean).map(Number));
+  let n = 1; while (used.has(n)) n++; return n;
+}
+function pjNew(){ PJ.n = pjFreeNo(); return {id: 'p' + Date.now().toString(36) + rnd(3, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: `Reel ${PJ.n}`, auto: true,
   created: Date.now(), upd: Date.now(), script: null, topic: '', shot: false, cap: null, be: null, bf: {}, bScript: null, shots: null, broll: null, thumb: null, tdrive: '', run: {}}; }
 function pjSave(){ PJ.list = PJ.list.slice(-PJ_MAX); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(_){
   // too big for this browser: drop the heaviest thing we can re-make (old word timings) and try again
@@ -9233,6 +9237,10 @@ if (!PJ || !Array.isArray(PJ.list) || !PJ.list.length){
   PJ.list.push(p); PJ.active = p.id; pjSave();
 }
 PJ.list.forEach(p => { p.run = {}; p.bf = p.bf || {}; });
+// projects still on their automatic name are numbered 1, 2, 3… in the order they were made (no gaps left by removed ones)
+{ let k = 0; const named = new Set(PJ.list.filter(p => !(p.auto && /^Reel \d+$/.test(p.name || ''))).map(p => p.name));
+  PJ.list.slice().sort((a, b) => (a.created || 0) - (b.created || 0)).forEach(p => { if (p.auto && /^Reel \d+$/.test(p.name || '')){ do { k++; } while (named.has(`Reel ${k}`)); p.name = `Reel ${k}`; } });
+  PJ.n = k; pjSave(); }
 if (!PJ.list.some(p => p.id === PJ.active)) PJ.active = PJ.list[PJ.list.length - 1].id;
 const pjGet = id => PJ && PJ.list ? PJ.list.find(p => p.id === id) : null;
 function pjName(job){ const p = PJ && PJ.list ? PJ.list.find(q => q.id === job.proj) : null; return '▸ ' + (p ? p.name : job.projName || 'project'); }
