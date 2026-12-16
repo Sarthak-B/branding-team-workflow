@@ -1,0 +1,160 @@
+# Creator Studio — handoff for the next Claude
+
+Last updated: 16 Dec 2026. Read this first, then `README.md` (the top section "Simplified" is current; the older
+sections below it describe features that are now off the dashboard).
+
+## 1. What this is
+
+A content dashboard for a small branding team (reel covers, B-roll shot lists, scripts, captions, video compression).
+
+- **Repo:** `Sarthak-B/branding-team-workflow` (public, and the user wants it to stay public).
+- **Dashboard:** one file, `index.html` (~11.3k lines: CSS + HTML + JS). No build step.
+- **Live at:** sb.flexifunnels.com/branding. That page holds `embed.html`, which fetches `index.html` from GitHub
+  `main` on every load and runs it in an iframe. **Pushing to `main` deploys.**
+- **Runner:** `agent/` (Python, `agent/local_server.py`, now **version 1.31**) runs on each teammate's computer at
+  `http://127.0.0.1:8787`. It drives Claude Code / Codex / Antigravity CLIs on the person's own plans.
+  It is installed and updated by the scripts in `local-runner/`. State lives in `~/.creator-studio`.
+- **Cloud:** GitHub Actions in `.github/workflows/`. Since the latest changes only these are still used:
+  `compress.yml` (Compressor), `caption-export.yml` (burning captions into video), `drive-share.yml`.
+  `thumbnail.yml`, `broll.yml` and `script.yml` are **unused** (Cloud run mode was removed); deleting them was offered
+  but not yet approved.
+
+## 2. Hard rules from the user (follow them)
+
+- **Commit and push straight to `main`.** No side branches, no PRs. Before pushing, `git fetch origin main && git merge
+  --no-edit FETCH_HEAD`: the dashboard itself commits files to `main` (e.g. `config/caption-templates.json`, `config/ai.json`).
+- **Test before pushing**: phone, tablet and desktop, dark and light. Dark is the default theme.
+- **Security:** keep the GitHub token scoped to this repo; never paste tokens or secrets into chats or screenshots.
+- **No third-party GitHub Actions** without an explicit yes.
+- **Google OAuth approval clicks need Arman's explicit yes.**
+- **No "flexi" / "FlexiFunnels" anywhere** in the dashboard, backend or frontend. The only remaining one is the salt
+  in `ADM_DEFAULT` (`index.html`, search `flexi-studio-admin-v1`). It is a password-hash default and must stay until
+  the admin sets a new secret word (Admin → Security). After that, delete the default.
+- The user writes short, casual messages, often with screenshots or videos. Read the attachment carefully (extract video
+  frames with `ffmpeg`), work out the intent, and ask with `AskUserQuestion` when the scope is genuinely ambiguous or
+  destructive (they appreciated being asked before the big reset and before removing cloud helpers).
+- Explain results in plain language for a non-developer, and say clearly what was and wasn't tested.
+
+## 3. How the dashboard is organised (`index.html`)
+
+**CSS comes in layers. Later layers override earlier ones, mostly with `!important`.** In order:
+
+1. old neon theme → `APPLE-STYLE GLASS` (~line 1588) → several refinements.
+2. `SLATE` (~2750): reference-video toggles, metal buttons.
+3. `MOTION` (~2905): the one motion system (tokens `--m-out/--m-in/--m-spring`, page enter/leave, nav glider,
+   drawer, admin, popups, staggered lists, unified toggles, theme-colour fade, reduced-motion off-switch).
+4. `FINAL LOOK` (~3063): the current palette. Deep indigo-black, a lavender light leak from the top-left corner,
+   near-black panels with thin dim edges, indigo accents (`--indigo`, `--indigo-t`), headings fading white→grey,
+   sentence-case labels.
+5. AI ball CSS (`/* ---- AI ball (in place of the logo) ---- */`).
+
+**When restyling, add to the end** (before the final `@media (prefers-reduced-motion...)` block) rather than editing
+old layers. The old layers are messy; consolidating them is a worthwhile future clean-up, but do it carefully.
+
+**JS sections** start with `/* ===== NAME` comments (grep `^   [A-Z0-9]` to list them):
+Helpers, ERRORS (every error gets a code like `BRL-STU-01`), Navigation (`go(page)`; wrapped several times — the
+MOTION wrapper adds the page-leave animation and the nav glider), Settings, THUMBNAIL FORGE + LIVE RUN ENGINE,
+IMAGE BOARD, CREDIT METERS, RUN LOG, B-ROLL LAB, SCRIPT STUDIO, VIDEO COMPRESSOR, CAPTIONS, CAPTION EDITOR, ADMIN,
+ACCESS CODE, TEAM LIVE FEED, STUDIO LAPTOPS, TOUR, PROJECTS, VOICE TYPING, CAPTION EXPORT, NOTHING IS LOST ON REFRESH,
+STOP, AI ACCOUNTS, REQUEST ACCESS, START THE RUNNER, SKILLS, AI BALL.
+
+Useful helpers: `$`, `$$`, `morph(el, html)` (diffing update — use it for anything that re-renders often, so animations
+don't replay), `store.get/set` (localStorage JSON), `gh(path, opts)` (GitHub API with the team token), `runner(path)` /
+`runnerRaw` (talks to this computer's runner or, in Studio mode, `studioFetch` over the team channel), `toast(msg, 'ok'|'err')`,
+`setSeg/placeSeg/segVal` (segmented controls), `jStart/jEvent/jEnd` (run journal), `allActive()` (everything running).
+
+Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'local'`; `cfg.via` is `'this'` or
+`'studio'`). Browsers that were on Cloud are migrated on load.
+
+## 4. Current state of each area
+
+- **B-roll Lab** (reset on purpose, "start from scratch, add back one by one"): context, script, style and pace →
+  **Build shot list**. Cards: time, type, line, prompt, copy. Copy all + CSV. Removed: Edit a video
+  (HyperFrames/HeyGen), Pixabay assets, stock library, Flow clips. The runner still supports them (`agent/edit.py` etc.).
+- **Settings** (reset): Start the runner, passcode, Studio device / This computer, set up this computer, Share this
+  laptop / Team Studio device. Removed from the UI: AI accounts, Skills, Google Flow, AI/model/effort fields,
+  connect manually, tour replay, cursor-trail switch.
+- **Admin** (secret word typed anywhere, or 5 taps on the path label on phones): GitHub connection, dashboard passcode,
+  secret word. Removed from the UI: public compressor gateway, Pixabay, HeyGen, Google Drive, access requests, AI limits.
+  "Request access" on tool pages is off (`reqHTML` returns `''`).
+- **Still working underneath** (saved config is still used, just not editable): connected AI accounts
+  (`config/ai.json`, encrypted), built-in skills, any AI limits that were set, the team Drive, the public compressor gateway.
+- **Captions, Compressor, Script Studio, Thumbnails, Runs:** unchanged in function. They were restyled only.
+- **Caption templates** are shared by the team in `config/caption-templates.json` (plain JSON; synced on load, when the
+  editor opens and every minute while it's open; `fsa_tpl_seen` tracks what this browser has seen, so deletions spread).
+- **Projects:** "Reel N" names take the lowest free number; auto-named projects are renumbered on load.
+
+## 5. Team / Studio device jobs (where most debugging went)
+
+A teammate's browser posts a job to the team's ntfy.sh channel (`ffst` + hash of the token). The Studio Mac's runner
+worker (`agent/worker.py`) claims it, runs it, and streams results back on a private job channel. Jobs carry
+`auth` = HMAC(team key, "job:"+id); the runner checks it with `~/.creator-studio/github.key`.
+
+Fixes shipped in runner 1.28–1.31 (the office connection often gets ntfy 429s):
+
+- Long job messages (uploads) are attachments; the worker now retries fetching them for ~20 min (`_big_later`).
+- The sender re-sends a job that sits unclaimed for 2 min while the target is free (`studioResend`).
+- Jobs carry `toName`; the worker accepts jobs sent to its name under an older id.
+- Backup path: the Studio device's own open dashboard hands jobs and claims it sees on the channel to its runner over
+  localhost (`POST /worker/job` → `worker.inject`).
+- The worker records what happened to every job it saw (`STATE["seen"]`). The "Working for the team" card (bottom-right
+  pill, `renderTeamDock`) shows it, with **Open here** for finished caption jobs.
+- Shared computers update their runner by themselves when older than `WORKER_MIN` (1.31).
+- Browser storage full → saves failed silently → settings and lists reverted after reload. Fixed with a guarded
+  `Storage.prototype.setItem` that frees bulky caches (`lsFree`).
+
+**Status:** after 1.30 the office Mac ran the PC's caption jobs. The remaining report was that results didn't show on
+the PC; the storage fix (1.31) is the likely cure, **not yet confirmed by the user**. If it comes up again, ask for
+screenshots of the Mac's team card (job list) and of the PC's Captions page / Settings.
+
+## 6. Look and feel (latest requests)
+
+- Palette and background: see FINAL LOOK. The background is a WebGL "liquid" wallpaper (search `const WALL = {`):
+  a light-leak wallpaper texture warped by cursor motion; in dark mode motion adds a lavender glow
+  (`shade < 0` branch in the `show` shader), in light mode a soft shadow. A CSS `.sky` gradient is the fallback.
+- Motion: everything enters with fade + short slide, leaves faster; nav pill glides; segmented pills glide;
+  every toggle is the same frosted toggle with a spring knob and glowing rim (style from a reference video).
+- **AI ball** (`makeBall`, `AIB`): replaces the logo in the sidebar brand spot, as the big Home emblem, on the start
+  screen, and floating bottom-right on screens ≤860px. A raymarched WebGL shader: idle = tumbling charcoal rock with an
+  ember; when anything runs (`aibRunning()` = `allActive()` + this computer's team job) it morphs into a glowing liquid
+  core with an orbiting ring. Hover swells it, drag spins it, a tap lists runs (no idle hint text by request).
+  Without WebGL a CSS orb stands in. The glow is a separate `.ab-glow` element (a CSS `filter` boxed the canvas on some GPUs).
+- **Logo:** only the favicon now (a charcoal orb mark, `<link rel="icon" href=... type="image/png">`; keep `href`
+  first — `embed.html` matches that exact order). It pulses while runs are going (`favPulse`). The user linked a
+  claude.ai plugin (`plugin_014waQrxHUJk2ha7LezjD7qy`) to redesign the logo with; it wasn't reachable from the
+  session, so the mark was hand-made. If that plugin becomes available, redo the logo with it.
+
+## 7. How to test (nothing is committed for tests; recreate as needed)
+
+- Serve the repo: `python3 -m http.server 8000` in the repo root, then open `http://127.0.0.1:8000/index.html?notour&nogate`.
+- Use Playwright (pre-installed: `require('playwright')`). Seed localStorage in `addInitScript`:
+  `fsa_tour_done='1'`, `fsa_cfg={mode:'local',via:'this'|'studio',token:'ghp_x…',owner:'o',repo:'r',managed:true,picked:true,runnerToken:'pairtok…'}`,
+  `fsa_unlock={at:Date.now(),last:Date.now()}`, and `sessionStorage.fsa_booted='1'` to skip the start screen.
+- Mock the runner with `ctx.route('**/*', …)`: answer `127.0.0.1:8787/health` with
+  `{ok:true,paired:true,version:'1.31',providers:{claude:true},worker:{…}}`, `/run/<tool>` with `{job:'abcdef123456'}`,
+  `/jobs/<id>` with a finished job view. Block everything else except `127.0.0.1:8000` and fonts.
+- For WebGL (background, AI ball) launch Chromium with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
+- Always check `pageerror` is empty, visit every page with `go(page)`, open Settings (`openDrawer()`) and Admin
+  (`admOpen(true)`), and take screenshots at desktop 1440×960, `devices['iPad (gen 7)']`, `devices['iPhone 13']`, dark and light.
+- Python: `python3 -c "import ast; ast.parse(open('agent/worker.py').read())"`; worker logic can be unit-tested by
+  importing `agent.worker` and stubbing `_post`, `requests.get`, `API["health"]`.
+- Syntax check the page's JS: extract each `<script>` and run `new Function(src)` in Node.
+
+## 8. Known loose ends
+
+1. Replace the `ADM_DEFAULT` salt containing "flexi" once the admin sets a new secret word.
+2. Offer to delete the unused workflows (`thumbnail.yml`, `broll.yml`, `script.yml`) and the dead cloud branches left
+   in JS (e.g. `providerData` cloud branch, `loadRuns` cloud path).
+3. Confirm with the user that team caption results now reach the sender's dashboard (section 5).
+4. The B-roll Lab is meant to be rebuilt feature by feature with the user. The last open question was
+   "which feature should come back first?". Removed code is in git history (commit `19ff4c4` and before).
+5. The CSS layering is heavy. A consolidation pass (one theme file's worth of rules) would make future changes safer.
+6. The old caption-editor test pattern stopped matching the current UI. The editor itself works, but it wasn't screenshot-tested after the restyle.
+7. Removed UI (AI accounts, skills, limits, Drive, gateway, access requests) may be asked for again; restore from history.
+
+## 9. localStorage keys (browser state)
+
+`fsa_cfg` (mode, via, token, runner pairing, team Drive…), `fsa_unlock` (passcode session), `fsa_theme`, `fsa_proj`
+(projects), `fsa_tr2` + `fsa_trr2_*` (captions jobs + results), `fsa_sjobs` (Studio jobs), `fsa_team` (team feed),
+`fsa_ced_tpls` + `fsa_tpl_seen` (caption templates), `fsa_live` (thumbnail run), `fsa_out_*`, `fsa_grant`/`fsa_req`
+(guest access), `fsa_admcfg`/`fsa_admin` (admin), `fsa_dev`/`fsa_who` (device id/name), `fsa_errlog`, `fsa_fx`, `fsa_booted`.
