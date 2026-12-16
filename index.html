@@ -2804,7 +2804,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
   <main id="main">
     <div class="hud">
       <span class="path" id="hudPath">Studio / Home</span>
-      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio</button><button data-v="local">Local</button></div>
+      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="studio">Studio</button><button data-v="local">Local</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
       <button class="live-chip" id="liveChip" type="button" hidden title="Open the running job"><i></i><span></span></button>
       <span class="clock" id="clock">--:--:-- IST</span>
@@ -2848,7 +2848,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
           <div class="num" style="margin-top:16px">BETA</div>
           <h4>B-roll Lab</h4>
-          <p>Turn a reel script into a 9:16 shot list, with optional Flow clips.</p>
+          <p>Turn a reel script into a timed 9:16 shot list with AI prompts.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
         <button class="launch rise" data-go="script" style="--c:var(--mag)" data-tilt>
@@ -2886,7 +2886,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
             <div class="stat"><b id="statAssets">0</b><small>Assets</small></div>
           </div>
           <div class="engines">
-            <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>Cloud run</b><small id="engGh">Groq AI · not set up</small></div><span class="pill"><span class="led" id="engGhLed"></span></span></div>
             <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><b>Google Drive</b><small>Reads inputs, saves results</small></div><span class="pill"><span class="led live"></span></span></div>
             <div class="engine"><div class="mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><div><b>Local run</b><small id="engLocal">This computer · not paired</small></div><span class="pill"><span class="led" id="engLocalLed"></span></span></div>
           </div>
@@ -3289,19 +3288,6 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
         </div>
         <div id="jList"></div>
       </div>
-      <details class="panel rise team-runs" id="teamRuns">
-        <summary>Cloud runs (whole team)</summary>
-        <div class="panel-h" style="margin-top:12px">
-          <div class="chips" data-chips="runFilter">
-            <button class="ch on" data-v="all">All</button>
-            <button class="ch" data-v="thumbnail">Thumbnail</button>
-            <button class="ch" data-v="broll">B-roll</button>
-            <button class="ch" data-v="script">Script</button>
-          </div>
-          <span class="tag" id="runsTag">LOCAL</span>
-        </div>
-        <div style="overflow-x:auto"><table class="runs"><thead><tr><th>Module</th><th>Status</th><th class="hide-s">Started</th><th class="hide-s">Duration</th></tr></thead><tbody id="runsBody"></tbody></table></div>
-      </details>
     </section>
     </div>
   </main>
@@ -3316,15 +3302,14 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
  </div>
  <div class="drawer-body" id="drawerBody">
   <div class="run-hero" id="runHero" hidden></div>
-  <p class="sub2">Pick where your runs happen. You can also switch from the top bar any time.</p>
-  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
-
-  <div class="set-block" id="blkCloud"><span class="badge-on">IN USE</span>
-    <h4>Cloud run · Groq AI</h4>
-    <p>Runs on a cloud machine with the free Groq AI, so it works even when your computer is off. Inputs come from the Drive link; results save to its <b>Output</b> folder.</p>
+  <div class="set-block on pass-block" id="blkPass">
+    <h4>Dashboard passcode</h4>
     <div class="cloud-state" id="cloudState"></div>
     <div class="join-code"><button class="small-btn" type="button" data-unlock>Enter the access code</button><span>Unlocks every tool on this device · locks after 15 minutes idle</span></div>
   </div>
+
+  <p class="sub2">Pick where your runs happen: on this computer, or on the team’s Studio device (the office Mac). You can also switch from the top bar any time.</p>
+  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
 
   <div class="set-block" id="blkStudio"><span class="badge-on">IN USE</span>
     <h4>Studio device · the office Mac runs it</h4>
@@ -3384,7 +3369,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
       <button class="drawer-x" id="admX" type="button" aria-label="Close admin settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </div>
   <div class="adm-tabs" role="tablist">
-    <button class="on" data-adm="cloud" type="button">GitHub &amp; cloud</button>
+    <button class="on" data-adm="cloud" type="button">GitHub</button>
     <button data-adm="team" type="button">Team access</button>
     <button data-adm="security" type="button">Security</button>
   </div>
@@ -3392,7 +3377,7 @@ body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.gu
     <section class="adm-sec on" data-adm="cloud">
       <div class="adm-card">
         <h4>GitHub connection</h4>
-        <p>The access key starts cloud runs (thumbnails, B-roll, scripts, compressor). Make it a fine-grained token for <b>this one repository only</b>, with <b>Actions: read and write</b> — nothing else.</p>
+        <p>The access key lets the dashboard use this repository: the team’s passcode, the shared settings, and the cloud helpers (Compressor, caption export). Make it a fine-grained token for <b>this one repository only</b>, with <b>Actions: read and write</b> — nothing else.</p>
     <div class="row2">
       <div class="field"><label>Account</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
       <div class="field"><label>Project</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
@@ -3814,7 +3799,8 @@ let cfg = Object.assign({mode:'local', owner:'Sarthak-B', repo:'branding-team-wo
   runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus', effort:'medium', engine:'designer', flowAllow:1000}, store.get('fsa_cfg', {}));
 if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; store.set('fsa_cfg', cfg); }
 // Demo mode is gone: real runs only — cloud when this browser has the access key, otherwise this computer
-if (!['cloud', 'local'].includes(cfg.mode)) { cfg.mode = cfg.token ? 'cloud' : 'local'; store.set('fsa_cfg', cfg); }
+// Cloud run is gone too: runs happen on this computer, or on the team's Studio device when this one has no runner
+if (cfg.mode !== 'local') { cfg.mode = 'local'; cfg.via = cfg.runnerToken ? (cfg.via || 'this') : 'studio'; store.set('fsa_cfg', cfg); }
 const AI_NAME = {claude:'Claude Code', codex:'Codex'};
 const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']], antigravity: [['','Antigravity — default model']]};
 const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
@@ -3826,13 +3812,12 @@ function fillModels(sel, provider, value){
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
-const modeName = m => ({demo:'Demo', cloud:'Cloud · Groq AI', local:'Local · ' + aiName(), studio:'Studio device · ' + aiName()}[m]);
-const runOn = () => cfg.mode === 'cloud' ? 'cloud' : cfg.via === 'studio' ? 'studio' : 'local';
+const modeName = m => ({local:'This computer · ' + aiName(), studio:'Studio device · ' + aiName()}[m]);
+const runOn = () => cfg.via === 'studio' ? 'studio' : 'local';
 function setRunOn(v){
-  if (v === 'cloud' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
-  if (v === 'studio' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); openDrawer(); setSeg('setMode','cloud'); markBlocks('cloud'); return false; }
+  if (v === 'studio' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); return false; }
   if (v === 'local' && !cfg.runnerToken){ toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return false; }
-  cfg.mode = v === 'cloud' ? 'cloud' : 'local'; cfg.via = v === 'studio' ? 'studio' : 'this'; cfg.picked = true;
+  cfg.mode = 'local'; cfg.via = v === 'studio' ? 'studio' : 'this'; cfg.picked = true;
   store.set('fsa_cfg', cfg); pingLocal(); renderMode(); return true;
 }
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null, localFfmpeg = null, localApple = false;
@@ -3845,14 +3830,11 @@ function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
-  $('#aiLabel').textContent = cfg.mode === 'cloud' ? 'Groq' : cfg.mode === 'local' && window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? aiAcct(aiCurrentId()).name + ' · ' + effortWord() : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + effortWord() : '—';
+  $('#aiLabel').textContent = cfg.mode === 'local' && window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? aiAcct(aiCurrentId()).name + ' · ' + effortWord() : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + effortWord() : '—';
   $('#sysTag').textContent = cfg.mode.toUpperCase();
-  const cloudReady = !!(cfg.owner && cfg.repo && cfg.token);
-  $('#engGh').textContent = cloudReady ? 'Groq AI · connected' : 'Groq AI · not set up';
-  $('#engGhLed').classList.toggle('live', cloudReady);
   $('#engLocal').textContent = !cfg.runnerToken ? 'This computer · not paired' : localOnline === true ? `This computer · ${aiName()} · online` : localOnline === false ? 'This computer · runner offline' : 'This computer · checking…';
   $('#engLocalLed').classList.toggle('live', localOnline === true);
-  $('#runsTag').textContent = cfg.mode === 'cloud' ? 'WHOLE TEAM' : 'THIS BROWSER';
+  if ($('#runsTag')) $('#runsTag').textContent = 'THIS BROWSER';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
   setSeg('runMode', runOn());
   $('#modeLabel').textContent = runOn().toUpperCase(); $('#sysTag').textContent = runOn().toUpperCase();
@@ -3861,10 +3843,7 @@ function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && 
 const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function renderRunSettings(){
   const html = tool => {
-    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['cloud','Cloud'],['studio','Studio'],['local','This computer']], runOn())}</div>`;
-    if (cfg.mode !== 'local'){
-      h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('ai-fixed', cfg.mode === 'cloud' ? [['groq','Groq · cloud']] : [['demo','Demo · no AI']], cfg.mode === 'cloud' ? 'groq' : 'demo')}</div>`;
-    }
+    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['studio','Studio'],['local','This computer']], runOn())}</div>`;
     if (cfg.mode === 'local' && window.__aiReady && aiList().length){
       h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
@@ -3876,10 +3855,6 @@ function renderRunSettings(){
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
       if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
-    } else if (cfg.mode === 'cloud'){
-      h += `<div class="rs-note">Groq qwen3.8-27b · works with your computer off${tool === 'thumbnail' ? ' · Drive folder only' : ''}</div>`;
-    } else {
-      h += `<div class="rs-note">Preview only — switch to Cloud or Local for real results.</div>`;
     }
     return h;
   };
@@ -3920,7 +3895,7 @@ function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
   setSeg('setMode', runOn()); markBlocks(runOn());
 }
-function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkCloud').classList.toggle('on', m === 'cloud'); $('#blkLocal').classList.toggle('on', m === 'local'); if (m === 'local' && window.__studioReady) renderShareCard(); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
+function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkLocal').classList.toggle('on', m === 'local'); if (m === 'local' && window.__studioReady) renderShareCard(); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 function openDrawer(fromHistory){
   try{ runHeroRender(); }catch(_){}
@@ -3940,10 +3915,9 @@ function closeDrawer(fromHistory){
 $('#openSettings').onclick = () => openDrawer(); $('#drawerX').onclick = () => closeDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
 document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); if (e.target.closest('[data-open-studio]')){ openDrawer(); setSeg('setMode', 'studio'); markBlocks('studio'); } });
 $('#saveSettings').onclick = () => {
-  const pick = segVal('setMode'), mode = pick === 'cloud' ? 'cloud' : 'local';
+  const pick = segVal('setMode'), mode = 'local';
   const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', picked: true, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
     ref:$('#cRef').value.trim() || 'main'});
-  if (mode === 'cloud' && (!next.owner || !next.repo || !next.token)) { toast('Cloud run needs the account, project and access key.', 'err'); return; }
   if (pick === 'local' && !next.runnerToken) { toast('Local run needs this computer set up — Settings → Local run → Start setup.', 'err'); return; }
   if (pick === 'studio' && !next.token) { toast('Enter the access code first.', 'err'); gateOpen(); return; }
   cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
@@ -4078,41 +4052,6 @@ function napOrWake(ms){
     const onVis = () => { if (document.visibilityState === 'visible') done(); };
     const t = setTimeout(done, ms); document.addEventListener('visibilitychange', onVis);
   });
-}
-async function dispatchAndWatch(workflow, inputs, log, statusEl, opts = {}){
-  const started = new Date(Date.now() - 5000).toISOString(), t0 = Date.now();
-  const res = await gh(`/actions/workflows/${workflow}/dispatches`, {method:'POST', cache:'no-store', body:JSON.stringify({ref:cfg.ref, inputs})});
-  if (res.status !== 204) { const t = await res.text(); throw new Error(res.status === 401 || res.status === 403 || res.status === 404 ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`); }
-  log('<span class="ok">✓</span> brief sent to the cloud agent');
-  let run = null;
-  for (let i = 0; i < 20 && !run; i++){
-    await sleep(3000);
-    const j = await ghJson(`/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=5&created=>=${started}`);
-    run = (j.workflow_runs || [])[0] || null;
-  }
-  if (!run) { log('<span class="warn">!</span> run queued but not visible yet — check the Runs page'); return null; }
-  log(`<span class="cy">↳</span> cloud run #${run.run_number} started`);
-  let errors = 0, lastStatus = '';
-  while (run.status !== 'completed'){
-    if (statusEl) statusEl.textContent = `${run.status.toUpperCase()} · ${fmt((Date.now() - t0) / 1000)}`;
-    lastStatus = run.status;
-    await napOrWake(5000);
-    const j = await ghJson(`/actions/runs/${run.id}`);
-    if (j._error){
-      if (++errors >= 24) { log(`<span class="warn">! lost contact with the cloud (${j._error}) — check the Runs page</span>`); return run; }
-      continue;
-    }
-    errors = 0; run = j;
-    if (opts.onJobStep && run.status === 'in_progress'){
-      const jj = await ghJson(`/actions/runs/${run.id}/jobs`);
-      const job = (jj.jobs || [])[0], st = job && (job.steps || []).find(x => x.status === 'in_progress');
-      if (st) opts.onJobStep(st.name);
-    }
-    if (Date.now() - t0 > 40 * 60 * 1000) { log('<span class="warn">! still running after 40 min — check the Runs page</span>'); return run; }
-  }
-  if (statusEl) statusEl.textContent = `${(run.conclusion || run.status).toUpperCase()} · ${fmt((Date.now() - t0) / 1000)}`;
-  log(run.conclusion === 'success' ? '<span class="ok">✓ run finished</span>' : `<span class="warn">! run ended: ${run.conclusion}</span>`);
-  return run;
 }
 
 /* =========================================================
@@ -4337,145 +4276,12 @@ function applyLocal(st){
 }
 
 /* ---------- cloud ---------- */
-function relayListen(){
-  if (!L.chan || relayConn) return;
-  let es = null;
-  try{ es = new EventSource(`${NTFY}/${L.chan}/sse?since=all`); }catch(e){ return; }
-  es.onmessage = e => {
-    let d; try{ d = JSON.parse(e.data); }catch(_){ return; }
-    if (!L || (d.event && d.event !== 'message') || L.seen.includes(d.id)) return;
-    let m; try{ m = JSON.parse(d.message); }catch(_){ return; }
-    L.seen.push(d.id); if (L.seen.length > 600) L.seen.splice(0, 200);
-    const t = (d.time || Date.now()/1000) * 1000;
-    if (m.t === 'usage' || m.t === 'quota'){ cloudUsage(m, t); return; }
-    L.agentLive = true;
-    if (m.t === 'step') setStep(m.i, t);
-    else if (m.t === 'log') (m.lines || []).forEach(l => addEv(l, t));
-    else if (m.t === 'image' && d.attachment && d.attachment.url){
-      const c = L.covers.find(x => x.v === m.v);
-      const item = {v: m.v, url: d.attachment.url, headline: m.headline || '', readable: m.readable, crop: m.crop, t};
-      c ? Object.assign(c, item) : L.covers.push(item);
-    }
-    else if (m.t === 'done'){
-      (m.variants || []).forEach(v => { const c = L.covers.find(x => x.v === v.v); if (c) Object.assign(c, {headline: v.headline, readable: v.readable, crop: v.crop, link: v.link}); else L.covers.push({v: v.v, headline: v.headline, readable: v.readable, crop: v.crop, link: v.link}); });
-      saveL(); return finish('done', {result: {saved_to: m.saved_to, folder: m.folder, folder_link: m.folder_link}, ended: t});
-    }
-    else if (m.t === 'error'){ addEv('✗ ' + m.msg, t); saveL(); return finish('error', {error: m.msg, ended: t}); }
-    if (L.status === 'queued' || L.status === 'starting') L.status = 'running';
-    saveL(); syncAll();
-  };
-  relayConn = {close(){ try{ es.close(); }catch(_){} }};
-}
-async function cloudStart(){
-  const gen = liveGen;
-  L.chan = newChannel(); saveL();
-  relayListen();
-  let res;
-  try{ res = await gh(`/actions/workflows/thumbnail.yml/dispatches`, {method:'POST', cache:'no-store', body: JSON.stringify({ref: cfg.ref, inputs: {drive_link: L.brief.drive, idea: L.brief.idea, progress_channel: L.chan}})}); }
-  catch(e){ return finish('error', {error: "Couldn't reach the cloud. Check your internet and try again."}); }
-  if (gen !== liveGen) return;
-  if (res.status !== 204) return finish('error', {error: [401,403,404].includes(res.status) ? `Couldn't start the cloud run (${res.status}). Ask your admin to check the cloud connection.` : `Couldn't start the cloud run (${res.status}). Try again in a minute.`});
-  L.prep.push({t: Date.now(), text: 'Brief sent to the cloud agent'}); L.status = 'queued'; saveL(); syncAll();
-  cloudWatch();
-}
-async function cloudWatch(){
-  const gen = liveGen, since = new Date(L.started - 15000).toISOString();
-  relayListen();
-  // 1. find the run GitHub made for this brief
-  for (let i = 0; !L.run && i < 40; i++){
-    const j = await ghJson(`/actions/workflows/thumbnail.yml/runs?event=workflow_dispatch&per_page=5&created=>=${since}`);
-    if (gen !== liveGen) return;
-    const run = (j.workflow_runs || []).filter(r => !L.otherRuns || !L.otherRuns.includes(r.id)).pop();
-    if (run){ L.run = {id: run.id, number: run.run_number}; L.prep.push({t: Date.now(), text: `Cloud run #${run.run_number} created`}); saveL(); syncAll(); break; }
-    await sleep(2500);
-  }
-  if (!L.run) return finish('error', {error: "The cloud run didn't appear. Check the Runs page and try again."});
-  if (L.cancelWanted) return cancelRun();
-  // 2. follow it until it ends
-  let errors = 0, lastMachine = '';
-  while (gen === liveGen && isActive()){
-    const run = await ghJson(`/actions/runs/${L.run.id}`);
-    if (gen !== liveGen) return;
-    if (run._error){ if (++errors > 30) return finish('error', {error: 'Lost contact with the cloud. Check the Runs page.'}); await napOrWake(4000); continue; }
-    errors = 0;
-    if (run.status === 'in_progress' && !L.agentLive){
-      const jj = await ghJson(`/actions/runs/${L.run.id}/jobs`);
-      const job = (jj.jobs || [])[0];
-      (job && job.steps || []).forEach(s => {
-        const f = MACHINE_STEP(s.name);
-        if (f && s.started_at && f !== lastMachine && !L.prep.some(p => p.text === f)){ lastMachine = f; L.prep.push({t: new Date(s.started_at).getTime(), text: f}); }
-      });
-      if (L.status !== 'running') L.status = 'running';
-    }
-    if (run.status === 'completed'){
-      for (let i = 0; i < 10 && isActive(); i++) await sleep(500);   // last relay events
-      if (!isActive()) return;
-      if (run.conclusion === 'success') return finish('done', {result: L.result || {saved_to: 'Drive → Output'}});
-      if (run.conclusion === 'cancelled') return finish('cancelled', {error: 'Stopped'});
-      return finish('error', {error: L.error || `The cloud run stopped (${run.conclusion}). Try again in a minute.`});
-    }
-    saveL(); syncAll();
-    await napOrWake(4000);
-  }
-}
-
-/* ---------- cancel ---------- */
-async function cancelRun(){
-  if (!isActive() && L.status !== 'cancelling') return;
-  const wasLocal = L.mode === 'local', job = L.job, run = L.run;
-  addEv('■ Stopped by you', Date.now(), L.step, 'stop');
-  if (L.mode === 'demo') return finish('cancelled', {error: 'Stopped by you'});
-  if (!wasLocal && !run){ L.cancelWanted = true; }
-  finish('cancelled', {error: 'Stopped by you'});        // the dashboard stops right away
-  try{
-    if (wasLocal && job) await runner(`/jobs/${job}/cancel`, {method:'POST', body:'{}'});
-    else if (run){
-      const r = await gh(`/actions/runs/${run.id}/cancel`, {method:'POST'});
-      if (r.status !== 202 && r.status !== 409) await gh(`/actions/runs/${run.id}/force-cancel`, {method:'POST'});
-    } else if (L.cancelWanted){
-      // the cloud hasn't listed the run yet: keep looking for a minute and cancel it as soon as it appears
-      const since = new Date(L.started - 15000).toISOString();
-      for (let i = 0; i < 30; i++){
-        const j = await ghJson(`/actions/workflows/thumbnail.yml/runs?event=workflow_dispatch&per_page=5&created=>=${since}`);
-        const rr = (j.workflow_runs || []).find(x => x.status !== 'completed');
-        if (rr){ await gh(`/actions/runs/${rr.id}/cancel`, {method:'POST'}); break; }
-        await sleep(2000);
-      }
-    }
-  }catch(e){ toast('Stopped here, but the stop request may not have reached the ' + (wasLocal ? 'runner' : 'cloud') + '.', 'err'); }
-}
-
-/* ---------- demo ---------- */
-async function demoRun(){
-  const gen = liveGen;
-  const lines = [
-    ['Settings: 4 reel covers (1080×1920) · angles money, hype, curiosity, authority · AI demo'],
-    ['Found 6 Pinterest references, 12 SB photos and the logo'],
-    ['AI · Demo simulated · ranking references · 3 images · 1.2s ✓', 'Best references for this idea: #2, #5, #1, #4'],
-    ['AI · Demo simulated · reading a reference layout · 1 image · 0.9s ✓', 'Reference #2: person at the bottom, pointing up; 2-line headline at the top'],
-    ['AI · Demo simulated · matching SB photos · 3 images · 1.0s ✓', 'Matched SB photos: Money → photo 3, Hype → photo 7, Curiosity → photo 1, Authority → photo 9'],
-    ['SB cut out from 4 photos'],
-    ['AI · Demo simulated · writing headlines · 0.8s ✓', 'Headlines: Money: ₹1 LAKH WITH 1 FUNNEL | Hype: THIS CHANGES EVERYTHING | Curiosity: NOBODY TELLS YOU THIS | Authority: WHAT I TEACH MY STUDENTS'],
-    ['Composed 4 covers with brand colours and logo'],
-  ];
-  L.status = 'running'; L.prep.push({t: Date.now(), text: 'Demo run — no AI, placeholder covers'});
-  for (let i = 0; i < T_STEPS.length; i++){
-    if (gen !== liveGen) return;
-    setStep(i); (lines[i] || []).forEach(l => addEv(l, Date.now(), i - 1)); syncAll();
-    if (i === 7){
-      for (let k = 0; k < 4; k++){ await sleep(reduced ? 50 : 650); if (gen !== liveGen) return; L.covers.push({v: ANGLES[k].label, demo: k, headline: 'demo preview', readable: true, crop: true, t: Date.now()}); addEv(`${ANGLES[k].label} cover rendered: "demo preview" — ✓ readable on phones`); syncAll(); }
-    } else await sleep(reduced ? 60 : 700 + Math.random() * 500);
-  }
-  if (gen === liveGen) finish('done', {result: {saved_to: 'demo — nothing saved', demo: true}});
-}
-
 /* ---------- start / resume ---------- */
 async function startCovers(mode, drive, idea, boardBody){
   pendingBoard = boardBody || null;
   newRun(mode, {drive, idea}); try{ L.proj = PJ.active; saveL(); }catch(_){}
   if (boardBody) L.prep.push({t: Date.now(), text: `Image board: ${boardBody.nodes.length - 1} images, ${boardBody.edges.length} connections sent with the brief`});
   if (mode === 'local') localStart();
-  else if (mode === 'cloud') cloudStart();
   else demoRun();
 }
 async function resumeLive(){
@@ -4483,7 +4289,7 @@ async function resumeLive(){
   if (L && L.mode === 'demo' && ACTIVE_ST.includes(L.status)) { L = null; store.set('fsa_live', null); }
   if (isActive()){
     if (L.mode === 'local'){ if (L.job) localLoop(); else finish('error', {error: 'The page closed before the run started. Start it again.'}); }
-    else if (L.mode === 'cloud') cloudWatch();
+    else if (L.mode === 'cloud') finish('error', {error: 'Cloud runs were switched off — start it again here.'});
     syncAll(true); return;
   }
   // nothing saved here (other browser/device): pick up a run that's already going
@@ -4499,16 +4305,6 @@ async function resumeLive(){
         saveL(); localLoop(); syncAll(true); return;
       }
     }catch(e){}
-  } else if (cfg.mode === 'cloud' && cfg.token){
-    const j = await ghJson('/actions/workflows/thumbnail.yml/runs?per_page=3&status=in_progress');
-    const run = (j.workflow_runs || [])[0];
-    if (run){
-      L = {v:1, key: String(run.id), kind:'thumbnail', mode:'cloud', status:'running', started: new Date(run.run_started_at || run.created_at).getTime(), ended: null,
-           brief: {drive: '', idea: run.display_title || ''}, settings: 'Groq · qwen3.8-27b', step: -1, stepT: [], events: [], covers: [], seen: [],
-           since: 0, job: null, run: {id: run.id, number: run.run_number}, chan: null, result: null, error: null,
-           prep: [{t: Date.now(), text: `Picked up cloud run #${run.run_number} started from another device — stage details are only on that device`}]};
-      saveL(); cloudWatch(); syncAll(true); return;
-    }
   }
   syncAll(true);
 }
@@ -4590,7 +4386,6 @@ $('#tGo').addEventListener('click', async () => {
   if (isActive()) { toast('A run is already going — cancel it first.', 'err'); return; }
   const drive = $('#tDrive').value.trim(), idea = $('#tIdea').value.trim();
   if (segVal('tSource') === 'board'){
-    if (cfg.mode === 'cloud') { toast('The image board runs on Local run (or Demo). For Cloud run, switch to Drive folder.', 'err'); return; }
     if (cfg.mode === 'local'){ const p = boardProblem(); if (p) { toast(p, 'err'); $('#tBoardWrap').scrollIntoView({behavior:'smooth', block:'start'}); return; } }
     const n = board.nodes.filter(x => x.role !== 'output').length;
     startCovers(cfg.mode, `Image board · ${n} image${n === 1 ? '' : 's'}`, idea, cfg.mode === 'local' ? boardPayload() : null);
@@ -4600,7 +4395,7 @@ $('#tGo').addEventListener('click', async () => {
     const kind = /\/document\//.test(drive) ? 'a Google Doc' : /\/spreadsheets\//.test(drive) ? 'a Google Sheet' : /\/presentation\//.test(drive) ? 'Google Slides' : 'a single file';
     toast(`That link opens ${kind}. Paste the project FOLDER link instead — the folder that holds "Pinterest Research" and "SB Reference" (drive.google.com/drive/folders/…).`, 'err'); $('#tDrive').focus(); return;
   }
-  if (cfg.mode === 'local' ? drive.length < 2 : cfg.mode === 'cloud' ? !/drive\.google\.com/.test(drive) : false) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
+  if (drive.length < 2) { toast(cfg.mode === 'local' ? 'Add the project folder path (or a Drive link).' : 'Paste a Google Drive folder link first.', 'err'); $('#tDrive').focus(); return; }
   if (cfg.mode === 'local' && /drive\.google\.com/.test(drive)){
     const h = await runnerHealth();
     if (h && h.paired && !h.drive && !(await driveAuto(true))){ localDrive = false; renderMode(); toast(cfg.teamDrive ? "Couldn't connect Google Drive on this computer — check its internet, then try again." : "Google Drive isn't in the access code yet. Unlock once more after the admin saves the code with the Drive key — or use Cloud in Settings.", 'err'); return; }
@@ -4883,7 +4678,6 @@ function providerData(p, tool){
   return {today: S.today || sums([]), week: S.week || sums([]), run, quota: (p === 'flow' ? {...(S.quota || {}), balance: (credState.flow || {}).credits ?? (S.quota || {}).balance} : S.quota) || {}};
 }
 function providersFor(tool){
-  if (cfg.mode === 'cloud') return ['groq'];
   if (cfg.mode !== 'local') return [];
   const list = [cfg.provider || 'claude'];
   if ((tool === 'thumbnail' && cfg.engine === 'flow')) list.push('flow');
@@ -5346,14 +5140,7 @@ $('#bGo').addEventListener('click', async () => {
   const jr = jStart('broll', 'B-roll · ' + title);
   $('#bOut').innerHTML = working('Making your shot list…', 'Writing a timed shot and an AI prompt for every line.');
   try{
-    if (cfg.mode === 'cloud'){
-      jEvent(jr, 'Sent to the cloud agent');
-      const run = await dispatchAndWatch('broll.yml', {script: script.slice(0, 60000), style, aspect, source, pace: String(pace)}, html => jEvent(jr, html), $('#bStatus'));
-      const ok = run && run.conclusion === 'success';
-      jEnd(jr, ok ? 'done' : 'error', [], ok ? '' : 'Cloud run ' + (run ? run.conclusion : 'did not start'));
-      $('#bOut').innerHTML = ok ? '<div class="empty"><h4>Done in the cloud</h4>The B-roll files are in Drive → Output.</div>' : failed('The cloud run stopped.', 'broll');
-      record('broll', title, run ? run.conclusion : 'unknown', 1);
-    } else {
+    {
       if (cfg.mode === 'local'){
         const ctxB = ($('#bContext').value || '').trim();
         const res = await runLocalJob('broll', {script: script.slice(0, 60000), style, aspect, source, pace, engine: '', flow_clips: 0,
@@ -5431,29 +5218,6 @@ function renderScript(sc){
   out.innerHTML = head + sc.sections.map((x, i) => `<div class="sd-sec" style="animation:rise .5s ${i * .06}s var(--ease) both"><div class="sd-h"><b>${esc(x.title)}</b><button class="icon-btn" type="button" title="Copy this part" aria-label="Copy ${esc(x.title)}" data-copy="${esc(x.body)}">${ICON_COPY}</button></div>${esc(x.body).split(/\n{2,}|\n/).map(p => `<p>${p}</p>`).join('')}${x.on_screen || x.visual ? `<div class="sd-dir">${x.on_screen ? `<div><span>On screen</span>${esc(x.on_screen)}</div>` : ''}${x.visual ? `<div><span>Visual</span>${esc(x.visual)}</div>` : ''}</div>` : ''}</div>`).join('')
     + (sc.alt_hooks && sc.alt_hooks.length ? `<div class="sd-sec sd-alts" style="animation:rise .5s ${sc.sections.length * .06}s var(--ease) both"><div class="sd-h"><b>Alternative hooks to test</b></div>${sc.alt_hooks.map(h => `<button type="button" class="sd-alt" data-copy="${esc(h)}" title="Copy">${esc(h)}</button>`).join('')}</div>` : '');
 }
-/* Cloud: GitHub runs Groq with the same playbook and sends the script back on a private channel */
-async function cloudScript(inputs, jr, rz){
-  const ch = 'ffs' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
-  if (rz) rzAdd({...rz, ch, jr: jr && jr.id});
-  if (rz) CLOUD_STOP[ch] = () => fail(new Error('Stopped by you'));
-  let es, got, fail;
-  const result = new Promise((res, rej) => { got = res; fail = rej; });
-  es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
-  es.onmessage = async e => { try{
-    const m = JSON.parse(e.data); if (m.event !== 'message') return;
-    let ev = JSON.parse(m.message || '{}');
-    if (ev.t === 'big' && m.attachment && m.attachment.url) ev = await (await fetch(m.attachment.url)).json();
-    if (ev.t === 'script') got(ev);
-    else if (ev.t === 'error') fail(new Error(ev.msg || 'The cloud couldn’t write the script.'));
-    else if (ev.t === 'log' && ev.lines) ev.lines.forEach(l => jEvent(jr, esc(String(l))));
-  }catch(_){} };
-  try{
-    const run = dispatchAndWatch('script.yml', {...inputs, progress_channel: ch}, html => jEvent(jr, html), {set textContent(v){}})
-      .then(r => { if (!r || r.conclusion !== 'success') fail(new Error('Cloud run ' + (r ? r.conclusion : 'did not start'))); else setTimeout(() => fail(new Error('The cloud finished but the script didn’t arrive — try again.')), 20000); });
-    run.catch(fail);
-    return await result;
-  } finally { es.close(); if (rz){ rzDel(rz.id); delete CLOUD_STOP[ch]; } }
-}
 $('#sGo').addEventListener('click', async () => {
   const topic = $('#sTopic').value.trim();
   if (topic.length < 6) { toast('Add a topic or idea first.', 'err'); $('#sTopic').focus(); return; }
@@ -5467,13 +5231,8 @@ $('#sGo').addEventListener('click', async () => {
   out.innerHTML = working('Writing your script…', `Reel · ${length.replace('s', ' seconds')} · ${style === 'auto' ? 'best format for the topic' : S_NOTES[style].split(':')[0].split('.')[0]}.`);
   try{
     let sc;
-    if (cfg.mode === 'cloud'){
-      jEvent(jr, 'Sent to the cloud agent (Groq)');
-      sc = await cloudScript(inputs, jr, {id: rzId(), kind: 'script', pid, title: topic});
-    } else {
-      const res = await runLocalJob('script', {...inputs, _rz: {id: rzId(), kind: 'script', pid, title: topic}}, $('#sPipe'), liveFeed(out), null, jr);
-      sc = res.result;
-    }
+    const res = await runLocalJob('script', {...inputs, _rz: {id: rzId(), kind: 'script', pid, title: topic}}, $('#sPipe'), liveFeed(out), null, jr);
+    sc = res.result;
     if (!sc || !sc.sections || !sc.sections.length) throw new Error('The AI reply had no script.');
     P0.script = sc; pjRename(P0, topic); delete P0.run.script; P0.bScript = null;
     if (pid === PJ.active){ showScript(sc); store.set('fsa_out_script', sc); pjApply(); } else pjDropStash('script', pid);
@@ -5598,7 +5357,6 @@ function renderCmpWhere(){
     : '';
   el.innerHTML = h;
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-open-cloud]')){ openDrawer(); setSeg('setMode', 'cloud'); markBlocks('cloud'); } });
 $('.chips[data-chips="cPreset"]').addEventListener('click', e => { const b = e.target.closest('.ch'); if (b) setTimeout(() => applyPreset(b.dataset.v)); });
 ['cMode', 'cUnit', 'cRes', 'cFps', 'cCodec', 'cSpeed', 'cSource', 'cEngine', 'cProfile'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(renderCmpForm)));
 ['#cQual', '#cTarget', '#cAudio', '#cApple'].forEach(id => $(id).addEventListener('input', renderCmpForm));
@@ -8156,7 +7914,7 @@ $('#admSaveCloud').onclick = () => {
   const owner = $('#cOwner').value.trim(), repo = $('#cRepo').value.trim(), token = $('#cToken').value.trim(), ref = $('#cRef').value.trim() || 'main';
   if (!owner || !repo || !token) { $('#admCloudOut').innerHTML = '<span class="bad">Fill in the account, project and access key.</span>'; return; }
   cfg = Object.assign(cfg, {owner, repo, token, ref, managed: false}); store.set('fsa_cfg', cfg); renderMode(); renderCloudState(); admFill();
-  $('#admCloudOut').innerHTML = '<span class="ok">✓ Saved. Cloud runs from this browser use this key.</span>';
+  $('#admCloudOut').innerHTML = '<span class="ok">✓ Saved. This browser uses this key.</span>';
 };
 $('#admTest').onclick = async () => {
   const out = $('#admCloudOut'), owner = $('#cOwner').value.trim(), repo = $('#cRepo').value.trim(), token = $('#cToken').value.trim();
@@ -8991,7 +8749,7 @@ function tourSteps(){
     {center: true, icon: IC.wave, title: 'Welcome to Creator Studio', text: 'Covers, B-roll, scripts and video compression — all from this screen. Quick 20-second tour?'},
     {sel: 'nav', title: 'Your tools', text: 'Home, Thumbnails, B-roll Lab, Script Studio, Compressor and Runs. Every run shows up live on all your devices.', optional: true, pad: 4},
     {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where runs happen. <b>Tap it</b> to continue.', wait: 'settings', pad: 6},
-    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>Cloud run</b> does everything with nothing installed — perfect on a phone. <b>Studio device</b> sends Thumbnails, B-roll and Script to the office Mac with Claude. Tap one, then <b>Save</b>.'},
+    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>This computer</b> runs everything on this machine’s runner. <b>Studio device</b> sends Thumbnails, B-roll, Script and Captions to the office Mac — perfect on a phone. Tap one, then <b>Save</b>.'},
     {center: true, icon: IC.spark, title: 'You’re all set', text: 'Want to use your own laptop’s Claude too? Open this dashboard on the laptop — the setup tour runs there.', last: true}
   ];
   return [
@@ -9115,6 +8873,7 @@ $('#sToBroll').onclick = () => {
 let runsCache = [];
 const wfKey = path => /thumbnail/.test(path) ? 'thumbnail' : /broll/.test(path) ? 'broll' : /script/.test(path) ? 'script' : null;
 async function loadRuns(){
+  if (!$('#runsBody')) return;   // the cloud runs list was removed with Cloud run
   if (cfg.mode !== 'cloud'){
     runsCache = runHistory.map(h => ({module:h.module, status:h.status, demo:h.demo, at:h.at, dur:null, title:h.title, url:null}));
 

@@ -13,10 +13,10 @@ Creator Studio — the team's content automation dashboard: reel covers, B-roll,
 The dashboard was reset to the basics so features can come back one by one. What you see now:
 
 - **B-roll Lab:** context + reel script + visual style + speaking pace → **Build shot list**. Each shot card shows its time, shot type, the script line and an AI prompt with a copy button; the list has **Copy all** and **CSV**.
-- **Settings:** Start the runner, where runs happen (Cloud / Studio device / This computer), setting up this computer, the passcode, and **Share this laptop** / **Team Studio device**.
+- **Settings:** Start the runner, the passcode, where runs happen (Studio device / This computer), setting up this computer, the passcode, and **Share this laptop** / **Team Studio device**.
 - **Admin:** GitHub connection, the dashboard passcode, the secret word.
 
-Taken off the dashboard: B-roll **Edit a video** (HyperFrames / HeyGen), Pixabay asset picks and the **Stock library**, Google Flow clips, the credits meter on B-roll; Settings → **AI accounts**, **Skills**, Google Flow, the AI / Model / Effort fields, *Connect manually*, the tour replay and cursor-trail switch; Admin → **Public compressor**, **Pixabay**, **HeyGen**, **Google Drive**, **Access requests**, **AI limits & budget**. What was already saved keeps working underneath (connected AI accounts, the team Drive, the public compressor), and the older sections below describe features that are now off the dashboard. Every removed part is in the git history and can be brought back.
+Taken off the dashboard: **Cloud run** (Thumbnails, B-roll and Script on GitHub Actions with Groq; a browser that was on Cloud moves to This computer, or to the Studio device if it has no runner; the Runs page's *Cloud runs* list is gone too; the Compressor, caption video export and Captions' Drive fetching still use the cloud behind the scenes); B-roll **Edit a video** (HyperFrames / HeyGen), Pixabay asset picks and the **Stock library**, Google Flow clips, the credits meter on B-roll; Settings → **AI accounts**, **Skills**, Google Flow, the AI / Model / Effort fields, *Connect manually*, the tour replay and cursor-trail switch; Admin → **Public compressor**, **Pixabay**, **HeyGen**, **Google Drive**, **Access requests**, **AI limits & budget**. What was already saved keeps working underneath (connected AI accounts, the team Drive, the public compressor), and the older sections below describe features that are now off the dashboard. Every removed part is in the git history and can be brought back.
 
 ## Dashboard
 
@@ -74,9 +74,8 @@ Switch in the dashboard's top bar (or Settings):
 
 | Mode | Where it runs | AI | Needs |
 |---|---|---|---|
-| **Demo** | In the browser (simulated) | none | nothing |
-| **Cloud run** | GitHub Actions | Groq API (free tier) | GitHub token in Settings; `GROQ_API_KEY` + Drive secret in the repo |
-| **Local run** | Your Mac | Claude Code (`claude -p`, model: Opus / Sonnet / Haiku, picked in the dashboard) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
+| **Studio device** | The team's office Mac | that Mac's Claude Code / Codex | the passcode on this device; the office Mac shared as the Studio device |
+| **This computer** (Local run) | Your Mac | Claude Code (`claude -p`, model: Opus / Sonnet / Haiku, picked in the dashboard) or Codex (`codex exec`), on the plans you're signed in with | the local runner running + its pairing token in Settings |
 
 ### Local run setup (once)
 Easiest: dashboard → **Settings → Local run → Set up this computer**. Pick macOS or Windows, copy the one command and paste it:
