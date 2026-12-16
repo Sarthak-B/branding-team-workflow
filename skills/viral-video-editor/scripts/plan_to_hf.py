@@ -767,9 +767,12 @@ window.__timelines["main"] = tl;
 
 def hf_cmd():
     """How to run the HyperFrames CLI: $HYPERFRAMES_BIN, a global install, else npx pinned."""
-    if os.environ.get("HYPERFRAMES_BIN"): return os.environ["HYPERFRAMES_BIN"].split()
-    if shutil.which("hyperframes"): return ["hyperframes"]
-    return ["npx", "--yes", f"hyperframes@{os.environ.get('HYPERFRAMES_VERSION', '0.10.33')}"]
+    v = os.environ.get("HYPERFRAMES_BIN", "").strip()
+    if v:
+        try: return [str(x) for x in json.loads(v)] if v.startswith("[") else v.split()
+        except ValueError: return v.split()
+    if shutil.which("hyperframes"): return [shutil.which("hyperframes")]
+    return [shutil.which("npx") or shutil.which("npx.cmd") or "npx", "--yes", f"hyperframes@{os.environ.get('HYPERFRAMES_VERSION', '0.10.33')}"]
 
 
 def main():

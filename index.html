@@ -9023,7 +9023,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.32';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.33';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -11656,7 +11656,7 @@ async function brAdReady(via){
   if (via === 'studio') return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
-  if (!h.sbads){
+  if (!h.sbads || verLess(h.version || '0', '1.33')){
     fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
     return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
   }

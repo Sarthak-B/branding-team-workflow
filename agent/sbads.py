@@ -480,7 +480,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         raise AdError(st["why"] or "This computer can't make SB Ads yet.")
     job_dir, title = _job_dir(body, "Creator Studio Ads")
     job["out_dir"] = str(job_dir)
-    os.environ["HYPERFRAMES_BIN"] = " ".join(edit.hf_cmd())
+    os.environ["HYPERFRAMES_BIN"] = json.dumps(edit.hf_cmd())
     os.environ.setdefault("HYPERFRAMES_TELEMETRY", "0")
     py = sys.executable
     K = [py, str(job_dir / ".claude" / "skills" / SKILL_ID / "scripts" / "sb_ads.py")]
@@ -588,7 +588,7 @@ def run_skill(body: dict, job: dict, log, set_step, remember, sid: str) -> dict:
         raise AdError("Claude Code isn't installed on this computer — Settings → AI CLIs shows the one-line install.")
     job_dir, title = _job_dir(body, "Creator Studio Skill Edits")
     job["out_dir"] = str(job_dir)
-    os.environ["HYPERFRAMES_BIN"] = " ".join(edit.hf_cmd())
+    os.environ["HYPERFRAMES_BIN"] = json.dumps(edit.hf_cmd())
     os.environ.setdefault("HYPERFRAMES_TELEMETRY", "0")
     set_step(0)
     clip = get_clip(body, job_dir, log)

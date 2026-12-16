@@ -53,7 +53,11 @@ def hf_cmd():
     if cli and shutil.which("node"):
         return [shutil.which("node"), str(cli)]
     if os.environ.get("HYPERFRAMES_BIN"):
-        return os.environ["HYPERFRAMES_BIN"].split()
+        v = os.environ["HYPERFRAMES_BIN"].strip()
+        try:
+            return [str(x) for x in json.loads(v)] if v.startswith("[") else v.split()
+        except ValueError:
+            return v.split()
     if shutil.which("hyperframes"):
         return [shutil.which("hyperframes")]
     npx = shutil.which("npx") or shutil.which("npx.cmd")

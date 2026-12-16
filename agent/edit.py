@@ -69,12 +69,24 @@ def ready() -> dict:
             "pixabay": bool(pixabay_key()), "heygen": bool(heygen_key() or (Path.home() / ".hyperframes").exists())}
 
 
+def hf_env() -> list[str]:
+    """$HYPERFRAMES_BIN: a JSON list (what the runner sets, so paths with spaces survive) or a plain command line."""
+    v = os.environ.get("HYPERFRAMES_BIN", "").strip()
+    if v.startswith("["):
+        try:
+            return [str(x) for x in json.loads(v)]
+        except ValueError:
+            pass
+    return v.split()
+
+
 def hf_cmd() -> list[str]:
-    if os.environ.get("HYPERFRAMES_BIN"):
-        return os.environ["HYPERFRAMES_BIN"].split()
+    """Full paths, because Windows can't start npm's .cmd shims (npx.cmd, hyperframes.cmd) by their bare name."""
+    if hf_env():
+        return hf_env()
     if shutil.which("hyperframes"):
-        return ["hyperframes"]
-    return ["npx", "--yes", f"hyperframes@{HF_VERSION}"]
+        return [shutil.which("hyperframes")]
+    return [shutil.which("npx") or shutil.which("npx.cmd") or "npx", "--yes", f"hyperframes@{HF_VERSION}"]
 
 
 def pixabay_key() -> str:
@@ -133,9 +145,14 @@ def save_pixabay_key(key: str):
 def _run(cmd, cwd, log=None, timeout=1800, env=None) -> subprocess.CompletedProcess:
     """Run a command; stop it when the user presses Cancel."""
     cli_ai.check_cancel()
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                         errors="replace", env=env or os.environ.copy(), stdin=subprocess.DEVNULL,
-                         **({} if os.name == "nt" else {"start_new_session": True}))
+    cmd = [str(c) for c in cmd]
+    cmd[0] = shutil.which(cmd[0]) or cmd[0]     # Windows: npm's .cmd shims only start by their full path
+    try:
+        p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                             errors="replace", env=env or os.environ.copy(), stdin=subprocess.DEVNULL,
+                             **({} if os.name == "nt" else {"start_new_session": True}))
+    except FileNotFoundError:
+        raise EditError(f"{Path(cmd[0]).name} isn't installed on this computer (or isn't on PATH) — install it, restart the runner and try again.")
     out, t0, last = [], time.time(), 0.0
     while True:
         line = p.stdout.readline()
@@ -386,7 +403,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     work = out_root / f"{time.strftime('%Y-%m-%d %H%M')} {title}"
     work.mkdir(parents=True, exist_ok=True)
     job["out_dir"] = str(work)
-    os.environ["HYPERFRAMES_BIN"] = " ".join(hf_cmd())
+    os.environ["HYPERFRAMES_BIN"] = json.dumps(hf_cmd())
     os.environ.setdefault("HYPERFRAMES_TELEMETRY", "0")
     if pixabay_key():
         os.environ["PIXABAY_API_KEY"] = pixabay_key()
