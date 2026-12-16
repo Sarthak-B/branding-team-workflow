@@ -1,0 +1,14 @@
+{"face":{"x":0.6,"y":0.32},"options":{"banner":"Automate your business...|Just by chatting?","cta":{"sub":"Free live workshop"}},
+"scenes":[
+{"type":"split","start":0,"end":1.4,"anim":{"kind":"phone_chat"},"timer":{"from":"10:00"}},
+{"type":"split","start":1.4,"end":2.6,"asset":{"file":"coaching_wide.mp4","in":2},"hook_boxes":["Mujhe aapke","sirf 10 min","chahiye"],"in":"flash"},
+{"type":"circle","side":"left","start":2.6,"end":3.6,"asset":{"file":"coaching_vertical.mp4","in":14,"crop":[0.15,0.102,0.678,0.81]}},
+{"type":"asset","start":3.6,"end":4.4,"asset":{"file":"coaching_wide.mp4","in":1,"fit":"blur"}},
+{"type":"stack3","start":4.4,"end":5.2,"assets":[{"file":"coaching_wide.mp4"},{"file":"photo.jpg"},{"file":"coaching_wide.mp4","in":5}]},
+{"type":"live","start":5.2,"end":6.2,"asset":{"file":"photo.jpg"},"title":"LIVE WORKSHOP"},
+{"type":"anim","start":6.2,"end":7.2,"anim":{"kind":"title","big":"Funnel builder","sub":"Agent"},"bg":"purple"},
+{"type":"anim","start":7.2,"end":8.1,"anim":{"kind":"counter","to":550,"prefix":"₹","suffix":" Cr","label":"real transactions"},"bg":"dark"},
+{"type":"anim","start":8.1,"end":9.0,"anim":{"kind":"checkout","product":"Coaching program"},"in":"leak"},
+{"type":"anim","start":9.0,"end":9.6,"anim":{"file":"anims/pulse.html"}},
+{"type":"cta","start":9.6,"end":10.5}],
+"captions":[{"start":0.1,"end":1.3,"text":"within just 10 min"},{"start":1.5,"end":2.5,"text":"just by chatting"},{"start":2.7,"end":3.5,"text":"you just have to chat"},{"start":3.7,"end":4.3,"text":"real customers"},{"start":5.3,"end":6.1,"text":"in a live workshop"},{"start":6.3,"end":7.1,"text":"funnel builder agent"},{"start":7.3,"end":8.0,"text":"550 crore"},{"start":8.2,"end":8.9,"text":"collect payments"},{"start":9.7,"end":10.4,"text":"click the link"}]}

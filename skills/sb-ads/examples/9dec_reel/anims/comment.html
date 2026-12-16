@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter"; }
+    #root * { box-sizing: border-box; margin: 0; }
+#comment-b{position:absolute;left:90px;top:480px;width:900px;height:480px;background:#fff;border-radius:40px;box-shadow:0 30px 80px rgba(10,0,50,.35);color:#0B0B10;}#comment-b h2{position:absolute;left:50px;top:44px;font-size:48px;font-weight:700;color:#5a5a68}
+#comment-f{position:absolute;left:44px;top:160px;width:812px;height:190px;border:6px solid #5126CD;border-radius:95px;font-size:100px;font-weight:900;color:#0B0B10;padding:26px 60px;letter-spacing:3px;line-height:1.3}
+#comment-s{position:absolute;left:770px;top:655px;width:170px;height:170px;border-radius:50%;background:#5126CD;display:grid;place-items:center}#comment-a{position:absolute;left:440px;top:210px}
+  </style>
+  <div id="root" data-composition-id="__ID__" data-width="1080" data-height="1920">
+    <div id="comment-cam" style="position:absolute;inset:0" data-layout-allow-overflow>
+<svg id="comment-a" width="200" height="230" viewBox="0 0 110 220"><path d="M37 0h36v128h37L55 220 0 128h37z" fill="#C6F24E"/></svg><div id="comment-b"><h2>Add a comment</h2><div id="comment-f"><span id="comment-t"></span></div></div><div id="comment-s"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H10l-5 4v-4H3z"/><path d="M8 9h8M8 12h5"/></svg></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#comment-cam", { scale: 1 }, { scale: 1.04, duration: __D__, ease: "none" }, 0);
+    const commentP = { n: 0 }, commentE = document.querySelector("#comment-t");
+    tl.fromTo("#comment-b", {opacity:0,y:60,scale:.8},{opacity:1,y:0,scale:1,duration:.3,ease:'back.out(1.8)'}, 0);
+    tl.fromTo("#comment-s", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 0.12);
+    tl.fromTo("#comment-a", { y: -30 }, { y: 20, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 4 }, 0);
+    tl.to(commentP, { n: 5, duration: 0.5, ease: "none", onUpdate: () => { commentE.textContent = "AGENT".slice(0, Math.round(commentP.n)); } }, 0.55);
+    tl.fromTo("#comment-s", { scale: 1 }, { scale: 0.82, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, 1.15);
+    window.__timelines["__ID__"] = tl;
+  </script>
+</template>

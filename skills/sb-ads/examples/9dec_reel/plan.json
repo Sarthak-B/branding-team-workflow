@@ -1,0 +1,517 @@
+{
+ "face": {
+  "x": 0.52,
+  "y": 0.31
+ },
+ "options": {
+  "banner": null,
+  "captions": true,
+  "sfx": true,
+  "music_volume": 0.28,
+  "cta": {
+   "button": "REGISTER NOW",
+   "sub": "Free seats. Limited seats."
+  }
+ },
+ "scenes": [
+  {
+   "type": "split",
+   "start": 0,
+   "end": 2.28,
+   "bg": "aurora",
+   "anim": {
+    "file": "anims/study.html"
+   }
+  },
+  {
+   "type": "anim",
+   "start": 2.28,
+   "end": 4.38,
+   "bg": "violet",
+   "in": "flash",
+   "anim": {
+    "file": "anims/leads.html"
+   }
+  },
+  {
+   "type": "split",
+   "start": 4.38,
+   "end": 7.0,
+   "bg": "night",
+   "anim": {
+    "file": "anims/reply.html"
+   }
+  },
+  {
+   "type": "speaker",
+   "start": 7.0,
+   "end": 9.22,
+   "zoom": 1.18
+  },
+  {
+   "type": "anim",
+   "start": 9.22,
+   "end": 10.61,
+   "bg": "aurora",
+   "in": "flash",
+   "anim": {
+    "kind": "counter",
+    "to": 4,
+    "suffix": "x",
+    "label": "more conversions",
+    "count": 0.5
+   }
+  },
+  {
+   "type": "anim",
+   "start": 10.61,
+   "end": 12.68,
+   "bg": "night",
+   "anim": {
+    "file": "anims/bars.html"
+   }
+  },
+  {
+   "type": "asset",
+   "start": 12.68,
+   "end": 13.72,
+   "asset": {
+    "file": "Copy of IMG_8848.MOV",
+    "in": 4
+   }
+  },
+  {
+   "type": "speaker",
+   "start": 13.72,
+   "end": 15.71,
+   "in": "leak",
+   "zoom": 1.0,
+   "caption_y": 1250
+  },
+  {
+   "type": "anim",
+   "start": 15.71,
+   "end": 17.76,
+   "bg": "violet",
+   "anim": {
+    "file": "anims/anytime.html"
+   }
+  },
+  {
+   "type": "card",
+   "start": 17.76,
+   "end": 20.73,
+   "icons": [
+    {
+     "icon": "chat",
+     "label": "Chat",
+     "at": 17.76
+    },
+    {
+     "icon": "phone",
+     "label": "Call",
+     "at": 19.41
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "start": 20.73,
+   "end": 23.48,
+   "in": "flash",
+   "asset": {
+    "file": "mp_ (3).mp4",
+    "in": 0.5,
+    "crop": [
+     0.15,
+     0.715,
+     0.67,
+     0.225
+    ]
+   },
+   "hook_boxes": [
+    {
+     "text": "24/7",
+     "at": 21.03
+    }
+   ]
+  },
+  {
+   "type": "anim",
+   "start": 23.48,
+   "end": 25.88,
+   "bg": "aurora",
+   "anim": {
+    "kind": "flow",
+    "nodes": [
+     {
+      "icon": "chat",
+      "label": "Chat",
+      "at": 23.97
+     },
+     {
+      "icon": "phone",
+      "label": "Call",
+      "at": 24.73
+     },
+     {
+      "icon": "bolt",
+      "label": "Replied",
+      "at": 25.04
+     }
+    ]
+   }
+  },
+  {
+   "type": "speaker",
+   "start": 25.88,
+   "end": 27.36,
+   "in": "flash",
+   "zoom": 1.2
+  },
+  {
+   "type": "asset",
+   "start": 27.36,
+   "end": 29.0,
+   "asset": {
+    "file": "Day 3 - SB Live .mp4",
+    "in": 8.3
+   }
+  },
+  {
+   "type": "circle",
+   "side": "left",
+   "start": 29.0,
+   "end": 31.24,
+   "in": "leak",
+   "bg": "lime",
+   "asset": {
+    "file": "demo_vertical.mp4",
+    "in": 14,
+    "speed": 1.5,
+    "crop": [
+     0.15,
+     0.102,
+     0.678,
+     0.81
+    ]
+   }
+  },
+  {
+   "type": "anim",
+   "start": 31.24,
+   "end": 32.62,
+   "bg": "violet",
+   "anim": {
+    "file": "anims/calendar.html"
+   }
+  },
+  {
+   "type": "anim",
+   "start": 32.62,
+   "end": 35.12,
+   "bg": "aurora",
+   "in": "flash",
+   "anim": {
+    "file": "anims/agents.html"
+   }
+  },
+  {
+   "type": "speaker",
+   "start": 35.12,
+   "end": 37.28,
+   "zoom": 1.0,
+   "tags": [
+    {
+     "text": "Free access",
+     "at": 36.34,
+     "style": "lime"
+    }
+   ],
+   "caption_y": 1250
+  },
+  {
+   "type": "split",
+   "start": 37.28,
+   "end": 38.94,
+   "asset": {
+    "file": "Copy of IMG_8848.MOV",
+    "in": 7
+   }
+  },
+  {
+   "type": "live",
+   "start": 38.94,
+   "end": 40.56,
+   "in": "flash",
+   "title": "LIVE WEBINAR",
+   "asset": {
+    "file": "Day 3 - SB Live .mp4",
+    "in": 15.2
+   }
+  },
+  {
+   "type": "asset",
+   "start": 40.56,
+   "end": 41.88,
+   "asset": {
+    "file": "IMG_8862.MOV",
+    "in": 8.4
+   }
+  },
+  {
+   "type": "anim",
+   "start": 41.88,
+   "end": 43.7,
+   "bg": "night",
+   "in": "leak",
+   "anim": {
+    "file": "anims/dm.html"
+   }
+  },
+  {
+   "type": "anim",
+   "start": 43.7,
+   "end": 45.17,
+   "bg": "violet",
+   "anim": {
+    "file": "anims/comment.html"
+   }
+  },
+  {
+   "type": "cta",
+   "start": 45.17,
+   "end": 50.6,
+   "in": "flash",
+   "zoom": 1.0,
+   "caption_y": 1215
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.1,
+   "end": 1.36,
+   "text": "A recent Harvard study"
+  },
+  {
+   "start": 1.36,
+   "end": 2.28,
+   "text": "showed that"
+  },
+  {
+   "start": 2.4,
+   "end": 4.38,
+   "text": "your incoming leads"
+  },
+  {
+   "start": 4.4,
+   "end": 6.14,
+   "text": "if within 30-60 seconds"
+  },
+  {
+   "start": 6.14,
+   "end": 7.0,
+   "text": "they get a"
+  },
+  {
+   "start": 7.0,
+   "end": 8.13,
+   "text": "reply from you"
+  },
+  {
+   "start": 8.13,
+   "end": 9.22,
+   "text": "those same leads"
+  },
+  {
+   "start": 9.25,
+   "end": 10.6,
+   "text": "convert 4x more"
+  },
+  {
+   "start": 10.61,
+   "end": 11.3,
+   "text": "that means"
+  },
+  {
+   "start": 11.3,
+   "end": 12.68,
+   "text": "4x extra revenue"
+  },
+  {
+   "start": 12.68,
+   "end": 13.72,
+   "text": "in your business"
+  },
+  {
+   "start": 13.72,
+   "end": 14.8,
+   "text": "but the challenge is"
+  },
+  {
+   "start": 14.8,
+   "end": 15.71,
+   "text": "the bottleneck is"
+  },
+  {
+   "start": 15.75,
+   "end": 16.64,
+   "text": "your leads"
+  },
+  {
+   "start": 16.64,
+   "end": 17.76,
+   "text": "can come anytime"
+  },
+  {
+   "start": 17.76,
+   "end": 19.35,
+   "text": "through chat"
+  },
+  {
+   "start": 19.41,
+   "end": 20.73,
+   "text": "or through calls"
+  },
+  {
+   "start": 20.75,
+   "end": 22.2,
+   "text": "you need a 24/7"
+  },
+  {
+   "start": 22.2,
+   "end": 23.48,
+   "text": "good, effective person"
+  },
+  {
+   "start": 23.5,
+   "end": 24.47,
+   "text": "who can reply"
+  },
+  {
+   "start": 24.47,
+   "end": 25.88,
+   "text": "to chats and calls"
+  },
+  {
+   "start": 25.88,
+   "end": 27.36,
+   "text": "But now this is doable"
+  },
+  {
+   "start": 27.36,
+   "end": 28.0,
+   "text": "with the help of"
+  },
+  {
+   "start": 28.0,
+   "end": 29.0,
+   "text": "agentic platforms"
+  },
+  {
+   "start": 29.05,
+   "end": 30.27,
+   "text": "we are giving you"
+  },
+  {
+   "start": 30.27,
+   "end": 31.24,
+   "text": "free access"
+  },
+  {
+   "start": 31.26,
+   "end": 32.62,
+   "text": "on 9th December"
+  },
+  {
+   "start": 32.65,
+   "end": 34.14,
+   "text": "our 3 agentic platforms"
+  },
+  {
+   "start": 34.14,
+   "end": 35.12,
+   "text": "are releasing"
+  },
+  {
+   "start": 35.12,
+   "end": 36.3,
+   "text": "and all three"
+  },
+  {
+   "start": 36.3,
+   "end": 37.28,
+   "text": "you get for free"
+  },
+  {
+   "start": 37.3,
+   "end": 37.98,
+   "text": "How?"
+  },
+  {
+   "start": 37.98,
+   "end": 38.94,
+   "text": "we will show you"
+  },
+  {
+   "start": 39.0,
+   "end": 40.56,
+   "text": "on 9th December"
+  },
+  {
+   "start": 40.56,
+   "end": 41.88,
+   "text": "free public reveal webinar"
+  },
+  {
+   "start": 41.9,
+   "end": 42.73,
+   "text": "I will send the link"
+  },
+  {
+   "start": 42.73,
+   "end": 43.7,
+   "text": "in your DM"
+  },
+  {
+   "start": 43.72,
+   "end": 45.17,
+   "text": "just comment AGENT"
+  },
+  {
+   "start": 45.2,
+   "end": 46.1,
+   "text": "you can find the link"
+  },
+  {
+   "start": 46.1,
+   "end": 47.25,
+   "text": "right here"
+  },
+  {
+   "start": 47.33,
+   "end": 48.09,
+   "text": "click on the link"
+  },
+  {
+   "start": 48.09,
+   "end": 48.66,
+   "text": "go to the page"
+  },
+  {
+   "start": 48.66,
+   "end": 49.05,
+   "text": "sign up"
+  },
+  {
+   "start": 49.05,
+   "end": 49.63,
+   "text": "free seats"
+  },
+  {
+   "start": 49.63,
+   "end": 50.5,
+   "text": "limited seats"
+  }
+ ]
+}

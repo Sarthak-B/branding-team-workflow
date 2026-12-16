@@ -27,9 +27,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads
 
-VERSION = "1.31"
+VERSION = "1.32"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -412,6 +412,8 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
             return
         ai_accounts.bind(account)          # this job's Claude / GPT account (none = this computer's own login)
         job["meta"]["account"] = account
+        if skill_ids:
+            skills.ensure(skill_ids, lambda m: _append(job, m))   # a skill added in Settings a minute ago: fetch it now
         sk = skills.resolve(skill_ids)     # skills this tool / AI must read first (Settings → Skills)
         cli_ai.set_skills(sk)
         if sk:
@@ -793,6 +795,26 @@ def edit_fn(body):
     return fn
 
 
+# ---- SB Ads and other skill-made videos (B-roll Lab → a skill shown as a B-roll option)
+_ADS_READY = {"t": 0.0, "v": {}}
+
+
+def ads_ready() -> dict:
+    if time.time() - _ADS_READY["t"] > 60:
+        try:
+            _ADS_READY["v"] = sbads.ready()
+        except Exception as e:
+            _ADS_READY["v"] = {"ok": False, "why": str(e)[:200]}
+        _ADS_READY["t"] = time.time()
+    return _ADS_READY["v"]
+
+
+def ads_fn(body):
+    def fn(job):
+        return sbads.run(body, job, logger(job), lambda i: set_step(job, i), lambda fid, path: remember_file(job, fid, path))
+    return fn
+
+
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
@@ -890,7 +912,7 @@ class Handler(BaseHTTPRequestHandler):
                             flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
-                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(),
+                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(), sbads=ads_ready(),
                             ai_fp=ai_accounts.fingerprint(), ai_accounts=[a["id"] for a in ai_accounts.public()],
                             skills_fp=skills.fingerprint())
             return self._send(200, info)
@@ -1217,6 +1239,28 @@ def start_tool(path: str, body: dict):
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
         run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "",
                 account if ai_accounts.provider_of(account) == "claude" else "", skill_ids)
+        return 202, {"job": job["id"]}
+    if path == "/run/broll" and body.get("engine") in ("sbads", "skill"):
+        sid = str(body.get("skill") or sbads.SKILL_ID)
+        if not skills.ID_RE.match(sid):
+            return 400, {"error": "Unknown skill"}
+        if sid == sbads.SKILL_ID:
+            _ADS_READY["t"] = 0
+            st = ads_ready()
+            if not st.get("ok"):
+                return 400, {"error": "This computer can't make SB Ads yet: " + (st.get("why") or "update the runner")}
+        elif not cli_ai.installed().get("claude"):
+            return 400, {"error": "Claude Code isn't installed on this computer."}
+        v = body.get("video") if isinstance(body.get("video"), dict) else {}
+        if not any(v.get(k) for k in ("local_id", "blobs", "drive", "url")):
+            return 400, {"error": "Add the talking clip first."}
+        model = str(body.get("model") or "").strip() if (body.get("provider") or "claude") == "claude" else ""
+        if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+            model = ""
+        job = new_job("broll", sbads.STEPS if sid == sbads.SKILL_ID else sbads.SKILL_STEPS,
+                      {"brief": {"title": str(body.get("title") or "SB Ad")[:80], "source": "skill:" + sid},
+                       "provider": "claude", "model": model, "effort": ""})
+        run_job(job, "claude", ads_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "", [])
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") == "edit":
         _EDIT_READY["t"] = 0

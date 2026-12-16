@@ -1,0 +1,22 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter"; }
+    #root * { box-sizing: border-box; margin: 0; }
+#calendar-p{position:absolute;left:210px;top:300px;width:660px;height:760px;background:#fff;border-radius:40px;box-shadow:0 30px 80px rgba(10,0,50,.35);color:#0B0B10;overflow:hidden;text-align:center}
+#calendar-p b{display:block;background:#F0142F;color:#fff;font-size:84px;font-weight:900;padding:34px 0;letter-spacing:4px;line-height:1.1}#calendar-n{font-size:440px;font-weight:900;line-height:1.2;letter-spacing:-14px}
+.calendar-r{position:absolute;top:262px;width:34px;height:90px;border-radius:17px;background:#1b0640}#calendar-o{position:absolute;left:290px;top:486px}
+  </style>
+  <div id="root" data-composition-id="__ID__" data-width="1080" data-height="1920">
+    <div id="calendar-cam" style="position:absolute;inset:0" data-layout-allow-overflow>
+<div id="calendar-p"><b>DECEMBER</b><div id="calendar-n">9</div></div><i class="calendar-r" style="left:350px"></i><i class="calendar-r" style="left:696px"></i>
+<svg id="calendar-o" width="500" height="520" viewBox="0 0 500 520"><ellipse id="calendar-e" cx="250" cy="260" rx="225" ry="235" fill="none" stroke="#4EFE00" stroke-width="22" pathLength="1" stroke-dasharray="1"/></svg>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#calendar-cam", { scale: 1 }, { scale: 1.04, duration: __D__, ease: "none" }, 0);
+    tl.fromTo("#calendar-p", { opacity: 0, y: 160, rotation: -6 }, { opacity: 1, y: 0, rotation: 0, duration: 0.35, ease: "back.out(1.6)" }, 0);
+    tl.fromTo("#calendar-e", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, 0.45);
+    window.__timelines["__ID__"] = tl;
+  </script>
+</template>

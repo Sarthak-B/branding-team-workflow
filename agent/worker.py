@@ -464,6 +464,10 @@ def _cant_why(j: dict, h: dict) -> str:
             else "Captik isn't set up in its Claude Code."
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":
         return "the video editor (Claude Code + Node 22 + FFmpeg) isn't ready on it."
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "sbads":
+        return (h.get("sbads") or {}).get("why") or "SB Ads (Claude Code + Node 22 + FFmpeg + the speech model) isn't ready on it."
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "skill":
+        return "Claude Code isn't signed in on it."
     return f"{(j.get('body') or {}).get('provider') or 'claude'} isn't signed in on it."
 
 
@@ -476,6 +480,10 @@ def _can_do(j: dict, h: dict) -> bool:
         return bool((h.get("providers") or {}).get("claude") and (h.get("asr") if engine == "claude" else h.get("captic")))
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":   # video edits: Claude Code + Node 22 + FFmpeg
         return bool((h.get("edit") or {}).get("ok"))
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "sbads":  # SB Ads: Claude Code + Node 22 + FFmpeg + speech model
+        return bool((h.get("sbads") or {}).get("ok"))
+    if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "skill":  # any other skill shown as a B-roll option
+        return bool((h.get("providers") or {}).get("claude"))
     prov = (j.get("body") or {}).get("provider") or "claude"
     return bool((h.get("providers") or {}).get(prov))
 

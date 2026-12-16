@@ -63,7 +63,7 @@ Helpers, ERRORS (every error gets a code like `BRL-STU-01`), Navigation (`go(pag
 MOTION wrapper adds the page-leave animation and the nav glider), Settings, THUMBNAIL FORGE + LIVE RUN ENGINE,
 IMAGE BOARD, CREDIT METERS, RUN LOG, B-ROLL LAB, SCRIPT STUDIO, VIDEO COMPRESSOR, CAPTIONS, CAPTION EDITOR, ADMIN,
 ACCESS CODE, TEAM LIVE FEED, STUDIO LAPTOPS, TOUR, PROJECTS, VOICE TYPING, CAPTION EXPORT, NOTHING IS LOST ON REFRESH,
-STOP, AI ACCOUNTS, REQUEST ACCESS, START THE RUNNER, SKILLS, AI BALL.
+STOP, AI ACCOUNTS, REQUEST ACCESS, START THE RUNNER, SKILLS (+ AI CLIs + the B-roll skill mode), AI BALL.
 
 Useful helpers: `$`, `$$`, `morph(el, html)` (diffing update — use it for anything that re-renders often, so animations
 don't replay), `store.get/set` (localStorage JSON), `gh(path, opts)` (GitHub API with the team token), `runner(path)` /
@@ -75,12 +75,37 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
 
 ## 4. Current state of each area
 
-- **B-roll Lab** (reset on purpose, "start from scratch, add back one by one"): context, script, style and pace →
-  **Build shot list**. Cards: time, type, line, prompt, copy. Copy all + CSV. Removed: Edit a video
-  (HyperFrames/HeyGen), Pixabay assets, stock library, Flow clips. The runner still supports them (`agent/edit.py` etc.).
-- **Settings** (reset): Start the runner, passcode, Studio device / This computer, set up this computer, Share this
-  laptop / Team Studio device. Removed from the UI: AI accounts, Skills, Google Flow, AI/model/effort fields,
-  connect manually, tour replay, cursor-trail switch.
+- **B-roll Lab** (reset on purpose, "start from scratch, add back one by one"): a mode switch **Shot list | SB Ads**
+  (one button per skill marked as a B-roll option). *Shot list*: context, script, style and pace → **Build shot list**;
+  cards with time, type, line, prompt, copy; Copy all + CSV. *SB Ads*: talking clip (required), assets (many), an
+  optional link (web page, Drive folder/file or media file: read for context, its images become assets, all of them
+  when no assets were added), what the ad is for, spoken language, captions, banner, button + sub line, music →
+  **Make the ad** (20–40 min). Files go to this computer's runner (`/local/upload`) or, for the Studio device, as git
+  blob pieces (`ghUpload`). Result: preview video, full-quality download, "Check before posting" notes from Claude,
+  contact sheet of every scene, scene list; resumes after a refresh (`_rz` kind `ad`, `P.ad`). State object `BRA`
+  (not `BR`: that's the compressor's Drive picker). Removed earlier and still only in the runner: Edit a video
+  (`agent/edit.py`), Pixabay, stock library, Flow clips.
+- **Settings** (reset, then two blocks back): Start the runner, passcode, Studio device / This computer, set up this
+  computer, Share this laptop / Team Studio device, then **AI CLIs · Claude & GPT** (`#blkCLI`: copy-paste install /
+  sign-in / `claude setup-token` commands for Mac and Windows, a prompt for an AI with terminal access, SB Ads extras,
+  and this computer's runner status from `/health`), **AI accounts** (`#blkAI`, team only, the old connect flows) and
+  **Skills** (`#blkSkills`). Still removed: Google Flow, AI/model/effort fields, connect manually, tour replay,
+  cursor-trail switch.
+- **Skills** are public folders in the repo: `skills/<id>/SKILL.md` + files, listed in `skills/index.json` (name, desc,
+  on, tools = which tools' AI runs read it first, clis = claude/gpt, `broll` = B-roll option label, `engine` = `sbads`
+  for SB Ads / `skill` for any other, files, kb). `skills/README.md` is rewritten with the index. Settings: import a
+  .zip / .skill / folder / loose files (zips unpacked in the browser with `DecompressionStream`; several skills per zip;
+  a nested SKILL.md stays inside its skill), paste a SKILL.md, remove, on/off and the chips, copy link, copy a prompt
+  for any AI, install commands. Every change is ONE commit through the Git Data API (`skCommit`: blobs → tree with
+  `base_tree` → commit → PATCH ref, rebuilt on top when main moved; unchanged files skipped by comparing git blob
+  SHA-1s). Built-in skills can't be removed. `skills/install.js` installs a skill for Claude Code (`~/.claude/skills`)
+  and Codex (`~/.agents/skills`): `curl -fsSL <raw>/skills/install.js | node - <id>`.
+- **SB Ads skill** (`skills/sb-ads`, from the user's sb-ads.zip, public by the user's choice even though its text and
+  reference frames mention the brand): patched to run on Mac/Linux/Windows: HyperFrames via the plugin's
+  `plugin-cli.mjs` wherever it is installed, else `HYPERFRAMES_BIN` / PATH / `npx hyperframes@0.10.33`; Whisper via
+  whisper.cpp if found, else faster-whisper `large-v3-turbo`; sound effects from the media-use skill when installed;
+  new `check` and `doctor` commands. **Re-importing the original zip would undo these patches**: update the zip from
+  the repo copy first.
 - **Admin** (secret word typed anywhere, or 5 taps on the path label on phones): GitHub connection, dashboard passcode,
   secret word. Removed from the UI: public compressor gateway, Pixabay, HeyGen, Google Drive, access requests, AI limits.
   "Request access" on tool pages is off (`reqHTML` returns `''`).
@@ -90,6 +115,16 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
 - **Caption templates** are shared by the team in `config/caption-templates.json` (plain JSON; synced on load, when the
   editor opens and every minute while it's open; `fsa_tpl_seen` tracks what this browser has seen, so deletions spread).
 - **Projects:** "Reel N" names take the lowest free number; auto-named projects are renumbered on load.
+
+**Runner (1.32):** `agent/sbads.py` runs `/run/broll` with `engine: 'sbads'` (7 steps: clip, assets + link, the skill's
+prep, Claude Code plans with the skill and runs build, build + HyperFrames check with one fix round, render + Claude's
+look at the final contact sheet (one more render if it fixes something), deliver preview / sheet / full file to
+`~/Movies/Creator Studio Ads/<date>-<title>/`) and `engine: 'skill'` (any other skill: Claude Code follows it end to
+end, the newest .mp4 in out/ is delivered). `/health` has `sbads: {ok, why, sfx, skill}`; the worker takes SB Ads jobs
+only when `sbads.ok`. `skills.ensure(ids)` fetches a skill folder fresh from GitHub when a job needs it (newest commit,
+2-minute memo, uses `~/.creator-studio/github.key` when present, raw files checked against their blob SHA) into
+`~/.creator-studio/skills-repo/<id>`, so a skill imported a minute ago works without a runner restart.
+Tested end to end in a Linux sandbox with a stand-in Claude and speech model (real prep, build, check, render).
 
 ## 5. Team / Studio device jobs (where most debugging went)
 
@@ -173,11 +208,13 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
    "which feature should come back first?". Removed code is in git history (commit `19ff4c4` and before).
 5. The CSS layering is heavy. A consolidation pass (one theme file's worth of rules) would make future changes safer.
 6. The old caption-editor test pattern stopped matching the current UI. The editor itself works, but it wasn't screenshot-tested after the restyle.
-7. Removed UI (AI accounts, skills, limits, Drive, gateway, access requests) may be asked for again; restore from history.
+7. Removed UI (limits, Drive, gateway, access requests) may be asked for again; restore from history.
+8. SB Ads hasn't run on a real Mac with the real Claude Code yet: the first real ad is the real test. Watch the plan
+   step's length (timeout 90 min, 160 turns) and whether Claude follows the "no stops" instruction.
 
 ## 9. localStorage keys (browser state)
 
 `fsa_cfg` (mode, via, token, runner pairing, team Drive…), `fsa_unlock` (passcode session), `fsa_theme`, `fsa_proj`
 (projects), `fsa_tr2` + `fsa_trr2_*` (captions jobs + results), `fsa_sjobs` (Studio jobs), `fsa_team` (team feed),
-`fsa_ced_tpls` + `fsa_tpl_seen` (caption templates), `fsa_live` (thumbnail run), `fsa_out_*`, `fsa_grant`/`fsa_req`
+`fsa_ced_tpls` + `fsa_tpl_seen` (caption templates), `fsa_live` (thumbnail run), `fsa_br_mode` (B-roll mode), `fsa_out_*`, `fsa_grant`/`fsa_req`
 (guest access), `fsa_admcfg`/`fsa_admin` (admin), `fsa_dev`/`fsa_who` (device id/name), `fsa_errlog`, `fsa_fx`, `fsa_booted`.

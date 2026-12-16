@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter"; }
+    #root * { box-sizing: border-box; margin: 0; }
+#study-p{position:absolute;left:150px;top:90px;width:780px;height:640px;background:#fff;border-radius:40px;box-shadow:0 30px 80px rgba(10,0,50,.35);color:#0B0B10;}
+#study-p b{position:absolute;left:60px;top:52px;background:#5126CD;color:#fff;font-size:30px;padding:12px 26px;border-radius:30px;letter-spacing:2px}
+#study-p h1{position:absolute;left:60px;top:150px;font-size:88px;font-weight:900;letter-spacing:-3px;line-height:1}
+#study-p i{position:absolute;left:60px;height:26px;border-radius:13px;background:#dcdce6}
+#study-hl{position:absolute;left:50px;top:380px;width:610px;height:50px;border-radius:12px;background:#C6F24E}
+#study-g{position:absolute;left:790px;top:470px}
+  </style>
+  <div id="root" data-composition-id="__ID__" data-width="1080" data-height="1920">
+    <div id="study-cam" style="position:absolute;inset:0" data-layout-allow-overflow>
+<div id="study-p"><b>RESEARCH</b><h1>Harvard study</h1><div id="study-hl"></div><i style="top:330px;width:640px"></i><i style="top:392px;width:590px"></i><i style="top:454px;width:620px"></i><i style="top:516px;width:420px"></i></div>
+<div id="study-g"><svg width="190" height="190" viewBox="0 0 24 24" fill="none" stroke="#4EFE00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#study-cam", { scale: 1 }, { scale: 1.04, duration: __D__, ease: "none" }, 0);
+    tl.fromTo("#study-p", { opacity: 0, y: 200, rotation: -9 }, { opacity: 1, y: 0, rotation: -3, duration: 0.4, ease: "back.out(1.5)" }, 0);
+    tl.fromTo("#study-hl", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.45, ease: "power2.inOut" }, 0.95);
+    tl.fromTo("#study-g", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 1.45);
+    window.__timelines["__ID__"] = tl;
+  </script>
+</template>

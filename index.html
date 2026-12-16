@@ -3332,6 +3332,54 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
 .bars i{background:linear-gradient(180deg,var(--s3),rgba(var(--sg),.18))!important;box-shadow:0 0 12px rgba(var(--sg),.45)!important}
 
 
+/* =========================================================
+   SKILLS, AI CLIs & B-ROLL SKILL MODE — Settings → Skills / AI CLIs; B-roll Lab → SB Ads (or any skill marked as an
+   edit option). Uses the section palette variables, so B-roll stays teal and Settings follows the open page.
+   ========================================================= */
+#bModeSeg[hidden],#bAdBox[hidden],#bListBox[hidden],#bAdBox [data-sb-only][hidden],.cmp-drop[hidden],.drawer-body .set-block.cli-set[hidden]{display:none!important}
+.br-mode{margin:0 0 14px}
+.br-mode button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-ad-intro{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}.br-ad-intro b{color:var(--text)}
+.cmp-drop.br-drop-sm{padding:12px 14px;gap:2px}
+.br-ready:empty{display:none}
+.drawer-body .set-block.cli-set{display:block}
+.ad-out .ad-notes{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:.5px solid rgba(var(--sg),.45);background:rgba(var(--sg),.08)}
+.ad-out .ad-notes b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--s3);margin-bottom:4px}
+.ad-out .ad-notes p{margin:0;font-size:13px;line-height:1.55;white-space:pre-wrap;color:var(--text)}
+.ad-out .ad-more{margin-top:12px;border-top:.5px solid var(--line-2);padding-top:10px}
+.ad-out .ad-more summary{cursor:pointer;font-size:13px;color:var(--muted)}.ad-out .ad-more summary:hover{color:var(--text)}
+.ad-out .ad-more img{display:block;width:100%;margin-top:10px;border-radius:12px}
+.ad-out .ad-more pre{margin:10px 0 0;white-space:pre-wrap;font:500 12px/1.6 var(--mono,monospace);color:var(--muted)}
+.ad-out code{font-family:var(--mono,monospace);font-size:11.5px;word-break:break-all}
+@media (max-width:720px){.be-out.ad-out{grid-template-columns:1fr}.be-out.ad-out video{max-height:70vh;width:auto;max-width:100%;margin:0 auto}}
+.sk-set .sk.off{opacity:.62}
+.sk-set .sk-on input:checked+span{background:linear-gradient(135deg,var(--s1,#2dd4bf),var(--s2,#38bdf8))}
+.sk-set .sk-on input:focus-visible+span{outline:2px solid var(--s2,#38bdf8);outline-offset:2px}
+.sk-set .sk-row>span{width:84px;flex:none}
+@media (max-width:520px){.sk-set .sk-row>span{width:100%}}
+.sk-link{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--line-2)}
+.sk-link code{font:500 11.5px/1.5 var(--mono,monospace);color:var(--muted);overflow-wrap:anywhere}
+.sk-link-b{display:flex;gap:8px;flex-wrap:wrap}
+.sk-inst{margin-top:12px}.sk-inst-h{font-size:12px;font-weight:600;color:var(--text);margin:10px 0 6px}
+.sk-set .sk-add{margin-top:6px}
+.sk-drop{padding:14px;border:1.5px dashed var(--line-2);border-radius:16px;transition:border-color .2s,background .2s}
+.sk-drop.over{border-color:var(--s2);background:rgba(var(--sg),.07)}
+.sk-drop small{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.sk-drop .aia-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0}
+.sk-busy{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--fill);font-size:13px}
+.sk-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:6px 0 10px;cursor:pointer}
+.sk-chk input{width:16px;height:16px;accent-color:var(--s2)}
+.sk-prev-h{display:block;font-size:14px;margin-bottom:10px}
+.sk-prev-row{padding:12px 0;border-top:.5px solid var(--line-2)}.sk-prev-row:first-of-type{border-top:0;padding-top:0}
+.sk-prev-row small{display:block;font-size:12px;color:var(--muted);margin:-4px 0 6px}
+.cli-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.cli-st > span:first-child{font-size:12px;color:var(--muted);margin-right:2px}
+.cli-card{padding:14px;margin:0 0 12px;border-radius:16px;background:var(--fill);border:.5px solid var(--line-2)}
+.cli-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cli-h b{font-size:15px}
+.cli-card .aic-step p{font-size:13px}
+.cli-ai{margin:6px 0 10px}.cli-ai summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-bottom:8px}.cli-ai summary:hover{color:var(--text)}
+.cli-card > .small-btn{margin-top:4px}
+
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -3568,12 +3616,13 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="B-roll Lab">B-roll <em>Lab</em></div>
-          <div class="sub">Turn a reel script into a timed 9:16 shot list, with an AI prompt for every shot.</div>
+          <div class="sub">Turn a reel script into a timed 9:16 shot list, or a talking clip into a finished ad with SB Ads.</div>
         </div>
       </div>
       <div class="split">
         <div class="panel rise">
-          <div class="panel-h"><h3>Script</h3></div>
+          <div class="panel-h"><h3 id="bLeftH">Script</h3></div>
+          <div class="seg br-mode" data-seg="bMode" id="bModeSeg" hidden><div class="seg-pill"></div><button type="button" data-v="list" class="on">Shot list</button></div>
           <div class="runset" data-tool="broll"></div>
           <div class="form-sep"></div>
           <div id="bListBox">
@@ -3599,6 +3648,37 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
             <input type="range" id="bPace" min="1.8" max="3.4" step="0.1" value="2.5">
           </div>
           <button class="btn full" id="bGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="lbl">Build shot list</span></button>
+          </div>
+          <div id="bAdBox" hidden>
+            <p class="br-ad-intro" id="bAdIntro"></p>
+            <div class="field key"><label>Talking clip <em>required · the raw video of the speaker</em></label>
+              <label class="cmp-drop" id="bAdClipDrop" data-br-drop="clip"><input type="file" id="bAdClip" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg>
+                <b>Choose the clip</b><small>or drop it here · .mp4 or .mov</small></label>
+              <div class="cmp-picked" id="bAdClipPicked"></div></div>
+            <div class="field"><label>Assets to use <em>phone demos, screen recordings, photos, proof · as many as you have</em></label>
+              <label class="cmp-drop" id="bAdAssetDrop" data-br-drop="assets"><input type="file" id="bAdAssets" accept="video/*,image/*,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp" multiple hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
+                <b>Add assets</b><small>videos and images · or drop them here</small></label>
+              <div class="cmp-picked" id="bAdAssetPicked"></div></div>
+            <div class="field"><label>Link <em>optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none</em></label>
+              <input class="input" id="bAdLink" type="url" inputmode="url" spellcheck="false" placeholder="https://…"></div>
+            <div class="field"><label>What the ad is for <em>optional · the offer, who it’s for, the date and time</em></label>
+              <textarea id="bAdContext" style="min-height:64px" maxlength="3000" placeholder="e.g. Free 2-hour live workshop on 20 December, 7 PM: build an AI-automated business just by chatting."></textarea></div>
+            <div class="row2">
+              <div class="field"><label>The speaker talks in</label><select id="bAdLang"><option value="hi">Hindi / Hinglish</option><option value="en">English</option></select></div>
+              <div class="field"><label>Captions</label><select id="bAdCaps"><option value="en">English</option><option value="hinglish">Hinglish (Latin letters)</option><option value="none">No captions</option></select></div>
+            </div>
+            <div class="field" data-sb-only><label>Red top banner <em>optional · | starts a new line</em></label><input class="input" id="bAdBanner" maxlength="90" placeholder="Automate your business…|Just by chatting?"></div>
+            <div class="row2" data-sb-only>
+              <div class="field"><label>Button <em>empty: no button</em></label><input class="input" id="bAdBtn" maxlength="30" value="REGISTER NOW"></div>
+              <div class="field"><label>Under the button <em>optional</em></label><input class="input" id="bAdSub" maxlength="60" placeholder="20 December, 7 PM"></div>
+            </div>
+            <div class="field"><label>Music <em>optional · mixed quietly under the voice</em></label>
+              <label class="cmp-drop br-drop-sm" id="bAdMusicDrop" data-br-drop="music"><input type="file" id="bAdMusic" accept="audio/*,.mp3,.wav,.m4a" hidden><b>Choose a music file</b><small>.mp3, .wav or .m4a</small></label>
+              <div class="cmp-picked" id="bAdMusicPicked"></div></div>
+            <div class="br-ready" id="bAdReady" aria-live="polite"></div>
+            <button class="btn full" id="bAdGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg><span class="lbl">Make the ad</span></button>
           </div>
         </div>
         <div class="panel m rise">
@@ -3940,6 +4020,26 @@ body.light .cf-bar,body.light .cj-bar{background:rgba(20,24,40,.08)!important;bo
         <label class="switch"><input type="checkbox" id="primaryOn"><span></span></label></div>
     </div>
   </div>
+
+  <div class="set-block ai-set cli-set" id="blkCLI">
+    <h4>AI CLIs · Claude &amp; GPT</h4>
+    <p>Every run uses <b>Claude Code</b> (Claude) or <b>Codex</b> (GPT) on the computer that does the work: this computer or the Studio device. Set each one up once with the prompts below: paste a command in Terminal, or hand the AI prompt to any assistant that can use your terminal.</p>
+    <div id="cliBox"></div>
+  </div>
+  <div class="set-block ai-set" id="blkAI" hidden>
+    <h4>AI accounts</h4>
+    <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b>. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner, never through the relay in readable form.</p>
+    <div id="aiAccts"></div>
+    <div id="aiConnect"></div>
+    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish: the whole team’s.</p></div></div>
+      <div id="aiUsage"></div></div>
+  </div>
+  <div class="set-block ai-set sk-set" id="blkSkills">
+    <h4>Skills</h4>
+    <p>Skills are instruction folders the AI reads <b>before</b> it works. They live in the team’s GitHub repo with a public link, so the runners and <b>any Claude or GPT</b> can fetch them. Import more from a .zip, a .skill file or a folder; remove the ones you don’t need. A skill can also be an edit option in <b>B-roll Lab</b>.</p>
+    <div id="skList"></div>
+    <div class="sk-add" id="skAdd"></div>
+  </div>
  </div>
   <div class="drawer-actions">
     <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
@@ -4247,10 +4347,10 @@ let stats = store.get('fsa_stats', {day: today, runs:0, assets:0});
 if (stats.day !== today) stats = {day: today, runs:0, assets:0};
 let runHistory = store.get('fsa_history', []);
 const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, script:{name:'Script Studio',c:'var(--mag)'}, compress:{name:'Compressor',c:'var(--acid)'}, captions:{name:'Captions',c:'var(--ok)'}};
-function record(module, title, status, assets){
+function record(module, title, status, assets, label){
   runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: cfg.mode === 'demo', via: cfg.mode});
   runHistory = runHistory.slice(0, 40); store.set('fsa_history', runHistory);
-  if (status === 'success' && window.__browseReady) celebrate(module, assets);
+  if (status === 'success' && window.__browseReady) celebrate(module, assets, label);
   if (status === 'success'){ stats.runs++; stats.assets += assets; store.set('fsa_stats', stats); countUp($('#statRuns'), stats.runs); countUp($('#statAssets'), stats.assets); }
   renderFeed(); renderBars();
 }
@@ -4498,7 +4598,8 @@ function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on'
 $('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
 function openDrawer(fromHistory){
   try{ runHeroRender(); }catch(_){}
-  if (window.__skReady){ skRender(); if (teamOK()) skLoad(true); }
+  if (window.__skReady){ skRender(); skLoad(true); }
+  if (window.__cliReady){ cliRender(); cliRefresh(); }
   if (window.__aiReady && teamOK()){ aiLoad(true); try{ rlLoad(true); }catch(_){} }
   try{ aiRenderAdmin(); }catch(_){}
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
@@ -6404,9 +6505,9 @@ function cmpSource(){
   return s.files ? {src: s.files.map(f => `https://drive.google.com/file/d/${f.id}/view`).join('\n'), picked: s.picked} : {src: s.raw, picked: null};
 }
 /* ---------- finish animation, used by every tool ---------- */
-function celebrate(tool, count){
+function celebrate(tool, count, label){
   if (document.hidden) return;
-  const T = {thumbnail: ['Covers ready', 'reel cover'], broll: ['Shot list ready', 'shot'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file']}[tool];
+  const T = label ? [esc(label), ''] : {thumbnail: ['Covers ready', 'reel cover'], broll: ['Shot list ready', 'shot'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file']}[tool];
   if (!T) return;
   $$('.cele').forEach(x => x.remove());
   const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'status');
@@ -8922,7 +9023,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.31';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.32';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -9595,7 +9696,7 @@ function pjNote(p, k, st){
   if (k === 'script'){ const w = pjSpoken(p).split(/\s+/).filter(Boolean).length; return `${w} words · ${fmt(w / 2.7)}`; }
   if (k === 'shoot') return p.cap ? 'Video added' : 'Shot';
   if (k === 'captions') return p.cap ? (p.be && p.be.words && p.be.words.length ? `${p.be.words.length} timed words` : 'Captioned') : 'Done';
-  if (k === 'broll') return p.broll && p.broll.kind === 'edit' ? 'Video edited' : p.broll ? `${p.broll.n || ''} shots`.trim() : 'Done';
+  if (k === 'broll') return p.broll && p.broll.kind === 'ad' ? 'Ad made' : p.broll && p.broll.kind === 'edit' ? 'Video edited' : p.broll ? `${p.broll.n || ''} shots`.trim() : 'Done';
   if (k === 'thumb') return `${(p.thumb && p.thumb.n) || 4} covers`;
   return '';
 }
@@ -9694,6 +9795,7 @@ function pjOutRender(tool, p){
   }
   const o = $('#bOut');
   if (p.run.broll){ o.innerHTML = working('Working on this project’s B-roll…', 'The result shows here when it’s done.'); return; }
+  if (window.__brReady && BRA.mode !== 'list'){ brShowOut(); return; }
   if (p.shots && p.shots.length){ lastShots = p.shots; try{ renderBrollOut(p.shots); $('#bStatus').textContent = 'LAST RUN'; }catch(_){} return; }
   lastShots = []; o.innerHTML = OUT_EMPTY.broll; $('#bStatus').textContent = 'IDLE';
 }
@@ -9726,7 +9828,7 @@ function pjApply(){
   // B-roll Lab: this project's script
   const bs = p.bScript != null ? p.bScript : pjSpoken(p).split('\n').filter(Boolean).join(' ');
   $('#bScript').value = bs; pjAutoB = p.bScript != null ? null : bs; $('#bScript').dispatchEvent(new Event('input'));
-  busy($('#bGo'), !!p.run.broll);
+  busy($('#bGo'), !!p.run.broll); busy($('#bAdGo'), !!p.run.broll);
   // Thumbnails: the hook as the reel idea, this project's folder
   const idea = $('#tIdea'), hook = pjHook(p);
   if (!idea.value.trim() || idea.value === pjAutoIdea){ idea.value = hook; pjAutoIdea = hook; }
@@ -10185,7 +10287,7 @@ const rzAll = () => store.get(RZ_KEY, {}) || {};
 function rzAdd(meta){ const a = rzAll(); a[meta.id] = {...meta, at: meta.at || Date.now()}; store.set(RZ_KEY, a); }
 function rzDel(id){ const a = rzAll(); if (a[id]){ delete a[id]; store.set(RZ_KEY, a); } }
 const rzId = () => 'r' + Date.now().toString(36) + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
-const RZ_RUN = {script: 'script', list: 'broll', edit: 'broll'};
+const RZ_RUN = {script: 'script', list: 'broll', edit: 'broll', ad: 'broll'};
 function rzApply(m, res){
   const p = pjGet(m.pid); rzDel(m.id);
   const r = m.jr && journal.find(j => j.id === m.jr);
@@ -10202,9 +10304,12 @@ function rzApply(m, res){
     if (here){ lastShots = shots; renderBrollOut(shots); store.set('fsa_out_broll', shots); } else pjDropStash('broll', p.id);
   } else if (m.kind === 'edit'){
     p.broll = {kind: 'edit', at: Date.now()};   // a video edit started before B-roll Lab was simplified
+  } else if (m.kind === 'ad'){
+    p.ad = {job: res.job || m.job, via: m.via, skill: m.skill || 'sb-ads', out: res.result || {}, at: Date.now()}; p.broll = {kind: 'ad', at: Date.now()};
+    if (here && window.__brReady && BRA.mode === 'sk:' + p.ad.skill) adShowResult(p.ad); else pjDropStash('broll', p.id);
   }
   pjTouch(p); if (r) jEnd(r, 'done');
-  toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
+  toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video', ad: 'Ad'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
 }
 function rzFail(m, msg){
   const p = pjGet(m.pid); rzDel(m.id); if (p){ delete p.run[RZ_RUN[m.kind]]; pjBox(RZ_RUN[m.kind], p.id).innerHTML = failed(msg, RZ_RUN[m.kind]); pjTouch(p); }
@@ -10431,7 +10536,7 @@ function aiStamp(path, bodyStr){
     const b = JSON.parse(bodyStr), id = aiCurrentId();
     if (b.effort === 'default') b.effort = '';
     const tool = (path.match(/^\/run\/(\w+)/) || [])[1];
-    if (window.__skReady && tool){ const k = path === '/run/captions' || (b.engine === 'edit') ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude'); b.skills = skFor(tool, k); }
+    if (window.__skReady && tool){ const k = path === '/run/captions' || ['edit', 'sbads', 'skill'].includes(b.engine) ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude'); b.skills = ['sbads', 'skill'].includes(b.engine) ? [] : skFor(tool, k); }
     if (!id){ if ((b.provider || cfg.provider) !== 'claude') b.model = cfg.aiModelKind === (cfg.provider === 'codex' ? 'gpt' : cfg.provider) ? cfg.aiModel || '' : ''; return JSON.stringify(b); }
     const a = aiAcct(id);
     if (path === '/run/captions' && a.kind !== 'claude') return JSON.stringify(b);   // the transcriber checks with Claude
@@ -11044,139 +11149,584 @@ document.addEventListener('click', async e => {
 });
 
 /* =========================================================
-   SKILLS — instructions the AI reads before it works (Settings → Skills).
-   Built-in skills ship in the repo (skills/…); added skills are saved encrypted in config/skills.json and handed to
-   each computer's runner over localhost. Every run names the skills its tool and AI must read (aiStamp).
+   SKILLS — instruction folders the AI reads before it works (Settings → Skills).
+   Every skill is a public folder in the repo: skills/<id>/SKILL.md plus its scripts, references and images, listed in
+   skills/index.json (name, on/off, which tools and AI read it first, B-roll Lab option). Importing or removing one is
+   a single commit through GitHub's Git Data API (blobs → tree → commit → move main; rebuilt on top of main when
+   someone else saved meanwhile). Runners fetch a skill fresh when a job needs it; any Claude or GPT reads it by link.
    ========================================================= */
-const SK_BUILTIN = [
-  {id: 'broll-pack', name: 'B-roll pack — editing styles & craft rules', desc: 'Analyses the context, script and captions, picks the style (retention scenes, premium talking-head, square fast cut, podcast clipper, tutorial explainer) and plans B-roll that shows exactly what is said.', tools: ['broll'], clis: ['claude', 'gpt']},
-  {id: 'saas-video-director', name: 'Video director — B-roll from context (GPT)', desc: 'Reads the creator’s prompt, script and captions, then plans B-roll, motion graphics and shot prompts from all of it.', tools: ['broll'], clis: ['gpt']},
-  {id: 'viral-video-editor', name: 'Viral video editor', desc: 'The editing playbook for B-roll Lab → Video edit (Kallaway, premium talking-head, podcast clips). Video edits always use it.', tools: [], clis: ['claude']}];
-const SK = {list: [], sha: '', loaded: false, err: '', adding: null};
+const SK_REPO = () => `${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}`;
+const SK_RAW = () => `https://raw.githubusercontent.com/${SK_REPO()}/main/skills/`;
+const SK_DEFAULT = [
+  {id: 'sb-ads', name: 'SB Ads', desc: 'Turns a raw talking clip plus real assets into a finished 9:16 workshop / demo ad in the style of the two SB reference ads.', on: true, tools: [], clis: ['claude'], builtin: false, broll: 'SB Ads', engine: 'sbads'},
+  {id: 'broll-pack', name: 'B-roll pack — editing styles & craft rules', desc: 'Analyses the context, script and captions, picks the style (retention scenes, premium talking-head, square fast cut, podcast clipper, tutorial explainer) and plans B-roll that shows exactly what is said.', on: true, tools: ['broll'], clis: ['claude', 'gpt'], builtin: true},
+  {id: 'saas-video-director', name: 'Video director — B-roll from context (GPT)', desc: 'Reads the creator’s prompt, script and captions, then plans B-roll, motion graphics and shot prompts from all of it.', on: true, tools: ['broll'], clis: ['gpt'], builtin: true},
+  {id: 'viral-video-editor', name: 'Viral video editor', desc: 'The editing playbook for video edits (Kallaway, premium talking-head, podcast clips).', on: true, tools: [], clis: ['claude'], builtin: true}];
+const SK = {idx: null, loaded: false, loading: false, err: '', busy: '', adding: null, pend: {}, open: ''};
 const SK_TOOLS = [['thumbnail', 'Thumbnails'], ['broll', 'B-roll'], ['script', 'Script'], ['captions', 'Captions']];
-async function skKey(){ return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode(`studio-skills-v1:${cfg.owner}/${cfg.repo}:${cfg.token}`)), 'AES-GCM', false, ['encrypt', 'decrypt']); }
-function skMerged(){
-  const saved = SK.list, out = SK_BUILTIN.map(b => { const s0 = saved.find(x => x.id === b.id) || {}; return {...b, builtin: true, on: s0.on !== false, tools: s0.tools || b.tools, clis: s0.clis || b.clis}; });
-  return out.concat(saved.filter(x => !x.builtin && !SK_BUILTIN.some(b => b.id === x.id)));
+const SK_FILE_MAX = 25 * 1024 * 1024, SK_SKILL_MAX = 60 * 1024 * 1024;
+const skList = () => (SK.idx && Array.isArray(SK.idx.skills) ? SK.idx.skills : SK_DEFAULT);
+function skFor(tool, kind){ return skList().filter(x => x.on !== false && (x.tools || []).includes(tool) && (x.clis || []).includes(kind)).map(x => x.id).slice(0, 8); }
+const skBrollOpts = () => skList().filter(x => x.on !== false && x.broll);
+const skKb = kb => kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB';
+const skDecode = c => JSON.parse(new TextDecoder().decode(unb64u(String(c || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_'))));
+const skB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
+const skCopyBox = t => `<div class="aic-cmd"><code>${esc(t)}</code><button type="button" class="aic-copy" data-copy="${esc(t)}" aria-label="Copy">${IC.copy || 'Copy'}</button></div>`;
+function skFreshIndex(){
+  return {v: 1, repo: SK_REPO(), raw: SK_RAW(),
+    how: 'Each skill is a folder. Read <raw><id>/SKILL.md first and follow it; fetch any other file it mentions from <raw><id>/<path> (every file is listed under files). Install one for Claude Code or Codex: curl -fsSL <raw>install.js | node - <id>',
+    skills: SK_DEFAULT.map(x => ({...x}))};
 }
 async function skLoad(force){
-  if (!cfg.token || (SK.loaded && !force)) return;
+  if (SK.loading || (SK.loaded && !force)) return;
+  SK.loading = true;
   try{
-    const r = await gh(`/contents/config/skills.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
-    if (r.status === 404){ SK.list = []; SK.sha = ''; }
-    else if (r.ok){ const f = await r.json(), e = JSON.parse(new TextDecoder().decode(unb64u(String(f.content || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_'))));
-      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, await skKey(), unb64u(e.ct)))); SK.list = d.skills || []; SK.sha = f.sha; }
-    SK.loaded = true; SK.err = '';
-  }catch(_){ SK.loaded = true; SK.err = 'The skills were saved with a different team key — add them again.'; }
-  skRender(); skPush();
+    let idx = null;
+    if (cfg.token && cfg.mode !== 'demo'){
+      const r = await gh(`/contents/skills/index.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
+      if (r.ok) idx = skDecode((await r.json()).content);
+    }
+    if (!idx){ const r = await fetch(SK_RAW() + 'index.json', {cache: 'no-store'}).catch(() => null); if (r && r.ok) idx = await r.json().catch(() => null); }
+    if (idx && Array.isArray(idx.skills)){
+      for (const [id, p] of Object.entries(SK.pend)){ const y = idx.skills.find(s => s.id === id); if (y) Object.assign(y, p); }   // edits not saved yet stay on screen
+      SK.idx = idx; SK.err = '';
+    }
+    SK.loaded = true;
+  }catch(_){ SK.loaded = true; if (!SK.idx) SK.err = 'Couldn’t read the skills list from GitHub — showing the built-in ones.'; }
+  SK.loading = false;
+  skRender(); if (window.__brReady) brModes();
 }
-async function skSave(msg){
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await skKey(), te.encode(JSON.stringify({skills: SK.list}))));
-  const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)}));
-  for (let k = 0; k < 3; k++){
-    const r = await gh('/contents/config/skills.json', {method: 'PUT', body: JSON.stringify({message: msg, branch: cfg.ref || 'main', content, ...(SK.sha ? {sha: SK.sha} : {})})});
-    if (r.ok){ SK.sha = (await r.json()).content.sha; skRender(); skPush(true); return; }
-    if (r.status === 409 || r.status === 422){ const c = await gh(`/contents/config/skills.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'}); SK.sha = c.ok ? (await c.json()).sha : ''; continue; }
-    throw new Error(r.status === 403 || r.status === 404 ? 'The GitHub key can’t save files — it needs “Contents: Read and write”.' : `Couldn’t save (${r.status}).`);
+
+/* ---- one commit on main through the Git Data API ---- */
+async function ghOk(path, opts){
+  const r = await gh(path, opts);
+  if (r.ok) return r.json();
+  const j = await r.json().catch(() => ({}));
+  throw Object.assign(new Error(r.status === 401 || r.status === 403 || r.status === 404 ? 'The GitHub key can’t save to the repo — it needs “Contents: Read and write”. Ask the admin.' : `GitHub said ${r.status}${j.message ? ': ' + j.message : ''}`), {status: r.status});
+}
+async function skGitSha(u8){
+  const head = te.encode(`blob ${u8.length}\0`), all = new Uint8Array(head.length + u8.length); all.set(head); all.set(u8, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/* build(index, have) gets the newest index (edit it in place) and a Map of every skills/ path → blob sha on main;
+   it returns {files: {path: Uint8Array|string}, del: [paths]}. index.json and README.md are written from the index. */
+async function skCommit(message, build, say = () => {}){
+  const branch = cfg.ref || 'main', made = new Map();
+  for (let attempt = 0; attempt < 4; attempt++){
+    const head = (await ghOk(`/git/ref/heads/${branch}`)).object.sha;
+    const base = (await ghOk(`/git/commits/${head}`)).tree.sha;
+    const all = await ghOk(`/git/trees/${base}?recursive=1`);
+    const have = new Map((all.tree || []).filter(x => x.type === 'blob' && x.path.startsWith('skills/')).map(x => [x.path, x.sha]));
+    let idx = null;
+    if (have.has('skills/index.json')){ try{ idx = skDecode((await ghOk(`/git/blobs/${have.get('skills/index.json')}`)).content); }catch(_){ idx = null; } }
+    if (!idx || !Array.isArray(idx.skills)) idx = skFreshIndex();
+    const plan = await build(idx, have);
+    plan.files['skills/index.json'] = JSON.stringify(idx, null, 1) + '\n';
+    plan.files['skills/README.md'] = skReadme(idx);
+    const tree = [], todo = Object.entries(plan.files);
+    let k = 0;
+    for (const [path, body] of todo){
+      const u8 = typeof body === 'string' ? te.encode(body) : body;
+      const sha = await skGitSha(u8);
+      k++;
+      if (have.get(path) === sha) continue;                      // unchanged: main already has it
+      if (!made.has(sha)){
+        say(`Uploading ${k} of ${todo.length}…`);
+        made.set(sha, (await ghOk('/git/blobs', {method: 'POST', body: JSON.stringify({content: skB64(u8), encoding: 'base64'})})).sha);
+      }
+      tree.push({path, mode: '100644', type: 'blob', sha: made.get(sha)});
+    }
+    for (const path of plan.del || []) if (have.has(path) && !(path in plan.files)) tree.push({path, mode: '100644', type: 'blob', sha: null});
+    if (!tree.length){ SK.idx = idx; return head; }
+    say('Saving…');
+    const t = await ghOk('/git/trees', {method: 'POST', body: JSON.stringify({base_tree: base, tree})});
+    const c = await ghOk('/git/commits', {method: 'POST', body: JSON.stringify({message, tree: t.sha, parents: [head]})});
+    const r = await gh(`/git/refs/heads/${branch}`, {method: 'PATCH', body: JSON.stringify({sha: c.sha, force: false})});
+    if (r.ok){ SK.idx = idx; return c.sha; }
+    if (r.status !== 422 && r.status !== 409){ const j = await r.json().catch(() => ({})); throw new Error(r.status === 403 || r.status === 404 ? 'The GitHub key can’t save to the repo — it needs “Contents: Read and write”. Ask the admin.' : `GitHub said ${r.status}${j.message ? ': ' + j.message : ''}`); }
+    say('Someone else saved at the same moment — saving on top of theirs…');
+    await sleep(700 + Math.random() * 900);
   }
-  throw new Error('Someone else saved at the same moment — try again.');
+  throw new Error('Someone else kept saving at the same moment — try again.');
 }
-let skPushBusy = false;
-async function skPush(force){
-  if (skPushBusy || !SK.loaded || !cfg.runnerToken || cfg.via === 'studio') return;
-  skPushBusy = true;
-  try{
-    const custom = SK.list.filter(x => !x.builtin && x.files && x.files.length);
-    const sig = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(custom.map(x => [x.id, x.files])))))).slice(0, 16);
-    const h = await runnerHealth(); if (!h || !h.paired || !('skills_fp' in h)) return;
-    const last = store.get('fsa_sk_pushed', {});
-    if (!force && last.sig === sig && last.fp === h.skills_fp) return;
-    const r = await runnerRaw('/ai/skills', {method: 'POST', body: JSON.stringify({skills: custom.map(x => ({id: x.id, files: x.files}))})}, 'this');
-    if (r.ok){ const j = await r.json(); store.set('fsa_sk_pushed', {sig, fp: j.fp}); }
-  }catch(_){}
-  finally{ skPushBusy = false; }
+function skReadme(idx){
+  const raw = `https://raw.githubusercontent.com/${idx.repo || SK_REPO()}/main/skills/`, cell = s => String(s || '').replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ');
+  return '# Skills\n\nInstruction folders the Creator Studio AI reads before it works. Managed in the dashboard (Settings → Skills): this file and index.json are rewritten on every change.\n\n'
+    + 'Any Claude or GPT can use one: give it the SKILL.md link and say “read this skill and follow it”. To install one for Claude Code (~/.claude/skills) and Codex (~/.agents/skills), with Node.js:\n\n'
+    + '```\ncurl -fsSL ' + raw + 'install.js | node - <id>\n```\n\n| Skill | id | What it does | Link |\n|---|---|---|---|\n'
+    + idx.skills.map(s => `| ${cell(s.name)}${s.on === false ? ' (off)' : ''} | \`${s.id}\` | ${cell(s.desc)} | [SKILL.md](${raw}${s.id}/SKILL.md) |`).join('\n') + '\n';
 }
-function skFor(tool, kind){ return skMerged().filter(x => x.on && (x.tools || []).includes(tool) && (x.clis || []).includes(kind)).map(x => x.id).slice(0, 8); }
-function skRender(){
-  const blk = $('#blkSkills'); if (blk) blk.hidden = !teamOK();
-  const box = $('#skList'); if (!box) return;
-  const chip = (on, attr, label) => `<button type="button" class="gr-chip ${on ? 'on' : ''}" ${attr}>${on ? '✓ ' : ''}${esc(label)}</button>`;
-  const h = SK.err ? `<p class="bad">${esc(SK.err)}</p>` : skMerged().map(x => `<div class="sk" data-sk="${esc(x.id)}">
-      <div class="sk-top"><label class="sk-on"><input type="checkbox" data-sk-on ${x.on ? 'checked' : ''}><span></span></label>
-        <div class="sk-tt"><b>${esc(x.name)}</b><small>${x.builtin ? 'Built-in' : `Added${x.files ? ' · ' + x.files.length + ' file' + (x.files.length === 1 ? '' : 's') : ''}`}</small></div>
-        ${x.builtin ? '' : `<button class="small-btn aia-rm" type="button" data-sk-rm>Remove</button>`}</div>
-      ${x.desc ? `<p class="sk-desc">${esc(x.desc)}</p>` : ''}
-      <div class="sk-row"><span>Used by</span><div class="gr-chips">${SK_TOOLS.map(([t, l]) => chip((x.tools || []).includes(t), `data-sk-tool="${t}"`, l)).join('')}</div></div>
-      <div class="sk-row"><span>Read by</span><div class="gr-chips">${chip((x.clis || []).includes('claude'), 'data-sk-cli="claude"', 'Claude')}${chip((x.clis || []).includes('gpt'), 'data-sk-cli="gpt"', 'GPT')}</div></div>
-    </div>`).join('');
-  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
-  const add = $('#skAdd'); if (!add) return;
-  const A = SK.adding;
-  const ah = !A ? `<div class="aia-add"><button class="btn" type="button" data-sk-add="files"><span class="lbl">+ Add a skill</span></button><button class="btn o" type="button" data-sk-add="folder"><span class="lbl">+ Add a skill folder</span></button><button class="small-btn" type="button" data-sk-add="paste">Paste one</button></div>
-      <input type="file" id="skFiles" multiple hidden accept=".md,.txt,.json,.yaml,.yml,.py,.js,.html,.css,.csv"><input type="file" id="skFolder" webkitdirectory hidden>`
-    : `<div class="aic"><div class="field"><label>Skill name</label><input class="input" id="skName" maxlength="60" value="${esc(A.name || '')}"></div>
-       <div class="field"><label>SKILL.md <em>the instructions — start with a name / description header if you have one</em></label><textarea class="input aic-paste" id="skText" spellcheck="false" style="min-height:160px">${esc(A.text || '')}</textarea></div>
-       ${A.files && A.files.length > 1 ? `<p class="aic-note">${A.files.length} files: ${A.files.slice(0, 6).map(f => esc(f.path)).join(', ')}${A.files.length > 6 ? '…' : ''}</p>` : ''}
-       <div class="adm-row"><button class="small-btn" type="button" data-sk-cancel>Cancel</button><button class="btn" type="button" data-sk-save><span class="lbl">Save skill</span></button></div></div>`;
-  if (add.dataset.h !== ah){ add.dataset.h = ah; add.innerHTML = ah; }
+
+/* ---- reading what the team imports: .zip / .skill, a folder, or loose files ---- */
+async function skUnzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error('That isn’t a zip file.');
+  const n = dv.getUint16(eocd + 10, true), cd = dv.getUint32(eocd + 16, true);
+  if (cd === 0xffffffff || n === 0xffff) throw new Error('That zip is too big to read here — zip just the skill folder.');
+  const out = [];
+  let p = cd;
+  for (let k = 0; k < n; k++){
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('The zip looks damaged — zip the folder again.');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (name.endsWith('/') || usize === 0 && csize === 0) continue;
+    if (usize > SK_FILE_MAX){ out.push({path: name, big: usize}); continue; }
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), raw = u8.subarray(start, start + csize);
+    let data;
+    if (method === 0) data = raw.slice();
+    else if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else throw new Error(`${name}: this zip uses a compression the browser can’t open — zip it again with the normal settings.`);
+    if (data.length !== usize) throw new Error(`${name} came out damaged — zip the folder again.`);
+    out.push({path: name, data});
+  }
+  return out;
 }
-function skParse(text){
-  const fm = String(text || '').match(/^---\s*\n([\s\S]*?)\n---/), g = k => fm && (fm[1].match(new RegExp('^' + k + ':\\s*(.+)$', 'm')) || [])[1];
+function skMeta(text){
+  const fm = String(text || '').match(/^﻿?---\s*\r?\n([\s\S]*?)\r?\n---/), g = k => fm && (fm[1].match(new RegExp('^' + k + ':\\s*(.+)$', 'm')) || [])[1];
   return {name: (g('name') || '').trim().replace(/^["']|["']$/g, ''), desc: (g('description') || '').trim().replace(/^["']|["']$/g, '')};
 }
-async function skReadFiles(fileList){
-  const files = [...fileList].filter(f => f.size <= 400000 && !/(^|\/)\./.test(f.webkitRelativePath || f.name)).slice(0, 60);
-  const out = [];
-  for (const f of files){ try{ out.push({path: f.webkitRelativePath || f.name, text: await f.text()}); }catch(_){} }
-  const main = out.filter(f => /(^|\/)SKILL\.md$/i.test(f.path)).sort((a, b) => a.path.length - b.path.length)[0] || out.find(f => /\.md$/i.test(f.path));
-  if (!main){ toast('Pick a SKILL.md (or a folder that has one).', 'err'); return; }
-  if (!/SKILL\.md$/i.test(main.path)){ main.path = main.path.replace(/[^/]+$/, 'SKILL.md'); }
-  const meta = skParse(main.text);
-  SK.adding = {name: meta.name || main.path.split('/').slice(-2, -1)[0] || 'New skill', desc: meta.desc, text: main.text, files: out, main: main.path};
+const skSlug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+const skPretty = s => /[A-Z ]/.test(s) ? s : s.split(/[-_]+/).filter(Boolean).map(w => w.length <= 2 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
+function skGroup(items){
+  const warn = [], junk = p => /(^|\/)(__MACOSX|__pycache__|node_modules|\.git)(\/|$)/.test(p) || /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(p) || /\.pyc$/.test(p);
+  items = items.map(x => ({...x, path: String(x.path).replace(/\\/g, '/').replace(/^\/+/, '')})).filter(x => x.path && !junk(x.path) && !x.path.split('/').some(seg => seg === '..' || seg === '.'));
+  let roots = [...new Set(items.filter(x => /(^|\/)SKILL\.md$/i.test(x.path)).map(x => x.path.slice(0, -8)))];
+  if (!roots.length && items.length === 1 && /\.(md|txt)$/i.test(items[0].path)){ items[0] = {...items[0], path: 'SKILL.md'}; roots = ['']; }
+  roots.sort((a, b) => a.length - b.length);
+  roots = roots.filter((r, i) => !roots.slice(0, i).some(o => r.startsWith(o)));       // a SKILL.md inside a skill stays part of it
+  const used = new Set(), skills = [];
+  for (const root of roots){
+    const mine = items.filter(x => x.path.startsWith(root)); mine.forEach(x => used.add(x.path));
+    const big = mine.filter(x => x.big || (x.data && x.data.length > SK_FILE_MAX));
+    big.forEach(x => warn.push(`${x.path} is over 25 MB — left out.`));
+    const files = mine.filter(x => x.data && x.data.length <= SK_FILE_MAX).map(x => ({path: x.path.slice(root.length), data: x.data}));
+    const md = files.find(f => /^SKILL\.md$/i.test(f.path)); if (!md) continue;
+    md.path = 'SKILL.md';
+    const text = new TextDecoder().decode(md.data), meta = skMeta(text), folder = root.replace(/\/$/, '').split('/').pop();
+    const id = skSlug(meta.name) || skSlug(folder) || 'skill-' + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    const bytes = files.reduce((t, f) => t + f.data.length, 0);
+    if (files.length > 400 || bytes > SK_SKILL_MAX){ warn.push(`${meta.name || folder || id}: over 400 files or 60 MB — keep the skill to its instructions, scripts and references.`); continue; }
+    const prev = skList().find(s => s.id === id);
+    skills.push({id, name: prev ? prev.name : skPretty(meta.name || folder || id).slice(0, 60), desc: meta.desc.slice(0, 600), files, kb: Math.round(bytes / 1024),
+      imgs: files.filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f.path)).length, replace: !!prev, builtin: !!(prev && prev.builtin),
+      broll: prev ? !!prev.broll : /\b(video|reel|footage|b-roll|9:16|talking[- ]head|edit)\b/i.test(meta.desc + ' ' + text.slice(0, 3000))});
+  }
+  const left = items.filter(x => !used.has(x.path)).length;
+  if (left && skills.length) warn.push(`${left} file${left === 1 ? '' : 's'} outside a skill folder ${left === 1 ? 'was' : 'were'} left out.`);
+  return {skills, warn};
+}
+async function skReadInput(fileList){
+  const list = [...(fileList || [])]; if (!list.length) return;
+  try{
+    const all = [];
+    for (const f of list){
+      if (/\.(zip|skill)$/i.test(f.name)){
+        if (f.size > 150 * 1024 * 1024) throw new Error(`${f.name} is over 150 MB — zip just the skill folder.`);
+        all.push(...await skUnzip(await f.arrayBuffer()));
+      } else if (f.size > SK_FILE_MAX) all.push({path: f.webkitRelativePath || f.name, big: f.size});
+      else all.push({path: f.webkitRelativePath || f.name, data: new Uint8Array(await f.arrayBuffer())});
+    }
+    const found = skGroup(all);
+    if (!found.skills.length) throw new Error(found.warn[0] || 'No SKILL.md in there — a skill is a folder with a SKILL.md at its top.');
+    SK.adding = found;
+  }catch(e){ toast(esc(e.message), 'err'); }
   skRender();
 }
-document.addEventListener('change', async e => {
-  if (e.target.id === 'skFiles' || e.target.id === 'skFolder'){ await skReadFiles(e.target.files); e.target.value = ''; return; }
-  const on = e.target.closest('[data-sk-on]'); if (!on) return;
-  const id = on.closest('[data-sk]').dataset.sk; skEdit(id, x => { x.on = on.checked; });
-});
-function skEdit(id, fn){
-  let x = SK.list.find(s => s.id === id);
-  if (!x){ const b = SK_BUILTIN.find(s => s.id === id); if (!b) return; x = {id, builtin: true, on: true, tools: b.tools.slice(), clis: b.clis.slice()}; SK.list.push(x); }
-  fn(x); skRender();
-  clearTimeout(skEdit.t); skEdit.t = setTimeout(() => skSave('Skills: settings').then(() => toast('Skills saved.', 'ok')).catch(err => toast(esc(err.message), 'err')), 700);
+
+/* ---- what Settings shows ---- */
+const skPrompt = x => `Use the "${x.name}" skill. First read ${SK_RAW()}${x.id}/SKILL.md completely and follow it. Its other files are in the same folder (every path is listed under "${x.id}" in ${SK_RAW()}index.json): fetch any file it tells you to read from ${SK_RAW()}${x.id}/<path>.`;
+function skInstallHTML(x){
+  return `<div class="sk-inst"><p class="aic-note">Puts the skill in <code>~/.claude/skills/${esc(x.id)}</code> for Claude Code and <code>~/.agents/skills/${esc(x.id)}</code> for Codex. Needs Node.js. Restart Claude Code / Codex afterwards.</p>
+    <div class="sk-inst-h">Mac / Linux · Terminal</div>${skCopyBox(`curl -fsSL ${SK_RAW()}install.js | node - ${x.id}`)}
+    <div class="sk-inst-h">Windows · PowerShell</div>${skCopyBox(`irm ${SK_RAW()}install.js | node - ${x.id}`)}
+    <div class="sk-inst-h">Or with the skills CLI (needs git)</div>${skCopyBox(`npx skills add ${SK_REPO()} --skill ${x.id} -g -a claude-code -a codex -y`)}</div>`;
 }
+function skRender(){
+  const blk = $('#blkSkills'); if (!blk) return;
+  const box = $('#skList'), can = teamOK();
+  const chip = (on, attr, label) => `<button type="button" class="gr-chip ${on ? 'on' : ''}" ${attr}>${on ? '✓ ' : ''}${esc(label)}</button>`;
+  const h = (SK.err ? `<p class="aic-note">${esc(SK.err)}</p>` : '') + skList().map(x => {
+    const link = `${SK_RAW()}${x.id}/SKILL.md`, nf = (x.files || []).length;
+    return `<div class="sk${x.on === false ? ' off' : ''}" data-sk="${esc(x.id)}">
+      <div class="sk-top">${can ? `<label class="sk-on" title="On or off"><input type="checkbox" data-sk-on ${x.on !== false ? 'checked' : ''} aria-label="${esc(x.name)} on"><span></span></label>` : ''}
+        <div class="sk-tt"><b>${esc(x.name)}</b><small>${x.builtin ? 'Built in' : 'Imported'}${nf ? ` · ${nf} file${nf === 1 ? '' : 's'}` : ''}${x.kb ? ` · ${skKb(x.kb)}` : ''}${x.broll ? ` · B-roll Lab option` : ''}${x.on === false ? ' · off' : ''}</small></div>
+        ${can && !x.builtin ? `<button class="small-btn aia-rm" type="button" data-sk-rm>Remove</button>` : ''}</div>
+      ${x.desc ? `<p class="sk-desc">${esc(x.desc)}</p>` : ''}
+      ${can ? `<div class="sk-row"><span>Read first by</span><div class="gr-chips">${SK_TOOLS.map(([t, l]) => chip((x.tools || []).includes(t), `data-sk-tool="${t}"`, l)).join('')}</div></div>
+      <div class="sk-row"><span>Which AI</span><div class="gr-chips">${chip((x.clis || []).includes('claude'), 'data-sk-cli="claude"', 'Claude')}${chip((x.clis || []).includes('gpt'), 'data-sk-cli="gpt"', 'GPT')}</div></div>
+      <div class="sk-row"><span>B-roll Lab</span><div class="gr-chips">${chip(!!x.broll, 'data-sk-broll', x.broll ? `Edit option “${x.broll}”` : 'Show as an edit option')}</div></div>` : ''}
+      <div class="sk-link"><code title="${esc(link)}">${esc(link.replace(/^https:\/\//, ''))}</code>
+        <div class="sk-link-b"><button class="small-btn" type="button" data-sk-copy="link">Copy link</button><button class="small-btn" type="button" data-sk-copy="prompt">Copy prompt for any AI</button><button class="small-btn" type="button" data-sk-more aria-expanded="${SK.open === x.id}">${SK.open === x.id ? 'Hide' : 'Install in Claude Code / Codex'}</button></div></div>
+      ${SK.open === x.id ? skInstallHTML(x) : ''}
+    </div>`; }).join('');
+  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+  const add = $('#skAdd'), A = SK.adding;
+  const ah = !can ? `<p class="aic-note">${cfg.token ? 'Enter the access code to import, remove or change skills.' : 'Importing and removing skills needs the team’s GitHub connection — the admin sets it up once.'}</p>`
+    : SK.busy ? `<div class="sk-busy"><span class="spin"></span> ${esc(SK.busy)}</div>`
+    : A && A.paste ? `<div class="aic"><div class="field"><label>Skill name</label><input class="input" id="skName" maxlength="60" value="${esc(A.name || '')}"></div>
+       <div class="field"><label>SKILL.md <em>the instructions, ideally starting with a name / description header</em></label><textarea class="input aic-paste" id="skText" spellcheck="false" style="min-height:160px">${esc(A.text || '')}</textarea></div>
+       <label class="sk-chk"><input type="checkbox" id="skPasteBroll"> Show it in B-roll Lab as an edit option</label>
+       <div class="adm-row"><button class="small-btn" type="button" data-sk-cancel>Cancel</button><button class="btn" type="button" data-sk-save><span class="lbl">Save skill</span></button></div></div>`
+    : A ? `<div class="aic sk-prev"><b class="sk-prev-h">Found ${A.skills.length} skill${A.skills.length === 1 ? '' : 's'}</b>
+       ${A.skills.map((s, i) => `<div class="sk-prev-row" data-sk-i="${i}"><div class="field"><label>Name</label><input class="input" data-sk-name value="${esc(s.name)}" maxlength="60"></div>
+         <small>${esc(s.id)} · ${s.files.length} file${s.files.length === 1 ? '' : 's'} · ${skKb(s.kb)}${s.imgs ? ` · ${s.imgs} image${s.imgs === 1 ? '' : 's'}` : ''}${s.replace ? ` · <b>replaces the ${s.builtin ? 'built-in ' : ''}skill “${esc(s.name)}”</b>` : ''}</small>
+         ${s.desc ? `<p class="sk-desc">${esc(s.desc.slice(0, 280))}${s.desc.length > 280 ? '…' : ''}</p>` : ''}
+         <label class="sk-chk"><input type="checkbox" data-sk-brollnew ${s.broll ? 'checked' : ''}> Show it in B-roll Lab as an edit option</label></div>`).join('')}
+       ${A.warn.length ? `<p class="aic-note">${A.warn.map(esc).join('<br>')}</p>` : ''}
+       <p class="aic-note">Skills are saved in the team’s GitHub repo, which is public: anyone with the link can read them.</p>
+       <div class="adm-row"><button class="small-btn" type="button" data-sk-cancel>Cancel</button><button class="btn" type="button" data-sk-import><span class="lbl">${A.skills.some(s => s.replace) ? 'Import and replace' : 'Import'}</span></button></div></div>`
+    : `<div class="sk-drop" data-sk-drop><div class="aia-add"><button class="btn" type="button" data-sk-add="files"><span class="lbl">+ Import skills</span></button><button class="btn o" type="button" data-sk-add="folder"><span class="lbl">+ Import a folder</span></button><button class="small-btn" type="button" data-sk-add="paste">Paste a SKILL.md</button></div>
+       <small>A .zip or .skill file, a skill folder, or its loose files (SKILL.md + scripts, references, images). Or drop them here.</small>
+       <input type="file" id="skFiles" multiple hidden><input type="file" id="skFolder" webkitdirectory multiple hidden></div>`;
+  if (add && add.dataset.h !== ah){ add.dataset.h = ah; add.innerHTML = ah; }
+}
+const skSay = m => { SK.busy = m; skRender(); };
+async function skImport(list){
+  const today = new Date().toISOString().slice(0, 10);
+  try{
+    await skCommit(`Skills: ${list.some(s => s.replace) ? 'update' : 'add'} ${list.map(s => s.name).join(', ')}`, (idx, have) => {
+      const files = {}, del = [];
+      for (const s of list){
+        const keep = new Set(s.files.map(f => `skills/${s.id}/${f.path}`));
+        for (const p of have.keys()) if (p.startsWith(`skills/${s.id}/`) && !keep.has(p)) del.push(p);
+        for (const f of s.files) files[`skills/${s.id}/${f.path}`] = f.data;
+        const at = idx.skills.findIndex(x => x.id === s.id), prev = at >= 0 ? idx.skills[at] : null;
+        const e = {...(prev || {on: true, tools: [], clis: ['claude', 'gpt'], builtin: false, added: today}), id: s.id, name: s.name, desc: s.desc || (prev && prev.desc) || '',
+                   kb: s.kb, files: s.files.map(f => f.path).sort(), updated: today};
+        if (s.broll){ e.broll = (prev && prev.broll) || s.name; e.engine = (prev && prev.engine) || 'skill'; } else { delete e.broll; }
+        if (at >= 0) idx.skills[at] = e; else idx.skills.push(e);
+      }
+      return {files, del};
+    }, skSay);
+    SK.adding = null; SK.busy = '';
+    toast(`${esc(list.map(s => s.name).join(', '))} ${list.length === 1 ? 'is' : 'are'} in. Runners fetch ${list.length === 1 ? 'it' : 'them'} the next time a job needs ${list.length === 1 ? 'it' : 'them'}.`, 'ok');
+  }catch(err){ SK.busy = ''; toast(esc(err.message), 'err'); }
+  skRender(); if (window.__brReady) brModes();
+}
+async function skRemove(id){
+  const x = skList().find(s => s.id === id); if (!x || x.builtin) return;
+  if (!confirm(`Remove the skill “${x.name}”? Its folder is deleted from the repo (it stays in the git history).`)) return;
+  try{
+    await skCommit(`Skills: remove ${x.name}`, (idx, have) => { idx.skills = idx.skills.filter(s => s.id !== id); return {files: {}, del: [...have.keys()].filter(p => p.startsWith(`skills/${id}/`))}; }, skSay);
+    SK.busy = ''; delete SK.pend[id]; toast(`Removed “${esc(x.name)}”.`, 'ok');
+  }catch(err){ SK.busy = ''; toast(esc(err.message), 'err'); }
+  skRender(); if (window.__brReady) brModes();
+}
+function skEdit(id, fn){
+  if (!SK.idx) SK.idx = skFreshIndex();
+  const y = SK.idx.skills.find(s => s.id === id); if (!y) return;
+  fn(y);
+  SK.pend[id] = {on: y.on !== false, tools: (y.tools || []).slice(), clis: (y.clis || []).slice(), broll: y.broll || '', engine: y.engine || ''};
+  skRender(); if (window.__brReady) brModes();
+  clearTimeout(skEdit.t); skEdit.t = setTimeout(skFlush, 900);
+}
+async function skFlush(){
+  const pend = SK.pend; if (!Object.keys(pend).length) return;
+  try{
+    await skCommit('Skills: settings', idx => {
+      for (const [id, p] of Object.entries(pend)){
+        const y = idx.skills.find(s => s.id === id); if (!y) continue;
+        y.on = p.on; y.tools = p.tools; y.clis = p.clis;
+        if (p.broll){ y.broll = p.broll; y.engine = p.engine || y.engine || 'skill'; } else delete y.broll;
+      }
+      return {files: {}, del: []};
+    });
+    for (const id of Object.keys(pend)) if (SK.pend[id] === pend[id]) delete SK.pend[id];
+    toast('Skills saved.', 'ok');
+  }catch(err){ toast(esc(err.message), 'err'); }
+  skRender(); if (window.__brReady) brModes();
+}
+document.addEventListener('change', async e => {
+  if (e.target.id === 'skFiles' || e.target.id === 'skFolder'){ await skReadInput(e.target.files); e.target.value = ''; return; }
+  const on = e.target.closest('[data-sk-on]');
+  if (on) return skEdit(on.closest('[data-sk]').dataset.sk, x => { x.on = on.checked; });
+  const nb = e.target.closest('[data-sk-brollnew]');
+  if (nb && SK.adding){ const s = SK.adding.skills[+nb.closest('[data-sk-i]').dataset.skI]; if (s) s.broll = nb.checked; }
+});
+document.addEventListener('input', e => {
+  const n = e.target.closest('[data-sk-name]');
+  if (n && SK.adding){ const s = SK.adding.skills[+n.closest('[data-sk-i]').dataset.skI]; if (s) s.name = n.value.trim().slice(0, 60); }
+});
+document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('[data-sk-drop]'); if (d){ e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('[data-sk-drop]'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('[data-sk-drop]'); if (!d) return; e.preventDefault(); d.classList.remove('over'); if (teamOK()) skReadInput(e.dataTransfer.files); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-sk-add],[data-sk-cancel],[data-sk-save],[data-sk-rm],[data-sk-tool],[data-sk-cli]'); if (!t) return;
-  const d = t.dataset, card = t.closest('[data-sk]'), id = card && card.dataset.sk;
+  const t = e.target.closest('[data-sk-add],[data-sk-cancel],[data-sk-save],[data-sk-import],[data-sk-rm],[data-sk-tool],[data-sk-cli],[data-sk-broll],[data-sk-copy],[data-sk-more]'); if (!t) return;
+  const d = t.dataset, card = t.closest('[data-sk]'), id = card && card.dataset.sk, x = id && skList().find(s => s.id === id);
+  if (d.skCopy && x) return copyText(d.skCopy === 'link' ? `${SK_RAW()}${x.id}/SKILL.md` : skPrompt(x));
+  if (d.skMore !== undefined && x){ SK.open = SK.open === x.id ? '' : x.id; return skRender(); }
+  if (!teamOK()){ toast('Enter the access code first.', 'err'); return; }
   if (d.skAdd === 'files') return $('#skFiles').click();
   if (d.skAdd === 'folder') return $('#skFolder').click();
-  if (d.skAdd === 'paste'){ SK.adding = {name: '', text: '', files: null}; return skRender(); }
+  if (d.skAdd === 'paste'){ SK.adding = {paste: true, name: '', text: ''}; return skRender(); }
   if (d.skCancel !== undefined){ SK.adding = null; return skRender(); }
   if (d.skSave !== undefined){
-    const A = SK.adding, text = $('#skText').value, name = ($('#skName').value || '').trim().slice(0, 60);
+    const name = ($('#skName').value || '').trim().slice(0, 60), text = $('#skText').value;
     if (text.trim().length < 20 || !name){ toast('Give the skill a name and its instructions.', 'err'); return; }
-    const sid = (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skill').slice(0, 50);
-    const id = SK.list.some(x => x.id === sid) || SK_BUILTIN.some(x => x.id === sid) ? sid + '-' + rnd(4, 'abcdefghijklmnopqrstuvwxyz0123456789') : sid;
-    const files = (A.files || []).filter(f => f.path !== A.main).concat([{path: A.main || 'SKILL.md', text}]);
-    const kb = files.reduce((n, f) => n + f.text.length, 0);
-    if (kb > 3e6){ toast('That skill is over 3 MB of text — keep the folder to its instructions and references.', 'err'); return; }
-    SK.list.push({id, name, desc: skParse(text).desc || (A.desc || ''), files, tools: ['broll'], clis: ['claude', 'gpt'], on: true, added: Date.now()});
-    t.disabled = true;
-    try{ await skSave(`Skills: add ${name}`); SK.adding = null; toast(`${esc(name)} added — pick which tools and AI use it.`, 'ok'); }
-    catch(err){ SK.list = SK.list.filter(x => x.id !== id); toast(esc(err.message), 'err'); t.disabled = false; }
-    return skRender();
+    const meta = skMeta(text), id0 = skSlug(meta.name) || skSlug(name) || 'skill', prev = skList().find(s => s.id === id0);
+    if (prev && !confirm(`There is already a skill with the id “${id0}” (${prev.name}). Replace it?`)) return;
+    SK.busy = 'Saving…'; skRender();
+    return skImport([{id: id0, name, desc: meta.desc, files: [{path: 'SKILL.md', data: te.encode(text)}], kb: Math.round(text.length / 1024), replace: !!prev, broll: !!($('#skPasteBroll') || {}).checked}]);
   }
-  if (d.skRm !== undefined){ const x = SK.list.find(s => s.id === id); if (!x || !confirm(`Remove the skill “${x.name}”?`)) return;
-    SK.list = SK.list.filter(s => s.id !== id); try{ await skSave(`Skills: remove ${x.name}`); toast('Removed.', 'ok'); }catch(err){ toast(esc(err.message), 'err'); } return skRender(); }
-  if (d.skTool) return skEdit(id, x => { x.tools = (x.tools || []).includes(d.skTool) ? x.tools.filter(v => v !== d.skTool) : [...(x.tools || []), d.skTool]; });
-  if (d.skCli) return skEdit(id, x => { x.clis = (x.clis || []).includes(d.skCli) ? x.clis.filter(v => v !== d.skCli) : [...(x.clis || []), d.skCli]; });
+  if (d.skImport !== undefined && SK.adding){
+    const list = SK.adding.skills.filter(s => s.name);
+    if (!list.length){ toast('Give each skill a name.', 'err'); return; }
+    if (list.some(s => s.builtin) && !confirm('This replaces a built-in skill with the imported copy. Go ahead?')) return;
+    SK.busy = 'Reading…'; skRender();
+    return skImport(list);
+  }
+  if (d.skRm !== undefined) return skRemove(id);
+  if (d.skTool) return skEdit(id, y => { y.tools = (y.tools || []).includes(d.skTool) ? y.tools.filter(v => v !== d.skTool) : [...(y.tools || []), d.skTool]; });
+  if (d.skCli) return skEdit(id, y => { y.clis = (y.clis || []).includes(d.skCli) ? y.clis.filter(v => v !== d.skCli) : [...(y.clis || []), d.skCli]; });
+  if (d.skBroll !== undefined) return skEdit(id, y => { if (y.broll) delete y.broll; else { y.broll = y.name; y.engine = y.engine || 'skill'; } });
 });
 window.__skReady = true;
 setTimeout(() => skLoad(), 3000);
-setInterval(() => { if (cfg.token) skLoad(true); }, 10 * 60 * 1000);
-setInterval(() => skPush(), 30000);
+setInterval(() => { if (document.visibilityState === 'visible') skLoad(true); }, 10 * 60 * 1000);
+
+/* =========================================================
+   AI CLIs — Settings: set up Claude Code (Claude) and Codex (GPT) on a computer with copy-paste prompts, and see
+   what this computer's runner has (from /health).
+   ========================================================= */
+const CLI = {os: /Win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent) ? 'win' : 'mac', h: null, at: 0};
+const CLI_KINDS = [
+  {k: 'claude', name: 'Claude Code', sub: 'Claude', steps: [
+    ['Install', {mac: 'curl -fsSL https://claude.ai/install.sh | bash', win: 'irm https://claude.ai/install.ps1 | iex'}, {mac: 'Or with Homebrew: brew install --cask claude-code', win: 'Or: winget install Anthropic.ClaudeCode'}],
+    ['Sign in (opens the browser)', {mac: 'claude', win: 'claude'}, {mac: 'Sign in with the Claude plan the team uses, then type /exit.', win: 'Sign in with the Claude plan the team uses, then type /exit.'}],
+    ['Token to connect it below (optional)', {mac: 'claude setup-token', win: 'claude setup-token'}, {mac: 'Prints a one-year token that starts with sk-ant-oat. Needs a Pro, Max, Team or Enterprise plan.', win: 'Prints a one-year token that starts with sk-ant-oat. Needs a Pro, Max, Team or Enterprise plan.'}]],
+    ai: os => `Install Claude Code (Anthropic's "claude" command-line tool) on this ${os === 'win' ? 'Windows' : 'Mac'} computer with the official installer: ${os === 'win' ? 'in PowerShell run: irm https://claude.ai/install.ps1 | iex' : 'in Terminal run: curl -fsSL https://claude.ai/install.sh | bash'}. Then open a new terminal and check that "claude --version" prints a version; if it says the command isn't found, add the install folder it printed to PATH and check again. Don't sign in for me: when it works, tell me to run "claude" and sign in myself.`},
+  {k: 'codex', name: 'Codex', sub: 'GPT', steps: [
+    ['Install', {mac: 'npm install -g @openai/codex', win: 'npm install -g @openai/codex'}, {mac: 'Needs Node.js (nodejs.org). Or with Homebrew: brew install --cask codex', win: 'Needs Node.js: winget install OpenJS.NodeJS.LTS, then open a new PowerShell.'}],
+    ['Sign in with ChatGPT (opens the browser)', {mac: 'codex login', win: 'codex login'}, {mac: 'Use the ChatGPT account whose plan the team runs on.', win: 'Use the ChatGPT account whose plan the team runs on.'}]],
+    ai: os => `Install OpenAI's Codex command-line tool on this ${os === 'win' ? 'Windows' : 'Mac'} computer: check "node --version" first (install Node.js LTS ${os === 'win' ? 'with winget install OpenJS.NodeJS.LTS' : 'from nodejs.org or with brew install node'} if it's missing or older than 18), then run: npm install -g @openai/codex. Check that "codex --version" prints a version in a new terminal. Don't sign in for me: when it works, tell me to run "codex login" and sign in with my ChatGPT account myself.`}];
+const CLI_EXTRAS = os => [
+  ['HyperFrames skills: sound effects and render tools for SB Ads (optional)', os === 'win' ? 'claude plugin marketplace add heygen-com/hyperframes; claude plugin install hyperframes@hyperframes' : 'claude plugin marketplace add heygen-com/hyperframes && claude plugin install hyperframes@hyperframes'],
+  ['FFmpeg (video tools)', os === 'win' ? 'winget install Gyan.FFmpeg' : 'brew install ffmpeg']];
+async function cliRefresh(){
+  if (!cfg.runnerToken || cfg.via === 'studio'){ CLI.h = null; return cliRender(); }
+  const h = await runnerHealth(); CLI.h = h && h.paired ? h : false; CLI.at = Date.now(); cliRender();
+}
+function cliRender(){
+  const box = $('#cliBox'); if (!box) return;
+  const os = CLI.os, h = CLI.h, pv = (h && h.providers) || {};
+  const chip = (ok, label, tip) => `<span class="aia-chip ${ok ? 'ok' : 'no'}"${tip ? ` title="${esc(tip)}"` : ''}>${ok ? '✓' : '✗'} ${esc(label)}</span>`;
+  const status = !cfg.runnerToken || cfg.via === 'studio' ? `<p class="aic-note">Runs happen on the Studio device: set these up there. On a computer with the runner, this shows what it has.</p>`
+    : h === null ? '<p class="aic-note"><span class="spin"></span> Checking this computer…</p>'
+    : h === false ? '<p class="aic-note">This computer’s runner isn’t answering — start it (Local run above), then these show what it has.</p>'
+    : `<div class="cli-st"><span>This computer</span>${chip(!!pv.claude, 'Claude Code')}${chip(!!pv.codex, 'Codex')}${h.sbads ? chip(!!h.sbads.ok, 'SB Ads' + (h.sbads.ok && !h.sbads.sfx ? ' · no sound effects yet' : ''), h.sbads.why || '') : chip(false, 'SB Ads: restart the runner to update it')}</div>`;
+  const card = c => `<div class="cli-card"><div class="cli-h"><b>${esc(c.name)}</b><span class="aia-kind ${c.k === 'codex' ? 'gpt' : 'claude'}">${esc(c.sub)}</span>${h && h.providers ? chip(!!pv[c.k], pv[c.k] ? 'installed here' : 'not on this computer') : ''}</div>
+      ${c.steps.map(([t, cmd, note], i) => `<div class="aic-step"><span class="aic-n">${i + 1}</span><p>${esc(t)}</p></div>${skCopyBox(cmd[os])}${note[os] ? `<p class="aic-note">${esc(note[os])}</p>` : ''}`).join('')}
+      <details class="cli-ai"><summary>Prompt for an AI that can use your terminal</summary>${skCopyBox(c.ai(os))}</details>
+      ${teamOK() ? `<button class="small-btn" type="button" data-aic-new="${c.k === 'codex' ? 'gpt' : 'claude'}">Connect a ${c.k === 'codex' ? 'GPT' : 'Claude'} account to the dashboard ↓</button>` : ''}</div>`;
+  const h2 = `${status}<div class="aic-tabs"><button type="button" class="${os === 'mac' ? 'on' : ''}" data-cli-os="mac">Mac / Linux</button><button type="button" class="${os === 'win' ? 'on' : ''}" data-cli-os="win">Windows</button></div>
+    ${CLI_KINDS.map(card).join('')}
+    <div class="cli-card"><div class="cli-h"><b>For SB Ads</b><span class="aia-kind claude">B-roll Lab</span></div>
+      <p class="aic-note">On the computer that makes the ads. The SB Ads skill itself needs no install: the runner fetches it from the repo. Restart the runner once after it updates so the speech model is installed.</p>
+      ${CLI_EXTRAS(os).map(([t, cmd]) => `<div class="sk-inst-h">${esc(t)}</div>${skCopyBox(cmd)}`).join('')}</div>`;
+  if (box.dataset.h !== h2){ box.dataset.h = h2; box.innerHTML = h2; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cli-os]'); if (b){ CLI.os = b.dataset.cliOs; return cliRender(); }
+  const c = e.target.closest('#cliBox [data-aic-new]'); if (c) setTimeout(() => { const a = $('#blkAI'); if (a && !a.hidden) a.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }, 60);
+});
+window.__cliReady = true;
+
+/* ---- B-roll Lab → a skill as an edit option (SB Ads, and any skill marked "Show as an edit option" in Settings → Skills).
+   The talking clip, the assets and the music go to the computer that does the work: this computer's runner
+   (localhost upload) or the Studio device (git blob pieces, like Captions). The runner fetches the skill, reads the
+   link, and Claude Code makes the finished 9:16 video (agent/sbads.py). */
+const BRA = {mode: 'list', clip: null, assets: [], music: null};
+const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (Claude + SB Ads)', 'Build & check', 'Render', 'Deliver'];
+const SKILL_STEPS = ['Get the clip', 'Assets', 'Claude + skill', 'Deliver'];
+const BR_LIST_STEPS = ['Split script', 'Time each line', 'Pick shot types', 'Write prompts'];
+const brSkill = () => BRA.mode.startsWith('sk:') ? skList().find(x => x.id === BRA.mode.slice(3) && x.broll && x.on !== false) || null : null;
+const brIsSB = sk => !!sk && (sk.engine === 'sbads' || sk.id === 'sb-ads');
+OUT_EMPTY.ad = `<div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg></div><h4>Your ad shows here</h4>Add the talking clip and your assets, then make the ad. It takes 20–40 minutes; you can leave this page.</div>`;
+function brModes(){
+  const seg = $('#bModeSeg'); if (!seg) return;
+  const opts = skBrollOpts();
+  if (BRA.mode !== 'list' && !brSkill()) BRA.mode = 'list';
+  const h = `<div class="seg-pill"></div><button type="button" data-v="list" class="${BRA.mode === 'list' ? 'on' : ''}">Shot list</button>`
+    + opts.map(x => `<button type="button" data-v="sk:${esc(x.id)}" class="${BRA.mode === 'sk:' + x.id ? 'on' : ''}">${esc(x.broll)}</button>`).join('');
+  if (seg.dataset.h !== h){ seg.dataset.h = h; seg.innerHTML = h; }
+  seg.hidden = !opts.length;
+  requestAnimationFrame(() => placeSeg(seg));
+  brApplyMode();
+}
+function brApplyMode(){
+  const sk = brSkill(), sb = brIsSB(sk), P = pjA();
+  $('#bListBox').hidden = !!sk; $('#bAdBox').hidden = !sk;
+  $('#bLeftH').textContent = sk ? 'Talking clip & assets' : 'Script';
+  $$('#bAdBox [data-sb-only]').forEach(el => { el.hidden = !sb; });
+  if (sk) $('#bAdIntro').innerHTML = sb
+    ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; Claude animates only what’s missing. It runs on Claude Code, whichever AI is picked above.'
+    : `Makes a finished <b>9:16 video</b> from a talking clip with the <b>${esc(sk.name)}</b> skill. ${esc(sk.desc || '')}`;
+  const want = sk ? (sb ? SB_STEPS : SKILL_STEPS) : BR_LIST_STEPS, pipe = $('#bPipe');
+  if (pipe.dataset.steps !== want.join('|') && !(P && P.run.broll)){ pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length); }
+  if (!(P && P.run.broll)) brShowOut();
+  brRenderPicked();
+}
+function brShowOut(){
+  const P = pjA(), o = $('#bOut');
+  if (BRA.mode === 'list'){ if (P) pjOutRender('broll', P); else o.innerHTML = OUT_EMPTY.broll; return; }
+  if (P && P.ad && P.ad.out && P.ad.skill === BRA.mode.slice(3)){ adShowResult(P.ad); $('#bStatus').textContent = 'LAST RUN'; return; }
+  o.innerHTML = OUT_EMPTY.ad; $('#bStatus').textContent = 'IDLE';
+}
+$('#bModeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  if (BRA.mode === b.dataset.v) return;
+  BRA.mode = b.dataset.v; store.set('fsa_br_mode', BRA.mode); brApplyMode();
+});
+function brRenderPicked(){
+  const row = (f, attr) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" ${attr} aria-label="Remove ${esc(f.name)}">✕</button></div>`;
+  $('#bAdClipPicked').innerHTML = BRA.clip ? row(BRA.clip, 'data-br-unpick="clip"') : '';
+  $('#bAdAssetPicked').innerHTML = BRA.assets.map((f, i) => row(f, `data-br-unpick="a${i}"`)).join('');
+  $('#bAdMusicPicked').innerHTML = BRA.music ? row(BRA.music, 'data-br-unpick="music"') : '';
+  $('#bAdClipDrop').hidden = !!BRA.clip; $('#bAdMusicDrop').hidden = !!BRA.music;
+}
+const BR_VID = /\.(mp4|mov|m4v|webm|mkv)$/i, BR_IMG = /\.(png|jpe?g|webp)$/i, BR_AUD = /\.(mp3|wav|m4a|aac)$/i;
+function brPick(kind, files){
+  const list = [...(files || [])];
+  if (kind === 'clip'){
+    const f = list.find(x => BR_VID.test(x.name) || /^video\//.test(x.type));
+    if (!f) return toast('Pick the talking clip as a video file (.mp4 or .mov).', 'err');
+    BRA.clip = f;
+    const rest = list.filter(x => x !== f && (BR_VID.test(x.name) || BR_IMG.test(x.name)));
+    if (rest.length) brPick('assets', rest);
+  } else if (kind === 'assets'){
+    const ok = list.filter(x => BR_VID.test(x.name) || BR_IMG.test(x.name) || /^(video|image)\//.test(x.type));
+    if (ok.length < list.length) toast(`${list.length - ok.length} file${list.length - ok.length === 1 ? ' isn’t' : 's aren’t'} a video or image — left out.`, 'err');
+    for (const f of ok) if (!BRA.assets.some(a => a.name === f.name && a.size === f.size)) BRA.assets.push(f);
+    if (BRA.assets.length > 40){ BRA.assets = BRA.assets.slice(0, 40); toast('Up to 40 assets per ad.', 'err'); }
+  } else if (kind === 'music'){
+    const f = list.find(x => BR_AUD.test(x.name) || /^audio\//.test(x.type));
+    if (!f) return toast('Pick the music as an .mp3, .wav or .m4a file.', 'err');
+    BRA.music = f;
+  }
+  brRenderPicked();
+}
+[['#bAdClip', 'clip'], ['#bAdAssets', 'assets'], ['#bAdMusic', 'music']].forEach(([sel, kind]) => $(sel).addEventListener('change', e => { brPick(kind, e.target.files); e.target.value = ''; }));
+$$('#bAdBox [data-br-drop]').forEach(d => {
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); brPick(d.dataset.brDrop, e.dataTransfer.files); });
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-br-unpick]'); if (!b) return;
+  const k = b.dataset.brUnpick;
+  if (k === 'clip') BRA.clip = null; else if (k === 'music') BRA.music = null; else BRA.assets.splice(+k.slice(1), 1);
+  brRenderPicked();
+});
+/* the file to this computer's runner, straight over localhost */
+function brUploadLocal(file, onProg){
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${runnerBase()}/local/upload?name=${encodeURIComponent(file.name)}`);
+    x.setRequestHeader('X-Runner-Token', cfg.runnerToken); x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = e => { if (e.lengthComputable) onProg(e.loaded / e.total); };
+    x.onload = () => { let j = {}; try{ j = JSON.parse(x.responseText); }catch(_){}
+      x.status === 200 && j.id ? resolve(j) : reject(new Error(j.error || (x.status === 404 ? 'This computer’s runner is too old for uploads — restart it once so it updates.' : `Upload failed (${x.status})`))); };
+    x.onerror = () => reject(new Error('Lost the connection to this computer’s runner during the upload.'));
+    x.send(file);
+  });
+}
+async function brSend(files, via, say){
+  const total = files.reduce((t, f) => t + f.size, 0) || 1;
+  let done = 0;
+  const out = [];
+  for (const [i, f] of files.entries()){
+    const label = `${f.name} (${i + 1} of ${files.length})`;
+    if (via === 'studio'){
+      const up = {status: 'uploading'};
+      const shas = await ghUpload(up, f, () => say(`Uploading ${esc(label)} · ${Math.round((done + f.size * (up.upPct || 0) / 100) / total * 100)}%`));
+      out.push({blobs: shas, repo: `${cfg.owner}/${cfg.repo}`, name: f.name});
+    } else {
+      const r = await brUploadLocal(f, fr => say(`Handing ${esc(label)} to this computer’s runner · ${Math.round((done + f.size * fr) / total * 100)}%`));
+      out.push({local_id: r.id, name: f.name});
+    }
+    done += f.size;
+  }
+  return out;
+}
+async function brAdReady(via){
+  if (via === 'studio') return '';
+  const h = await runnerHealth();
+  if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
+  if (!h.sbads){
+    fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
+    return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
+  }
+  if (!h.sbads.ok && brIsSB(brSkill())) return h.sbads.why || 'This computer can’t make SB Ads yet.';
+  return '';
+}
+$('#bAdGo').addEventListener('click', async () => {
+  const sk = brSkill(); if (!sk) return;
+  if (!toolOK('broll')){ gateOpen(); return; }
+  if (!BRA.clip){ toast('Add the talking clip first.', 'err'); $('#bAdClipDrop').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'}); return; }
+  if (cfg.mode !== 'local'){ toast('Ads are made on this computer or the Studio device — pick one in Settings.', 'err'); openDrawer(); return; }
+  const link = ($('#bAdLink').value || '').trim();
+  if (link && !/^https?:\/\/\S+$/i.test(link)){ toast('The link should start with https://', 'err'); $('#bAdLink').focus(); return; }
+  const via = cfg.via === 'studio' ? 'studio' : 'this', sb = brIsSB(sk);
+  const btn = $('#bAdGo'), P0 = pjA(), pid = P0.id;
+  const title = (($('#bAdContext').value || '').trim().split(/[.!?\n]/)[0] || BRA.clip.name.replace(/\.[^.]+$/, '')).slice(0, 60) || sk.name;
+  busy(btn, true); P0.run.broll = true; pjRender(); $('#bStatus').textContent = 'STARTING';
+  const pipe = $('#bPipe'), want = sb ? SB_STEPS : SKILL_STEPS; pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length);
+  const jr = jStart('broll', `${sk.broll || sk.name} · ${title}`);
+  const box = pjBox('broll', pid);
+  box.innerHTML = working(`Getting the ${sb ? 'ad' : 'video'} started…`, 'Checking the computer that makes it.') ;
+  const say = h => { const n = box.querySelector('.empty h4'); if (n) n.innerHTML = h; };
+  try{
+    const why = await brAdReady(via); if (why) throw new Error(why);
+    const clip = BRA.clip, assets = BRA.assets.slice(), music = BRA.music;
+    $('#bStatus').textContent = 'UPLOADING';
+    const sent = await brSend([clip, ...assets, ...(music ? [music] : [])], via, say);
+    say(sb ? 'Making your ad…' : 'Making your video…');
+    const body = {engine: sb ? 'sbads' : 'skill', skill: sk.id, title, video: sent[0], assets: sent.slice(1, 1 + assets.length), ...(music ? {music: sent[sent.length - 1]} : {}),
+      link, context: ($('#bAdContext').value || '').trim().slice(0, 3000), lang: $('#bAdLang').value, captions: $('#bAdCaps').value, topic: P0.topic || '',
+      ...(sb ? {banner: ($('#bAdBanner').value || '').trim(), cta: {button: ($('#bAdBtn').value || '').trim(), sub: ($('#bAdSub').value || '').trim()}} : {}),
+      _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
+    const res = await runLocalJob('broll', body, pipe, liveFeed(box), $('#bStatus'), jr);
+    P0.ad = {job: res.job, via, skill: sk.id, out: res.result || {}, at: Date.now()};
+    P0.broll = {kind: 'ad', at: Date.now()};
+    BRA.clip = null; BRA.assets = []; BRA.music = null; brRenderPicked();
+    if (pid === PJ.active && BRA.mode === 'sk:' + sk.id) adShowResult(P0.ad); else pjDropStash('broll', pid);
+    jEnd(jr, 'done', []);
+    $('#bStatus').textContent = 'DONE';
+    record('broll', title, 'success', 1, sb ? 'Ad ready' : 'Video ready');
+    toast(`${esc(sk.broll || sk.name)}: your ${sb ? 'ad' : 'video'} is ready.`, 'ok');
+    $('#bOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+  }catch(err){
+    $('#bStatus').textContent = 'FAILED'; box.innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message);
+    if (!err.logged) toast(esc(err.message), 'err');
+    record('broll', title, 'failure', 0);
+  }
+  delete P0.run.broll; pjTouch(P0);
+  if (pid === PJ.active) busy(btn, false);
+});
+function adShowResult(ad){
+  const o = ad.out || {}, jid = ad.job, sk = skList().find(x => x.id === ad.skill);
+  const prev = o.preview ? fileUrl(jid, o.preview.id) : '', full = o.video ? fileUrl(jid, o.video.id) : '', sheet = o.sheet ? fileUrl(jid, o.sheet.id) : '';
+  const src = prev || full, n = +o.assets || 0;
+  $('#bOut').innerHTML = `<div class="be-out ad-out">
+      ${src ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : `<div class="empty"><h4>Finished</h4>The video is too big to send back through the team channel — it’s saved on the Studio device${o.saved_to ? ` in <code>${esc(o.saved_to)}</code>` : ''}.</div>`}
+      <div><div class="g-top"><span><b>${esc(o.title || (sk && sk.broll) || 'Ad')}</b>${o.duration ? ` · ${fmt(o.duration)}` : ''}${o.scenes ? ` · ${o.scenes} scenes` : ''}</span></div>
+        <ul><li>Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
+          <li>${n} asset${n === 1 ? '' : 's'} on the contact sheets${o.link === 'page' ? ' · the link was read for context and images' : o.link === 'drive' ? ' · files from the Drive link' : o.link === 'file' ? ' · the linked file' : ''}</li>
+          ${o.saved_to ? `<li>Saved on ${ad.via === 'studio' ? 'the Studio device' : 'this computer'}: <code>${esc(o.saved_to)}</code></li>` : ''}</ul>
+        ${o.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(o.notes)}</p></div>` : ''}
+        <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(o.video.name)}" target="_blank" rel="noopener">${ICON_DOWN}Download full quality</a>` : ''}
+          ${prev && !full ? `<a class="small-btn" href="${esc(prev)}" download="preview.mp4" target="_blank" rel="noopener">${ICON_DOWN}Download preview</a>` : ''}
+          ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}</div>
+        ${sheet ? `<details class="ad-more"><summary>Every scene at a glance</summary><img src="${esc(sheet)}" alt="Stills of every scene of the ad" loading="lazy"></details>` : ''}
+        ${o.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(o.plan)}</pre></details>` : ''}</div></div>`;
+}
+BRA.mode = store.get('fsa_br_mode', 'list') || 'list';
+window.__brReady = true;
+brModes();
 
 /* =========================================================
    AI BALL — stands where the logo used to be (sidebar, Home, start screen; a floating one on phones).

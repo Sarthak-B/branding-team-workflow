@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter"; }
+    #root * { box-sizing: border-box; margin: 0; }
+.leads-c{position:absolute;left:130px;width:820px;height:210px;background:#fff;border-radius:40px;box-shadow:0 30px 80px rgba(10,0,50,.35);color:#0B0B10;display:flex;align-items:center;gap:34px;padding:0 40px}
+.leads-c i{width:126px;height:126px;border-radius:34px;background:linear-gradient(160deg,#8E2BFF,#5126CD);display:grid;place-items:center;flex:none}
+.leads-c b{font-size:54px;display:block;font-weight:900;letter-spacing:-1.5px}.leads-c span{font-size:36px;color:#5a5a68}
+.leads-c u{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#22c55e}
+  </style>
+  <div id="root" data-composition-id="__ID__" data-width="1080" data-height="1920">
+    <div id="leads-cam" style="position:absolute;inset:0" data-layout-allow-overflow>
+<div id="leads-0" class="leads-c" style="top:210px"><i><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></i><div><b>New lead</b><span>Website form</span></div><u></u></div>
+<div id="leads-1" class="leads-c" style="top:460px"><i><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H10l-5 4v-4H3z"/><path d="M8 9h8M8 12h5"/></svg></i><div><b>New message</b><span>WhatsApp</span></div><u></u></div>
+<div id="leads-2" class="leads-c" style="top:710px"><i><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></i><div><b>Incoming call</b><span>Phone</span></div><u></u></div>
+<div id="leads-3" class="leads-c" style="top:960px"><i><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></i><div><b>New enquiry</b><span>Email</span></div><u></u></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#leads-cam", { scale: 1 }, { scale: 1.04, duration: __D__, ease: "none" }, 0);
+    tl.fromTo("#leads-0", { opacity: 0, y: -160, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 0.05);
+    tl.fromTo("#leads-1", { opacity: 0, y: -160, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 0.37);
+    tl.fromTo("#leads-2", { opacity: 0, y: -160, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 0.69);
+    tl.fromTo("#leads-3", { opacity: 0, y: -160, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 1.01);
+    window.__timelines["__ID__"] = tl;
+  </script>
+</template>
