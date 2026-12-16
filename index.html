@@ -2820,7 +2820,7 @@ body.light .btn,body.light .btn.full,body.light .btn.go-main{background:var(--me
 .btn.o,.small-btn,.ghost-btn,.out-clear,.drawer-x,.setup-copy{background:var(--metal)!important;border:0!important;box-shadow:var(--metal-rim)!important;color:var(--text)!important;border-radius:999px!important}
 .small-btn:hover,.btn.o:hover,.ghost-btn:hover,.drawer-x:hover{filter:brightness(1.15)}
 /* round glass icon buttons, like the ↑ in the reference */
-.icon-btn,.drawer-x,.mic-btn,[data-mic-on]{border-radius:50%!important;background:var(--metal)!important;border:0!important;box-shadow:var(--metal-rim)!important;color:var(--text)!important}
+.icon-btn,.drawer-x,.mic-btn{border-radius:50%!important;background:var(--metal)!important;border:0!important;box-shadow:var(--metal-rim)!important;color:var(--text)!important}
 .icon-btn:hover{filter:brightness(1.18);color:var(--text)!important}
 
 /* ---- fields ---- */
@@ -2927,14 +2927,14 @@ body.light .em-logo,body.light .brand img{filter:grayscale(1) brightness(.5) con
 
 /* ---- pages: the old one glides out, the new one slides in from the side you're heading to ---- */
 .wrap{position:relative}
-.page.active{animation:mIn var(--m-slow) var(--m-out) .06s both!important}
+.page.active{animation:mIn var(--m-slow) var(--m-out) .06s backwards!important}
 .page.active.fwd{animation-name:mInR!important}
 .page.active.back{animation-name:mInL!important}
 .page.leaving{display:block!important;position:absolute;left:0;right:0;pointer-events:none;z-index:0;animation:mOutL .2s var(--m-in) both!important}
 .page.leaving.to-r{animation-name:mOutR!important}
 .page.leaving *{animation-play-state:paused!important}
 /* everything on the page arrives in order: heading, then each panel */
-.page.active .page-head,.page.active .rise,.page.active .launch,.page.active .pj-bar,.page.active > .split > .panel{animation:mItem .55s var(--m-out) both!important}
+.page.active .page-head,.page.active .rise,.page.active .launch,.page.active .pj-bar,.page.active > .split > .panel{animation:mItem .55s var(--m-out) backwards!important}
 .page.active .page-head{animation-delay:.08s!important}
 .page.active .rise:nth-child(1),.page.active .split > .panel:nth-child(1),.page.active .launch:nth-child(1){animation-delay:.14s!important}
 .page.active .rise:nth-child(2),.page.active .split > .panel:nth-child(2),.page.active .launch:nth-child(2){animation-delay:.2s!important}
@@ -2942,7 +2942,7 @@ body.light .em-logo,body.light .brand img{filter:grayscale(1) brightness(.5) con
 .page.active .rise:nth-child(4),.page.active .launch:nth-child(4){animation-delay:.32s!important}
 .page.active .rise:nth-child(n+5),.page.active .launch:nth-child(n+5){animation-delay:.38s!important}
 /* switching projects replays the panels softly */
-.page.active .replay{animation:mItem .45s var(--m-out) both!important}
+.page.active .replay{animation:mItem .45s var(--m-out) backwards!important}
 
 /* ---- nav: one glass pill glides to the page you pick ---- */
 #nav{position:relative}
@@ -2968,21 +2968,21 @@ body.light .nav-glider{background:var(--metal)}
 .overlay{transition:opacity .35s var(--m-std)!important}
 .drawer{transition:transform .5s var(--m-out),opacity .35s!important}
 .drawer:not(.open){transition:transform .28s var(--m-in),opacity .28s!important}
-.drawer.open .drawer-body > *{animation:mItem .5s var(--m-out) both}
+.drawer.open .drawer-body > *{animation:mItem .5s var(--m-out) backwards}
 .drawer.open .drawer-body > *:nth-child(1){animation-delay:.1s}.drawer.open .drawer-body > *:nth-child(2){animation-delay:.15s}
 .drawer.open .drawer-body > *:nth-child(3){animation-delay:.2s}.drawer.open .drawer-body > *:nth-child(4){animation-delay:.25s}
 .drawer.open .drawer-body > *:nth-child(n+5){animation-delay:.3s}
 .set-block{animation:none}
-.set-block.on{animation:mItem .4s var(--m-out) both}
+.set-block.on{animation:mItem .4s var(--m-out) backwards}
 
 /* ---- Admin: rises and settles, tabs cross-fade ---- */
-.adm.in{animation:mAdmIn .48s var(--m-out) both!important}
+.adm.in{animation:mAdmIn .48s var(--m-out) backwards!important}
 .adm.out{animation:mAdmOut .22s var(--m-in) both!important}
 @keyframes mAdmIn{from{opacity:0;transform:translate(-50%,-47%) scale(.965)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes mAdmOut{to{opacity:0;transform:translate(-50%,-49%) scale(.975)}}
 .adm-scan{display:none!important}
 .adm-veil{transition:opacity .35s var(--m-std)!important}
-.adm-sec.on{animation:mIn .35s var(--m-out) both}
+.adm-sec.on{animation:mIn .35s var(--m-out) backwards}
 .adm-tabs button{transition:color .25s,background .25s!important}
 @media (max-width:760px){
   @keyframes mAdmIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
@@ -2990,25 +2990,74 @@ body.light .nav-glider{background:var(--metal)}
 }
 
 /* ---- popups: menus, toasts, docks ---- */
-.aip-pop{transform-origin:top center;animation:mPop .24s var(--m-out) both}
+.aip-pop{transform-origin:top center;animation:mPop .24s var(--m-out) backwards}
 .aip-pop.bye{animation:mPopOut .14s var(--m-in) both;pointer-events:none}
-.toast{animation:mToastIn .42s var(--m-out) both!important}
+.toast{animation:mToastIn .42s var(--m-out) backwards!important}
 @keyframes mToastIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.96)}to{opacity:1;transform:none}}
-.ld-list,.td-card{animation:mPop .3s var(--m-out) both!important;transform-origin:bottom right}
-.ld-pill{animation:mItem .4s var(--m-out) both!important}
+.ld-list,.td-card{animation:mPop .3s var(--m-out) backwards!important;transform-origin:bottom right}
+.ld-pill{animation:mItem .4s var(--m-out) backwards!important}
 .gr-chip,.rq-box{transition:background .25s,color .25s}
 
 /* ---- results: cards come in one after another, never all at once ---- */
-.shot,.trc,.sd-sec,.thumb-card,.cj,.g-card,.vid-card,.jr-slot,.cs-tpl{animation:mItem .45s var(--m-out) both}
+.shot,.trc,.sd-sec,.thumb-card,.cj,.g-card,.vid-card,.jr-slot,.cs-tpl{animation:mItem .45s var(--m-out) backwards}
 .shot-list > .shot:nth-child(2),.jr-slot:nth-child(2){animation-delay:.04s}.shot-list > .shot:nth-child(3),.jr-slot:nth-child(3){animation-delay:.08s}
 .shot-list > .shot:nth-child(4),.jr-slot:nth-child(4){animation-delay:.12s}.shot-list > .shot:nth-child(5),.jr-slot:nth-child(5){animation-delay:.16s}
 .shot-list > .shot:nth-child(n+6),.jr-slot:nth-child(n+6){animation-delay:.2s}
-.empty{animation:mFade .4s var(--m-std) both}
-details > summary ~ *{animation:mIn .3s var(--m-out) both}
+.empty{animation:mFade .4s var(--m-std) backwards}
+details > summary ~ *{animation:mIn .3s var(--m-out) backwards}
 
 /* ---- theme switch: every colour fades over instead of snapping ---- */
 html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .55s var(--m-std),border-color .55s var(--m-std),color .4s var(--m-std),box-shadow .55s var(--m-std),fill .4s!important}
 
+
+/* ---- every on/off control is the same toggle as the reference video: a frosted track, a glass knob that
+   springs across (and squishes while pressed), a glowing rim that fades in when it's on ---- */
+.switch{width:52px!important;height:30px!important}
+.switch span,.cs-tog,.ced .cs-tog,.cmp-apple input[type=checkbox]{background:var(--field)!important;border:1px solid var(--line-2)!important;border-radius:11px!important;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.42)!important;transition:background .35s var(--m-std),border-color .35s!important}
+body.light .switch span,body.light .cs-tog,body.light .cmp-apple input[type=checkbox]{box-shadow:inset 0 2px 4px rgba(0,0,0,.1)!important}
+.switch span::after,.cs-tog i,.ced .cs-tog i,.cmp-apple input[type=checkbox]::before{border-radius:8px!important;background:var(--metal),#6f7984!important;box-shadow:var(--metal-rim)!important;
+  transition:transform .45s var(--m-spring),box-shadow .4s var(--m-std),width .2s var(--m-out)!important}
+body.light .switch span::after,body.light .cs-tog i,body.light .cmp-apple input[type=checkbox]::before{background:var(--metal)!important}
+.switch span::after{top:2px!important;left:2px!important;width:24px!important;height:24px!important}
+.switch input:checked + span::after{transform:translateX(22px)!important}
+.switch input:checked + span::after,.cs-tog.on i,.ced .cs-tog.on i,.cmp-apple input[type=checkbox]:checked::before{box-shadow:var(--metal-rim),0 0 0 1.5px var(--glow-tg),0 0 14px 2px var(--glow-tg)!important}
+.switch input:checked + span,.cs-tog.on,.ced .cs-tog.on,.cmp-apple input[type=checkbox]:checked{border-color:color-mix(in srgb,var(--glow-tg) 45%,transparent)!important;background:var(--field)!important}
+.switch:active span::after{width:28px!important}
+.switch:active input:checked + span::after{transform:translateX(18px)!important}
+.cs-tog,.ced .cs-tog{width:48px!important;height:28px!important}
+.cs-tog i,.ced .cs-tog i{top:2px!important;left:2px!important;width:22px!important;height:22px!important}
+.cs-tog.on i,.ced .cs-tog.on i{transform:translateX(20px)!important}
+.cs-tog:active i{width:26px!important}.cs-tog.on:active i{transform:translateX(16px)!important}
+/* the plain checkboxes (Claude verifies, Apple chip) become the same small toggle */
+.cmp-apple input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:40px!important;height:24px!important;margin:1px 0 0!important;cursor:pointer}
+.cmp-apple input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:6px!important}
+.cmp-apple input[type=checkbox]:checked::before{transform:translateX(16px)!important}
+.cmp-apple:active input[type=checkbox]::before{width:21px}
+.cmp-apple:active input[type=checkbox]:checked::before{transform:translateX(13px)!important}
+.cmp-apple input[type=checkbox]:focus-visible,.switch input:focus-visible + span,.cs-tog:focus-visible{outline:2px solid color-mix(in srgb,var(--glow-tg) 70%,transparent);outline-offset:2px}
+/* the theme toggle squishes too */
+.theme-btn.tg:active .tg-knob{width:34px}
+body.light .theme-btn.tg:active .tg-knob{transform:translateX(28px)}
+.tg-knob{transition:transform .55s var(--m-spring),box-shadow .6s,width .2s var(--m-out)!important}
+/* segmented controls: the glass pill squishes while pressed; chips pop when they turn on */
+.seg button:active ~ .seg-pill,.seg:active .seg-pill{transform:scale(.97)}
+.seg-pill{transition:left .42s var(--m-out),width .42s var(--m-out),transform .2s var(--m-out),box-shadow .3s!important}
+.ch.on,.gr-chip.on,.dv-card.on,.cs-tpl.on{animation:mChipOn .38s var(--m-spring)}
+@keyframes mChipOn{0%{transform:scale(.94)}100%{transform:none}}
+
+/* floating layers are near-solid frosted glass, so nothing behind shows through */
+.drawer,.adm,.aip-pop,.toast,.adm-ask-card,.lbox-card,.td-card,.ld-list{background:rgba(30,36,44,.94)!important;-webkit-backdrop-filter:blur(28px) saturate(140%)!important;backdrop-filter:blur(28px) saturate(140%)!important}
+body.light .drawer,body.light .adm,body.light .aip-pop,body.light .toast,body.light .adm-ask-card,body.light .lbox-card,body.light .td-card,body.light .ld-list{background:rgba(242,243,245,.95)!important}
+
+/* the toggle rows' titles are content, not field labels */
+.field>label.tr-verify,.field>label.tr-verify b,.cmp-apple b{color:var(--text)!important}
+.field>label.tr-verify small,.cmp-apple small{color:var(--muted)!important}
+/* every other button fades on hover and gives a little when pressed */
+button,.linkish,a.small-btn{transition:background-color .22s var(--m-std),color .22s var(--m-std),border-color .22s,box-shadow .28s,opacity .2s,transform .22s var(--m-out),filter .2s}
+.btn-dl:active,.pj-step:active,.pj-chip:active,.linkish:active,.lv-cancel:active,.aip-seg button:active,.cs-seg button:active,.gr-chip:active,.ced-mini:active,.ld-pill:active,.ld-row:active,.adm-tabs button:active,.cs-tpl-b:active{transform:scale(.97)}
+.btn-dl:hover,.pj-step:hover,.ld-row:hover,.cs-tpl-b:hover{filter:brightness(1.12)}
+.linkish:hover{opacity:.8}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -4057,6 +4106,7 @@ if (!reduced) $$('[data-tilt]').forEach(card => {
 function placeSeg(seg){
   const on = seg.querySelector('button.on'); const pill = seg.querySelector('.seg-pill');
   if (!on || !pill || !on.offsetWidth) return;
+  if (!pill.dataset.p){ pill.style.transition = 'none'; pill.style.left = on.offsetLeft + 'px'; pill.style.width = on.offsetWidth + 'px'; void pill.offsetWidth; pill.style.transition = ''; pill.dataset.p = '1'; return; }
   pill.style.left = on.offsetLeft + 'px'; pill.style.width = on.offsetWidth + 'px';
 }
 $$('.seg').forEach(seg => seg.addEventListener('click', e => {
@@ -4142,7 +4192,12 @@ function renderRunSettings(){
     }
     return h;
   };
-  $$('.runset').forEach(box => { box.innerHTML = html(box.dataset.tool); });
+  $$('.runset').forEach(box => {
+    const h = html(box.dataset.tool); if (box.dataset.h === h) return; box.dataset.h = h;
+    const keep = [...box.querySelectorAll('.seg[data-rs]')].map(sg => { const pl = sg.querySelector('.seg-pill'); return [sg.dataset.rs, pl && pl.getAttribute('style'), pl && pl.dataset.p]; });
+    morph(box, h);
+    keep.forEach(([rs, st, dp]) => { const pl = box.querySelector(`.seg[data-rs="${rs}"] .seg-pill`); if (pl && st){ pl.setAttribute('style', st); if (dp) pl.dataset.p = dp; } });
+  });
   $$('.local-flow').forEach(el => el.style.display = cfg.mode === 'local' ? '' : 'none');
   if (window.__credReady) renderCredits();
   requestAnimationFrame(() => $$('.runset .seg').forEach(placeSeg));
