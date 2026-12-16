@@ -9,9 +9,14 @@
    "name": "SB Ads",
    "desc": "Turns a raw talking clip plus real assets into a finished 9:16 workshop / demo ad in the style of the two SB reference ads: split-screen hook, speaker in a green circle over a phone demo, word-timed tags and icons, real proof footage, a LIVE WORKSHOP scene, karaoke captions and a REGISTER NOW ending.",
    "on": true,
-   "tools": [],
+   "tools": [
+    "broll",
+    "script",
+    "captions"
+   ],
    "clis": [
-    "claude"
+    "claude",
+    "gpt"
    ],
    "builtin": false,
    "broll": "SB Ads",
