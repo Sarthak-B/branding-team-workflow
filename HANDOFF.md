@@ -47,6 +47,13 @@ A content dashboard for a small branding team (reel covers, B-roll shot lists, s
    near-black panels with thin dim edges, indigo accents (`--indigo`, `--indigo-t`), headings fading white→grey,
    sentence-case labels.
 5. AI ball CSS (`/* ---- AI ball (in place of the logo) ---- */`).
+6. `SECTION PALETTES` (just before the final reduced-motion block): each section has its own colours —
+   Home indigo, Thumbnails coral→gold, B-roll teal→mint, Script orchid, Compressor blue→ice, Captions rose,
+   Runs emerald (the reel's Shoot step is gold). Variables `--s1/--s2/--s3` (deep→light) and `--sg` (glow r,g,b)
+   are set on `#page-<name>`, on its sidebar button, Home card and reel step, and on `body[data-sec]` (the open
+   section, set by the last `go` wrapper at the end of the script) for things outside pages. Used by page titles
+   (`.title em`), kickers, card dots and status tags, sidebar icons + highlight, Home cards, reel steps, a
+   background tint (`.sec-tint`, cross-fades via `@property`), and every progress bar.
 
 **When restyling, add to the end** (before the final `@media (prefers-reduced-motion...)` block) rather than editing
 old layers. The old layers are messy; consolidating them is a worthwhile future clean-up, but do it carefully.
@@ -109,7 +116,11 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 
 ## 6. Look and feel (latest requests)
 
-- Palette and background: see FINAL LOOK. The background is a WebGL "liquid" wallpaper (search `const WALL = {`):
+- Progress bars (`.cf-bar`, `.cj-bar`, `.xp-bar`, `.td-bar`, `.boot-bar`, `.step .bar`, meters): the fill shows one
+  gradient that spans the whole track (container units, `100cqw`), so the colour shifts as it heads for the finish,
+  with a bright leading edge; finished = green, failed = red. (FINAL LOOK had made `--accent-grad` near-black, which
+  is why bars were invisible on dark.)
+- Palette and background: see FINAL LOOK and SECTION PALETTES. The background is a WebGL "liquid" wallpaper (search `const WALL = {`):
   a light-leak wallpaper texture warped by cursor motion; in dark mode motion adds a lavender glow
   (`shade < 0` branch in the `show` shader), in light mode a soft shadow. A CSS `.sky` gradient is the fallback.
 - Motion: everything enters with fade + short slide, leaves faster; nav pill glides; segmented pills glide;
