@@ -3472,10 +3472,14 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
    EDITING STUDIO · YOUR CHECK — a small editor before the final render (player, tabs, timeline, inspector)
    ========================================================= */
 #eReview[hidden]{display:none!important}
-.erv{margin-top:16px;padding-top:16px;border-top:.5px solid var(--line-2);container-type:inline-size}
+.erv{margin-top:16px;padding-top:16px;border-top:.5px solid var(--line-2);container-type:inline-size;min-width:0;max-width:100%}
+#page-edit .split>.panel{min-width:0}
+.erv-tlbar,.erv-acts,.erv-ins{min-width:0}
 @media (min-width:1181px){#page-edit .split.erv-open{grid-template-columns:minmax(300px,340px) minmax(0,1fr)}}
 #page-edit .split.erv-open #eOut{display:none}
-@container (max-width:660px){.erv-grid{grid-template-columns:1fr}.erv-stage{max-width:260px;margin:0 auto}.erv-grp-r{margin-left:0}.erv-f>span{flex-basis:100%}.erv-tlab{flex-basis:58px}}
+@container (max-width:660px){.erv .erv-grid{grid-template-columns:1fr}.erv .erv-stage{max-width:260px;margin:0 auto}.erv .erv-grp-r{margin-left:0}.erv .erv-f>span{flex-basis:100%}.erv .erv-tlab{flex-basis:58px}}
+#page-edit .split>.panel.m{container-type:inline-size}
+@container (max-width:640px){#page-edit .pipeline{grid-template-columns:repeat(4,1fr)}#page-edit .erv .panel-h{flex-wrap:wrap;gap:8px}}
 .erv-sub{font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:6px}
 .erv-tag{background:rgba(var(--sg),.16)!important;color:var(--s3)!important;animation:ervPulse 1.6s ease-in-out infinite}
 body.light .erv-tag{color:var(--s1)!important}
@@ -3542,6 +3546,7 @@ body #eReview .erv-play,body.light #eReview .erv-play{width:38px;height:38px;bor
 body #runsCancelAll:not(.armed),body .jr-cancel:not(.armed){color:#ff5c7a!important;box-shadow:inset 0 0 0 1px rgba(255,92,122,.45)!important}
 body.light #runsCancelAll:not(.armed),body.light .jr-cancel:not(.armed){color:#d0213f!important}
 .jr-cancel{flex:none;padding:5px 12px}
+.pj-rm{color:#ff5c7a!important}.pj-card-b{display:flex;gap:6px;align-items:center}.pj-card .pj-rm{padding:0 8px}.pj-card .pj-rm svg{width:14px;height:14px}.pj-rm.armed{background:#ff5c7a!important;color:#fff!important}
 .erv-ghost{position:fixed;z-index:9999;pointer-events:none;width:84px;padding:5px;border-radius:12px;background:var(--panel,#16161f);border:1px solid var(--s2);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,-60%) rotate(-3deg);font-size:10.5px;color:var(--text)}
 .erv-ghost i{display:block;aspect-ratio:4/5;border-radius:8px;background:#111 center/cover no-repeat;margin-bottom:3px}
 /* the timeline */
@@ -3555,7 +3560,7 @@ body.light #runsCancelAll:not(.armed),body.light .jr-cancel:not(.armed){color:#d
 .erv-tlw{display:flex;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);overflow:hidden}
 .erv-tlab{flex:0 0 74px;display:flex;flex-direction:column;border-right:.5px solid var(--line-2);font-size:11px;color:var(--muted)}
 .erv-tlab span{display:flex;align-items:center;padding-left:12px}.erv-tlab span:nth-child(1){height:26px}.erv-tlab span:nth-child(2){height:66px}.erv-tlab span:nth-child(3){height:40px}
-.erv-tls{flex:1;overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:thin;touch-action:pan-x}
+.erv-tls{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:thin;touch-action:pan-x}
 .erv-tli{position:relative;height:132px;min-width:100%;user-select:none;-webkit-user-select:none}
 .erv-ruler{position:absolute;left:0;right:0;top:0;height:26px;border-bottom:.5px solid var(--line-2);cursor:ew-resize;touch-action:none}
 .erv-ruler i{position:absolute;bottom:0;width:1px;height:6px;background:var(--line-2)}.erv-ruler i.mj{height:10px;background:var(--muted)}
@@ -3977,7 +3982,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           <div class="pipeline" style="--n:7" id="ePipe"></div>
           <div id="eOut"></div>
         <div class="erv" id="eReview" hidden>
-          <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
+          <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><button class="small-btn jr-cancel" type="button" id="ervCancel" title="Stop this edit">■ Cancel edit</button><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
           <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
           <div class="erv-grid">
             <div class="erv-left">
@@ -5822,6 +5827,7 @@ function jStart(tool, title){
   const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode, acct: AI_TOOLS.includes(tool) && cfg.mode === 'local' ? aiCurrentId() : '',
              ai: cfg.mode === 'local' ? aiName() : cfg.mode === 'cloud' ? 'Groq · cloud' : 'Demo · no AI', status: 'running', started: Date.now(),
              ended: null, steps: [], events: [], assets: [], error: ''};
+  try{ if (PJ && PJ.active) r.proj = PJ.active; }catch(_){}
   [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); });
   journal.unshift(r); jOpen.add(r.id); jSave(); renderJournal(); return r;
 }
@@ -5972,6 +5978,7 @@ async function jrCancel(r){   // stops the work where it runs (this computer's r
 async function jrCancelAll(){
   const list = jrLive(); let n = 0;
   for (const r of list){ if (await jrCancel(r)) n++; }
+  if (window.__rvReady && RV.d){ const j = RV.job, via = RV.via; rvClose(); if (!list.some(r => r.rjob === j)){ await runner(`/jobs/${j}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); n++; } }
   let more = 0;
   try{ const res = await runner('/jobs/cancel-all', {method: 'POST', body: '{}'}, 'this'); if (res.ok){ const j = await res.json().catch(() => ({})); more = (j.ids || []).filter(id => !list.some(r => r.rjob === id)).length; } }catch(_){}
   toast(n + more ? `Stopped ${n} run${n === 1 ? '' : 's'}${more ? ` and ${more} job${more === 1 ? '' : 's'} this computer was running for the team` : ''}. Nothing else is running here.` : 'Nothing was running.', 'ok');
@@ -10120,7 +10127,7 @@ const PJ_STEPS = [
   {k: 'captions', n: 'Captions',  page: 'captions', ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>'},
   {k: 'broll',    n: 'B-roll',    page: 'broll',    ic: '<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>'},
   {k: 'thumb',    n: 'Thumbnail', page: 'thumb',    ic: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'}];
-const PJ_PAGES = ['script', 'captions', 'broll', 'thumb'];
+const PJ_PAGES = ['script', 'captions', 'broll', 'edit', 'thumb'];
 const pjSvg = ic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
 var PJ = store.get(PJ_KEY, null), PJ_READY = false, PJ_LATER = [];   // var: other parts may ask before this line has run
 function pjFreeNo(){   // the lowest "Reel N" not in the list: removing projects never makes the numbers climb
@@ -10204,6 +10211,10 @@ function pjHint(p, page){
     if (p.script) return ['The script is loaded for a shot list. To edit the actual video, transcribe it in Captions first — it comes here with its word timings.', btn('captions', 'Open Captions')];
     return ['Start with a script, or a captioned video — both come here automatically.', btn('script', 'Write a script')];
   }
+  if (page === 'edit'){
+    if (p.run && p.run.edit) return ['Editing this project’s video… you can switch projects meanwhile.', ''];
+    return [p.cap || (p.be && p.be.video) ? `Edits made here belong to <b>${esc(p.name)}</b>.` : `Edits made here belong to <b>${esc(p.name)}</b> — add its video below.`, ''];
+  }
   if (page === 'thumb'){
     if (s('thumb') === 'run') return ['Making this project’s covers…', ''];
     if (p.thumb) return ['Covers made for this project — the last step is done.', ''];
@@ -10225,7 +10236,8 @@ function pjBarHTML(page){
       <span class="pj-t"><b>${i + 1} · ${s.n}</b><small>${esc(pjNote(p, s.k, st[i]))}</small></span></button>`).join('<span class="pj-link" aria-hidden="true"></span>');
   const [hint, acts] = pjHint(p, page);
   return `<div class="pj-top"><span class="pj-lbl">PROJECT</span><div class="pj-chips">${chips}</div>
-      <button class="small-btn pj-add" type="button" data-pj-new title="New project" aria-label="New project">${pjSvg('<path d="M12 5v14M5 12h14"/>')}<span class="pj-add-t">New project</span></button></div>
+      <button class="small-btn pj-add" type="button" data-pj-new title="New project" aria-label="New project">${pjSvg('<path d="M12 5v14M5 12h14"/>')}<span class="pj-add-t">New project</span></button>
+      <button class="small-btn pj-add pj-rm" type="button" data-pj-del title="Remove this project: stops everything it has running and clears what it made" aria-label="Remove this project">${pjSvg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}<span class="pj-add-t">Remove project</span></button></div>
     <div class="pj-steps">${steps}</div>
     ${hint ? `<div class="pj-hint"><span>${hint}</span><span class="pj-acts">${acts}</span></div>` : ''}`;
 }
@@ -10236,7 +10248,8 @@ function pjHomeHTML(){
       <div class="pj-card-h"><b>${esc(q.name)}</b>${pjBusy(q) ? '<span class="pj-spin"></span>' : ''}<small>${done}/5</small></div>
       <div class="pj-track">${st.map((x, i) => `<i class="${x}" title="${PJ_STEPS[i].n}: ${esc(pjNote(q, PJ_STEPS[i].k, x))}"></i>`).join('')}</div>
       <div class="pj-card-f"><small>${next ? 'Next: ' + next.n : 'All 5 steps done'}</small>
-        <button class="small-btn" type="button" data-pj-open="${q.id}">${q.id === PJ.active ? 'Continue' : 'Open'} →</button></div></div>`;
+        <span class="pj-card-b"><button class="small-btn pj-rm" type="button" data-pj-del="${q.id}" title="Remove ${esc(q.name)}: stops everything it has running and clears what it made" aria-label="Remove ${esc(q.name)}">${pjSvg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}</button>
+        <button class="small-btn" type="button" data-pj-open="${q.id}">${q.id === PJ.active ? 'Continue' : 'Open'} →</button></span></div></div>`;
   }).join('');
   return `<div class="panel-h"><h3>Your reels</h3><span class="ph-r"><button class="small-btn" type="button" data-pj-new>${pjSvg('<path d="M12 5v14M5 12h14"/>')}New project</button></span></div>
     <p class="hint">Every reel moves through <b>Script → Shoot → Captions → B-roll → Thumbnail</b>. Each step hands its work to the next one by itself, and you can run several reels at once.</p>
@@ -10336,13 +10349,15 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-pj-ren]'))){ e.stopPropagation(); pjEditStart(); return; }
   if ((b = e.target.closest('[data-pj-del]'))){
     e.stopPropagation();
-    const p = pjA();
-    if (pjBusy(p)){ toast('This project is still running — wait for it to finish first.', 'err'); return; }
-    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.classList.add('armed'); b.title = 'Tap again to remove'; toast(`Tap ✕ again to remove ${esc(p.name)} from the list (its files stay in Drive).`); setTimeout(() => { b.dataset.armed = ''; b.classList.remove('armed'); }, 3000); return; }
-    const i = PJ.list.indexOf(p); PJ.list.splice(i, 1); pjDropStash('script', p.id); pjDropStash('broll', p.id);
-    if (!PJ.list.length) PJ.list.push(pjNew());
-    const to = PJ.list[Math.min(i, PJ.list.length - 1)]; PJ.active = to.id; pjSave();
-    pjOutRender('script', to); pjOutRender('broll', to); pjApply(); toast('Project removed.', 'ok'); return;
+    const p = b.dataset.pjDel ? pjGet(b.dataset.pjDel) : pjA(); if (!p || PJ_RM[p.id] === 'busy') return;
+    if (!(PJ_RM[p.id] > Date.now() - 4000)){
+      PJ_RM[p.id] = Date.now(); b.classList.add('armed');
+      const n = pjLive(p).length;
+      toast(`Tap remove again to delete ${esc(p.name)}${n ? ` — this stops its ${n} running job${n > 1 ? 's' : ''}` : ''} and clears its script, B-roll, edits and captions here. Files already in Drive stay.`);
+      setTimeout(() => { if (!(PJ_RM[p.id] > Date.now() - 4000)) $$('[data-pj-del].armed').forEach(x => x.classList.remove('armed')); }, 4100); return; }
+    PJ_RM[p.id] = 'busy';
+    pjRemove(p).finally(() => { delete PJ_RM[p.id]; $$('[data-pj-del].armed').forEach(x => x.classList.remove('armed')); });
+    return;
   }
   if ((b = e.target.closest('[data-pj]'))){ if (e.target.closest('input')) return; pjSwitch(b.dataset.pj); return; }
   if ((b = e.target.closest('[data-pj-shot]'))){ const p = pjA(); p.shot = true; pjTouch(p); go('captions'); toast('Nice — now add that video here. It links to this project by itself.', 'ok'); return; }
@@ -10353,6 +10368,46 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.pj-chip[data-pj]'); if (c && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('input')){ e.preventDefault(); pjSwitch(c.dataset.pj); } });
+/* ---------- removing a project: stop everything it has running, in every section, then delete what it made ---------- */
+var PJ_RM = {};
+function pjLive(p){   // the project's running work: Runs records, resumable runner/Studio/cloud jobs, thumbnails, captions
+  const out = [];
+  try{ jrLive().filter(r => r.proj === p.id).forEach(r => out.push({k: 'jr', r})); }catch(_){}
+  Object.values(rzAll()).filter(m => m.pid === p.id).forEach(m => { if (!out.some(o => o.k === 'jr' && (o.r.id === m.jr || (m.job && o.r.rjob === m.job)))) out.push({k: 'rz', m}); });
+  if (typeof L !== 'undefined' && L && L.proj === p.id && isActive() && !out.some(o => o.k === 'jr' && o.r.tool === 'thumbnail')) out.push({k: 'thumb'});
+  trJobs.filter(j => j.proj === p.id && TR_ACTIVE.includes(j.status)).forEach(j => { if (!out.some(o => o.k === 'jr' && o.r.id === j.jr)) out.push({k: 'tr', j}); });
+  return out;
+}
+async function pjRemove(p){
+  const live = pjLive(p); let stopped = 0;
+  for (const o of live){
+    try{
+      if (o.k === 'jr'){ if (await jrCancel(o.r)) stopped++; }
+      else if (o.k === 'rz'){ const m = o.m;
+        if (m.job) await runner(`/jobs/${m.job}/cancel`, {method: 'POST', body: '{}'}, m.via).catch(() => {});
+        if (m.ch){ if (CLOUD_STOP[m.ch]) CLOUD_STOP[m.ch](); ghCancelRun('script.yml', m.ch); }
+        if (window.__rvReady && m.job && RV.job === m.job) rvClose();
+        const r = m.jr && journal.find(x => x.id === m.jr); if (r && ACTIVE_ST.includes(r.status)) jEnd(r, 'cancelled', null, 'Stopped — project removed');
+        stopped++; }
+      else if (o.k === 'thumb'){ await cancelRun(); stopped++; }
+      else if (o.k === 'tr'){ await trCancel(o.j); stopped++; }
+    }catch(err){ console.warn('project remove', err); }
+  }
+  ['script', 'list', 'edit', 'ad', 'reel'].forEach(k => STOP_WANT.add(p.id + ':' + k));   // anything still being accepted is cancelled on arrival
+  Object.values(rzAll()).filter(m => m.pid === p.id).forEach(m => rzDel(m.id));
+  if (window.__rvReady && RV.d && RV.job){ const r = journal.find(x => x.rjob === RV.job); if (r && r.proj === p.id) rvClose(); }
+  // what it made: its captions (this browser's copies), the outputs on Script / B-roll / Editing Studio
+  const gone = trJobs.filter(j => j.proj === p.id);
+  gone.forEach(j => j.files.forEach(f => { const k = trKey(j, f); try{ localStorage.removeItem(k); }catch(_){} try{ localStorage.removeItem('fsa_ced_' + k); }catch(_){} }));
+  if (gone.length){ trJobs = trJobs.filter(j => j.proj !== p.id); trSave(); renderTrOut(); }
+  const i = PJ.list.indexOf(p); if (i >= 0) PJ.list.splice(i, 1);
+  ['script', 'broll', 'edit'].forEach(t => { try{ pjDropStash(t, p.id); }catch(_){} });
+  if (!PJ.list.length) PJ.list.push(pjNew());
+  const to = pjGet(PJ.active) || PJ.list[Math.min(Math.max(0, i), PJ.list.length - 1)]; PJ.active = to.id; pjSave();
+  ['script', 'broll', 'edit'].forEach(t => { try{ pjOutRender(t, to); }catch(_){} });
+  pjApply(); renderJournal();
+  toast(`${esc(p.name)} removed${stopped ? ` — stopped ${stopped} running job${stopped > 1 ? 's' : ''}` : ''}${gone.length ? `, cleared ${gone.length} caption job${gone.length > 1 ? 's' : ''}` : ''}.`, 'ok');
+}
 function pjEditStart(){
   const p = pjA(), chip = document.querySelector('.page.active .pj-chip.on b') || document.querySelector('.pj-chip.on b'); if (!chip) return;
   pjEditing = true;
@@ -12588,6 +12643,28 @@ function rvOpen(job, d, via){
   requestAnimationFrame(() => { rvSegTab(); placeSeg($('[data-seg="ervView"]')); if (RV.fit) rvTl(); });
   el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
 }
+async function rvWatch(){   // the check closes when its job is gone, whoever stopped it and even if nothing else is following the job
+  if (!RV.d || !RV.job) return;
+  const job = RV.job;
+  try{
+    const r = await runner(`/jobs/${job}?since=999999`, {}, RV.via);
+    if (RV.job !== job) return;
+    if (r.status === 404){ rvClose(); return; }
+    if (!r.ok) return;
+    const st = await r.json().catch(() => null); if (!st) return;
+    if (['done', 'error', 'cancelled'].includes(st.status) || (!RV.sent && (!st.review || st.review.state !== 'waiting'))) rvClose();
+  }catch(_){}
+}
+setInterval(() => { if (RV.d && !document.hidden) rvWatch(); }, 6000);
+$('#ervCancel').addEventListener('click', async e => {
+  const b = e.currentTarget; if (!RV.d) return;
+  if (!(b._arm > Date.now() - 3000)){ b._arm = Date.now(); b.textContent = 'Tap again to stop'; b.classList.add('armed'); setTimeout(() => { if (!(b._arm > Date.now() - 3000)){ b.textContent = '■ Cancel edit'; b.classList.remove('armed'); } }, 3100); return; }
+  b._arm = 0; b.classList.remove('armed'); b.textContent = '■ Cancel edit';
+  const job = RV.job, via = RV.via, r = journal.find(x => x.rjob === job);
+  rvClose();
+  if (r && ACTIVE_ST.includes(r.status)) await jrCancel(r); else await runner(`/jobs/${job}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {});
+  toast('Edit stopped.', 'ok');
+});
 function rvClose(){
   const el = $('#eReview'); if (el){ el.hidden = true; const sp = el.closest('.split'); if (sp){ sp.classList.remove('erv-open'); requestAnimationFrame(() => $$('#page-edit .seg').forEach(placeSeg)); } }
   const v = $('#ervSpk'); if (v) v.pause(); const dv = $('#ervDraft'); if (dv){ dv.pause(); dv.hidden = true; }

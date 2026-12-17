@@ -190,6 +190,15 @@ the page stays split: form left, check right. While it's open `.split.erv-open` 
 ≥1181 px wide; below that the page is one column) and hides `#eOut`. The editor uses container queries (`.erv`
 container-type) to stack its player and tabs when its column is narrow.
 
+**Remove project (Dec 17):** "Remove project" in the project bar (now also on Editing Studio) and a trash button on each
+Home card (two taps). `pjRemove(p)` stops everything the project has running in any section (`pjLive`: Runs records tagged
+`r.proj` (jStart now stores the active project), resumable runner/Studio/cloud jobs with `m.pid`, its thumbnail run, its
+caption jobs), sets STOP_WANT so anything still being accepted is cancelled on arrival, then deletes its caption jobs
+(and their local transcripts / caption-editor copies), its Script / B-roll / Editing Studio outputs and the project.
+Drive files stay. **The check never gets stuck:** "■ Cancel edit" on the check, Cancel all closes it, and `rvWatch` polls the
+job every 6 s and closes the check when the job is gone, stopped or past the check. `.erv-tls{min-width:0}` stops the
+timeline from widening the page.
+
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
 "Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.
