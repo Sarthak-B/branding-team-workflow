@@ -3536,6 +3536,9 @@ body #eReview .erv-play,body.light #eReview .erv-play{width:38px;height:38px;bor
 .ba-send{position:absolute;right:6px;bottom:6px;z-index:3;border:0;border-radius:99px;padding:5px 9px;font:600 10.5px/1 var(--sans,system-ui);color:#fff;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
 .ba-c:hover .ba-send,.ba-c:focus-within .ba-send{opacity:1;transform:none}@media (hover:none){.ba-send{opacity:1;transform:none}}
 .ba-send-b{margin-left:auto;margin-right:8px}
+body #runsCancelAll:not(.armed),body .jr-cancel:not(.armed){color:#ff5c7a!important;box-shadow:inset 0 0 0 1px rgba(255,92,122,.45)!important}
+body.light #runsCancelAll:not(.armed),body.light .jr-cancel:not(.armed){color:#d0213f!important}
+.jr-cancel{flex:none;padding:5px 12px}
 .erv-ghost{position:fixed;z-index:9999;pointer-events:none;width:84px;padding:5px;border-radius:12px;background:var(--panel,#16161f);border:1px solid var(--s2);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,-60%) rotate(-3deg);font-size:10.5px;color:var(--text)}
 .erv-ghost i{display:block;aspect-ratio:4/5;border-radius:8px;background:#111 center/cover no-repeat;margin-bottom:3px}
 /* the timeline */
@@ -4251,6 +4254,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           <div class="sub" id="runsSub">Every run, step by step — tap a run or a step to open it.</div>
         </div>
         <div class="mini-btns">
+          <button class="small-btn lv-cancel" id="runsCancelAll" type="button" title="Stop every run on this device and everything queued on this computer’s runner">■ Cancel all runs</button>
           <button class="small-btn" id="runsRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
         </div>
       </div>
@@ -4966,6 +4970,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
+  if (jr){ jr.rjob = j.job; jr.via = via; jSave(); }
   if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); if (STOP_WANT.has(rz.pid + ':' + rz.kind)){ STOP_WANT.delete(rz.pid + ':' + rz.kind); runner(`/jobs/${j.job}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); } }
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
   log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
@@ -5201,6 +5206,12 @@ function setStep(i, t = Date.now()){
   if (i < 0 || i === L.step) return;
   for (let k = 0; k <= i; k++) if (!L.stepT[k]) L.stepT[k] = t;
   L.step = i;
+}
+async function cancelRun(){   // stop the live thumbnail run (Thumbnails page Cancel, Runs → Cancel)
+  if (!L || !isActive()) return;
+  const job = L.mode === 'local' ? L.job : '';
+  finish('cancelled', {error: 'Stopped by you'});
+  if (job) await runner(`/jobs/${job}/cancel`, {method: 'POST', body: '{}'}).catch(() => {});
 }
 function finish(status, extra = {}){
   if (!L || !ACTIVE_ST.includes(L.status) && L.status !== 'cancelling') return;
@@ -5816,8 +5827,10 @@ function jEvent(r, text, s = -1, t = Date.now()){
   if (r.events.length > 220) r.events.splice(0, r.events.length - 220);
   jSave(); renderJournal();
 }
+const isStopped = m => /^(■\s*)?Stopped( by you| by the sender)?\.?$/i.test(String(m || '').trim());
 function jEnd(r, status, assets, error){
   if (!r) return;
+  if (status === 'error' && isStopped(error)) status = 'cancelled';   // a run you stopped isn't a failure
   Object.assign(r, {status, ended: Date.now(), error: error || ''});
   if (assets) r.assets = assets;
   jSave(); renderJournal();
@@ -5886,7 +5899,7 @@ function cardHTML(r){
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
       <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${r.toolName || TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
-      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
+      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote ? `<span class="small-btn lv-cancel jr-cancel" data-jr-cancel="${r.id}" role="button" tabindex="0" title="Stop this run">■ Cancel</span>` : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
 function renderJournal(){
@@ -5923,6 +5936,51 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => { const c = e.target.closest('.chips[data-chips="jFilter"] .ch'); if (c) setTimeout(renderJournal); });
 const jFilt = () => (document.querySelector('.chips[data-chips="jFilter"] .ch.on') || {}).dataset?.v || 'all';
+/* ---------- Cancel: one run, or everything (Runs page) ---------- */
+const jrLive = () => { const tr = thumbRecord(); const l = journal.filter(r => !r.remote && ACTIVE_ST.includes(r.status));
+  if (tr && ACTIVE_ST.includes(tr.status) && !l.some(x => x.id === tr.id)) l.unshift(tr); return l; };
+async function jrCancel(r){   // stops the work where it runs (this computer's runner, the Studio device, the cloud), then marks the run
+  if (!r || r.remote || !ACTIVE_ST.includes(r.status)) return false;
+  let reached = false;
+  try{
+    if (r.tool === 'thumbnail' && L && L.key === r.id){ await cancelRun(); return true; }
+    if (r.tool === 'compress'){ const j = cmpJobs.find(x => x.jr === r.id); if (j){ await cmpCancel(j); reached = true; } }
+    if (!reached && r.tool === 'captions'){
+      const j = trJobs.find(x => x.jr === r.id); if (j){ await trCancel(j); reached = true; }
+      else { const x = Object.values(EXPORTS).find(x => x.jr === r.id); if (x){ await expCancel(x); reached = true; } }
+    }
+    if (!reached && r.rjob){
+      const via = r.via || cfg.via, res = await runner(`/jobs/${r.rjob}/cancel`, {method: 'POST', body: '{}'}, via);
+      reached = res.ok || res.status === 404;
+      if (window.__rvReady && RV.job === r.rjob) rvClose();
+    }
+    if (!reached && (r.tool === 'script' || r.tool === 'broll') && typeof stopTool === 'function' && PJ_READY && pjA() && pjA().run[r.tool]){ await stopTool(r.tool); reached = true; }
+  }catch(err){ console.warn('cancel', err); }
+  const cur = journal.find(x => x.id === r.id);
+  if (cur && ACTIVE_ST.includes(cur.status)) setTimeout(() => { if (ACTIVE_ST.includes(cur.status)) jEnd(cur, 'cancelled', null, reached ? 'Stopped by you' : 'Stopped by you (the machine running it couldn’t be reached)'); }, reached ? 4000 : 0);
+  return true;
+}
+async function jrCancelAll(){
+  const list = jrLive(); let n = 0;
+  for (const r of list){ if (await jrCancel(r)) n++; }
+  let more = 0;
+  try{ const res = await runner('/jobs/cancel-all', {method: 'POST', body: '{}'}, 'this'); if (res.ok){ const j = await res.json().catch(() => ({})); more = (j.ids || []).filter(id => !list.some(r => r.rjob === id)).length; } }catch(_){}
+  toast(n + more ? `Stopped ${n} run${n === 1 ? '' : 's'}${more ? ` and ${more} job${more === 1 ? '' : 's'} this computer was running for the team` : ''}. Nothing else is running here.` : 'Nothing was running.', 'ok');
+  renderJournal();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-jr-cancel], #runsCancelAll'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  window.JR_ARM = window.JR_ARM || {};
+  const k = b.id === 'runsCancelAll' ? '*' : b.dataset.jrCancel;
+  if (!(JR_ARM[k] > Date.now() - 3000)){ JR_ARM[k] = Date.now(); b.dataset.label = b.dataset.label || b.textContent; b.textContent = k === '*' ? 'Tap again to stop everything' : 'Tap again to stop'; b.classList.add('armed');
+    setTimeout(() => { if (b.isConnected && !(JR_ARM[k] > Date.now() - 3000)){ b.textContent = b.dataset.label; b.classList.remove('armed'); } }, 3100); return; }
+  delete JR_ARM[k]; b.classList.remove('armed'); b.textContent = 'Stopping…'; b.disabled = true;
+  const done = () => { if (b.isConnected){ b.textContent = b.dataset.label || b.textContent; b.disabled = false; } };
+  if (k === '*') jrCancelAll().finally(done);
+  else { const r = jrLive().find(x => x.id === k); jrCancel(r).then(ok => { if (ok) toast(`Stopped “${esc((r && r.title) || 'the run')}”.`, 'ok'); }).finally(done); }
+}, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-jr-cancel]')){ e.preventDefault(); e.target.click(); } });
 function dropThumbLive(){ if (L && !isActive()){ L = null; store.set('fsa_live', null); } }
 function clearRuns(what){
   const keep = x => ACTIVE_ST.includes(x.status), f = jFilt(), weekAgo = Date.now() - 7 * 864e5;
@@ -6187,7 +6245,7 @@ $('#bGo').addEventListener('click', async () => {
       $('#bStatus').textContent = `${lastShots.length} SHOTS`;
       record('broll', title, 'success', lastShots.length);
     }
-  }catch(err){ $('#bStatus').textContent = 'FAILED'; pjBox('broll', pid).innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('broll', title, 'failure', 0); }
+  }catch(err){ $('#bStatus').textContent = isStopped(err.message) ? 'STOPPED' : 'FAILED'; pjBox('broll', pid).innerHTML = isStopped(err.message) ? '<div class="empty"><h4>Stopped</h4>You stopped this run.</div>' : failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message); if (!isStopped(err.message)) toast(esc(err.message), 'err'); record('broll', title, isStopped(err.message) ? 'cancelled' : 'failure', 0); }
   delete P0.run.broll; pjTouch(P0);
   if (pid === PJ.active) busy(btn, false);
 });
@@ -6270,7 +6328,7 @@ $('#sGo').addEventListener('click', async () => {
     jEnd(jr, 'done', [{kind: 'text', label: 'Script', text: pjSpoken(P0).slice(0, 300)}]);
     toast(pid === PJ.active ? 'Script ready — next, shoot it on your phone.' : `Script ready in ${esc(P0.name)}.`, 'ok');
     record('script', topic, 'success', 1);
-  }catch(err){ delete P0.run.script; pjBox('script', pid).innerHTML = failed(err.message, 'script'); jEnd(jr, 'error', null, err.message); toast(esc(err.message), 'err'); record('script', topic, 'failure', 0); pjRender(); }
+  }catch(err){ delete P0.run.script; const stp = isStopped(err.message); pjBox('script', pid).innerHTML = stp ? '<div class="empty"><h4>Stopped</h4>You stopped this script.</div>' : failed(err.message, 'script'); jEnd(jr, 'error', null, err.message); if (!stp) toast(esc(err.message), 'err'); record('script', topic, stp ? 'cancelled' : 'failure', 0); pjRender(); }
   if (pid === PJ.active) busy(btn, false);
 });
 OUT_EMPTY.broll = $('#bOut').innerHTML; OUT_EMPTY.script = $('#sOut').innerHTML;
@@ -9431,7 +9489,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.37';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.38';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -12136,9 +12194,11 @@ $('#bAdGo').addEventListener('click', async () => {
     toast(`${reels ? 'Your edited reel' : esc(sk.broll || sk.name) + ': your ' + what} is ready.`, 'ok');
     $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   }catch(err){
+    if (isStopped(err.message)){ $('#eStatus').textContent = 'STOPPED'; box.innerHTML = '<div class="empty"><h4>Stopped</h4>You stopped this edit. Start it again whenever you’re ready.</div>'; jEnd(jr, 'cancelled', null, 'Stopped by you'); record('broll', title, 'cancelled', 0); }
+    else {
     $('#eStatus').textContent = 'FAILED'; box.innerHTML = failed(err.message, 'broll'); jEnd(jr, 'error', null, err.message);
     if (!err.logged) toast(esc(err.message), 'err');
-    record('broll', title, 'failure', 0);
+    record('broll', title, 'failure', 0); }
   }
   delete P0.run.edit; pjTouch(P0);
   if (pid === PJ.active) busy(btn, false);

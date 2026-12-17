@@ -177,6 +177,14 @@ next poll (`rvSeen`), shows the real graphic over each planned-graphic clip (fro
 stills of it on the timeline (`rvDraftThumbs`), and the "My edit | Claude's plan" switch under the player plays the whole
 planned video. Takes ~25 s for a 12 s ad on a slow box.
 
+**Cancel on the Runs page (runner 1.38):** every live run of this device has "■ Cancel" (tap twice), and the page header has
+"■ Cancel all runs" (tap twice). `jrCancel(r)` stops the work where it runs: thumbnails `cancelRun()` (was missing before —
+the Thumbnails Cancel button threw), Compressor `cmpCancel`, Captions `trCancel` / exports `expCancel`, everything started via
+`runLocalJob` through `jr.rjob`/`jr.via` (Script, B-roll, Editing Studio — local or Studio device), then marks the run.
+`jrCancelAll` also calls the runner's new `POST /jobs/cancel-all` (every queued/running job on this computer, team jobs
+included). Teammates' runs on their own devices are not touched. A stopped run shows "STOPPED" / cancelled, not failed
+(`isStopped`, `jEnd` turns "Stopped by you" errors into cancelled).
+
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
 "Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.

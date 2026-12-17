@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.37"
+VERSION = "1.38"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1118,6 +1118,11 @@ class Handler(BaseHTTPRequestHandler):
             if not review.answer(m.group(1), body):
                 return self._send(409, {"error": "That job isn't waiting for a check any more."})
             return self._send(200, {"ok": True})
+        if u.path == "/jobs/cancel-all":           # Runs → Cancel all: every queued or running job on this computer, team jobs too
+            live = [j for j in list(JOBS.values()) if j.get("status") in ("queued", "running")]
+            for j in live:
+                cancel_job(j)
+            return self._send(200, {"ok": True, "stopped": len(live), "ids": [j["id"] for j in live]})
         m = re.fullmatch(r"/jobs/([a-f0-9]{12})/cancel", u.path)
         if m:
             job = JOBS.get(m.group(1))
