@@ -4975,6 +4975,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
   log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
+  try{   // however this ends (done, failed, stopped, lost), the job's "Your check" panel closes with it
   while (true){
     await sleep(1200);
     let st;
@@ -4991,6 +4992,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
     if (st.status === 'done'){ timer.finish(); if (rz) rzDel(rz.id); return {job: j.job, ...st}; }
     if (st.status === 'error'){ timer.stop(); if (rz) rzDel(rz.id); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
+  } finally { if (window.__rvReady && RV.job === j.job) rvClose(); }
 }
 const fileUrl = (job, id) => /^w[a-f0-9]{11}$/.test(String(job)) ? ((window.__studioReady && STUDIO.jobs[job] && STUDIO.jobs[job].files[id]) || '') : `${runnerBase()}/file?job=${job}&id=${id}&token=${encodeURIComponent(cfg.runnerToken)}`;
 
@@ -5952,7 +5954,10 @@ async function jrCancel(r){   // stops the work where it runs (this computer's r
     if (!reached && r.rjob){
       const via = r.via || cfg.via, res = await runner(`/jobs/${r.rjob}/cancel`, {method: 'POST', body: '{}'}, via);
       reached = res.ok || res.status === 404;
-      if (window.__rvReady && RV.job === r.rjob) rvClose();
+    }
+    if (window.__rvReady && RV.d && (RV.job === r.rjob || (r.toolName === 'Editing Studio' && !r.rjob))){   // the open "Your check" belongs to this run
+      if (!reached){ const res = await runner(`/jobs/${RV.job}/cancel`, {method: 'POST', body: '{}'}, RV.via).catch(() => null); reached = !!(res && (res.ok || res.status === 404)); }
+      rvClose();
     }
     if (!reached && (r.tool === 'script' || r.tool === 'broll') && typeof stopTool === 'function' && PJ_READY && pjA() && pjA().run[r.tool]){ await stopTool(r.tool); reached = true; }
   }catch(err){ console.warn('cancel', err); }
@@ -10785,7 +10790,10 @@ function rzApply(m, res){
   toast(`${{script: 'Script', list: 'Shot list', edit: 'Edited video', ad: 'Ad', reel: 'Edited reel'}[m.kind]} ready in ${esc(p.name)} — it kept going while the page was closed.`, 'ok');
 }
 function rzFail(m, msg){
-  const p = pjGet(m.pid); rzDel(m.id); if (p){ delete p.run[RZ_RUN[m.kind]]; pjBox(RZ_RUN[m.kind], p.id).innerHTML = failed(msg, RZ_RUN[m.kind]); pjTouch(p); }
+  if (window.__rvReady && m.job && RV.job === m.job) rvClose();
+  const stp = isStopped(msg), box = RZ_RUN[m.kind];
+  const p = pjGet(m.pid); rzDel(m.id); if (p){ delete p.run[box]; pjBox(box, p.id).innerHTML = stp ? '<div class="empty"><h4>Stopped</h4>You stopped this run. Start it again whenever you’re ready.</div>' : failed(msg, box); pjTouch(p); }
+  if (stp && box === 'edit' && p && p.id === PJ.active && $('#eStatus')) $('#eStatus').textContent = 'STOPPED';
   const r = m.jr && journal.find(j => j.id === m.jr); if (r) jEnd(r, 'error', null, msg);
 }
 async function rzLaptop(m){

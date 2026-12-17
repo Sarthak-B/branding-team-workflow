@@ -183,7 +183,7 @@ the Thumbnails Cancel button threw), Compressor `cmpCancel`, Captions `trCancel`
 `runLocalJob` through `jr.rjob`/`jr.via` (Script, B-roll, Editing Studio — local or Studio device), then marks the run.
 `jrCancelAll` also calls the runner's new `POST /jobs/cancel-all` (every queued/running job on this computer, team jobs
 included). Teammates' runs on their own devices are not touched. A stopped run shows "STOPPED" / cancelled, not failed
-(`isStopped`, `jEnd` turns "Stopped by you" errors into cancelled).
+(`isStopped`, `jEnd` turns "Stopped by you" errors into cancelled). The "Your check" panel closes whenever its job ends — done, failed, stopped from any device or lost (`runLocalJobInner` finally, `rzFail`, `jrCancel`).
 
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
