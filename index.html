@@ -3435,6 +3435,15 @@ body.light .ba-hit i{color:var(--s1)}
 /* caption editor: the word menu floats above the caption as its own dialog (right-click / long press) */
 .ced-pop{position:fixed;z-index:40;max-height:calc(100vh - 16px);overflow:auto;border-radius:20px;filter:drop-shadow(0 24px 48px rgba(0,0,0,.55));animation:cedPopIn .22s var(--out,ease) both;scrollbar-width:thin}
 @keyframes cedPopIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.ced-grip{display:flex;align-items:center;gap:8px;padding:7px 12px;margin-bottom:-2px;border-radius:20px 20px 0 0;background:rgba(255,255,255,.06);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:600 10.5px/1 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ced-pop.dragging .ced-grip{cursor:grabbing}.ced-pop.dragging{animation:none;opacity:.94;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+body.light .ced-grip{background:rgba(0,0,0,.05)}
+.ced-grip-dots{width:18px;height:10px;flex:none;background:radial-gradient(circle,currentColor 1.3px,transparent 1.6px) 0 0/6px 5px;opacity:.7}
+.ced-grip-t{flex:1}
+.ced-grip-reset{border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:3px 6px;border-radius:8px;cursor:pointer}
+.ced-grip-reset:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.ced-pop.placed{animation-name:cedPopInP}@keyframes cedPopInP{from{opacity:0;transform:scale(.97)}}
+.ced-pop.placed .ced-menu::after,.ced-pop.placed .ced-menu::before{display:none!important}
 .ced-pop.below{animation-name:cedPopInB}@keyframes cedPopInB{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 .ced .ced-pop .ced-menu{margin:0!important;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
 body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
@@ -7876,13 +7885,27 @@ function cedPopRender(){
   const c = C.sel && C.p.cues[C.sel[0]], w = c && c.words[C.sel[1]];
   if (!C.menu || !w){ if (pop) pop.remove(); return; }
   if (!pop){ pop = document.createElement('div'); pop.id = 'cedPop'; pop.className = 'ced-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Word options'); root.appendChild(pop); }
-  morph(pop, cedMenu(c, C.sel[1]));
+  const at = cedPopSaved();
+  morph(pop, `<div class="ced-grip" data-key="g" title="Drag to move this box — it will open here from now on"><span class="ced-grip-dots"></span><span class="ced-grip-t">${at ? 'Drag to move' : 'Drag me anywhere'}</span>${at ? '<button type="button" class="ced-grip-reset" data-ced-popreset title="Open next to the caption again">↺ Auto</button>' : ''}</div>` + cedMenu(c, C.sel[1]));
   cedPopPlace();
   const inp = pop.querySelector('.ced-edit-in'); if (inp && C.editing && document.activeElement !== inp){ inp.focus(); inp.select(); }
+}
+/* Where the person dragged the word dialog to: kept for good (this browser), until they drag it again or press Auto */
+const CED_POP_KEY = 'fsa_ced_pop';
+function cedPopSaved(){ try{ const v = JSON.parse(localStorage.getItem(CED_POP_KEY) || 'null'); return v && isFinite(v.x) && isFinite(v.y) ? v : null; }catch(_){ return null; } }
+function cedPopPutAt(pop, x, y){   // keep it on screen whatever the window size
+  const W = Math.min(360, innerWidth - 16); pop.style.width = W + 'px';
+  const left = Math.max(8, Math.min(innerWidth - W - 8, x)), top = Math.max(8, Math.min(innerHeight - 120, y));
+  pop.style.left = Math.round(left) + 'px'; pop.style.top = Math.round(top) + 'px';
+  pop.style.maxHeight = Math.round(innerHeight - top - 8) + 'px';
+  return {left, top};
 }
 function cedPopPlace(){
   const pop = $('#cedPop'), C = CED; if (!pop || !C || !C.sel) return;
   const a = $(`#cedList [data-ced-w="${C.sel[0]}:${C.sel[1]}"]`); if (!a){ pop.remove(); C.menu = false; return; }
+  const at = cedPopSaved();
+  pop.classList.toggle('placed', !!at);
+  if (at){ if (!pop.classList.contains('dragging')) cedPopPutAt(pop, at.x, at.y); pop.classList.remove('below'); return; }
   const r = a.getBoundingClientRect(), blk = (a.closest('.ced-blk') || a).getBoundingClientRect();
   const W = Math.min(360, innerWidth - 16); pop.style.width = W + 'px';
   pop.style.maxHeight = '';
@@ -7908,6 +7931,25 @@ document.addEventListener('contextmenu', e => {
     at = [e.clientX, e.clientY]; t = setTimeout(() => { const [i, j] = b.dataset.cedW.split(':').map(Number); b.dataset.lp = '1'; cedMenuOpen(i, j); }, 480); });
   document.addEventListener('pointermove', e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10){ clearTimeout(t); at = null; } });
   ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { clearTimeout(t); at = null; })); }
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('#cedPop .ced-grip'); if (!g || e.target.closest('[data-ced-popreset]') || e.button > 0) return;
+  const pop = $('#cedPop'), r = pop.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  e.preventDefault(); pop.classList.add('dragging', 'placed'); pop.classList.remove('below');
+  try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  let last = {x: r.left, y: r.top};
+  const move = ev => { last = cedPopPutAt(pop, ev.clientX - dx, ev.clientY - dy); last = {x: last.left, y: last.top}; };
+  const up = () => {
+    g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+    pop.classList.remove('dragging');
+    try{ localStorage.setItem(CED_POP_KEY, JSON.stringify(last)); }catch(_){}
+    cedPopRender();
+  };
+  g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-ced-popreset]')) return;
+  e.stopPropagation(); try{ localStorage.removeItem(CED_POP_KEY); }catch(_){} cedPopRender();
+}, true);
 document.addEventListener('scroll', () => { if (CED && CED.menu) cedPopPlace(); }, true);
 addEventListener('resize', () => { if (CED && CED.menu) cedPopPlace(); });
 function cedMenu(c, j){

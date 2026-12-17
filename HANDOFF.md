@@ -141,7 +141,8 @@ Tested end to end in a Linux sandbox with a stand-in Claude and speech model (re
 **Look fixes (Dec 17):** filled accent buttons (Edit captions, Transcript tab, tour Next, picked chips…) use the
 section gradient (`READABLE ACCENT BUTTONS` CSS layer) because the final theme's `--neon` is near-white. The caption
 editor's word menu is a floating dialog (`#cedPop`, `cedPopRender/cedPopPlace`) opened by right-click or long press,
-placed above the caption block when it fits; a plain click only selects. The AI ball cycles through 12 shapes by
+placed above the caption block when it fits; a plain click only selects. It has a grip bar: drag it anywhere and it opens there from then on
+(localStorage `fsa_ced_pop` = {x,y}, clamped to the window); "↺ Auto" on the grip goes back to opening by the caption. The AI ball cycles through 12 shapes by
 itself every ~3 s (`st.cyc`); shape 12, the thinking core, is only used while something runs.
 
 **Editing Studio "Your check" (Dec 17, runner 1.35):** with the checkbox `#eReviewOn` (on by default), Reels and SB Ads
