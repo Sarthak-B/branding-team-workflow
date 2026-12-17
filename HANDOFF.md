@@ -185,6 +185,11 @@ the Thumbnails Cancel button threw), Compressor `cmpCancel`, Captions `trCancel`
 included). Teammates' runs on their own devices are not touched. A stopped run shows "STOPPED" / cancelled, not failed
 (`isStopped`, `jEnd` turns "Stopped by you" errors into cancelled). The "Your check" panel closes whenever its job ends — done, failed, stopped from any device or lost (`runLocalJobInner` finally, `rzFail`, `jrCancel`).
 
+**Layout (Dec 17):** "Your check" (`#eReview`, class `erv`, no longer its own panel) lives inside the "Your edit" panel, so
+the page stays split: form left, check right. While it's open `.split.erv-open` narrows the form to 300–340 px (only
+≥1181 px wide; below that the page is one column) and hides `#eOut`. The editor uses container queries (`.erv`
+container-type) to stack its player and tabs when its column is narrow.
+
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
 "Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.

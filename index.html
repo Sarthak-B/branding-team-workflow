@@ -3472,7 +3472,10 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
    EDITING STUDIO · YOUR CHECK — a small editor before the final render (player, tabs, timeline, inspector)
    ========================================================= */
 #eReview[hidden]{display:none!important}
-.erv{margin-top:18px;border-color:rgba(var(--sg),.45)!important;box-shadow:0 0 0 1px rgba(var(--sg),.18),0 30px 80px -40px rgba(var(--sg),.55)}
+.erv{margin-top:16px;padding-top:16px;border-top:.5px solid var(--line-2);container-type:inline-size}
+@media (min-width:1181px){#page-edit .split.erv-open{grid-template-columns:minmax(300px,340px) minmax(0,1fr)}}
+#page-edit .split.erv-open #eOut{display:none}
+@container (max-width:660px){.erv-grid{grid-template-columns:1fr}.erv-stage{max-width:260px;margin:0 auto}.erv-grp-r{margin-left:0}.erv-f>span{flex-basis:100%}.erv-tlab{flex-basis:58px}}
 .erv-sub{font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:6px}
 .erv-tag{background:rgba(var(--sg),.16)!important;color:var(--s3)!important;animation:ervPulse 1.6s ease-in-out infinite}
 body.light .erv-tag{color:var(--s1)!important}
@@ -3973,36 +3976,37 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           <div class="panel-h"><h3>Your edit</h3><span class="ph-r"><button class="small-btn out-clear" type="button" data-clear-out="edit" title="Clear this result">Clear</button><span class="tag" id="eStatus">IDLE</span></span></div>
           <div class="pipeline" style="--n:7" id="ePipe"></div>
           <div id="eOut"></div>
+        <div class="erv" id="eReview" hidden>
+          <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
+          <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
+          <div class="erv-grid">
+            <div class="erv-left">
+              <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><video class="erv-draft" id="ervDraft" muted playsinline preload="auto" hidden></video><div class="erv-wait" id="ervWait" hidden></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
+              <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play or pause (Space)">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
+              <div class="seg erv-view" data-seg="ervView"><div class="seg-pill"></div><button type="button" data-v="edit" class="on">My edit</button><button type="button" data-v="plan">Claude’s plan</button></div>
+              <p class="erv-dnote" id="ervDNote"></p>
+            </div>
+            <div class="erv-right">
+              <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="assets" class="on">Assets</button><button type="button" data-v="scenes">B-roll</button><button type="button" data-v="caps">Captions</button></div>
+              <div class="erv-list" id="ervList"></div>
+              <input type="file" id="ervAddIn" accept="image/*,video/*,.mov,.mkv,.m4v,.webp" multiple hidden>
+            </div>
+          </div>
+          <div class="erv-tlbar" id="ervBar">
+            <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="erv-tb" data-rv-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
+            <div class="erv-grp"><button type="button" class="erv-tb txt" data-rv-act="split" title="Split the clip at the playhead (S)">✂ Split</button><button type="button" class="erv-tb txt" data-rv-act="dup" title="Duplicate the selected clip (D)">⧉ Duplicate</button><button type="button" class="erv-tb txt" data-rv-act="del" title="Remove the selected clip (Delete)">✕ Remove</button></div>
+            <div class="erv-grp"><button type="button" class="erv-tb txt on" data-rv-act="snap" title="Clips snap to the playhead, cuts and captions">🧲 Snap</button></div>
+            <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="zout" title="Zoom out (−)" aria-label="Zoom out">−</button><span class="erv-z" id="ervZ">Fit</span><button type="button" class="erv-tb" data-rv-act="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="erv-tb txt" data-rv-act="fit">Fit</button></div>
+            <div class="erv-grp erv-grp-r"><button type="button" class="erv-tb txt ced-go" data-rv-act="ced" title="Open every caption in the caption editor, then come back here">✎ Edit captions in the caption editor</button></div>
+          </div>
+          <div class="erv-tlw"><div class="erv-tlab"><span></span><span>B-roll</span><span>Captions</span></div>
+            <div class="erv-tls" id="ervTls"><div class="erv-tli" id="ervTli"></div></div></div>
+          <div class="erv-ins" id="ervIns"></div>
+          <div class="erv-acts"><span class="erv-chg" id="ervChg">No changes</span><button class="small-btn" type="button" id="ervUndo">Start over</button><button class="btn" type="button" id="ervGo"><span class="lbl">Render as planned</span></button></div>
+        </div>
         </div>
       </div>
-      <div class="panel rise erv" id="eReview" hidden>
-        <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
-        <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
-        <div class="erv-grid">
-          <div class="erv-left">
-            <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><video class="erv-draft" id="ervDraft" muted playsinline preload="auto" hidden></video><div class="erv-wait" id="ervWait" hidden></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
-            <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play or pause (Space)">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
-            <div class="seg erv-view" data-seg="ervView"><div class="seg-pill"></div><button type="button" data-v="edit" class="on">My edit</button><button type="button" data-v="plan">Claude’s plan</button></div>
-            <p class="erv-dnote" id="ervDNote"></p>
-          </div>
-          <div class="erv-right">
-            <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="assets" class="on">Assets</button><button type="button" data-v="scenes">B-roll</button><button type="button" data-v="caps">Captions</button></div>
-            <div class="erv-list" id="ervList"></div>
-            <input type="file" id="ervAddIn" accept="image/*,video/*,.mov,.mkv,.m4v,.webp" multiple hidden>
-          </div>
-        </div>
-        <div class="erv-tlbar" id="ervBar">
-          <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="erv-tb" data-rv-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
-          <div class="erv-grp"><button type="button" class="erv-tb txt" data-rv-act="split" title="Split the clip at the playhead (S)">✂ Split</button><button type="button" class="erv-tb txt" data-rv-act="dup" title="Duplicate the selected clip (D)">⧉ Duplicate</button><button type="button" class="erv-tb txt" data-rv-act="del" title="Remove the selected clip (Delete)">✕ Remove</button></div>
-          <div class="erv-grp"><button type="button" class="erv-tb txt on" data-rv-act="snap" title="Clips snap to the playhead, cuts and captions">🧲 Snap</button></div>
-          <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="zout" title="Zoom out (−)" aria-label="Zoom out">−</button><span class="erv-z" id="ervZ">Fit</span><button type="button" class="erv-tb" data-rv-act="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="erv-tb txt" data-rv-act="fit">Fit</button></div>
-          <div class="erv-grp erv-grp-r"><button type="button" class="erv-tb txt ced-go" data-rv-act="ced" title="Open every caption in the caption editor, then come back here">✎ Edit captions in the caption editor</button></div>
-        </div>
-        <div class="erv-tlw"><div class="erv-tlab"><span></span><span>B-roll</span><span>Captions</span></div>
-          <div class="erv-tls" id="ervTls"><div class="erv-tli" id="ervTli"></div></div></div>
-        <div class="erv-ins" id="ervIns"></div>
-        <div class="erv-acts"><span class="erv-chg" id="ervChg">No changes</span><button class="small-btn" type="button" id="ervUndo">Start over</button><button class="btn" type="button" id="ervGo"><span class="lbl">Render as planned</span></button></div>
-      </div>
+
     </section>
 
     <!-- ========== 04 SCRIPT ========== -->
@@ -4863,7 +4867,7 @@ function renderRunSettings(){
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
       if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
-      h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? '<span class="bad">offline — start ${startFileName()}</span>' : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
+      h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? `<span class="bad">offline — start ${esc(startFileName())}</span>` : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
     }
     return h;
   };
@@ -12577,7 +12581,7 @@ function rvOpen(job, d, via){
   RV.assets = (d.assets || []).map(a => ({...a}));
   const p = rvFromPlan(d); RV.sc = p.sc; RV.caps = p.caps;
   RV.base = rvSig(); RV.baseCaps = rvCapSig();
-  const el = $('#eReview'); el.hidden = false;
+  const el = $('#eReview'); el.hidden = false; const sp = el.closest('.split'); if (sp){ sp.classList.add('erv-open'); requestAnimationFrame(() => $$('#page-edit .seg').forEach(placeSeg)); }
   if (current !== 'edit') toast('Editing Studio: your check is ready — edit the timeline, then press Render.', 'ok');
   $$('[data-seg="ervView"] button').forEach(b => b.classList.toggle('on', b.dataset.v === 'edit'));
   rvSegTab(); rvRender(); rvLoad();
@@ -12585,7 +12589,7 @@ function rvOpen(job, d, via){
   el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
 }
 function rvClose(){
-  const el = $('#eReview'); if (el) el.hidden = true;
+  const el = $('#eReview'); if (el){ el.hidden = true; const sp = el.closest('.split'); if (sp){ sp.classList.remove('erv-open'); requestAnimationFrame(() => $$('#page-edit .seg').forEach(placeSeg)); } }
   const v = $('#ervSpk'); if (v) v.pause(); const dv = $('#ervDraft'); if (dv){ dv.pause(); dv.hidden = true; }
   cancelAnimationFrame(RV.raf); RV.job = ''; RV.d = null; RV.drag = null;
 }
