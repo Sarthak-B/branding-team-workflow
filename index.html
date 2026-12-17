@@ -3491,6 +3491,12 @@ body.light .erv-tag{color:var(--s1)!important}
 .erv-scene.lay-circle>video{left:7%;top:5%;width:46%;height:auto;aspect-ratio:1;border-radius:50%;border:4px solid #4efe00;box-shadow:0 0 22px rgba(78,254,0,.45);z-index:3;object-position:50% 30%}
 .erv-card{position:absolute;inset:18% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:16px;background:rgba(20,18,40,.82);backdrop-filter:blur(6px);color:#fff;padding:14px}
 .erv-card small{font:600 10px/1 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--s3)}.erv-card b{font-size:16px}.erv-card span{font-size:11px;opacity:.7}
+.erv-draft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:4;background:#000}
+.erv-wait{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:rgba(8,8,16,.86);color:#fff;font-size:13px}
+.erv-wait .spin{width:22px;height:22px}
+.erv-wait[hidden],.erv-draft[hidden],.erv-dnote[hidden]{display:none!important}
+.erv-view{margin-top:10px}.erv-view button{font-size:12.5px;padding:7px 6px}
+.erv-dnote{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 2px 0}.erv-dnote b{color:var(--text)}
 .erv-fx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5}
 .erv-fx.fx-fade{background:#000;animation:ervDip .4s ease both}.erv-fx.fx-flash{background:#fff;animation:ervFlash .28s ease-out both}
 .erv-fx.fx-leak{background:radial-gradient(circle at 12% 72%,#ffd08a,#ff7a1e 40%,rgba(160,30,60,.75));animation:ervDip .5s ease both}
@@ -3971,8 +3977,10 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
         <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
         <div class="erv-grid">
           <div class="erv-left">
-            <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
+            <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><video class="erv-draft" id="ervDraft" muted playsinline preload="auto" hidden></video><div class="erv-wait" id="ervWait" hidden></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
             <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play or pause (Space)">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
+            <div class="seg erv-view" data-seg="ervView"><div class="seg-pill"></div><button type="button" data-v="edit" class="on">My edit</button><button type="button" data-v="plan">Claude’s plan</button></div>
+            <p class="erv-dnote" id="ervDNote"></p>
           </div>
           <div class="erv-right">
             <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="assets" class="on">Assets</button><button type="button" data-v="scenes">B-roll</button><button type="button" data-v="caps">Captions</button></div>
@@ -9423,7 +9431,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.36';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.37';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -12077,7 +12085,7 @@ async function brAdReady(via, reels){
   if (via === 'studio') return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
-  if (!h.sbads || verLess(h.version || '0', '1.36')){
+  if (!h.sbads || verLess(h.version || '0', '1.37')){
     fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
     return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
   }
@@ -12415,7 +12423,7 @@ baRender();
    Track rules (same as the runner): an edit overwrites what it covers; a gap left behind shows the speaker.
    ========================================================= */
 const RV = {job: '', via: 'this', seq: 0, d: null, sc: [], caps: [], assets: [], sel: null, tab: 'assets', sent: false, raf: 0,
-  hist: [], fut: [], base: '', baseCaps: '', pps: 0, fit: true, snap: true, nid: 0, newN: 0, pend: 0, drag: null, noClick: 0};
+  hist: [], fut: [], base: '', baseCaps: '', pps: 0, fit: true, snap: true, nid: 0, newN: 0, pend: 0, drag: null, noClick: 0, view: 'edit', dthumb: {}, dthumbFor: ''};
 const RV_TR = {cut: 'Cut', fade: 'Fade', flash: 'Flash', whip: 'Whip', zoom: 'Zoom', leak: 'Light leak', blur: 'Blur', push: 'Push'};
 const RV_TRI = {fade: 'F', flash: '✦', whip: 'W', zoom: 'Z', leak: 'L', blur: 'B', push: 'P'};
 const RV_MO = {auto: 'Auto', none: 'Still', zoomin: 'Zoom in', zoomout: 'Zoom out', panl: 'Pan left', panr: 'Pan right'};
@@ -12460,10 +12468,35 @@ function rvPoster(a){   // one still from each video, for the timeline and the l
   v.src = u;
 }
 
+/* Claude's plan, rendered: the runner renders the planned video (draft quality) while the check waits */
+const rvDraftUrl = () => RV.d && RV.d.draft ? fileUrl(RV.job, RV.d.draft) : '';
+const rvOrig = s => RV.d && s && s.orig >= 0 ? (RV.d.scenes || []).find(x => +x.i === +s.orig) : null;
+function rvDraftThumbs(){   // one still of each planned graphic, for the timeline and the lists
+  const u = rvDraftUrl(); if (!u || RV.dthumbFor === u) return;
+  RV.dthumbFor = u;
+  const todo = (RV.d.scenes || []).filter(x => x.anim && !x.asset), v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.playsInline = true; if (!/^(blob|data):/.test(u)) v.crossOrigin = 'anonymous';
+  let k = 0;
+  const next = () => { if (k >= todo.length || RV.dthumbFor !== u){ v.removeAttribute('src'); try{ v.load(); }catch(_){} if (RV.d){ rvTl(); rvSide(); rvIns(); } return; }
+    const x = todo[k]; try{ v.currentTime = Math.min((v.duration || 1e9) - .05, +x.start + (x.end - x.start) * .6); }catch(_){ k++; next(); } };
+  v.addEventListener('loadeddata', next, {once: true});
+  v.addEventListener('seeked', () => {
+    const x = todo[k++];
+    try{ const c = document.createElement('canvas'); c.width = 96; c.height = Math.max(1, Math.round(96 * (v.videoHeight || 16) / (v.videoWidth || 9)));
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); RV.dthumb[x.i] = c.toDataURL('image/jpeg', .7); }catch(_){}
+    next();
+  });
+  v.addEventListener('error', () => { RV.dthumbFor = ''; }, {once: true});
+  v.src = u;
+}
+const rvSegThumb = s => { const a = rvAsset(s.asset); return a ? rvThumb(a) : s.anim ? (RV.dthumb[s.orig] || '') : ''; };
+
 /* ---------- opening and closing ---------- */
 function rvSeen(job, st, via){
   const r = st && st.review;
   if (r && r.state === 'waiting' && (RV.job !== job || RV.seq !== r.seq)){ rvOpen(job, r, via); return; }
+  if (r && r.state === 'waiting' && RV.d && RV.job === job && (r.draft !== RV.d.draft || r.draft_state !== RV.d.draft_state)){   // Claude's preview arrived
+    RV.d.draft = r.draft; RV.d.draft_state = r.draft_state; RV.dthumbFor = ''; rvRender(); return; }
   if (RV.job === job && (!r || r.state !== 'waiting' || ['done', 'error', 'cancelled'].includes(st.status))) rvClose();
 }
 function rvFromPlan(d){
@@ -12472,19 +12505,20 @@ function rvFromPlan(d){
           caps: rvCapNorm((d.captions || []).map(c => ({id: rvId(), start: +c.start || 0, end: +c.end || 0, text: String(c.text || '')})))};
 }
 function rvOpen(job, d, via){
-  RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = null; RV.hist = []; RV.fut = []; RV.fit = true; RV.drag = null;
+  RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = null; RV.hist = []; RV.fut = []; RV.fit = true; RV.drag = null; RV.view = 'edit'; RV.dthumb = {}; RV.dthumbFor = '';
   RV.assets = (d.assets || []).map(a => ({...a}));
   const p = rvFromPlan(d); RV.sc = p.sc; RV.caps = p.caps;
   RV.base = rvSig(); RV.baseCaps = rvCapSig();
   const el = $('#eReview'); el.hidden = false;
   if (current !== 'edit') toast('Editing Studio: your check is ready — edit the timeline, then press Render.', 'ok');
+  $$('[data-seg="ervView"] button').forEach(b => b.classList.toggle('on', b.dataset.v === 'edit'));
   rvSegTab(); rvRender(); rvLoad();
-  requestAnimationFrame(() => { rvSegTab(); if (RV.fit) rvTl(); });
+  requestAnimationFrame(() => { rvSegTab(); placeSeg($('[data-seg="ervView"]')); if (RV.fit) rvTl(); });
   el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
 }
 function rvClose(){
   const el = $('#eReview'); if (el) el.hidden = true;
-  const v = $('#ervSpk'); if (v) v.pause();
+  const v = $('#ervSpk'); if (v) v.pause(); const dv = $('#ervDraft'); if (dv){ dv.pause(); dv.hidden = true; }
   cancelAnimationFrame(RV.raf); RV.job = ''; RV.d = null; RV.drag = null;
 }
 function rvLoad(){   // the previews arrive as job files (Studio jobs: through the relay, a few seconds apart)
@@ -12683,7 +12717,7 @@ function rvTl(){
   }
   const sel = RV.sel || {}, dragId = RV.drag && RV.drag.id;
   const vb = RV.sc.map(s => {
-    const a = rvAsset(s.asset), eff = rvEff(s), w = Math.max(2, (s.end - s.start) * pps), th = rvThumb(a), plain = rvPlain(s);
+    const a = rvAsset(s.asset), eff = rvEff(s), w = Math.max(2, (s.end - s.start) * pps), th = rvSegThumb(s), plain = rvPlain(s);
     const name = a ? a.name : s.anim ? (s.label || 'Graphic') : 'Speaker';
     return `<div class="erv-b ${s.asset ? 'has' : s.anim ? 'anim' : 'spk'}${sel.k === 'v' && sel.id === s.id ? ' on' : ''}${dragId === s.id ? ' drag' : ''}" data-seg-id="${s.id}" style="left:${rvX(s.start).toFixed(1)}px;width:${w.toFixed(1)}px" title="${esc(`${name} · ${rvT(s.start)}–${rvT(s.end)}${s.trans !== 'cut' ? ' · ' + (RV_TR[s.trans] || s.trans) + ' in' : ''}`)}">`
       + (th ? `<span class="erv-bt" style="background-image:url('${esc(th)}')"></span>` : '')
@@ -12863,7 +12897,7 @@ function rvSide(){
           <b>${esc(a.name)}</b><small>${used ? `on ${used} clip${used > 1 ? 's' : ''}` : 'not used'}${a.kind === 'video' ? ' · ' + (a.dur ? rvT(a.dur) : 'video') : ' · photo'}</small>
           <button type="button" class="erv-ax" data-rv-ax="${esc(a.key)}" title="Remove this asset" aria-label="Remove ${esc(a.name)}">✕</button></div>`; }).join('') || '<p class="erv-none">No assets yet — add some from this device or from B-roll Lab.</p>'}</div>`;
   } else if (RV.tab === 'scenes'){
-    h = RV.sc.map((s, i) => { const a = rvAsset(s.asset), th = rvThumb(a), eff = rvEff(s);
+    h = RV.sc.map((s, i) => { const a = rvAsset(s.asset), th = rvSegThumb(s), eff = rvEff(s);
       return `<div class="erv-row${sel.k === 'v' && sel.id === s.id ? ' on' : ''}${rvPlain(s) ? ' dim' : ''}" data-rv-pick="${s.id}">
         <span class="erv-thumb" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : s.anim ? '✦' : '🎙'}</span>
         <span class="erv-rb"><b>${i + 1} · ${esc(a ? a.name : s.anim ? s.label : 'Speaker')}</b><small>${rvT(s.start)}–${rvT(s.end)} · ${(s.end - s.start).toFixed(1)} s${s.trans !== 'cut' ? ' · ' + RV_TR[s.trans] : ''}${a && Math.abs(eff - 1) > .01 ? ` · ${eff.toFixed(2)}×` : ''}</small></span></div>`; }).join('');
@@ -12882,9 +12916,9 @@ function rvIns(){
   const chips = (attr, opts, cur) => `<div class="erv-chips">${opts.map(([v, l]) => `<button type="button" class="erv-chip${String(v) === String(cur) ? ' on' : ''}" ${attr}="${v}">${l}</button>`).join('')}</div>`;
   let h = '';
   if (s){
-    const a = rvAsset(s.asset), eff = rvEff(s), th = rvThumb(a), len = s.end - s.start, plain = rvPlain(s);
+    const a = rvAsset(s.asset), eff = rvEff(s), th = rvSegThumb(s), len = s.end - s.start, plain = rvPlain(s);
     const title = a ? a.name : s.anim ? (s.label || 'Graphic') : 'Speaker';
-    const what = a ? (a.kind === 'video' ? 'B-roll video' : 'B-roll photo') : s.anim ? 'Planned graphic — made when it renders' : 'The speaker on camera';
+    const what = a ? (a.kind === 'video' ? 'B-roll video' : 'B-roll photo') : s.anim ? 'Claude’s graphic' + (RV.d.draft ? ' — playing in the preview' : RV.d.draft_state === 'rendering' ? ' — its preview is rendering' : '') : 'The speaker on camera';
     h = `<div class="erv-ins-h"><span class="erv-thumb" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : s.anim ? '✦' : '🎙'}</span><div><b>${esc(title)}</b><small>${what} · ${rvT(s.start)}–${rvT(s.end)} · ${len.toFixed(1)} s</small></div></div>
       <div class="erv-f"><span>Time</span><div class="erv-times"><label>from<input type="number" step="0.1" min="0" value="${s.start.toFixed(2)}" data-rv-k="start" data-fk="ss"></label><label>to<input type="number" step="0.1" min="0" value="${s.end.toFixed(2)}" data-rv-k="end" data-fk="se"></label>
         ${a && a.kind === 'video' ? `<label>clip from<input type="number" step="0.1" min="0" value="${(s.in || 0).toFixed(2)}" data-rv-k="in" data-fk="si"></label><small class="erv-none">of ${rvT(a.dur)}</small>` : ''}</div></div>
@@ -12924,7 +12958,14 @@ function rvStatus(){
   bar.querySelector('[data-rv-act="snap"]').classList.toggle('on', RV.snap);
   $('#eReview').classList.toggle('sent', RV.sent);
 }
-function rvRender(){ if (!RV.d) return; rvTl(); rvSide(); rvIns(); rvStatus(); rvFrame(); }
+function rvDNote(){
+  const n = $('#ervDNote'), st = RV.d.draft_state, g = (RV.d.scenes || []).filter(x => x.anim && !x.asset).length;
+  const h = RV.d.draft ? `<b>Claude’s ${g ? 'graphics play' : 'plan plays'} in the preview.</b> Watch “Claude’s plan” for the whole planned video, then keep it, move parts or swap them for your own B-roll.`
+    : st === 'rendering' ? `<span class="spin"></span> Rendering a preview of what Claude made${g ? ` (${g} graphic${g > 1 ? 's' : ''})` : ''} — it shows here in about a minute. You can edit meanwhile.`
+    : st === 'failed' ? 'Couldn’t render a preview of Claude’s graphics — they show as labels here, and they’re still in the final video.' : '';
+  if (n.dataset.h !== h){ n.dataset.h = h; n.innerHTML = h; } n.hidden = !h;
+}
+function rvRender(){ if (!RV.d) return; rvDraftThumbs(); rvTl(); rvSide(); rvIns(); rvStatus(); rvDNote(); rvFrame(); }
 
 /* ---------- the player ---------- */
 function rvMotion(mo, p, w){
@@ -12953,8 +12994,8 @@ function rvFrame(){
     const was = ov.dataset.k; ov.dataset.k = key;
     scn.className = scn.className.replace(/\blay-\S+/g, '').trim() + ' lay-' + lay;
     ov.innerHTML = !s ? '' : a ? (!u ? '<div class="erv-card"><small>B-roll</small><b>Preview on its way…</b></div>' : a.kind === 'image' ? `<img src="${esc(u)}" alt="">` : `<video muted playsinline preload="auto" src="${esc(u)}"></video>`)
-      : s.anim ? `<div class="erv-card"><small>${esc(s.type || 'graphic')}</small><b>${esc(s.label || '')}</b><span>made by Claude when it renders</span></div>` : '';
-    if (was && s && s.trans && s.trans !== 'cut' && !v.paused && was.split('|')[0] !== s.id) rvFx(s.trans);
+      : s.anim ? `<div class="erv-card"><small>Claude’s ${esc(s.type || 'graphic')}</small><b>${esc(s.label || '')}</b><span>${RV.d.draft_state === 'rendering' ? 'its preview is rendering…' : 'made when it renders'}</span></div>` : '';
+    if (was && s && s.trans && s.trans !== 'cut' && !v.paused && RV.view !== 'plan' && was.split('|')[0] !== s.id) rvFx(s.trans);
   }
   const m = ov.firstElementChild;
   if (m && a && s){ const p = Math.max(0, Math.min(1, (t - s.start) / Math.max(.05, s.end - s.start))); m.style.transform = rvMotion(s.motion, p, ov.clientWidth); }
@@ -12965,9 +13006,21 @@ function rvFrame(){
     if (Math.abs(av.currentTime - want) > .3) try{ av.currentTime = want; }catch(_){}
     if (!v.paused && av.paused) av.play().catch(() => {}); if (v.paused && !av.paused) av.pause();
   }
+  // Claude's plan, rendered: the whole planned video ("Claude's plan" view), or the planned graphic in its (moved) spot
+  const dv = $('#ervDraft'), du = rvDraftUrl(), o = s && rvOrig(s), plan = RV.view === 'plan';
+  const dT = plan ? t : s && s.anim && !a && o ? Math.max(+o.start, Math.min(+o.end - .05, +o.start + (t - s.start))) : -1;
+  if (dT >= 0 && du){
+    if (dv.dataset.u !== du){ dv.dataset.u = du; dv.src = du; }
+    dv.hidden = false;
+    if (dv.readyState && Math.abs(dv.currentTime - dT) > .25) try{ dv.currentTime = dT; }catch(_){}
+    if (!v.paused && dv.paused) dv.play().catch(() => {}); if (v.paused && !dv.paused) dv.pause();
+  } else { if (!dv.hidden) dv.hidden = true; if (!dv.paused) dv.pause(); }
+  const w = $('#ervWait'), wh = plan && !du ? (RV.d.draft_state === 'rendering' ? '<span class="spin"></span>Rendering Claude’s planned video…<small>It shows here as soon as it’s ready — about a minute.</small>'
+    : RV.d.draft_state === 'failed' ? 'Couldn’t render a preview of Claude’s plan.<small>Your edit view still works, and the final video renders as usual.</small>' : 'This runner doesn’t make a preview of Claude’s plan yet.<small>Update the runner (1.37 or newer).</small>') : '';
+  if (w.dataset.h !== wh){ w.dataset.h = wh; w.innerHTML = wh; } w.hidden = !wh;
   const c = RV.caps.find(c => t >= c.start && t < c.end);
-  $('#ervCap').textContent = c ? c.text : '';
-  $('#ervBadge').textContent = s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? s.label || s.type : 'Speaker'}` : '';
+  $('#ervCap').textContent = c && !plan ? c.text : '';
+  $('#ervBadge').textContent = plan ? `Claude’s plan · ${rvT(t)}` : s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? 'Claude’s graphic · ' + (s.label || s.type) : 'Speaker'}` : '';
   $('#ervT').textContent = `${rvT(t)} / ${rvT(D)}`;
   if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / D * 1000);
   rvHead(!v.paused);
@@ -12984,6 +13037,7 @@ $('#ervSpk').addEventListener('seeked', rvFrame);
 $('#ervSpk').addEventListener('loadedmetadata', e => { if (RV.pend) try{ e.target.currentTime = RV.pend; }catch(_){} rvFrame(); });
 $('#ervScrub').addEventListener('input', e => { if (RV.d) rvSeek(e.target.value / 1000 * rvDur()); });
 $('[data-seg="ervTab"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b){ RV.tab = b.dataset.v; rvSide(); } });
+$('[data-seg="ervView"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && RV.d){ RV.view = b.dataset.v; $('#ervOv').dataset.k = ''; rvFrame(); } });
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (RV.d && !RV.drag){ rvTl(); placeSeg($('[data-seg="ervTab"]')); } }).observe($('#ervTls'));
 else addEventListener('resize', () => { if (RV.d && RV.fit) rvTl(); });
 

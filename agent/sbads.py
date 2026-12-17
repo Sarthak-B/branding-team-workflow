@@ -551,7 +551,8 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     team_checked = False
     if body.get("review"):
         log("Making small previews of the speaker and every asset for your check…")
-        ans = review.wait(job, review.sbads_payload(job_dir, remember, log), log)
+        ans = review.wait(job, review.sbads_payload(job_dir, remember, log), log,
+                          draft=lambda pl: review.start_draft(job, job_dir / "project", job_dir / "review", pl, remember, log))
         team_checked = True
         if review.sbads_apply(job_dir, ans, log):
             build_and_check(1)
@@ -622,7 +623,7 @@ Reply at the end with SCENES: (one line each) and NOTES: (what to check or suppl
                                     purpose=f"skill edit {sid}")
     outs = sorted((p for p in (job_dir / "out").rglob("*.mp4") if p.stat().st_size > 50_000), key=lambda q: q.stat().st_mtime)
     if not outs:
-        outs = sorted((p for p in job_dir.rglob("*.mp4") if p.stat().st_size > 50_000 and p.name not in ("speaker.mp4", "preview.mp4")
+        outs = sorted((p for p in job_dir.rglob("*.mp4") if p.stat().st_size > 50_000 and p.name not in ("speaker.mp4", "preview.mp4") and "review" not in p.parts
                        and "assets" not in p.relative_to(job_dir).parts and ".claude" not in p.relative_to(job_dir).parts),
                       key=lambda q: q.stat().st_mtime)
     if not outs:

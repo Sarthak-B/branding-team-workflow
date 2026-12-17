@@ -501,7 +501,8 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     if body.get("review"):
         from . import review
         log("Making small previews of the video and every asset for your check…")
-        ans = review.wait(job, review.reel_payload(work, remember, log), log)
+        ans = review.wait(job, review.reel_payload(work, remember, log), log,
+                          draft=lambda pl: review.start_draft(job, work / "project", work / "review", pl, remember, log))
         if review.reel_apply(work, ans, log):
             r = _run([py, str(SKILL / "scripts" / "plan_to_hf.py"), "plan.json", "-o", "project", "--check"], work, timeout=900)
             if r.returncode != 0:

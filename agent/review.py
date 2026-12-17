@@ -43,12 +43,51 @@ def answer(job_id: str, ans) -> bool:
     return True
 
 
-def wait(job: dict, payload: dict, log) -> dict:
+def start_draft(job: dict, proj: Path, out_dir: Path, payload: dict, remember, log) -> None:
+    """Render the plan as it stands (HyperFrames draft quality, 15 fps) in the background, so the check can show what
+    Claude made — the graphics, titles and animations — not just a placeholder. Killed if the team answers first."""
+    from .edit import hf_cmd
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / "draft.mp4"
+    out.unlink(missing_ok=True)
+    payload["draft_state"] = "rendering"
+
+    def go():
+        try:
+            p = subprocess.Popen(hf_cmd() + ["render", "--quality", "draft", "--fps", "15", "--output", str(out)], cwd=str(proj),
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+            DRAFTS[job["id"]] = p
+            rc = p.wait()
+            if job.get("review") is not payload:          # the team answered while it rendered
+                return
+            px = proxy(out, out_dir, remember, audio=False) if rc == 0 and out.exists() else None
+            if not px:
+                raise RuntimeError(f"render exit {rc}")
+            payload["draft"], payload["draft_state"] = px["id"], "ready"
+            log("✓ preview of Claude's graphics is ready in your check")
+        except Exception as e:
+            if job.get("review") is payload:
+                payload["draft_state"] = "failed"
+                log(f"Couldn't render a preview of the graphics ({str(e)[:80]}) — the check still works")
+        finally:
+            DRAFTS.pop(job["id"], None)
+    threading.Thread(target=go, daemon=True).start()
+
+
+DRAFTS: dict = {}
+
+
+def wait(job: dict, payload: dict, log, draft=None) -> dict:
     """Show the timeline and block this job's thread until the team answers (or 24 hours pass)."""
     entry = {"ev": threading.Event(), "ans": None}
     PENDING[job["id"]] = entry
     payload = {**payload, "state": "waiting", "seq": int(time.time())}
     job["review"] = payload
+    if draft:
+        try:
+            draft(payload)
+        except Exception as e:
+            log(f"Couldn't start the graphics preview: {e}")
     log(f"⏸ Your check: {len(payload.get('scenes', []))} scenes and {len(payload.get('captions', []))} captions are ready in "
         "Editing Studio. Move, swap or remove B-roll and fix captions, then press Render.")
     t0 = time.time()
@@ -61,6 +100,12 @@ def wait(job: dict, payload: dict, log) -> dict:
     finally:
         PENDING.pop(job["id"], None)
         job["review"] = {"state": "done", "seq": payload["seq"]}
+        p = DRAFTS.pop(job["id"], None)
+        if p and p.poll() is None:                     # the plan is about to change: stop the preview render
+            try:
+                p.kill(); p.wait(10)
+            except Exception:
+                pass
     return entry["ans"] or {"action": "render"}
 
 

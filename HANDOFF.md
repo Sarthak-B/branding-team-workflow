@@ -170,6 +170,13 @@ asset `motion` (SB builder `mo()`, Reels pbroll), SB transitions `fade` (dip), `
 (`data-media-start`/`data-playback-rate`). Payloads now carry `v:2`, `transitions`, `layouts`, per-scene trans/motion/speed.
 Tests: `/home/claude/sbtest/ui4.py` (full flow, 5 devices), `ui5.py` (slow-mo, caption drag, scrub, touch drag).
 
+**Claude's graphics in the check (runner 1.37):** while the check waits, `review.start_draft` renders the plan as it stands
+(`hyperframes render --quality draft --fps 15` in the job's `project/`, background thread, killed if the team answers first)
+and adds `draft` (360 px proxy id) + `draft_state` (rendering/ready/failed) to the payload. The dashboard picks it up on the
+next poll (`rvSeen`), shows the real graphic over each planned-graphic clip (from its planned time, even if moved), uses
+stills of it on the timeline (`rvDraftThumbs`), and the "My edit | Claude's plan" switch under the player plays the whole
+planned video. Takes ~25 s for a 12 s ad on a slow box.
+
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
 "Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.
