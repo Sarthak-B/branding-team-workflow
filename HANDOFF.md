@@ -144,6 +144,21 @@ editor's word menu is a floating dialog (`#cedPop`, `cedPopRender/cedPopPlace`) 
 placed above the caption block when it fits; a plain click only selects. The AI ball cycles through 12 shapes by
 itself every ~3 s (`st.cyc`); shape 12, the thinking core, is only used while something runs.
 
+**Editing Studio "Your check" (Dec 17, runner 1.35):** with the checkbox `#eReviewOn` (on by default), Reels and SB Ads
+jobs stop after the plan is built and checked, at step "Your check". `agent/review.py` makes small previews (speaker
+360 px, assets 480 px / 360 px) and puts `job.review = {state:'waiting', seq, duration, speaker, assets, scenes,
+captions}` on the job. The dashboard (`rvSeen` → `#eReview`) plays a rough cut from those previews: speaker underneath,
+the scene's asset on top at its time (split/hook = top half), the caption line; tabs for B-roll (times, asset, clip
+start), Captions (times, text) and Assets (tap to put one on the picked scene); a two-lane timeline. Render sends
+`{action:'render', scenes:[changed only], captions:[all, if edited]}` to `POST /jobs/<id>/review` (Studio jobs: a
+`{t:'review'}` message on the team channel, relayed by `worker.py`). The runner applies it (`sbads_apply` /
+`reel_apply`), rebuilds/checks, then renders. Waits up to 24 h; Cancel still works. `/file` now serves byte ranges so
+the player can seek.
+**Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
+words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
+"Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.
+Editing Studio runs are recorded under tool `broll` (guest grants use that) with `toolName: 'Editing Studio'` for labels.
+
 ## 5. Team / Studio device jobs (where most debugging went)
 
 A teammate's browser posts a job to the team's ntfy.sh channel (`ffst` + hash of the token). The Studio Mac's runner

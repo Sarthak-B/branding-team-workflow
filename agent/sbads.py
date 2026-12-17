@@ -32,11 +32,11 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import cli_ai, edit, skills
+from . import cli_ai, edit, review, skills
 from .edit import EditError, _download, _run, _slug
 
 SKILL_ID = "sb-ads"
-STEPS = ["Get the clip", "Assets", "Words & sheets", "Plan (Claude + SB Ads)", "Build & check", "Render", "Deliver"]
+STEPS = ["Get the clip", "Assets", "Words & sheets", "Plan (Claude + SB Ads)", "Build & check", "Your check", "Render", "Deliver"]
 SKILL_STEPS = ["Get the clip", "Assets", "Claude + skill", "Deliver"]
 VID = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
 IMG = {".png", ".jpg", ".jpeg", ".webp"}
@@ -547,6 +547,18 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     plan = json.loads((job_dir / "plan.json").read_text(encoding="utf-8"))
     log(f"✓ build clean · HyperFrames check passed · {len(plan.get('scenes', []))} scenes")
 
+    set_step(5)
+    team_checked = False
+    if body.get("review"):
+        log("Making small previews of the speaker and every asset for your check…")
+        ans = review.wait(job, review.sbads_payload(job_dir, remember, log), log)
+        team_checked = True
+        if review.sbads_apply(job_dir, ans, log):
+            build_and_check(1)
+            plan = json.loads((job_dir / "plan.json").read_text(encoding="utf-8"))
+        else:
+            log("✓ rendering the timeline as planned")
+
     def render() -> Path:
         dur = float(((plan.get("scenes") or [{}])[-1]).get("end") or 0)
         log(f"Rendering on this computer with HyperFrames — about {max(2, round(dur / 10))}–{max(4, round(dur / 4))} min…")
@@ -558,9 +570,9 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         log(f"✓ rendered {outs[-1].name} · {outs[-1].stat().st_size / 1e6:.1f} MB" + (f" · {loud.group(1)} LUFS" if loud else ""))
         return outs[-1]
 
-    set_step(5)
+    set_step(6)
     final = render()
-    if (job_dir / "work" / "final_sheet.jpg").exists():
+    if (job_dir / "work" / "final_sheet.jpg").exists() and not team_checked:
         log("Claude is checking the finished ad frame by frame (the skill's last step)…")
         try:
             rv = cli_ai.claude_tools(review_prompt(py), job_dir, "Read,Write,Edit,Bash,Glob,Grep", max_turns=40, timeout=1800, purpose="sb ads review")
@@ -577,7 +589,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         else:
             log("✓ Claude checked the finished ad: nothing to fix")
 
-    set_step(6)
+    set_step(7)
     return _deliver(final, job_dir, remember, log, {"skill": SKILL_ID, "scenes": len(plan.get("scenes", [])), "notes": notes,
                                                      "plan": scenes_txt, "assets": n_assets, "link": link.get("kind", ""), "title": title})
 

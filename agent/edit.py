@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "viral-video-editor"
 HOME = Path.home() / ".creator-studio"
 HF_VERSION = os.environ.get("HYPERFRAMES_VERSION", "0.10.33")
-STEPS = ["Get the video", "Words & faces", "Context & assets", "Plan (Claude + skill)", "Check", "Render", "Deliver"]
+STEPS = ["Get the video", "Words & faces", "Context & assets", "Plan (Claude + skill)", "Check", "Your check", "Render", "Deliver"]
 MEDIA_EXT = {".mp4", ".mov", ".webm", ".m4v", ".jpg", ".jpeg", ".png", ".webp", ".gif"}
 UA = {"User-Agent": "CreatorStudio/1.0"}
 
@@ -368,6 +368,8 @@ def brief(body: dict, work: Path, found: dict, n_words: int, dur: float):
         lines += ["## Context", str(body["context"]).strip(), ""]
     if found["sites"]:
         lines += ["## Pages captured (text, images, colours inside each folder)"] + [f"- {s['dir']}/ ← {s['from']} ({s['images']} images)" for s in found["sites"]] + [""]
+    if found.get("team"):
+        lines += ["## The team's own B-roll files (use these first, wherever they show what is said)"] + [f"- {f}" for f in found["team"]] + [""]
     if found["refs"]:
         lines += ["## Reference B-roll from the team (use them, or match their look)"] + [f"- {r['file']} ← {r['from']}" for r in found["refs"]] + [""]
     if found["stock"]:
@@ -442,6 +444,22 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
 
     set_step(2)
     found = gather(body, work, log)
+    team = []
+    if body.get("assets"):                     # the team's own B-roll files from Editing Studio
+        from .sbads import get_file
+        specs = [a for a in body["assets"] if isinstance(a, dict)][:40]
+        for k, a in enumerate(specs):
+            cli_ai.check_cancel()
+            try:
+                f = get_file(a, work / "assets" / "team", f"broll-{k + 1:02d}", f"asset {k + 1} of {len(specs)}", log)
+                team.append(f.relative_to(work).as_posix())
+            except cli_ai.Cancelled:
+                raise
+            except Exception as e:
+                log(f"⚠ asset {k + 1}: {str(e)[:140]} — skipped")
+        if team:
+            log(f"✓ {len(team)} B-roll file{'s' if len(team) != 1 else ''} from the team")
+    found["team"] = team
     brief(body, work, found, n, dur)
 
     set_step(3)
@@ -480,6 +498,23 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
                             work, "Read,Write,Edit,Bash,Glob,Grep", max_turns=30, timeout=1200, purpose="video edit fix")
 
     set_step(5)
+    if body.get("review"):
+        from . import review
+        log("Making small previews of the video and every asset for your check…")
+        ans = review.wait(job, review.reel_payload(work, remember, log), log)
+        if review.reel_apply(work, ans, log):
+            r = _run([py, str(SKILL / "scripts" / "plan_to_hf.py"), "plan.json", "-o", "project", "--check"], work, timeout=900)
+            if r.returncode != 0:
+                log("Fixing what your changes broke…")
+                cli_ai.claude_tools("The team changed plan.json / raw.words.json in their check (keep their choices). The HyperFrames "
+                                    "build/check now fails with:\n" + r.stdout[-1500:] + f"\nFix it with the smallest change, then re-run {py} "
+                                    ".claude/skills/viral-video-editor/scripts/plan_to_hf.py plan.json -o project --check until it's clean. Don't render.",
+                                    work, "Read,Write,Edit,Bash,Glob,Grep", max_turns=30, timeout=1200, purpose="video edit fix")
+            plan = json.loads((work / "plan.json").read_text())
+        else:
+            log("✓ rendering the edit as planned")
+
+    set_step(6)
     mode = "cloud" if body.get("render") == "cloud" else "local"
     final = work / f"{_slug(title, 40)}.mp4"
     if mode == "local" and not (HOME / "hf-browser.ok").exists():
@@ -500,7 +535,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     mb = final.stat().st_size / 1e6
     log(f"✓ rendered {final.name} · {mb:.1f} MB")
 
-    set_step(6)
+    set_step(7)
     prev = work / "preview.mp4"
     kbps = max(300, int(12 * 8000 / max(dur, 1)) - 96)        # keeps the preview under ~12 MB so it reaches phones
     _run(["ffmpeg", "-v", "error", "-y", "-i", str(final), "-vf", "scale=720:-2", "-c:v", "libx264", "-preset", "veryfast",
@@ -511,7 +546,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
     remember(vid, final)
     res = {"video": {"id": vid, "name": final.name, "mb": round(mb, 1)}, "duration": round(dur, 1),
            "scenes": len(plan.get("scenes", [])), "style": plan.get("theme", {}).get("style", ""), "render": mode,
-           "assets": {k: len(v) for k, v in found.items()}, "saved_to": str(work)}
+           "assets": {k: len(v) for k, v in found.items() if isinstance(v, list)}, "saved_to": str(work)}
     if prev.exists():
         remember(pid, prev)
         res["preview"] = {"id": pid, "name": prev.name}

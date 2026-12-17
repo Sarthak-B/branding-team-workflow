@@ -3459,6 +3459,64 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
 .tour-acts button:focus-visible{outline-color:var(--s3,#cfc4ff)!important}
 
 
+/* =========================================================
+   EDITING STUDIO · YOUR CHECK (rough-cut player + timeline before the final render)
+   ========================================================= */
+#eReview[hidden]{display:none!important}
+.erv{margin-top:18px;border-color:rgba(var(--sg),.45)!important;box-shadow:0 0 0 1px rgba(var(--sg),.18),0 30px 80px -40px rgba(var(--sg),.55)}
+.erv-sub{font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:6px}
+.erv-tag{background:rgba(var(--sg),.16)!important;color:var(--s3)!important;animation:ervPulse 1.6s ease-in-out infinite}
+body.light .erv-tag{color:var(--s1)!important}
+@keyframes ervPulse{50%{opacity:.55}}
+.erv-intro{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+.erv-on{margin:4px 0 12px}
+.erv-grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px;align-items:start}
+.erv-stage{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:.5px solid var(--line-2)}
+.erv-stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.erv-ov{position:absolute;inset:0;pointer-events:none}
+.erv-ov img,.erv-ov video{width:100%;height:100%;object-fit:cover;display:block}
+.erv-ov.top{bottom:50%;border-bottom:2px solid rgba(255,255,255,.7)}
+.erv-card{position:absolute;inset:18% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:16px;background:rgba(20,18,40,.82);backdrop-filter:blur(6px);color:#fff;padding:14px}
+.erv-card small{font:600 10px/1 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--s3)}.erv-card b{font-size:16px}.erv-card span{font-size:11px;opacity:.7}
+.erv-cap{position:absolute;left:8%;right:8%;bottom:24%;text-align:center;font:800 17px/1.25 var(--sans,system-ui);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px #000}
+.erv-badge{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);font:600 10.5px/1 var(--mono,monospace);padding:6px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erv-badge:empty{display:none}
+.erv-ctl{display:flex;align-items:center;gap:10px;margin-top:10px}.erv-ctl input[type=range]{flex:1;accent-color:var(--s2)}
+.erv-play{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--s1),var(--s2))!important;color:#fff!important;border:0}
+.erv-t{font:500 12px/1 var(--mono,monospace);color:var(--muted);white-space:nowrap}
+.erv-right .seg{margin-bottom:10px}
+.erv-list{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}
+.erv-row{display:flex;gap:10px;padding:10px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);cursor:pointer;transition:border-color .2s,background .2s}
+.erv-row.on{border-color:var(--s2);background:rgba(var(--sg),.1)}.erv-row.chg{box-shadow:inset 3px 0 0 var(--s2)}
+.erv-row.cap{flex-direction:column}
+.erv-thumb{flex:0 0 54px;height:96px;border-radius:10px;overflow:hidden;background:#111;display:grid;place-items:center}
+.erv-thumb img,.erv-thumb video{width:100%;height:100%;object-fit:cover}.erv-thumb span{font:600 10px/1.2 var(--mono,monospace);color:var(--muted);text-transform:uppercase;text-align:center;padding:4px}
+.erv-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.erv-rh{display:flex;align-items:baseline;gap:8px}.erv-rh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erv-rh small{font-size:11px;color:var(--muted)}
+.erv-times{display:flex;gap:8px;flex-wrap:wrap}.erv-times label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.erv-times input{width:70px;padding:6px 8px;border-radius:9px;border:.5px solid var(--line-2);background:var(--bg-2,rgba(0,0,0,.25));color:var(--text);font:500 12px/1 var(--mono,monospace)}
+.erv-sel{padding:7px 10px!important;font-size:12.5px!important}
+.erv-none{font-size:12.5px;color:var(--muted);margin:6px 2px}
+.erv-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.erv-a{display:flex;flex-direction:column;gap:3px;text-align:left;padding:6px;border-radius:12px;border:.5px solid var(--line-2);background:var(--fill);color:var(--text);cursor:pointer}
+.erv-a.used{border-color:rgba(var(--sg),.6)}.erv-a:hover{transform:translateY(-1px)}
+.erv-am{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#111;display:block}.erv-am img,.erv-am video{width:100%;height:100%;object-fit:cover;display:block}
+.erv-a b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erv-a small{font-size:10.5px;color:var(--muted)}
+.erv-tl{position:relative;margin:16px 0 12px;padding:10px 12px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2)}
+.erv-tr{display:flex;align-items:center;gap:10px;height:30px;margin:4px 0}
+.erv-tn{flex:0 0 64px;font-size:11px;color:var(--muted)}
+.erv-lane{position:relative;flex:1;height:100%;border-radius:8px;background:rgba(255,255,255,.04)}
+body.light .erv-lane{background:rgba(0,0,0,.05)}
+.erv-b{position:absolute;top:2px;bottom:2px;min-width:3px;border-radius:6px;border:0;padding:0;font:600 10px/1 var(--mono,monospace);color:#fff;cursor:pointer;overflow:hidden;opacity:.9}
+.erv-b.has{background:linear-gradient(135deg,var(--s1),var(--s2))}.erv-b.anim{background:#7c5cff}.erv-b.spk{background:rgba(150,150,170,.35);color:var(--text)}
+.erv-b.cap{background:rgba(255,255,255,.35)}body.light .erv-b.cap{background:rgba(0,0,0,.25)}
+.erv-b.on{outline:2px solid #fff;outline-offset:1px;opacity:1;z-index:2}body.light .erv-b.on{outline-color:#111}
+.erv-head{position:absolute;top:6px;bottom:6px;width:2px;background:var(--s2);pointer-events:none;box-shadow:0 0 8px var(--s2)}
+.erv-tl .erv-head{left:0}
+.erv-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.erv-chg{margin-right:auto;font-size:12.5px;color:var(--muted)}
+@media (max-width:820px){.erv-grid{grid-template-columns:1fr}.erv-stage{max-width:280px;margin:0 auto}.erv-tn{flex-basis:52px}}
+
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -3800,13 +3858,14 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg>
                 <b>Choose the clip</b><small>or drop it here · .mp4 or .mov</small></label>
               <div class="cmp-picked" id="bAdClipPicked"></div></div>
-            <div class="field" data-only="ad"><label>Assets to use <em>phone demos, screen recordings, photos, proof · as many as you have</em></label>
+            <div class="field"><label>Assets to use <em>B-roll, phone demos, screen recordings, photos, proof · as many as you have</em></label>
               <label class="cmp-drop" id="bAdAssetDrop" data-br-drop="assets"><input type="file" id="bAdAssets" accept="video/*,image/*,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp" multiple hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
                 <b>Add assets</b><small>videos and images · or drop them here</small></label>
               <div class="cmp-picked" id="bAdAssetPicked"></div></div>
             <div class="field"><label>Link <em id="eLinkNote">optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none</em></label>
               <input class="input" id="bAdLink" type="url" inputmode="url" spellcheck="false" placeholder="https://…"></div>
+            <div class="field"><label>Context from <em>optional · a script or captions you made</em></label><div class="bsrc" id="eSrc"></div></div>
             <div class="field"><label id="eCtxLabel">What the ad is for <em>optional · the offer, who it’s for, the date and time</em></label>
               <textarea id="bAdContext" style="min-height:64px" maxlength="3000" placeholder="e.g. Free 2-hour live workshop on 20 December, 7 PM: build an AI-automated business just by chatting."></textarea></div>
             <div class="row2">
@@ -3821,6 +3880,7 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
             <div class="field" data-only="ad"><label>Music <em>optional · mixed quietly under the voice</em></label>
               <label class="cmp-drop br-drop-sm" id="bAdMusicDrop" data-br-drop="music"><input type="file" id="bAdMusic" accept="audio/*,.mp3,.wav,.m4a" hidden><b>Choose a music file</b><small>.mp3, .wav or .m4a</small></label>
               <div class="cmp-picked" id="bAdMusicPicked"></div></div>
+            <label class="sk-chk erv-on"><input type="checkbox" id="eReviewOn" checked> Let me check the timeline first: which B-roll shows when, and the captions, before the final render</label>
             <div class="br-ready" id="bAdReady" aria-live="polite"></div>
             <button class="btn full" id="bAdGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg><span class="lbl">Make the ad</span></button>
           </div>
@@ -3830,6 +3890,22 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
           <div class="pipeline" style="--n:7" id="ePipe"></div>
           <div id="eOut"></div>
         </div>
+      </div>
+      <div class="panel rise erv" id="eReview" hidden>
+        <div class="panel-h"><h3>Your check <em class="erv-sub">before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
+        <p class="erv-intro">This is a rough preview of the plan: the speaker with each B-roll at its time, and the captions. Move a B-roll, swap it for another asset, or remove it; fix any caption. Nothing is rendered until you press Render.</p>
+        <div class="erv-grid">
+          <div class="erv-left">
+            <div class="erv-stage" id="ervStage"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
+            <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
+          </div>
+          <div class="erv-right">
+            <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="scenes" class="on">B-roll</button><button type="button" data-v="caps">Captions</button><button type="button" data-v="assets">Assets</button></div>
+            <div class="erv-list" id="ervList"></div>
+          </div>
+        </div>
+        <div class="erv-tl" id="ervTl"></div>
+        <div class="erv-acts"><span class="erv-chg" id="ervChg">No changes</span><button class="small-btn" type="button" id="ervUndo">Undo my changes</button><button class="btn" type="button" id="ervGo"><span class="lbl">Render as planned</span></button></div>
       </div>
     </section>
 
@@ -4811,7 +4887,8 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
     if (jr && st.steps) jr.steps = st.steps;
     since = st.log_total ?? since;
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
-    if (statusEl) statusEl.textContent = st.status.toUpperCase();
+    if (window.__rvReady) rvSeen(j.job, st, via);
+    if (statusEl) statusEl.textContent = st.review && st.review.state === 'waiting' ? 'YOUR CHECK' : st.status.toUpperCase();
     if (st.acct_use && jr){ jr.use = st.acct_use; jSave(); }
     if (st.status === 'done'){ timer.finish(); if (rz) rzDel(rz.id); return {job: j.job, ...st}; }
     if (st.status === 'error'){ timer.stop(); if (rz) rzDel(rz.id); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
@@ -5715,7 +5792,7 @@ function cardHTML(r){
   }
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
-      <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
+      <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${r.toolName || TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
       <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote && r.tool === 'thumbnail' && isActive() ? '<span class="small-btn lv-cancel" data-live-cancel role="button" tabindex="0">Cancel run</span>' : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
@@ -5973,9 +6050,26 @@ async function demoSteps(jr, steps, lines){
   jr.steps = steps;
   for (let i = 0; i < steps.length; i++){ await sleep(reduced ? 40 : 420); (lines[i] || []).forEach(l => jEvent(jr, l, i)); }
 }
+/* Shot lists need no script: a script, captions (no punctuation), or just the context all work. Text without
+   sentence ends is cut into short lines (at commas, else every ~12 words) so every line gets a shot. */
+function brLines(t){
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  const sentences = t.split(/(?<=[.!?।])\s+/).filter(x => x.trim().length > 2);
+  const out = [];
+  for (const x of sentences){
+    const w = x.split(' ');
+    if (w.length <= 18){ out.push(x); continue; }
+    let cur = [];
+    for (const word of w){ cur.push(word); if (cur.length >= 12 || (cur.length >= 6 && /[,;:—]$/.test(word))){ out.push(cur.join(' ').replace(/[,;:—]$/, '') + '.'); cur = []; } }
+    if (cur.length) out.push(cur.join(' ') + (/[.!?।]$/.test(cur[cur.length - 1]) ? '' : '.'));
+  }
+  if (out.length === 1){ const w = out[0].replace(/[.!?।]$/, '').split(' '); if (w.length >= 2){ const h = Math.ceil(w.length / 2); out.splice(0, 1, w.slice(0, h).join(' '), w.slice(h).join(' ')); } else out.push(out[0]); }
+  return out.map(x => /[.!?।]$/.test(x) ? x : x + '.').join(' ');
+}
 $('#bGo').addEventListener('click', async () => {
-  const script = $('#bScript').value.trim();
-  if (script.split(/\s+/).length < 8) { toast('Paste a script with at least a couple of lines.', 'err'); $('#bScript').focus(); return; }
+  const raw = $('#bScript').value.trim() || ($('#bContext').value || '').trim() || (window.__baReady ? baKws().join('. ') : '');
+  if (raw.split(/\s+/).filter(Boolean).length < 3) { toast('Add a script, captions, or a line about the reel — any one of them is enough.', 'err'); $('#bScript').focus(); return; }
+  const script = brLines(raw);
   const style = $('#bStyle').value, aspect = '9:16', source = 'ai', pace = +$('#bPace').value;
   const btn = $('#bGo'); busy(btn, true); $('#bStatus').textContent = 'RUNNING';
   const P0 = pjA(), pid = P0.id; P0.run.broll = true; pjRender();
@@ -9194,9 +9288,9 @@ function renderLiveDock(){
   if (!d){ d = document.createElement('div'); d.id = 'liveDock'; d.className = 'live-dock'; document.body.appendChild(d); }
   d.hidden = false;
   const open = d.classList.contains('open');
-  morph(d, `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
+  morph(d, `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(list[0].toolName || TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
     ${open ? `<div class="ld-list">${list.map(r => { const last = (r.events || []).slice(-1)[0];
-      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`);
+      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(r.toolName || TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-ld-toggle]')){ $('#liveDock').classList.toggle('open'); renderLiveDock(); return; }
@@ -9209,7 +9303,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.34';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.35';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -9533,6 +9627,12 @@ async function studioFetch(path, opts = {}){
     const notes = j.notes || [], log = notes.map(x => x[0]).concat(st.log), log_t = notes.map(x => x[1]).concat(st.log_t), log_step = notes.map(() => -1).concat(st.log_step);
     return fakeResp(200, {...st, log: log.slice(since), log_t: log_t.slice(since), log_step: log_step.slice(since), log_total: log.length,
       events: (st.events || []).slice(ev), events_total: (st.events || []).length, now: Date.now() / 1000});
+  }
+  if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/review$/))){
+    const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
+    let answer = {}; try{ answer = JSON.parse(opts.body || '{}'); }catch(_){}
+    await teamPost(TEAM.ch, {t: 'review', id: j.id, from: TEAM.me, answer});
+    return fakeResp(200, {ok: true});
   }
   if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/cancel$/))){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
@@ -10510,6 +10610,7 @@ async function rzLaptop(m){
     try{ st = await (await runner(`/jobs/${m.job}?since=${since}`, {}, m.via)).json(); misses = 0; }
     catch(_){ if (++misses > 40){ rzFail(m, m.via === 'studio' ? 'Lost contact with the Studio device that was doing this.' : 'Lost contact with the runner on this computer.'); return; } continue; }
     since = st.log_total ?? since;
+    if (window.__rvReady) rvSeen(m.job, st, m.via);
     if (st.status === 'done'){ try{ rzApply(m, {job: m.job, ...st}); }catch(e){ rzFail(m, e.message); } return; }
     if (st.status === 'error' || st.status === 'cancelled'){ rzFail(m, st.error || (st.status === 'cancelled' ? 'Stopped' : 'Run failed')); return; }
   }
@@ -11730,9 +11831,9 @@ window.__cliReady = true;
    Studio device (git blob pieces). Results live on the project: P.reel and P.ad; the run flag is P.run.edit.
    ========================================================= */
 const BRA = {mode: 'reels', clip: null, assets: [], music: null};
-const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (Claude + SB Ads)', 'Build & check', 'Render', 'Deliver'];
+const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (Claude + SB Ads)', 'Build & check', 'Your check', 'Render', 'Deliver'];
 const SKILL_STEPS = ['Get the clip', 'Assets', 'Claude + skill', 'Deliver'];
-const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Render', 'Deliver'];
+const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Your check', 'Render', 'Deliver'];
 PJ_BOX.edit = '#eOut'; PJ_STASH.edit = {};
 const brSkill = () => BRA.mode.startsWith('sk:') ? skList().find(x => x.id === BRA.mode.slice(3) && x.broll && x.on !== false) || null : null;
 const brIsSB = sk => !!sk && (sk.engine === 'sbads' || sk.id === 'sb-ads');
@@ -11856,7 +11957,7 @@ async function brAdReady(via, reels){
   if (via === 'studio') return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
-  if (!h.sbads || verLess(h.version || '0', '1.34')){
+  if (!h.sbads || verLess(h.version || '0', '1.35')){
     fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
     return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
   }
@@ -11878,23 +11979,24 @@ $('#bAdGo').addEventListener('click', async () => {
   busy(btn, true); P0.run.edit = true; pjRender(); $('#eStatus').textContent = 'STARTING';
   const pipe = $('#ePipe'), want = reels ? REEL_STEPS : sb ? SB_STEPS : SKILL_STEPS; pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length);
   const jr = jStart('broll', `${reels ? 'Reel edit' : sk.broll || sk.name} · ${title}`);
+  if (jr){ jr.toolName = 'Editing Studio'; jSave(); }
   const box = pjBox('edit', pid);
   box.innerHTML = working(`Getting the ${what} started…`, 'Checking the computer that makes it.');
   const say = h => { const n = box.querySelector('.empty h4'); if (n) n.innerHTML = h; };
   try{
     const why = await brAdReady(via, reels); if (why) throw new Error(why);
-    const clip = BRA.clip, assets = reels ? [] : BRA.assets.slice(), music = reels ? null : BRA.music;
+    const clip = BRA.clip, assets = BRA.assets.slice(), music = reels ? null : BRA.music, wantCheck = $('#eReviewOn').checked;
     $('#eStatus').textContent = 'UPLOADING';
     const sent = await brSend([clip, ...assets, ...(music ? [music] : [])], via, say);
     say(reels ? 'Editing your reel…' : sb ? 'Making your ad…' : 'Making your video…');
     const lang = $('#bAdLang').value;
     const body = reels
       ? {engine: 'edit', edit_kind: $('#eKind').value, style: $('#eStyle').value, prompt: ($('#ePrompt').value || '').trim().slice(0, 3000), context: ctx.slice(0, 3000),
-         title, video: sent[0], links: link ? [link] : [], output: lang === 'en' ? 'english' : 'auto', pixabay: false, _rz: {id: rzId(), kind: 'reel', pid, title}}
+         title, video: sent[0], assets: sent.slice(1, 1 + assets.length), links: link ? [link] : [], output: lang === 'en' ? 'english' : 'auto', pixabay: false, review: wantCheck, _rz: {id: rzId(), kind: 'reel', pid, title}}
       : {engine: sb ? 'sbads' : 'skill', skill: sk.id, title, video: sent[0], assets: sent.slice(1, 1 + assets.length), ...(music ? {music: sent[sent.length - 1]} : {}),
          link, context: ctx.slice(0, 3000), lang, captions: $('#bAdCaps').value, topic: P0.topic || '',
          ...(sb ? {banner: ($('#bAdBanner').value || '').trim(), cta: {button: ($('#bAdBtn').value || '').trim(), sub: ($('#bAdSub').value || '').trim()}} : {}),
-         _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
+         review: wantCheck, _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
     const res = await runLocalJob('broll', body, pipe, liveFeed(box), $('#eStatus'), jr);
     const r = {job: res.job, via, skill: reels ? 'reels' : sk.id, out: {title, ...(res.result || {})}, at: Date.now()};
     if (reels) P0.reel = r; else P0.ad = r;
@@ -12182,6 +12284,164 @@ window.__baReady = true;
 baRender();
 
 /* =========================================================
+   EDITING STUDIO → YOUR CHECK. When a run asked for it (the checkbox), the runner stops before the final render and
+   puts the plan on the job (agent/review.py): small previews of the speaker and every asset, the B-roll scenes and the
+   captions. This panel plays a rough cut from those previews (the speaker underneath, the B-roll on top at its time,
+   the caption line), lets the team move, swap or remove B-roll and fix captions, and answers the job:
+   POST /jobs/<id>/review locally, or a "review" message on the team channel for Studio jobs.
+   ========================================================= */
+const RV = {job: '', via: 'this', seq: 0, d: null, sc: [], caps: [], sel: -1, tab: 'scenes', sent: false, raf: 0};
+const rvT = t => { t = Math.max(0, +t || 0); return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
+const rvAsset = key => (RV.d && RV.d.assets || []).find(a => a.key === key);
+const rvUrl = id => id ? fileUrl(RV.job, id) : '';
+function rvSeen(job, st, via){
+  const r = st && st.review;
+  if (r && r.state === 'waiting' && (RV.job !== job || RV.seq !== r.seq)){ rvOpen(job, r, via); return; }
+  if (RV.job === job && (!r || r.state !== 'waiting' || ['done', 'error', 'cancelled'].includes(st.status))) rvClose();
+}
+function rvOpen(job, d, via){
+  RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = -1;
+  RV.sc = (d.scenes || []).map(x => ({...x})); RV.caps = (d.captions || []).map(x => ({...x}));
+  const el = $('#eReview'); el.hidden = false;
+  if (current !== 'edit') toast('Editing Studio: your check is ready — look at the timeline, then press Render.', 'ok');
+  rvRender(); rvLoad();
+  el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+}
+function rvClose(){
+  const el = $('#eReview'); if (el) el.hidden = true;
+  const v = $('#ervSpk'); if (v){ v.pause(); }
+  cancelAnimationFrame(RV.raf); RV.job = ''; RV.d = null;
+}
+function rvLoad(){   // the previews arrive as job files (Studio jobs: through the relay, a few seconds apart)
+  const v = $('#ervSpk'), u = rvUrl(RV.d && RV.d.speaker);
+  if (u && v.dataset.u !== u){ v.dataset.u = u; v.src = u; }
+  if (RV.job && (!u || (RV.d.assets || []).some(a => !rvUrl(a.id)))) setTimeout(() => { if (RV.job) { rvLoad(); rvRender(); } }, 2000);
+}
+function rvChanged(){
+  const o = RV.d, n = [];
+  RV.sc.forEach((x, i) => { const y = o.scenes[i]; if (y && (Math.abs(x.start - y.start) > .01 || Math.abs(x.end - y.end) > .01 || x.asset !== y.asset || Math.abs((x.in || 0) - (y.in || 0)) > .01)) n.push(i); });
+  const capsChanged = JSON.stringify(RV.caps.map(c => [c.start, c.end, c.text])) !== JSON.stringify(o.captions.map(c => [c.start, c.end, c.text]));
+  return {scenes: n, caps: capsChanged};
+}
+const RV_FULL = new Set(['speaker', 'kfull', 'paroll', 'phook', 'pcutout']);
+function rvRender(){
+  if (!RV.d) return;
+  const dur = RV.d.duration || 1, list = $('#ervList');
+  const opts = (sel, cur) => `<option value="">— Speaker only (no B-roll)</option>` + (RV.d.assets || []).map(a => `<option value="${esc(a.key)}" ${a.key === cur ? 'selected' : ''}>${esc(a.name)}${a.kind === 'video' ? ` · ${rvT(a.dur)}` : ' · photo'}</option>`).join('')
+    + (cur && !rvAsset(cur) ? `<option value="${esc(cur)}" selected>${esc(cur.split('/').pop())}</option>` : '');
+  let h = '';
+  if (RV.tab === 'scenes') h = RV.sc.map((x, i) => { const a = rvAsset(x.asset), ch = rvChanged().scenes.includes(i);
+    return `<div class="erv-row${RV.sel === i ? ' on' : ''}${ch ? ' chg' : ''}" data-rv-i="${i}">
+      <div class="erv-thumb">${a ? (a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video src="${esc(rvUrl(a.id))}#t=${(x.in || 0) + .2}" muted preload="metadata"></video>`) : `<span>${esc((x.type || '').slice(0, 6))}</span>`}</div>
+      <div class="erv-rb"><div class="erv-rh"><b>${i + 1} · ${esc(x.label || x.type)}</b><small>${esc(x.type)}</small></div>
+        <div class="erv-times"><label>from<input type="number" step="0.1" min="0" max="${dur}" value="${x.start.toFixed(1)}" data-rv-k="start"></label><label>to<input type="number" step="0.1" min="0" max="${dur}" value="${x.end.toFixed(1)}" data-rv-k="end"></label>
+          ${a && a.kind === 'video' ? `<label>clip at<input type="number" step="0.1" min="0" max="${a.dur || 999}" value="${(x.in || 0).toFixed(1)}" data-rv-k="in"></label>` : ''}</div>
+        <select class="input erv-sel" data-rv-k="asset" aria-label="B-roll for scene ${i + 1}">${opts(i, x.asset)}</select></div></div>`; }).join('') || '<p class="erv-none">No scenes in this plan.</p>';
+  else if (RV.tab === 'caps') h = RV.caps.map((c, i) => `<div class="erv-row cap${RV.sel === 1000 + i ? ' on' : ''}" data-rv-c="${i}"><div class="erv-times"><label>from<input type="number" step="0.1" value="${c.start.toFixed(1)}" data-rv-ck="start"></label><label>to<input type="number" step="0.1" value="${c.end.toFixed(1)}" data-rv-ck="end"></label></div>
+      <input class="input" value="${esc(c.text)}" data-rv-ck="text" aria-label="Caption ${i + 1}"></div>`).join('') || '<p class="erv-none">No captions in this plan.</p>';
+  else h = `<div class="erv-assets">${(RV.d.assets || []).map(a => { const used = RV.sc.map((x, i) => x.asset === a.key ? i : -1).filter(i => i >= 0);
+      return `<button type="button" class="erv-a${used.length ? ' used' : ''}" data-rv-a="${esc(a.key)}" title="${RV.sel >= 0 && RV.sel < 1000 ? 'Put this on scene ' + (RV.sel + 1) : 'Pick a scene first, then an asset to put on it'}">
+        <span class="erv-am">${a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video src="${esc(rvUrl(a.id))}#t=.3" muted preload="metadata"></video>`}</span>
+        <b>${esc(a.name)}</b><small>${used.length ? 'on scene ' + used.map(i => i + 1).join(', ') : 'not used'}${a.kind === 'video' ? ' · ' + rvT(a.dur) : ''}</small></button>`; }).join('') || '<p class="erv-none">No assets.</p>'}</div>
+      <p class="erv-none">${RV.sel >= 0 && RV.sel < 1000 ? `Tap an asset to put it on scene ${RV.sel + 1}.` : 'Pick a scene on the timeline, then tap an asset to put it there.'}</p>`;
+  if (list.dataset.h !== h){ list.dataset.h = h; list.innerHTML = h; }
+  // the timeline
+  const pct = t => (Math.max(0, Math.min(dur, t)) / dur * 100).toFixed(3) + '%';
+  $('#ervTl').innerHTML = `<div class="erv-tr"><span class="erv-tn">B-roll</span><div class="erv-lane">${RV.sc.map((x, i) => `<button type="button" class="erv-b ${x.asset ? 'has' : RV_FULL.has(x.type) ? 'spk' : 'anim'}${RV.sel === i ? ' on' : ''}" data-rv-i="${i}" style="left:${pct(x.start)};width:calc(${pct(x.end)} - ${pct(x.start)})" title="${esc(`${i + 1} · ${x.label || x.type} · ${rvT(x.start)}–${rvT(x.end)}`)}">${i + 1}</button>`).join('')}</div></div>
+    <div class="erv-tr"><span class="erv-tn">Captions</span><div class="erv-lane">${RV.caps.map((c, i) => `<button type="button" class="erv-b cap${RV.sel === 1000 + i ? ' on' : ''}" data-rv-c="${i}" style="left:${pct(c.start)};width:calc(${pct(c.end)} - ${pct(c.start)})" title="${esc(c.text)}"></button>`).join('')}</div></div>
+    <div class="erv-head" id="ervHead"></div>`;
+  const chg = rvChanged(), n = chg.scenes.length + (chg.caps ? 1 : 0);
+  $('#ervChg').textContent = n ? `${chg.scenes.length ? chg.scenes.length + ' B-roll change' + (chg.scenes.length > 1 ? 's' : '') : ''}${chg.scenes.length && chg.caps ? ' · ' : ''}${chg.caps ? 'captions edited' : ''}` : 'No changes';
+  $('#ervGo .lbl').textContent = RV.sent ? 'Sent — rendering…' : n ? 'Render with my changes' : 'Render as planned';
+  $('#ervUndo').hidden = !n; $('#ervTag').textContent = RV.sent ? 'RENDERING' : 'WAITING FOR YOU';
+  rvFrame();
+}
+function rvFrame(){   // what the rough cut shows at the speaker's current time
+  if (!RV.d) return;
+  const v = $('#ervSpk'), t = (v.readyState ? v.currentTime : RV.pend) || 0, dur = RV.d.duration || 1;
+  const x = RV.sc.find(s => t >= s.start && t < s.end) || null, a = x && rvAsset(x.asset), ov = $('#ervOv');
+  const key = x ? `${RV.sc.indexOf(x)}|${x.asset}|${x.type}` : '';
+  if (ov.dataset.k !== key){
+    ov.dataset.k = key;
+    ov.className = 'erv-ov' + (x && /split|hook/.test(x.type) ? ' top' : '');
+    ov.innerHTML = !x ? '' : a ? (a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video muted playsinline preload="auto" src="${esc(rvUrl(a.id))}"></video>`)
+      : RV_FULL.has(x.type) ? '' : `<div class="erv-card"><small>${esc(x.type)}</small><b>${esc(x.label || '')}</b><span>made by Claude when it renders</span></div>`;
+  }
+  const av = ov.querySelector('video');
+  if (av && x){ const want = (x.in || 0) + (t - x.start); if (Math.abs(av.currentTime - want) > .35) try{ av.currentTime = want; }catch(_){}; if (!v.paused && av.paused) av.play().catch(() => {}); if (v.paused && !av.paused) av.pause(); }
+  const c = RV.caps.find(c => t >= c.start && t < c.end);
+  $('#ervCap').textContent = c ? c.text : '';
+  $('#ervBadge').textContent = x ? `${RV.sc.indexOf(x) + 1} · ${a ? a.name : x.label || x.type}` : '';
+  $('#ervT').textContent = `${rvT(t)} / ${rvT(dur)}`;
+  if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / dur * 1000);
+  const hd = $('#ervHead'), ln = $('#ervTl .erv-lane'); if (hd && ln) hd.style.left = (ln.offsetLeft + ln.offsetWidth * Math.min(dur, t) / dur) + 'px';
+  $('#ervPlay').textContent = v.paused ? '▶' : '❚❚';
+}
+function rvLoop(){ rvFrame(); if (!$('#ervSpk').paused) RV.raf = requestAnimationFrame(rvLoop); }
+function rvSeek(t){ const v = $('#ervSpk'); RV.pend = Math.max(0, Math.min((RV.d && RV.d.duration) || 0, t)); try{ v.currentTime = RV.pend; }catch(_){} rvFrame(); }
+$('#ervPlay').addEventListener('click', () => { const v = $('#ervSpk'); if (v.paused){ v.play().catch(() => toast('The preview is still on its way — try again in a moment.', 'err')); } else v.pause(); });
+$('#ervSpk').addEventListener('play', () => { cancelAnimationFrame(RV.raf); RV.raf = requestAnimationFrame(rvLoop); });
+$('#ervSpk').addEventListener('pause', rvFrame);
+$('#ervSpk').addEventListener('seeked', rvFrame);
+$('#ervSpk').addEventListener('loadedmetadata', e => { if (RV.pend) try{ e.target.currentTime = RV.pend; }catch(_){} rvFrame(); });
+$('#ervScrub').addEventListener('input', e => { if (RV.d) rvSeek(e.target.value / 1000 * RV.d.duration); });
+$('[data-seg="ervTab"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b){ RV.tab = b.dataset.v; rvRender(); } });
+$('#eReview').addEventListener('click', e => {
+  const s = e.target.closest('[data-rv-i]'), c = e.target.closest('[data-rv-c]'), a = e.target.closest('[data-rv-a]');
+  if (e.target.closest('input,select')) return;
+  if (a){ if (RV.sel >= 0 && RV.sel < 1000){ const x = RV.sc[RV.sel]; x.asset = a.dataset.rvA; x.in = 0; rvRender(); rvSeek(x.start + .01); } else toast('Pick a scene on the timeline first.', 'err'); return; }
+  if (s){ RV.sel = +s.dataset.rvI; rvRender(); rvSeek(RV.sc[RV.sel].start + .01); return; }
+  if (c){ RV.sel = 1000 + +c.dataset.rvC; rvRender(); rvSeek(RV.caps[+c.dataset.rvC].start + .01); }
+});
+$('#eReview').addEventListener('change', e => {
+  const k = e.target.dataset.rvK, ck = e.target.dataset.rvCk, dur = (RV.d && RV.d.duration) || 0;
+  if (k){ const i = +e.target.closest('[data-rv-i]').dataset.rvI, x = RV.sc[i];
+    if (k === 'asset'){ x.asset = e.target.value; x.in = 0; }
+    else { const v = Math.max(0, Math.min(k === 'in' ? 999 : dur, +e.target.value || 0));
+      if (k === 'start'){ x.start = Math.min(v, x.end - .3); if (RV.sc[i - 1]) RV.sc[i - 1].end = Math.max(RV.sc[i - 1].start + .3, x.start); }   // scenes stay back to back
+      else if (k === 'end'){ x.end = Math.max(v, x.start + .3); if (RV.sc[i + 1]) RV.sc[i + 1].start = Math.min(RV.sc[i + 1].end - .3, x.end); }
+      else x.in = v; }
+    RV.sel = i; rvRender(); rvSeek(x.start + .01); return; }
+  if (ck){ const i = +e.target.closest('[data-rv-c]').dataset.rvC, c = RV.caps[i];
+    if (ck === 'text') c.text = e.target.value.replace(/\s+/g, ' ').trim(); else c[ck] = Math.max(0, Math.min(dur, +e.target.value || 0));
+    if (c.end < c.start + .1) c.end = c.start + .1;
+    RV.sel = 1000 + i; rvRender(); rvSeek(c.start + .01); }
+});
+$('#ervUndo').addEventListener('click', () => { if (!RV.d) return; RV.sc = RV.d.scenes.map(x => ({...x})); RV.caps = RV.d.captions.map(x => ({...x})); rvRender(); });
+$('#ervGo').addEventListener('click', async () => {
+  if (!RV.d || RV.sent) return;
+  const chg = rvChanged(), ans = {action: 'render', scenes: chg.scenes.map(i => ({i, start: RV.sc[i].start, end: RV.sc[i].end, asset: RV.sc[i].asset, in: RV.sc[i].in || 0}))};
+  if (chg.caps) ans.captions = RV.caps.map((c, i) => ({i, start: c.start, end: c.end, text: c.text}));
+  const btn = $('#ervGo'); busy(btn, true);
+  try{
+    const r = await runner(`/jobs/${RV.job}/review`, {method: 'POST', body: JSON.stringify(ans)}, RV.via);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `The runner said ${r.status}`);
+    RV.sent = true; $('#ervSpk').pause(); rvRender();
+    toast(chg.scenes.length || chg.caps ? 'Sent your changes — rendering now.' : 'Rendering as planned.', 'ok');
+    $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+  }catch(err){ toast(esc(err.message), 'err'); }
+  busy(btn, false);
+});
+/* Editing Studio's optional context: any script or captions made in this browser */
+function edSrcRender(){
+  const box = $('#eSrc'); if (!box || !window.__baReady) return;
+  const list = baSources(), cur = $('#bAdContext').dataset.src || '';
+  const h = !list.length ? '<p class="bsrc-none">None yet. Scripts and captions you make show up here; the edit works without them too.</p>'
+    : list.map(s => `<button type="button" class="bsrc-i${s.key === cur ? ' on' : ''}" data-ed-src="${esc(s.key)}"><span class="bsrc-k ${s.kind === 'Script' ? 'sc' : 'cp'}">${s.kind}</span><b>${esc(s.title)}</b><small>${s.key === cur ? 'in the context · tap to take it out' : s.text.split(/\s+/).filter(Boolean).length + ' words'}</small></button>`).join('');
+  if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ed-src]'); if (!b) return;
+  const ta = $('#bAdContext'), s = baSources().find(x => x.key === b.dataset.edSrc); if (!s) return;
+  if (ta.dataset.src === s.key){ ta.value = ta.dataset.prev || ''; ta.dataset.src = ''; }
+  else { if (!ta.dataset.src) ta.dataset.prev = ta.value; ta.dataset.src = s.key; ta.value = `${(ta.dataset.prev || '').trim()}${ta.dataset.prev ? '\n\n' : ''}${s.kind === 'Script' ? 'Script' : 'What the speaker says'}: ${s.text}`.slice(0, 3000); }
+  edSrcRender();
+});
+{ const goEd = go; go = function(page, opts){ const r = goEd(page, opts); if (page === 'edit') edSrcRender(); return r; }; }
+window.__rvReady = true;
+
+/* =========================================================
    AI BALL — stands where the logo used to be (sidebar, Home, start screen; a floating one on phones).
    A living AI structure: thousands of little lit spheres (pearl, indigo-violet, graphite in the cavities) in an
    organic cluster that drifts and breathes. Every particle is computed on the GPU each frame (AIB_VS), so it costs
@@ -12206,7 +12466,7 @@ function aibPopHTML(){
   const list = AIB.list; if (!list.length) return '';
   return `<div class="ab-h"><b>${list.length} running</b></div>` + list.slice(0, 6).map(r => {
     const last = (r.events || []).slice(-1)[0];
-    return `<button type="button" class="ab-row" data-ab-go="${esc(r.id || '')}"><span class="ab-dot"></span><span><b>${esc(r.title || TOOLN[r.tool] || 'Run')}</b><small>${esc(TOOLN[r.tool] || r.tool || '')} · ${esc(r.dev || '')}${last ? ' · ' + esc(String(last.text || '').replace(/<[^>]+>/g, '').slice(0, 60)) : ''}</small></span></button>`; }).join('');
+    return `<button type="button" class="ab-row" data-ab-go="${esc(r.id || '')}"><span class="ab-dot"></span><span><b>${esc(r.title || TOOLN[r.tool] || 'Run')}</b><small>${esc(r.toolName || TOOLN[r.tool] || r.tool || '')} · ${esc(r.dev || '')}${last ? ' · ' + esc(String(last.text || '').replace(/<[^>]+>/g, '').slice(0, 60)) : ''}</small></span></button>`; }).join('');
 }
 const AIB_VS = `#version 300 es
 precision highp float;

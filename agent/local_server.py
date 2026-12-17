@@ -27,9 +27,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads
+from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.34"
+VERSION = "1.35"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -693,8 +693,18 @@ def broll_fn(body):
         set_step(job, 0)
         script = body.get("script", "").strip()
         lines = [l.strip() for l in re.split(r"(?<=[.!?।])\s+", re.sub(r"\n+", " ", script)) if len(l.strip()) > 2][:80]
-        if len(lines) < 2:
-            raise ValueError("Paste a script with at least two sentences.")
+        if len(lines) < 2:                                  # captions / notes without full stops: cut at commas or every ~12 words
+            words = re.sub(r"\s+", " ", script).split(" ")
+            lines, cur = [], []
+            for w in words:
+                cur.append(w)
+                if len(cur) >= 12 or (w.endswith((",", ";", ":")) and len(cur) >= 5):
+                    lines.append(" ".join(cur)); cur = []
+            if cur:
+                lines.append(" ".join(cur))
+            lines = [l for l in lines if len(l) > 2][:80]
+        if not lines or len(script.split()) < 3:
+            raise ValueError("Add a script, captions, or a line about the reel — any one of them is enough.")
         pace = float(body.get("pace") or 2.5)
         t, timed = 0.0, []
         for l in lines:
@@ -952,6 +962,31 @@ class Handler(BaseHTTPRequestHandler):
             if not path or not Path(path).exists():
                 return self._send(404, {"error": "No such file"})
             size = Path(path).stat().st_size
+            m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range") or "")
+            if m and size and (m.group(1) or m.group(2)):        # seeking in the Editing Studio check player
+                if m.group(1):
+                    a0, b0 = int(m.group(1)), int(m.group(2) or size - 1)
+                else:
+                    a0, b0 = max(0, size - int(m.group(2))), size - 1
+                b0 = min(b0, size - 1)
+                if a0 > b0:
+                    self.send_response(416); self._cors(); self.send_header("Content-Range", f"bytes */{size}"); self.end_headers()
+                    return
+                self.send_response(206)
+                self._cors()
+                self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {a0}-{b0}/{size}")
+                self.send_header("Content-Length", str(b0 - a0 + 1))
+                self.end_headers()
+                with open(path, "rb") as fh:
+                    fh.seek(a0); left = b0 - a0 + 1
+                    while left > 0:
+                        chunk = fh.read(min(left, 1024 * 1024))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk); left -= len(chunk)
+                return
             if size < 20 * 1024 * 1024:
                 return self._send(200, raw=Path(path).read_bytes(), ctype=mimetypes.guess_type(path)[0] or "application/octet-stream")
             self.send_response(200)
@@ -1078,6 +1113,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)})
             print(f"  Google Drive connected{(' as ' + who) if who else ''}.", flush=True)
             return self._send(200, {"ok": True, "drive": True, "account": who})
+        m = re.fullmatch(r"/jobs/([a-f0-9]{12})/review", u.path)
+        if m:                                    # Editing Studio: the team's answer to "Your check"
+            if not review.answer(m.group(1), body):
+                return self._send(409, {"error": "That job isn't waiting for a check any more."})
+            return self._send(200, {"ok": True})
         m = re.fullmatch(r"/jobs/([a-f0-9]{12})/cancel", u.path)
         if m:
             job = JOBS.get(m.group(1))
@@ -1188,6 +1228,8 @@ def job_view(job: dict, since: int = 0, ev_since: int = 0) -> dict:
     """What /jobs/<id> returns — also what a Studio laptop sends to the person who asked for the run."""
     out = {k: job[k] for k in ("id", "kind", "status", "step", "steps", "result", "error", "started", "ended", "step_times", "meta")}
     out["covers"] = job.get("covers", [])
+    if job.get("review"):
+        out["review"] = job["review"]
     if job.get("acct_use"):
         out["acct_use"] = job["acct_use"]
     out["usage"] = job.get("usage") or (usage.summary(job["id"]) if job["status"] in ("queued", "running") else {})
@@ -1460,7 +1502,7 @@ def main():
     TOKEN = token()
     load_drive_secret()
     usage.use_file(HOME / "usage.json")
-    worker.init(start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, jobs=JOBS, health=worker_health,
+    worker.init(start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, review=lambda job, ans: review.answer(job["id"], ans), jobs=JOBS, health=worker_health,
                 files=lambda jid: (JOBS.get(jid) or {}).get("files", {}))
     keepawake.start(busy=lambda: any(j.get("status") in ("queued", "running") for j in list(JOBS.values())),
                     shared=lambda: bool(worker.public_state().get("enabled")))

@@ -397,6 +397,13 @@ def _handle(msg: dict, at: float):
             elif job:
                 _mine.add(msg["id"])
                 threading.Thread(target=_run, args=(job,), daemon=True).start()
+    elif t == "review" and msg.get("id"):          # Editing Studio's "Your check" answer, from whoever sent the job
+        if (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
+            return
+        if STATE["running"] and STATE["running"].get("req") == msg["id"]:
+            job = (API.get("jobs") or {}).get(STATE["running"].get("job"))
+            if job and API.get("review"):
+                API["review"](job, msg.get("answer") if isinstance(msg.get("answer"), dict) else {"action": "render"})
     elif t == "cancel" and msg.get("id") and (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
         return                    # only whoever sent a job can stop it
     elif t == "cancel" and msg.get("id") and not (STATE["running"] and STATE["running"].get("req") == msg["id"]):
@@ -410,7 +417,7 @@ def _handle(msg: dict, at: float):
 
 def inject(msg: dict, at) -> dict:
     """A job this computer's dashboard saw on the team channel (a backup for the relay stream). Checked like any other."""
-    if not CFG.get("enabled") or not isinstance(msg, dict) or msg.get("t") not in ("job", "claim", "cancel"):
+    if not CFG.get("enabled") or not isinstance(msg, dict) or msg.get("t") not in ("job", "claim", "cancel", "review"):
         return {"ok": False}
     try:
         at = float(at or time.time())
