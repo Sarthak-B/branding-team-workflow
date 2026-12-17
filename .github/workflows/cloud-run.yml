@@ -1,0 +1,56 @@
+# Cloud run: one dashboard job on a GitHub machine, with the same runner code as a laptop (agent/cloud.py).
+# The dashboard posts the job on the team relay first, then starts this workflow with the job id.
+# The run page is public (public repo): the steps print nothing about the job; logins come from secrets.
+name: cloud-run
+run-name: cloud ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Dashboard job id (w + 11 hex)
+        required: true
+permissions:
+  contents: write          # big results go back as git blobs of this repo
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      JOB: ${{ inputs.job }}
+    steps:
+      - name: Check the job id
+        run: '[[ "$JOB" =~ ^w[a-f0-9]{11}$ ]] || { echo "bad job id"; exit 1; }'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Video tools
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - name: Python packages
+        run: pip install -q -r requirements.txt
+      - name: AI tools
+        run: npm i -g --silent @anthropic-ai/claude-code @openai/codex hyperframes >/dev/null 2>&1 || npm i -g --silent @anthropic-ai/claude-code @openai/codex >/dev/null
+      - name: Run the job
+        env:
+          CLOUD_JOB: ${{ inputs.job }}
+          STUDIO_CHANNEL: ${{ secrets.STUDIO_CHANNEL }}
+          STUDIO_GH_KEY: ${{ secrets.STUDIO_GH_KEY }}
+          STUDIO_AI: ${{ secrets.STUDIO_AI }}
+          STUDIO_HOME: ${{ secrets.STUDIO_HOME }}
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEW_WAIT_MAX: '7200'
+        run: python -m agent.cloud
+      - name: Tell the dashboard it couldn't run
+        if: failure()
+        env:
+          STUDIO_CHANNEL: ${{ secrets.STUDIO_CHANNEL }}
+        run: |
+          [ -n "$STUDIO_CHANNEL" ] || exit 0
+          curl -s -o /dev/null -H "Firebase: no" -d "{\"t\":\"cloudfail\",\"id\":\"$JOB\",\"why\":\"The cloud machine couldn't finish starting — run it again; if it repeats, ask the admin.\"}" "https://ntfy.sh/$STUDIO_CHANNEL" || true

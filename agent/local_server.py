@@ -1226,7 +1226,8 @@ def worker_health() -> dict:
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
-            "platform": platform.system(), "edit": {k: v for k, v in edit_ready().items() if k in ("ok", "why")}}
+            "platform": platform.system(), "edit": {k: v for k, v in edit_ready().items() if k in ("ok", "why")},
+            "sbads": {k: v for k, v in ads_ready().items() if k in ("ok", "why", "sfx")}}
 
 
 def job_view(job: dict, since: int = 0, ev_since: int = 0) -> dict:

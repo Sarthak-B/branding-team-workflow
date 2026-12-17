@@ -34,6 +34,12 @@ A content dashboard for a small branding team (reel covers, B-roll shot lists, s
   frames with `ffmpeg`), work out the intent, and ask with `AskUserQuestion` when the scope is genuinely ambiguous or
   destructive (they appreciated being asked before the big reset and before removing cloud helpers).
 - Explain results in plain language for a non-developer, and say clearly what was and wasn't tested.
+- **No AI brand names for creators.** Nothing a content creator sees may say Claude, Codex, GPT/ChatGPT, Antigravity,
+  Opus/Sonnet/Haiku. Say "the AI", "Main / Second AI", model tiers "Max / Pro / Standard / Lite". Only the admin panel
+  may name them. Runner messages are reworded on the way in by `deBrand()` / `deBrandJob()` (wrapped `runnerRaw`).
+- **Settings only says where work runs**: Cloud, Studio device, This computer — never "GitHub". Phones and tablets
+  (`isMobileOS()`) get only Cloud and Studio device. Everything else lives in the admin panel.
+- **Passcode = 6 digits** (numeric keypad on phones). Guest / request-access is gone for good.
 
 ## 3. How the dashboard is organised (`index.html`)
 
@@ -276,6 +282,24 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   importing `agent.worker` and stubbing `_post`, `requests.get`, `API["health"]`.
 - Syntax check the page's JS: extract each `<script>` and run `new Function(src)` in Node.
 
+## 7b. Three run places (Dec 18)
+
+- `cfg.via` is `cloud` | `studio` | `this`; `runOn()` → `cloud|studio|local`; `runPlaces()` lists what this device may use.
+- **Cloud** = the Studio-device protocol on a one-job GitHub Actions machine. The dashboard posts the job on the team
+  relay addressed to `cloud-<job id>` and dispatches `.github/workflows/cloud-run.yml` (input `job`). `agent/cloud.py`
+  signs the CLIs in from repo secrets (`STUDIO_CHANNEL`, `STUDIO_GH_KEY`, `STUDIO_AI`, `STUDIO_HOME`, `GDRIVE_*`), runs
+  that one job with the normal runner code, and sends results back on the relay (big files as git blobs).
+- `config/cloud.json {on}` switches the Cloud on for everyone (`cloudLoad()`); missing/off → everyone falls back to Studio.
+- Admin → Run places → Cloud: "Set up / update the cloud" seals the secrets in the browser (libsodium from jsdelivr,
+  `cloudSecrets()`) and writes `config/cloud.json`; the access key needs Contents + Actions + Secrets read/write.
+  Saving AI accounts later re-pushes `STUDIO_AI` automatically (`cloudAiSync`).
+- Tests: `/home/claude/sbtest/cloudui.py cloud|studio [device]` (fake relay `fakerelay.py`, fake GitHub `fakegh.py`,
+  `cloudlaunch.py`, `studiolaunch.py`) run SB Ads with the check → Render → video. `settings_ui.py` checks Settings,
+  admin, passcode, brand names and themes on desktop / iPad / iPhone. Runner-mock UI tests use a desktop user agent at
+  phone sizes, because a real phone can't pick "This computer".
+- Security trade-off the user chose: a 6-digit passcode protects `config/access.json` and `config/ai.json` in a
+  PUBLIC repo — it can be brute-forced offline. Cloud AI logins live in repo secrets, not in public files.
+
 ## 8. Known loose ends
 
 1. Replace the `ADM_DEFAULT` salt containing "flexi" once the admin sets a new secret word.
@@ -287,7 +311,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 5. The CSS layering is heavy. A consolidation pass (one theme file's worth of rules) would make future changes safer.
 6. The old caption-editor test pattern stopped matching the current UI. The editor itself works, but it wasn't screenshot-tested after the restyle.
 7. Removed UI (limits, Drive, gateway, access requests) may be asked for again; restore from history.
-8. SB Ads hasn't run on a real Mac with the real Claude Code yet: the first real ad is the real test. Watch the plan
+8. The Cloud hasn't run on real GitHub machines yet: the admin must press Set up once, then run one real job.
+9. SB Ads hasn't run on a real Mac with the real Claude Code yet: the first real ad is the real test. Watch the plan
    step's length (timeout 90 min, 160 turns) and whether Claude follows the "no stops" instruction.
 
 ## 9. localStorage keys (browser state)

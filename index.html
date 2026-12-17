@@ -3547,6 +3547,22 @@ body #runsCancelAll:not(.armed),body .jr-cancel:not(.armed){color:#ff5c7a!import
 body.light #runsCancelAll:not(.armed),body.light .jr-cancel:not(.armed){color:#d0213f!important}
 .jr-cancel{flex:none;padding:5px 12px}
 .pj-rm{color:#ff5c7a!important}.pj-card-b{display:flex;gap:6px;align-items:center}.pj-card .pj-rm{padding:0 8px}.pj-card .pj-rm svg{width:14px;height:14px}.pj-rm.armed{background:#ff5c7a!important;color:#fff!important}
+.places{display:flex;flex-direction:column;gap:10px;margin:4px 0 8px}
+.place{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line-2);background:var(--fill);color:var(--text);cursor:pointer;transition:border-color .2s,background .2s,transform .15s,box-shadow .2s;position:relative;font:inherit}
+.place:hover{border-color:rgba(var(--sg,124 92 255),.5)}.place:active{transform:scale(.99)}
+.place.on{border-color:var(--s2,#7c5cff);background:rgba(var(--sg,124 92 255),.10);box-shadow:0 10px 30px -18px rgba(var(--sg,124 92 255),.9)}
+.place-ic{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--text)}
+.place.on .place-ic{background:linear-gradient(135deg,var(--s1,#5b3cff),var(--s2,#9d7bff));color:#fff}
+.place-ic svg{width:22px;height:22px}
+.place-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.place-t b{font-size:15.5px}.place-t small{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.place-st{font-size:12px;margin-top:2px}.place-st .ok{color:#3ad07a}.place-st .bad{color:#ff6b81}.place-st .mid{color:var(--muted)}
+body.light .place-st .ok{color:#14894a}body.light .place-st .bad{color:#c62840}
+.place-dot{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid var(--line-2);margin-top:2px;position:relative}
+.place.on .place-dot{border-color:var(--s2,#7c5cff)}.place.on .place-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--s2,#7c5cff)}
+.place-note{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+body.light .place-ic{background:rgba(0,0,0,.05)}
+#blkLocal[hidden]{display:none!important}
+.place[hidden],.place-note[hidden]{display:none!important}
 .erv-ghost{position:fixed;z-index:9999;pointer-events:none;width:84px;padding:5px;border-radius:12px;background:var(--panel,#16161f);border:1px solid var(--s2);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,-60%) rotate(-3deg);font-size:10.5px;color:var(--text)}
 .erv-ghost i{display:block;aspect-ratio:4/5;border-radius:8px;background:#111 center/cover no-repeat;margin-bottom:3px}
 /* the timeline */
@@ -3613,6 +3629,27 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
 }
+
+/* ---- soft light theme: calm grey paper instead of bright white (easier on the eyes) ---- */
+body.light{--bg:#d9dbe2;--bg-2:#cfd2da;--text:#1d2030;--muted:#555b6c;--dim:#80869a;
+  --line:rgba(25,30,50,.10);--line-2:rgba(25,30,50,.14);
+  --glass:rgba(236,238,243,.72);--glass-2:rgba(240,241,245,.86);--field:#eef0f4;--panel:rgba(234,236,241,.82);--fill:rgba(25,30,50,.035)}
+body.light .sky{background:radial-gradient(70% 60% at 0% 0%,rgba(238,239,244,.9),transparent 62%),radial-gradient(50% 40% at 100% 100%,rgba(180,184,206,.45),transparent 70%),#d6d8df!important}
+body.light .sky::after{opacity:.25}
+body.light aside{background:rgba(228,230,236,.92)!important}
+body.light .hud{background:rgba(228,230,236,.85)!important;border-color:rgba(25,30,50,.08)!important}
+body.light .hero{background:radial-gradient(70% 90% at 100% 0%,rgba(190,194,228,.35),transparent 60%),rgba(234,236,241,.9)!important}
+body.light .launch{background:linear-gradient(145deg,rgba(238,240,244,.92),rgba(230,232,238,.85))!important}
+body.light .drawer,body.light .adm{background:#e6e8ed!important}
+body.light .adm-ask-card,body.light .toast,body.light .mic-bar,body.light .bnode,body.light .bedit{background:#eef0f4!important}
+body.light .input,body.light textarea,body.light select{background:#f1f2f5!important;color:var(--text)}
+body.light select option{background:#f1f2f5}
+body.light .btn.o,body.light .small-btn,body.light .ghost-btn,body.light .out-clear,body.light .setup-copy,body.light .icon-btn,body.light .drawer-x,body.light .nav-glider,body.light .seg-pill,
+body.light .launch .icon,body.light .setup-ico,body.light .adm-badge,body.light .empty .orb{background:#f3f4f7!important}
+body.light .live-dock .ld-pill,body.light .team-dock .ld-pill{background:rgba(238,240,244,.95)!important}
+body.light .panel::before,body.light .launch::before,body.light aside::before{background:linear-gradient(150deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%)!important}
+body.light aside,body.light .hud,body.light .panel,body.light .launch,body.light .drawer,body.light .adm,body.light .adm-ask-card,body.light .toast{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px -28px rgba(20,24,40,.35)!important}
+body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
 </style>
 </head>
 <body>
@@ -3674,7 +3711,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
   <main id="main">
     <div class="hud">
       <span class="path" id="hudPath">Studio / Home</span>
-      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where runs happen"><div class="seg-pill"></div><button data-v="studio">Studio</button><button data-v="local">Local</button></div>
+      <div class="seg runmode" data-seg="runMode" id="runMode" title="Where your work runs"><div class="seg-pill"></div><button data-v="cloud">Cloud</button><button data-v="studio">Studio</button><button data-v="local">This computer</button></div>
       <div class="ticker"><span id="ticker">Thumbnails, B-roll Lab and Script Studio are ready ◆ Results save to your Drive Output folder ◆ API cost ₹0 ◆</span></div>
       <button class="live-chip" id="liveChip" type="button" hidden title="Open the running job"><i></i><span></span></button>
       <span class="clock" id="clock">--:--:-- IST</span>
@@ -3688,7 +3725,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
         <div class="kicker">CREATOR STUDIO</div>
         <div class="hero-pre">Content studio for</div>
         <h1 class="glitch" data-text="Creators">Creators</h1>
-        <p>Reel covers, B-roll and scripts for the team — made with Claude, Codex, Antigravity and Google Flow, saved straight to Drive.</p>
+        <p>Reel covers, B-roll and scripts for the team — made with AI, saved straight to Drive.</p>
         <div class="hero-cta">
           <button class="btn o" data-go="thumb"><span class="lbl">Make reel covers</span></button>
           <button class="btn-link" data-go="runs">See runs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -3745,7 +3782,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></div>
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
-          <p>Captik transcribes, Claude fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
+          <p>Captik transcribes, the AI fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -3774,7 +3811,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
     <!-- ========== 02 THUMBNAIL ========== -->
     <section class="page" id="page-thumb">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
@@ -3847,7 +3884,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
     <!-- ========== 03 B-ROLL ========== -->
     <section class="page" id="page-broll">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
@@ -3921,14 +3958,14 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
 
     <section class="page" id="page-edit">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Editing Studio">Editing <em>Studio</em></div>
-          <div class="sub">Edit a talking clip into a finished reel, or make an SB Ads ad. Claude Code does the edit on the computer that runs it.</div>
+          <div class="sub">Edit a talking clip into a finished reel, or make an SB Ads ad. The AI does the edit on the computer that runs it.</div>
         </div>
       </div>
       <div class="split">
@@ -3941,7 +3978,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
             <p class="br-ad-intro" id="bAdIntro"></p>
             <div class="row2" data-only="reels">
               <div class="field"><label>Edit type</label><select id="eKind"><option value="reel">Make a reel</option><option value="ad">Edit an ad</option><option value="event">Event edit</option></select></div>
-              <div class="field"><label>Style</label><select id="eStyle"><option value="auto">Auto (Claude picks)</option><option value="kallaway">Kallaway explainer</option><option value="premium">Premium talking head</option><option value="podcast">Podcast clip</option></select></div>
+              <div class="field"><label>Style</label><select id="eStyle"><option value="auto">Auto (AI picks)</option><option value="kallaway">Kallaway explainer</option><option value="premium">Premium talking head</option><option value="podcast">Podcast clip</option></select></div>
             </div>
             <div class="field" data-only="reels"><label>What you want <em>optional · the hook, what to show, what to cut</em></label>
               <textarea id="ePrompt" style="min-height:64px" maxlength="3000" placeholder="e.g. Punchy hook in the first 2 seconds, show the dashboard when I say 20 minutes, end on the comment keyword."></textarea></div>
@@ -3988,7 +4025,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
             <div class="erv-left">
               <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><video class="erv-draft" id="ervDraft" muted playsinline preload="auto" hidden></video><div class="erv-wait" id="ervWait" hidden></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
               <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play or pause (Space)">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
-              <div class="seg erv-view" data-seg="ervView"><div class="seg-pill"></div><button type="button" data-v="edit" class="on">My edit</button><button type="button" data-v="plan">Claude’s plan</button></div>
+              <div class="seg erv-view" data-seg="ervView"><div class="seg-pill"></div><button type="button" data-v="edit" class="on">My edit</button><button type="button" data-v="plan">AI plan</button></div>
               <p class="erv-dnote" id="ervDNote"></p>
             </div>
             <div class="erv-right">
@@ -4017,7 +4054,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
     <!-- ========== 04 SCRIPT ========== -->
     <section class="page" id="page-script">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
 
       <div class="page-head">
@@ -4035,7 +4072,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           <div class="form-sep"></div>
           <div class="field">
             <label>Topic / idea</label>
-            <textarea id="sTopic" placeholder="e.g. Meta Pixel — ads without tracking burn money · or · Claude replaced ClickFunnels · or · earn ₹50k per funnel with AI"></textarea>
+            <textarea id="sTopic" placeholder="e.g. Meta Pixel — ads without tracking burn money · or · AI replaced ClickFunnels · or · earn ₹50k per funnel with AI"></textarea>
           </div>
           <div class="row2">
             <div class="field">
@@ -4101,7 +4138,7 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Compressor">Video <em>Compressor</em></div>
-          <div class="sub">HandBrake-quality compression on GitHub’s cloud machines — split into parts, compressed in parallel, joined back. Nothing to install.</div>
+          <div class="sub">HandBrake-quality compression on cloud machines — split into parts, compressed in parallel, joined back. Nothing to install.</div>
         </div>
       </div>
       <div class="split">
@@ -4203,13 +4240,13 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
     </section>
     <section class="page" id="page-captions">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-      <b>Enter the passcode</b><p class="tl-why">Thumbnails, B-roll Lab, Script Studio and Captions need the dashboard passcode. Ask the admin for it.</p>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
       <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
       <div class="page-head">
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Captions">Caption <em>Transcriber</em></div>
-          <div class="sub">Any video or audio → Captik transcribes it, Claude checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
+          <div class="sub">Any video or audio → Captik transcribes it, the AI checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
         </div>
       </div>
       <div class="split">
@@ -4234,18 +4271,18 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
           </div>
           <div class="form-sep"></div>
           <div class="field"><label>Transcribe with</label>
-            <div class="seg" data-seg="trEngine"><div class="seg-pill"></div><button type="button" data-v="captik" class="on">Captik</button><button type="button" data-v="claude">Claude Code</button></div>
+            <div class="seg" data-seg="trEngine"><div class="seg-pill"></div><button type="button" data-v="captik" class="on">Captik</button><button type="button" data-v="claude">Speech model</button></div>
             <div class="tr-hint" id="trEngineHint"></div></div>
           <div class="field"><label>Transcript in</label>
             <div class="seg" data-seg="trOutput"><div class="seg-pill"></div><button type="button" data-v="auto" title="Exact words in the language spoken">Auto</button><button type="button" data-v="hinglish" class="on">Hinglish</button><button type="button" data-v="english">English</button></div>
             <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div>
             <div class="tr-hint">Hard rule for every option: the speaker’s exact words — no grammar fixes, no rewording, no punctuation.</div>
-            <label class="cmp-apple tr-verify"><input type="checkbox" id="trVerify" checked><span><b>Claude verifies before showing the captions</b><small>A last check of every line against the option above: if it didn’t work — Hindi left in Hindi letters, a part translated when it shouldn’t be, Hindi left in an English transcript, a misheard word or a misspelled name — Claude fixes or translates it first. On this computer it also re-listens to any part that came out translated.</small></span></label></div>
+            <label class="cmp-apple tr-verify"><input type="checkbox" id="trVerify" checked><span><b>The AI verifies before showing the captions</b><small>A last check of every line against the option above: if it didn’t work — Hindi left in Hindi letters, a part translated when it shouldn’t be, Hindi left in an English transcript, a misheard word or a misspelled name — the AI fixes or translates it first. On this computer it also re-listens to any part that came out translated.</small></span></label></div>
           <div class="field"><label>Caption style <em id="trStyleHint">full lines · for YouTube and long videos</em></label>
             <div class="seg" data-seg="trStyle"><div class="seg-pill"></div><button type="button" data-v="subtitles" class="on">Subtitles</button><button type="button" data-v="reels">Reel captions · 2–4 words</button></div></div>
-          <div class="field"><label>Context for Claude <em>optional · what the video is about, names, terms</em></label>
+          <div class="field"><label>Context for the AI <em>optional · what the video is about, names, terms</em></label>
             <textarea id="trContext" style="min-height:76px" maxlength="2000" spellcheck="true" placeholder="e.g. SB explains AiSensy WhatsApp automation and the checkout. Guest: Rahul Mehta."></textarea>
-            <div class="tr-hint">Claude checks the transcript against this and the brand tone, and fixes misheard and misspelled words.</div></div>
+            <div class="tr-hint">The AI checks the transcript against this and the brand tone, and fixes misheard and misspelled words.</div></div>
           <button class="btn full" id="trGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="lbl">Transcribe</span></button>
           <div class="tr-hint">Runs on this computer — or on the Studio device (office Mac) when you choose <b>Studio device</b> in Settings. You get the whole transcript on screen, plus <b>SRT</b>, <b>TXT</b> and <b>VTT</b> files.</div>
         </div>
@@ -4286,32 +4323,27 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
   </main>
 </div>
 
-<!-- ================= SETTINGS DRAWER ================= -->
+<!-- ================= SETTINGS DRAWER: only where work runs ================= -->
 <div class="overlay" id="overlay"></div>
 <div class="drawer" id="drawer" role="dialog" aria-label="Settings">
  <div class="drawer-head">
-  <div><div class="kicker">SETTINGS</div><h3>Where runs happen</h3></div>
+  <div><div class="kicker">SETTINGS</div><h3>Where your work runs</h3></div>
   <button class="drawer-x" id="drawerX" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
  <div class="drawer-body" id="drawerBody">
-  <div class="run-hero" id="runHero" hidden></div>
-  <div class="set-block on pass-block" id="blkPass">
-    <h4>Dashboard passcode</h4>
-    <div class="cloud-state" id="cloudState"></div>
-    <div class="join-code"><button class="small-btn" type="button" data-unlock>Enter the access code</button><span>Unlocks every tool on this device · locks after 15 minutes idle</span></div>
+  <p class="sub2">Every tool sends its work to one place. Pick it here — you can change it any time, and each tool shows where it will run.</p>
+  <div class="places" role="radiogroup" aria-label="Where your work runs">
+    <button class="place" type="button" role="radio" data-place="cloud"><span class="place-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span>
+      <span class="place-t"><b>Cloud</b><small>Works from any phone, tablet or computer — even when every computer is off. Each job takes about 2–3 minutes to start.</small><span class="place-st" id="plCloud"></span></span><i class="place-dot"></i></button>
+    <button class="place" type="button" role="radio" data-place="studio"><span class="place-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="18" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+      <span class="place-t"><b>Studio device</b><small>The team’s always-on office computer does the work. Starts right away; jobs wait in line while it’s busy.</small><span class="place-st" id="plStudio"></span></span><i class="place-dot"></i></button>
+    <button class="place" type="button" role="radio" data-place="local" id="placeLocal"><span class="place-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></svg></span>
+      <span class="place-t"><b>This computer</b><small>Your own Mac or Windows laptop does the work and keeps the results. Needs a one-time setup.</small><span class="place-st" id="plLocal"></span></span><i class="place-dot"></i></button>
   </div>
-
-  <p class="sub2">Pick where your runs happen: on this computer, or on the team’s Studio device (the office Mac). You can also switch from the top bar any time.</p>
-  <div class="seg" data-seg="setMode" style="margin-bottom:6px"><div class="seg-pill"></div><button data-v="studio">Studio device</button><button data-v="local">This computer</button></div>
-
-  <div class="set-block" id="blkStudio"><span class="badge-on">IN USE</span>
-    <h4>Studio device · the office Mac runs it</h4>
-    <p>For phones, tablets and any computer without the runner. <b>Thumbnails, B-roll and Script Studio</b> go to the team’s Studio device (the office Mac) and run there with its <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b> — no keys on your device. Jobs wait in line while it’s busy. Progress, logs and results show here live. The <b>Compressor</b> always runs in the cloud.</p>
-    <div id="studioList" class="sl-list"></div>
-  </div>
-  <div class="set-block" id="blkLocal"><span class="badge-on">IN USE</span>
-    <h4>Local run · this computer</h4>
-    <p>Runs on your Mac with <b>Claude Code</b>, <b>Codex</b> or <b>Antigravity</b>, using the plans you're signed in with. Results appear right here and save on your computer.</p>
+  <p class="place-note" id="placePhone" hidden>On phones and tablets, work runs on the <b>Cloud</b> or the <b>Studio device</b>.</p>
+  <div class="set-block" id="blkLocal" hidden>
+    <h4>Set up this computer</h4>
+    <div class="run-hero" id="runHero" hidden></div>
     <div class="setup" id="setupBox" data-state="new">
       <div class="setup-top">
         <div class="setup-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
@@ -4334,7 +4366,44 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
         <p class="setup-note" id="setupNote"></p>
       </div>
     </div>
-    <div class="share" id="shareBox">
+  </div>
+ </div>
+  <div class="drawer-actions">
+    <button class="btn" id="closeSettings" type="button"><span class="lbl">Done</span></button>
+  </div>
+</div>
+
+<!-- ========== ADMIN (opened by the secret word): every technical setting lives here ========== -->
+<div class="guest-badge" id="guestBadge" hidden></div>
+<div class="adm-veil" id="admVeil"></div>
+<div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Admin settings" hidden>
+  <div class="adm-scan"></div>
+  <div class="adm-head">
+    <div class="adm-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div><div class="kicker">ADMIN ACCESS</div><h3 class="adm-title" data-text="Admin settings">Admin settings</h3><small id="admSub">Only you can open this. Changes here affect the whole team.</small></div>
+    <div class="adm-head-acts"><button class="small-btn" id="admLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Lock</button>
+      <button class="drawer-x" id="admX" type="button" aria-label="Close admin settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  </div>
+  <div class="adm-tabs" role="tablist">
+    <button class="on" data-adm="places" type="button">Run places</button>
+    <button data-adm="ai" type="button">AI accounts</button>
+    <button data-adm="skills" type="button">Skills</button>
+    <button data-adm="team" type="button">Passcode</button>
+    <button data-adm="security" type="button">Security</button>
+  </div>
+  <div class="adm-body">
+    <section class="adm-sec on" data-adm="places">
+      <div class="adm-card" id="admCloudCard">
+        <h4>Cloud</h4>
+        <p>Cloud runs use GitHub machines with the AI accounts below — nothing to keep switched on. Set it up once: it saves the team channel, the team key and the AI accounts as <b>secrets of the repository</b> (never visible to anyone), then switches the Cloud on for everybody. Needs the access key below with <b>Secrets: read and write</b> and <b>Actions: read and write</b>.</p>
+        <div id="admCloudState" class="test-out"></div>
+        <div class="adm-row"><button class="btn" id="admCloudSetup" type="button"><span class="lbl">Set up / update the cloud</span></button><button class="small-btn" id="admCloudOff" type="button">Switch the cloud off</button><button class="small-btn" id="admCloudTest" type="button">Check the cloud</button></div>
+      </div>
+      <div class="adm-card" id="admStudioCard">
+        <h4>Studio device · the always-on office computer</h4>
+        <p>Open this dashboard on the office computer (with its runner set up in Settings → This computer), then turn both switches on there. Keep it on, awake and plugged in.</p>
+        <div id="studioList" class="sl-list"></div>
+        <div class="share" id="shareBox">
       <div class="share-h"><div><b>Share this laptop with the team</b><small>Phones and other computers can run jobs here, one at a time, on this laptop’s AI plans. The runner works in the background — keep the laptop on and plugged in.</small></div>
         <label class="switch"><input type="checkbox" id="shareOn"><span></span></label></div>
       <div class="field"><label>Laptop name <em>what teammates see</em></label><input class="input" id="shareName" maxlength="40" placeholder="Arman’s MacBook"></div>
@@ -4342,55 +4411,10 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
       <div class="share-h share-primary" id="primaryRow" hidden><div><b>Team Studio device</b><small>Make this the office machine: every teammate’s Thumbnails, B-roll and Script runs come here, one at a time, in the order they were sent. The Compressor stays in the cloud. Keep it on, awake and plugged in. Turn on “Share this laptop” first.</small></div>
         <label class="switch"><input type="checkbox" id="primaryOn"><span></span></label></div>
     </div>
-  </div>
-
-  <div class="set-block ai-set cli-set" id="blkCLI">
-    <h4>AI CLIs · Claude &amp; GPT</h4>
-    <p>Every run uses <b>Claude Code</b> (Claude) or <b>Codex</b> (GPT) on the computer that does the work: this computer or the Studio device. Set each one up once with the prompts below: paste a command in Terminal, or hand the AI prompt to any assistant that can use your terminal.</p>
-    <div id="cliBox"></div>
-  </div>
-  <div class="set-block ai-set" id="blkAI" hidden>
-    <h4>AI accounts</h4>
-    <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b>. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner, never through the relay in readable form.</p>
-    <div id="aiAccts"></div>
-    <div id="aiConnect"></div>
-    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish: the whole team’s.</p></div></div>
-      <div id="aiUsage"></div></div>
-  </div>
-  <div class="set-block ai-set sk-set" id="blkSkills">
-    <h4>Skills</h4>
-    <p>Skills are instruction folders the AI reads <b>before</b> it works. They live in the team’s GitHub repo with a public link, so the runners and <b>any Claude or GPT</b> can fetch them. Import more from a .zip, a .skill file or a folder; remove the ones you don’t need. A skill can also be an edit option in <b>Editing Studio</b>.</p>
-    <div id="skList"></div>
-    <div class="sk-add" id="skAdd"></div>
-  </div>
- </div>
-  <div class="drawer-actions">
-    <button class="btn o" id="closeSettings"><span class="lbl">Cancel</span></button>
-    <button class="btn" id="saveSettings"><span class="lbl">Save</span></button>
-  </div>
-</div>
-
-<!-- ========== ADMIN (opened by the secret word) ========== -->
-<div class="guest-badge" id="guestBadge" hidden></div>
-<div class="adm-veil" id="admVeil"></div>
-<div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Admin settings" hidden>
-  <div class="adm-scan"></div>
-  <div class="adm-head">
-    <div class="adm-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-    <div><div class="kicker">ADMIN ACCESS</div><h3 class="adm-title" data-text="Admin settings">Admin settings</h3><small id="admSub">Only you can open this. Changes here affect how the whole dashboard connects.</small></div>
-    <div class="adm-head-acts"><button class="small-btn" id="admLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Lock</button>
-      <button class="drawer-x" id="admX" type="button" aria-label="Close admin settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  </div>
-  <div class="adm-tabs" role="tablist">
-    <button class="on" data-adm="cloud" type="button">GitHub</button>
-    <button data-adm="team" type="button">Team access</button>
-    <button data-adm="security" type="button">Security</button>
-  </div>
-  <div class="adm-body">
-    <section class="adm-sec on" data-adm="cloud">
+      </div>
       <div class="adm-card">
         <h4>GitHub connection</h4>
-        <p>The access key lets the dashboard use this repository: the team’s passcode, the shared settings, and the cloud helpers (Compressor, caption export). Make it a fine-grained token for <b>this one repository only</b>, with <b>Actions: read and write</b> — nothing else.</p>
+        <p>The access key lets the dashboard use this repository: the team’s passcode, the shared settings, and the cloud helpers (Compressor, caption export). Make it a fine-grained token for <b>this one repository only</b>, with <b>Contents</b>, <b>Actions</b> and <b>Secrets</b>: read and write — nothing else.</p>
     <div class="row2">
       <div class="field"><label>Account</label><input class="input" id="cOwner" placeholder="Sarthak-B"></div>
       <div class="field"><label>Project</label><input class="input" id="cRepo" placeholder="branding-team-workflow"></div>
@@ -4401,13 +4425,36 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
         <div class="test-out" id="admCloudOut"></div>
       </div>
     </section>
+    <section class="adm-sec" data-adm="ai">
+      <div class="adm-card ai-set" id="blkAI">
+    <h4>AI accounts</h4>
+    <p>Connect several <b>Claude</b> and <b>GPT</b> accounts and pick one per run in <b>Build with</b>. The order is the default: the first account is used until someone picks another. Tokens are locked with the team key in the repo and only ever handed to each computer’s own runner, never through the relay in readable form.</p>
+    <div id="aiAccts"></div>
+    <div id="aiConnect"></div>
+    <div class="aiu-card"><div class="aiu-head"><div><h4>AI usage</h4><p>Tokens used by AI runs, live as runs finish: the whole team’s.</p></div></div>
+      <div id="aiUsage"></div></div>
+  </div>
+      <div class="adm-card ai-set cli-set" id="blkCLI">
+    <h4>AI CLIs · Claude &amp; GPT</h4>
+    <p>Every run uses <b>Claude Code</b> (Claude) or <b>Codex</b> (GPT) on the computer that does the work: this computer or the Studio device. Set each one up once with the prompts below: paste a command in Terminal, or hand the AI prompt to any assistant that can use your terminal.</p>
+    <div id="cliBox"></div>
+  </div>
+    </section>
+    <section class="adm-sec" data-adm="skills">
+      <div class="adm-card ai-set sk-set" id="blkSkills">
+    <h4>Skills</h4>
+    <p>Skills are instruction folders the AI reads <b>before</b> it works. They live in the team’s GitHub repo with a public link, so the runners and <b>any Claude or GPT</b> can fetch them. Import more from a .zip, a .skill file or a folder; remove the ones you don’t need. A skill can also be an edit option in <b>Editing Studio</b>.</p>
+    <div id="skList"></div>
+    <div class="sk-add" id="skAdd"></div>
+  </div>
+    </section>
     <section class="adm-sec" data-adm="team">
       <div class="adm-card">
         <h4>Dashboard passcode</h4>
         <p>One code is all anyone needs: it unlocks every tool on any device and connects the <b>team Google Drive</b> on every computer automatically. It locks again after <b>15 minutes</b> without activity. The Compressor never needs it.</p>
-        <div class="field"><label>Keep the current code <em>optional · type it to keep sharing the same code, or leave empty for a new one</em></label>
-          <input class="input" id="admKeepCode" maxlength="7" autocomplete="off" spellcheck="false" placeholder="e.g. AB3 K7Q" style="font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase"></div>
-        <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Save the access code</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
+        <div class="field"><label>Keep the current passcode <em>optional · type it to keep sharing the same 6 digits, or leave empty for a new one</em></label>
+          <input class="input" id="admKeepCode" maxlength="7" inputmode="numeric" pattern="[0-9 ]*" autocomplete="off" spellcheck="false" placeholder="e.g. 482 913" style="font-family:var(--mono);letter-spacing:.12em"></div>
+        <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Make the passcode</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
         <div id="admCodeOut"></div>
       </div>
     </section>
@@ -4566,7 +4613,7 @@ var ERR_RULES = [
   ['DRV-02', /no google drive|drive (isn.t|is not|not) (connected|set up|in the access)|connect(ing)? google drive|drive key/i, 'Google Drive isn’t connected on the machine doing this job.', 'Settings → connect Google Drive, or upload the file instead of a Drive link.'],
   ['DRV-03', /google (doc|sheet|slides)|opens (a|an) (single file|google)|folder link instead|isn.t a drive folder|not a (drive )?folder/i, 'The link points to the wrong kind of Drive item — a Doc, Sheet, Slides or single file — but this tool reads a folder.', 'Open the folder in Drive and copy its link (drive.google.com/drive/folders/…).'],
   ['DRV-01', /drive.*(not found|404|no access|permission|denied|private|can.?t (read|open))|(file|folder).*(not shared|private)|couldn.?t read that drive/i, 'The Drive link can’t be opened by the team’s Drive account — it’s private, deleted, or the wrong kind of link.', 'Share it with “Anyone with the link” (or the team account) and paste a folder/file link from drive.google.com.'],
-  ['RUN-05', /isn.t installed|not installed|run setup again|missing on (this|that) (computer|machine)/i, 'A tool this step needs (Claude Code, FFmpeg, the speech model…) isn’t installed on the machine doing the job.', 'Settings → This computer → copy the setup command and run it again — it installs whatever is missing.'],
+  ['RUN-05', /isn.t installed|not installed|run setup again|missing on (this|that) (computer|machine)/i, 'A tool this step needs (the AI tools, FFmpeg, the speech model…) isn’t installed on the machine doing the job.', 'Settings → This computer → copy the setup command and run it again — it installs whatever is missing.'],
   ['RUN-04', /runner error 5\d\d|runner.*\b5\d\d\b|traceback|exception in|internal error/i, 'The runner answered but crashed while doing the job (an error inside the runner, not the connection).', 'Try again. If it repeats, restart the runner and send the code + message to the admin.'],
   ['RUN-03', /old runner|runner is \d|needs? \d+\.\d+|update(s)? itself|out of date/i, 'The runner on that machine is an older version than this feature needs.', 'Restart the runner once (Settings → This computer) — it updates itself.'],
   ['RUN-02', /runner restarted|lost this job|lost the job|job .*(not found|gone)/i, 'The machine’s runner restarted in the middle of the job, so the job was lost.', 'Run it again. If it keeps happening, check that machine’s power and sleep settings.'],
@@ -4576,7 +4623,7 @@ var ERR_RULES = [
   ['NET-01', /failed to fetch|networkerror|load failed|network (error|request failed)|err_|internet|offline|couldn.?t reach|connection (reset|refused|closed)/i, 'The browser couldn’t reach the server — the internet dropped, a firewall/ad-blocker stopped it, or the service is down.', 'Check the internet connection, turn off blockers for this site, then try again.'],
   ['AI-01', /quota|usage limit|plan limit|credits?|out of tokens|overloaded|\b529\b|capacity|billing/i, 'The AI service has no room right now — the plan’s limit is used up or the service is overloaded.', 'Wait a bit, switch the AI/model in run settings, or check the plan’s credits.'],
   ['AI-02', /ai reply|no script|couldn.?t (parse|understand)|invalid json|unexpected token|model (returned|reply)|empty (reply|answer)/i, 'The AI answered, but not in the shape the tool needs (empty, cut off or broken).', 'Run it again — a second try usually works. Shorter inputs help.'],
-  ['CLD-01', /cloud run|actions run|workflow (run )?(failed|failure|stopped)|conclusion|did not start/i, 'The cloud machine (GitHub Actions) stopped with a failure.', 'Open Runs → the run → see the last step. Try again in a minute.'],
+  ['CLD-01', /cloud run|actions run|workflow (run )?(failed|failure|stopped)|conclusion|did not start/i, 'The cloud machine stopped with a failure.', 'Open Runs → the run → see the last step. Try again in a minute.'],
   ['FILE-02', /audio only|no video stream|not a video|unsupported (format|file)|codec|corrupt|invalid data|moov atom/i, 'The file can’t be read as a video — wrong type, damaged, or a codec FFmpeg can’t open.', 'Export it again from the phone/editor as MP4 (H.264) and retry.'],
   ['FILE-01', /too (big|large)|over \d+ ?(gb|mb)|exceeds|file size|payload too large|\b413\b/i, 'The file is bigger than this path allows.', 'Put it in Google Drive and paste the link instead, or compress it first.'],
   ['SRV-404', /\b404\b|not found/i, 'What was asked for doesn’t exist (anymore) at that address.', 'Check the link or name, then try again.'],
@@ -4817,42 +4864,68 @@ let cfg = Object.assign({mode:'local', owner:'Sarthak-B', repo:'branding-team-wo
 if (cfg.mode === undefined || cfg.live !== undefined) { if (cfg.live) cfg.mode = 'cloud'; delete cfg.live; store.set('fsa_cfg', cfg); }
 // Demo mode is gone: real runs only — cloud when this browser has the access key, otherwise this computer
 // Cloud run is gone too: runs happen on this computer, or on the team's Studio device when this one has no runner
-if (cfg.mode !== 'local') { cfg.mode = 'local'; cfg.via = cfg.runnerToken ? (cfg.via || 'this') : 'studio'; store.set('fsa_cfg', cfg); }
-const AI_NAME = {claude:'Claude Code', codex:'Codex'};
-const MODELS = {claude: [['opus','Claude Opus — best quality'],['sonnet','Claude Sonnet — balanced'],['haiku','Claude Haiku — fastest'],['fable','Claude Fable — if your plan has it']], codex: [['','Codex — default model']], antigravity: [['','Antigravity — default model']]};
+if (cfg.mode !== 'local') { cfg.mode = 'local'; cfg.via = cfg.runnerToken ? (cfg.via || 'this') : 'cloud'; store.set('fsa_cfg', cfg); }
+if (cfg.via === 'this' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { cfg.via = 'cloud'; store.set('fsa_cfg', cfg); }
+const AI_NAME = {claude:'AI', codex:'AI'};
+const MODELS = {claude: [['opus','Pro — best quality'],['sonnet','Standard — balanced'],['haiku','Lite — fastest'],['fable','Max — if your plan has it']], codex: [['','Default model']], antigravity: [['','Default model']]};
 const EFFORTS = [['low','Low'],['medium','Medium'],['high','High']];
-const MODEL_SHORT = {opus:'Opus', sonnet:'Sonnet', haiku:'Haiku', fable:'Fable', '':'plan default'};
+const MODEL_SHORT = {opus:'Pro', sonnet:'Standard', haiku:'Lite', fable:'Max', '':'plan default'};
 const effortWord = () => ({default: 'default', xhigh: 'extra high'}[cfg.effort] || cfg.effort || 'medium');
-const aiName = () => window.__aiReady && cfg.mode !== 'cloud' && aiList().length && aiAcct(aiCurrentId()) ? (() => { const a = aiAcct(aiCurrentId()); return `${a.name} · ${a.kind === 'gpt' ? (cfg.aiModel || 'default') : (MODEL_SHORT[cfg.model] || (cfg.model === '' ? 'plan default' : 'Opus'))} · ${effortWord()} effort`; })() : (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' + (cfg.model ? ' ' + cfg.model : '') : 'Claude ' + (MODEL_SHORT[cfg.model] || cfg.model || 'Opus')) + ' · ' + effortWord() + ' effort';
+const aiName = () => window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? (() => { const a = aiAcct(aiCurrentId()); return `${a.name} · ${a.kind === 'gpt' ? 'default model' : (MODEL_SHORT[cfg.model] || (cfg.model === '' ? 'plan default' : 'Pro'))} · ${effortWord()} effort`; })() : 'AI · ' + (cfg.provider === 'claude' || !cfg.provider ? (MODEL_SHORT[cfg.model] || 'Pro') : 'default model') + ' · ' + effortWord() + ' effort';
 function fillModels(sel, provider, value){
   const list = MODELS[provider] || MODELS.claude;
   sel.innerHTML = list.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
   sel.value = list.some(([v]) => v === value) ? value : list[0][0];
 }
-const modeName = m => ({local:'This computer · ' + aiName(), studio:'Studio device · ' + aiName()}[m]);
-const runOn = () => cfg.via === 'studio' ? 'studio' : 'local';
+const modeName = m => ({local: 'This computer', studio: 'the Studio device', cloud: 'the cloud'}[m] || m);
+const isRemote = v => v === 'studio' || v === 'cloud';
+/* phones and tablets can't run the runner: they use the cloud or the Studio device */
+const isMobileOS = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+let CLOUD = {on: null};   // config/cloud.json: the admin switches the cloud on once it's set up
+const cloudOn = () => CLOUD.on !== false;
+const defaultRemote = () => cloudOn() ? 'cloud' : 'studio';
+const runOn = () => cfg.via === 'studio' ? 'studio' : cfg.via === 'cloud' ? 'cloud' : 'local';
+const RUN_NAME = {cloud: 'the cloud', studio: 'the Studio device', local: 'this computer'};
+const PLACE_SHORT = {cloud: 'Cloud', studio: 'Studio', local: 'This computer'};
+const runPlaces = () => [...(cloudOn() ? ['cloud'] : []), 'studio', ...(isMobileOS() ? [] : ['local'])];
 function setRunOn(v){
-  if (v === 'studio' && !cfg.token){ toast('Enter the access code first.', 'err'); gateOpen(); return false; }
-  if (v === 'local' && !cfg.runnerToken){ toast('Set up this computer first — Settings → Local run.', 'err'); openDrawer(); setSeg('setMode','local'); markBlocks('local'); return false; }
-  cfg.mode = 'local'; cfg.via = v === 'studio' ? 'studio' : 'this'; cfg.picked = true;
+  if (isRemote(v) && !cfg.token){ toast('Enter the passcode first.', 'err'); gateOpen(); return false; }
+  if (v === 'cloud' && !cloudOn()){ toast('The cloud isn’t switched on yet — ask the admin, or use the Studio device.', 'err'); return false; }
+  if (v === 'local' && isMobileOS()){ toast('Phones and tablets run on the cloud or the Studio device.', 'err'); return false; }
+  if (v === 'local' && !cfg.runnerToken){ toast('Set up this computer first — it takes one paste in Terminal.', 'err'); openDrawer(); markBlocks('local'); return false; }
+  cfg.mode = 'local'; cfg.via = v === 'local' ? 'this' : v; cfg.picked = true;
   store.set('fsa_cfg', cfg); pingLocal(); renderMode(); return true;
+}
+/* config/cloud.json — the admin switches the Cloud on for everyone once its secrets are saved */
+async function cloudLoad(force){
+  if (!cfg.token || CLOUD.busy || (!force && Date.now() - (CLOUD.t || 0) < 5 * 60000)) return;
+  CLOUD.busy = true; CLOUD.t = Date.now();
+  try{
+    const r = await gh(`/contents/config/cloud.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
+    if (r.status === 404) Object.assign(CLOUD, {on: false, sha: '', at: 0});
+    else if (r.ok){ const f = await r.json(), d = JSON.parse(atob(String(f.content || '').replace(/\s/g, '')) || '{}'); Object.assign(CLOUD, {on: !!d.on, sha: f.sha, at: d.at || 0}); }
+  }catch(_){}
+  CLOUD.busy = false;
+  if (CLOUD.on === false && cfg.via === 'cloud'){ cfg.via = 'studio'; store.set('fsa_cfg', cfg); }
+  try{ renderMode(); }catch(_){} try{ if ($('#drawer.open')) markBlocks(runOn()); }catch(_){} try{ admCloudRender(); }catch(_){}
 }
 let localOnline = null, localDrive = null, runnerOld = false, runnerFlow = null, localFfmpeg = null, localApple = false;
 const RUNNER_MIN = '1.7';
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
 function isUnlocked(){ try{ const u = JSON.parse(localStorage.getItem('fsa_unlock') || 'null'); return !!(u && Date.now() - u.last < 15 * 60 * 1000); }catch(_){ return false; } }
-function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo' && isUnlocked())); if (window.__guestReady) try{ guestRender(); }catch(_){} if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
+function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo' && isUnlocked())); if (cfg.token) setTimeout(() => cloudLoad(), 0); if (window.__guestReady) try{ guestRender(); }catch(_){} if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
   $('#modeLed').classList.toggle('live', live);
   $('#modeLabel').textContent = cfg.mode.toUpperCase();
-  $('#aiLabel').textContent = cfg.mode === 'local' && window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? aiAcct(aiCurrentId()).name + ' · ' + effortWord() : cfg.mode === 'local' ? (cfg.provider === 'codex' ? 'Codex' : cfg.provider === 'antigravity' ? 'Antigravity' : (MODEL_SHORT[cfg.model] || cfg.model)) + ' · ' + effortWord() : '—';
+  $('#aiLabel').textContent = cfg.mode === 'local' && window.__aiReady && aiList().length && aiAcct(aiCurrentId()) ? aiAcct(aiCurrentId()).name + ' · ' + effortWord() : cfg.mode === 'local' ? 'AI · ' + effortWord() : '—';
   $('#sysTag').textContent = cfg.mode.toUpperCase();
   $('#engLocal').textContent = !cfg.runnerToken ? 'This computer · not paired' : localOnline === true ? `This computer · ${aiName()} · online` : localOnline === false ? 'This computer · runner offline' : 'This computer · checking…';
   $('#engLocalLed').classList.toggle('live', localOnline === true);
   if ($('#runsTag')) $('#runsTag').textContent = 'THIS BROWSER';
   $('#tDrive').placeholder = cfg.mode === 'local' ? '~/Google Drive/My Drive/Thumbnails/Video 12   or a Drive link' : 'https://drive.google.com/drive/folders/…';
+  $$('#runMode button').forEach(b => { b.hidden = !runPlaces().includes(b.dataset.v); });
   setSeg('runMode', runOn());
   $('#modeLabel').textContent = runOn().toUpperCase(); $('#sysTag').textContent = runOn().toUpperCase();
   renderRunSettings();
@@ -4860,18 +4933,19 @@ function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && 
 const segHTML = (rs, opts, val) => `<div class="seg" data-rs="${rs}"><div class="seg-pill"></div>${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${v === val ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function renderRunSettings(){
   const html = tool => {
-    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', [['studio','Studio'],['local','This computer']], runOn())}</div>`;
+    let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', runPlaces().map(v => [v, PLACE_SHORT[v]]), runOn())}</div>`;
+    if (cfg.via === 'cloud'){ h += `<div class="rs-note">A cloud machine starts for this run (about 2–4 minutes), then works by itself — nothing needs to stay on.</div>`; }
     if (cfg.mode === 'local' && window.__aiReady && aiList().length){
       h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
     } else if (cfg.mode === 'local'){
-      if (tool === 'edit') h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">Claude Code</span></div><div class="rs-note">Edits always run on Claude Code, on the computer that does the work.</div>`;
-      else { h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Claude'],['codex','Codex'],['antigravity','Antigravity']], cfg.provider)}</div>`;
+      if (tool === 'edit') h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">Main AI</span></div><div class="rs-note">Edits always use the main AI, wherever the work runs.</div>`;
+      else { h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Main'],['codex','Second'],['antigravity','Third']], cfg.provider)}</div>`;
       h += `<div class="rs-note">Model and effort: in <b>Build with</b>, just above the run button.</div>`; }
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['flow','Google Flow']], cfg.engine || 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'flow' && !(runnerFlow && runnerFlow.signed_in)) h += `<div class="rs-note"><span class="bad">Google Flow isn't connected yet</span> — <button type="button" class="linkish" data-open-settings>connect it in Settings</button></div>`;
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
-      if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-studio>choose</button></div>`; } else
+      if (cfg.via === 'cloud'){ } else if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-settings>change</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? `<span class="bad">offline — start ${esc(startFileName())}</span>` : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
     }
     return h;
@@ -4905,10 +4979,11 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
   try{ const r = await fetch(`${base}/health?token=${encodeURIComponent(tok)}`, {cache:'no-store'}); return await r.json(); }catch(e){ return null; }
 }
 async function pingLocal(){
+  if (cfg.via === 'cloud' && cfg.mode === 'local'){ localOnline = !!cfg.token; localDrive = true; runnerOld = false; renderMode(); return; }
   if (cfg.via === 'studio' && cfg.mode === 'local'){ const w = window.__studioReady ? studioWorker() : null; localOnline = !!w; localDrive = w ? !!w.drive : null; runnerOld = false; runnerFlow = w ? w.flow || null : null; renderMode(); return; }
   if (!cfg.runnerToken) { localOnline = null; renderMode(); if (window.__studioReady) renderShareCard(); return; }
   const h = await runnerHealth(); localOnline = !!(h && h.paired); localDrive = localOnline ? !!h.drive : null; runnerOld = !!(h && h.paired && verLess(h.version || '0', RUNNER_MIN));
-  if (localOnline && h.models && h.models.antigravity){ MODELS.antigravity = Object.entries(h.models.antigravity).map(([v,l]) => [v, v ? `${l}` : 'Antigravity — default model']); }
+  if (localOnline && h.models && h.models.antigravity){ MODELS.antigravity = Object.entries(h.models.antigravity).map(([v,l]) => [v, v ? `${l}` : 'The AI — default model']); }
   if (localOnline){ runnerFlow = h.flow || null; localFfmpeg = h.ffmpeg === undefined ? false : !!h.ffmpeg; localApple = !!h.apple; }
   renderMode(); if (window.__studioReady) renderShareCard();
 }
@@ -4916,16 +4991,37 @@ renderMode(); pingLocal(); setInterval(() => { if (cfg.mode === 'local' && docum
 
 function fillDrawer(){
   $('#cOwner').value = cfg.owner; $('#cRepo').value = cfg.repo; $('#cToken').value = cfg.token; $('#cRef').value = cfg.ref || 'main';
-  setSeg('setMode', runOn()); markBlocks(runOn());
+  markBlocks(runOn());
 }
-function markBlocks(m){ $('#blkStudio') && $('#blkStudio').classList.toggle('on', m === 'studio'); if (m === 'studio' && window.__studioReady) renderStudioBlock(); $('#blkLocal').classList.toggle('on', m === 'local'); if (m === 'local' && window.__studioReady) renderShareCard(); requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg)); }
-$('.seg[data-seg="setMode"]').addEventListener('click', () => setTimeout(() => markBlocks(segVal('setMode'))));
+let placeShown = '';
+function placeStatus(){
+  const ok = (t) => `<span class="ok">● ${t}</span>`, bad = (t) => `<span class="bad">● ${t}</span>`, mid = t => `<span class="mid">● ${t}</span>`;
+  const p = window.__studioReady ? primaryWorker() : null;
+  return {
+    cloud: !cloudOn() ? bad('Not switched on yet — ask the admin') : !cfg.token ? mid('Enter the passcode to use it') : ok('Ready'),
+    studio: !cfg.token ? mid('Enter the passcode to use it') : !window.__studioReady ? mid('Checking…') : !p ? bad('No Studio device set up yet — ask the admin')
+      : wOnline(p) ? ok(`${esc(p.name)} · online${p.running || p.busy ? ' · busy, jobs wait in line' : ''}`) : bad(`${esc(p.name)} · offline — jobs wait for it`),
+    local: isMobileOS() ? mid('Not on phones and tablets') : !cfg.runnerToken ? mid('Not set up yet') : localOnline === true && cfg.via === 'this' ? ok('Connected') : cfg.via === 'this' && localOnline === false ? bad(`Not running — start ${esc(startFileName())}`) : ok('Set up')};
+}
+function markBlocks(m){
+  placeShown = m;
+  const st = placeStatus(), mob = isMobileOS();
+  $$('#drawer .place').forEach(b => { const v = b.dataset.place, on = v === runOn(); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  [['cloud', '#plCloud'], ['studio', '#plStudio'], ['local', '#plLocal']].forEach(([k, id]) => { const el = $(id); if (el && el.innerHTML !== st[k]) el.innerHTML = st[k]; });
+  $('#placeLocal').hidden = mob; $('#placePhone').hidden = !mob;
+  const showLocal = m === 'local' && !mob; $('#blkLocal').hidden = !showLocal;
+  if (showLocal){ try{ renderSetup(); }catch(_){} try{ runHeroRender(); }catch(_){} }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#drawer .place'); if (!b) return;
+  const v = b.dataset.place;
+  if (v === 'local' && !cfg.runnerToken){ markBlocks('local'); $('#blkLocal').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); return; }
+  if (setRunOn(v)){ markBlocks(v); if (current === 'runs') loadRuns(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); }
+  else markBlocks(placeShown || runOn());
+});
+setInterval(() => { if ($('#drawer').classList.contains('open')) markBlocks(placeShown || runOn()); }, 4000);
 function openDrawer(fromHistory){
   try{ runHeroRender(); }catch(_){}
-  if (window.__skReady){ skRender(); skLoad(true); }
-  if (window.__cliReady){ cliRender(); cliRefresh(); }
-  if (window.__aiReady && teamOK()){ aiLoad(true); try{ rlLoad(true); }catch(_){} }
-  try{ aiRenderAdmin(); }catch(_){}
   fillDrawer(); $('#overlay').classList.add('open'); $('#drawer').classList.add('open');
   requestAnimationFrame(() => $$('#drawer .seg').forEach(placeSeg));
   if (fromHistory !== true) hist('pushState', {page: current, drawer: true}, SLUG[current] + '/settings');
@@ -4937,23 +5033,14 @@ function closeDrawer(fromHistory){
   $('#overlay').classList.remove('open'); $('#drawer').classList.remove('open');
 }
 $('#openSettings').onclick = () => openDrawer(); $('#drawerX').onclick = () => closeDrawer(); $('#closeSettings').onclick = () => closeDrawer(); $('#overlay').onclick = () => closeDrawer();
-document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); if (e.target.closest('[data-open-studio]')){ openDrawer(); setSeg('setMode', 'studio'); markBlocks('studio'); } });
-$('#saveSettings').onclick = () => {
-  const pick = segVal('setMode'), mode = 'local';
-  const next = Object.assign({}, cfg, {mode, via: pick === 'studio' ? 'studio' : 'this', picked: true, owner:$('#cOwner').value.trim(), repo:$('#cRepo').value.trim(), token:$('#cToken').value.trim(),
-    ref:$('#cRef').value.trim() || 'main'});
-  if (pick === 'local' && !next.runnerToken) { toast('Local run needs this computer set up — Settings → Local run → Start setup.', 'err'); return; }
-  if (pick === 'studio' && !next.token) { toast('Enter the access code first.', 'err'); gateOpen(); return; }
-  cfg = next; store.set('fsa_cfg', cfg); renderMode(); pingLocal(); closeDrawer();
-  toast(`Saved. Runs now happen on: ${modeName(runOn())}.`, 'ok');
-};
+document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openDrawer(); if (e.target.closest('[data-open-studio]')){ openDrawer(); markBlocks('studio'); } });
 /* quick switch in the top bar */
 $('#runMode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const m = b.dataset.v;
   if (!setRunOn(m)) { setSeg('runMode', runOn()); return; }
   if (current === 'runs') loadRuns();
-  toast(`Runs now happen on: ${modeName(runOn())}.`, 'ok');
+  toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok');
 });
 
 /* Local runner: start a job and stream its progress into a pipeline + log */
@@ -4965,7 +5052,31 @@ const runner = (path, opts = {}, via = cfg.via) => {
   }
   return runnerRaw(path, opts, via);
 };
-const runnerRaw = (path, opts = {}, via = cfg.via) => via === 'studio' && window.__studioReady ? studioFetch(path, opts) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
+const runnerRaw0 = (path, opts = {}, via = cfg.via) => isRemote(via) && window.__studioReady ? studioFetch(path, opts, via) : fetch(runnerBase() + path, {...opts, headers:{'Content-Type':'application/json','X-Runner-Token':cfg.runnerToken, ...(opts.headers||{})}});
+/* creators never see which AI tools do the work: runner messages are reworded on the way in */
+function deBrand(x){
+  if (typeof x !== 'string' || !/Claude|Codex|GPT|Antigravity|Anthropic|OpenAI|\b(Opus|Sonnet|Haiku)\b/.test(x)) return x;
+  return x.replace(/\b(Anthropic|OpenAI)['’]s /g, '').replace(/Claude['’]s plan/g, 'the AI plan').replace(/Claude['’]s/g, 'the AI’s')
+    .replace(/\b(Claude Code|ChatGPT|Claude|Codex|Antigravity|OpenAI|Anthropic)\b|\bGPT[-\w.]*/g, 'the AI')
+    .replace(/\b(Opus|Sonnet|Haiku|Fable)( \d+(\.\d+)?)?\b/g, (m, w) => MODEL_SHORT[w.toLowerCase()] || 'Pro')
+    .replace(/the AI( (and|or|\/|,) the AI)+/g, 'the AI').replace(/(^|[.!?]\s+|^[^\w]*\s*)the AI/g, (m, p) => p + 'The AI');
+}
+function deBrandJob(v){
+  if (!v || typeof v !== 'object') return v;
+  if (Array.isArray(v.log)) v.log = v.log.map(deBrand);
+  ['error', 'message', 'note', 'why'].forEach(k => { if (typeof v[k] === 'string') v[k] = deBrand(v[k]); });
+  if (Array.isArray(v.events)) v.events.forEach(e => { if (e && typeof e === 'object') ['text', 'msg', 'note'].forEach(k => { if (typeof e[k] === 'string') e[k] = deBrand(e[k]); }); });
+  if (Array.isArray(v.jobs)) v.jobs.forEach(deBrandJob);
+  const r = v.result; if (r && typeof r === 'object') ['notes', 'summary', 'warning', 'why'].forEach(k => { if (typeof r[k] === 'string') r[k] = deBrand(r[k]); });
+  return v;
+}
+const runnerRaw = async (path, opts = {}, via = cfg.via) => {
+  const r = await runnerRaw0(path, opts, via);
+  if (!/^\/jobs(\/|\?|$)/.test(path) || !r || !r.ok) return r;
+  if (!r.headers){ const f = r.json; return {...r, json: async () => { const d = await f(); try{ return deBrandJob(JSON.parse(JSON.stringify(d))); }catch(_){ return d; } }}; }
+  if (!/json/.test(r.headers.get('content-type') || '')) return r;
+  try{ const j = deBrandJob(await r.clone().json()); return new Response(JSON.stringify(j), {status: r.status, headers: {'Content-Type': 'application/json'}}); }catch(_){ return r; }
+};
 async function runLocalJob(kind, body, pipeEl, log, statusEl, jr, via){
   runningTool[kind] = Date.now(); if (window.__credReady) renderCredits();
   try{ return await runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via); }
@@ -4975,14 +5086,14 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   const rz = body._rz; if (rz){ body = {...body}; delete body._rz; }
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}, via); }
-  catch(e){ if (via === 'studio') throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
+  catch(e){ if (isRemote(via)) throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   if (jr){ jr.rjob = j.job; jr.via = via; jSave(); }
   if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); if (STOP_WANT.has(rz.pid + ':' + rz.kind)){ STOP_WANT.delete(rz.pid + ':' + rz.kind); runner(`/jobs/${j.job}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); } }
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
-  log(via === 'studio' ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || 'the Studio device')} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
+  log(isRemote(via) ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || RUN_NAME[via === 'cloud' ? 'cloud' : 'studio'])} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
   const timer = stageTimer(pipeEl); let since = 0, misses = 0;
   try{   // however this ends (done, failed, stopped, lost), the job's "Your check" panel closes with it
   while (true){
@@ -5327,14 +5438,14 @@ async function resumeLive(){
     syncAll(true); return;
   }
   // nothing saved here (other browser/device): pick up a run that's already going
-  if (cfg.mode === 'local' && (cfg.runnerToken || cfg.via === 'studio')){
+  if (cfg.mode === 'local' && (cfg.runnerToken || isRemote(cfg.via))){
     try{
       const j = await (await runner('/jobs/active')).json();
       if (j.job && j.job.kind === 'thumbnail'){
         const m = j.job.meta || {};
         L = {v:1, key: j.job.id, kind:'thumbnail', mode:'local', status: j.job.status, started: j.job.started * 1000, ended: null,
              brief: {drive: (m.brief || {}).source || '', idea: (m.brief || {}).idea || ''},
-             settings: (m.provider === 'codex' ? 'Codex' : 'Claude ' + (MODEL_SHORT[m.model] || m.model || '')) + ' · ' + (m.effort || 'default') + ' effort',
+             settings: 'AI ' + (m.provider === 'codex' ? '' : (MODEL_SHORT[m.model] || '')) + ' · ' + (m.effort || 'default') + ' effort',
              step: -1, stepT: [], events: [], covers: [], seen: [], since: 0, job: j.job.id, run: null, chan: null, result: null, error: null, prep: [{t: j.job.started * 1000, text: 'Picked up a run already going on this computer'}]};
         saveL(); localLoop(); syncAll(true); return;
       }
@@ -5695,7 +5806,7 @@ function cloudUsage(ev, t){
   store.set('fsa_usage', led);
   renderCredits();
 }
-const PNAME = {groq: 'Groq', claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity', flow: 'Google Flow'};
+const PNAME = {groq: 'Speech', claude: 'AI 1', codex: 'AI 2', antigravity: 'AI 3', flow: 'Google Flow'};
 const kfmt = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n/1e3) + 'k' : n >= 1e3 ? (n/1e3).toFixed(1) + 'k' : String(Math.round(n || 0));
 function sums(rows){ return {calls: rows.reduce((a,r) => a + (r.calls || 1), 0), tokens: rows.reduce((a,r) => a + (r.in || 0) + (r.out || 0), 0), cost: rows.reduce((a,r) => a + (r.cost || 0), 0), credits: rows.reduce((a,r) => a + (r.credits || 0), 0)}; }
 function providerData(p, tool){
@@ -5726,7 +5837,7 @@ function ringFor(p, d){
   if (p === 'flow' && q.balance != null){ const allow = +cfg.flowAllow || 1000; return {pct: Math.min(100, 100 * q.balance / allow), big: kfmt(q.balance), unit: 'credits', left: `${Math.round(q.balance).toLocaleString('en-IN')} Flow credits`}; }
   if (p === 'flow') return {pct: null, big: '—', unit: 'credits', left: (credState.flow && credState.flow.signed_in) ? 'balance not visible — press Check credits' : 'connect Flow in Settings'};
   if (p === 'groq') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after your next cloud run'};
-  if (p === 'codex') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after the next Codex call'};
+  if (p === 'codex') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after the next AI call'};
   return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: q.checked ? 'plan limit not shared' : 'plan limit not checked', probe: true};
 }
 function creditHTML(tool){
@@ -5760,7 +5871,7 @@ function creditHTML(tool){
       </div>
     </div>
     ${chips ? `<div class="credit-srcs">${chips}</div>` : ''}
-    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; your Claude plan isn\'t billed per call. "check" asks Claude Code\'s /usage panel for your plan limit.' : p === 'groq' ? 'Groq free tier — limits reported by Groq on every reply.' : p === 'codex' ? 'Limits reported by Codex after each call.' : p === 'antigravity' ? 'Token usage from Antigravity. "check" asks its /usage panel for your plan limit.' : ''}</div>`;
+    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; the AI plan isn\'t billed per call. "check" asks the AI for your plan limit.' : p === 'groq' ? 'Free speech tier — limits reported on every reply.' : p === 'codex' ? 'Limits reported by the AI after each call.' : p === 'antigravity' ? 'Token usage from the AI. "check" asks its /usage panel for your plan limit.' : ''}</div>`;
 }
 var activeJob = {}, credJob = {}, runningTool = {};
 function renderCredits(){
@@ -5773,7 +5884,7 @@ function renderCredits(){
   }
 }
 async function pollCredits(){
-  if (cfg.mode !== 'local' || (!cfg.runnerToken && cfg.via !== 'studio')) return renderCredits();
+  if (cfg.mode !== 'local' || (!cfg.runnerToken && !isRemote(cfg.via))) return renderCredits();
   const jobs = [L && L.mode === 'local' && L.job, activeJob.broll, activeJob.script].filter(Boolean);
   try{
     const r = await runner('/credits' + (jobs.length ? '?jobs=' + jobs.join(',') : ''));
@@ -5809,7 +5920,7 @@ renderFlowStatus();
 window.__credReady = true; renderCredits();
 
 /* =========================================================
-   RUN LOG (Runs page only) — every run of every tool, Claude-style:
+   RUN LOG (Runs page only) — every run of every tool, the AI-style:
    one row per step / action, ">" opens details, small thumbnails on rows that made something.
    Tool pages never show logs; they only show what was made.
    ========================================================= */
@@ -5979,6 +6090,9 @@ async function jrCancelAll(){
   const list = jrLive(); let n = 0;
   for (const r of list){ if (await jrCancel(r)) n++; }
   if (window.__rvReady && RV.d){ const j = RV.job, via = RV.via; rvClose(); if (!list.some(r => r.rjob === j)){ await runner(`/jobs/${j}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); n++; } }
+  try{ for (const [id, j] of Object.entries(STUDIO.jobs || {})){   // anything still waiting or running on the Studio device or the cloud
+    if (!j || j.ended || !['queued', 'running'].includes((j.st || {}).status) || list.some(r => r.rjob === id)) continue;
+    await runner(`/jobs/${id}/cancel`, {method: 'POST', body: '{}'}, j.cloud ? 'cloud' : 'studio').catch(() => {}); n++; } }catch(_){}
   let more = 0;
   try{ const res = await runner('/jobs/cancel-all', {method: 'POST', body: '{}'}, 'this'); if (res.ok){ const j = await res.json().catch(() => ({})); more = (j.ids || []).filter(id => !list.some(r => r.rjob === id)).length; } }catch(_){}
   toast(n + more ? `Stopped ${n} run${n === 1 ? '' : 's'}${more ? ` and ${more} job${more === 1 ? '' : 's'} this computer was running for the team` : ''}. Nothing else is running here.` : 'Nothing was running.', 'ok');
@@ -6090,7 +6204,7 @@ function setupTexts(){
   $('#setupHow').innerHTML = win
     ? 'Open <b>Command Prompt</b> — press the <kbd>⊞ Win</kbd> key, type <i>cmd</i>, press <kbd>Enter</kbd> — then paste this (right-click pastes) and press <kbd>Enter</kbd>:'
     : 'Open <b>Terminal</b> — press <kbd>⌘</kbd> <kbd>Space</kbd>, type <i>Terminal</i>, press <kbd>Return</kbd> — then paste this and press <kbd>Return</kbd>:';
-  $('#setupNote').innerHTML = `It installs everything — Python and its packages, Claude Code, Google Chrome and the image tools — with no admin password. The runner then works in the background: it starts with the computer, restarts itself and updates itself, so you can close the ${win ? 'Command Prompt' : 'Terminal'} window when it says “All set”. If Claude Code isn’t signed in yet, a window opens for a one-time sign-in.`;
+  $('#setupNote').innerHTML = `It installs everything — Python and its packages, the AI tools, Google Chrome and the image tools — with no admin password. The runner then works in the background: it starts with the computer, restarts itself and updates itself, so you can close the ${win ? 'Command Prompt' : 'Terminal'} window when it says “All set”. If the AI isn’t signed in yet, a window opens for a one-time sign-in.`;
   $$('#setupTrack li[data-s="2"] span').forEach(sp => { sp.textContent = win ? 'Paste in Command Prompt' : 'Paste in Terminal'; });
   $('.setup-cmd').classList.toggle('win', win);
   if (/^waiting for/.test($('#setupState').textContent)) $('#setupState').textContent = `waiting for ${win ? 'Command Prompt' : 'Terminal'}`;
@@ -6114,7 +6228,7 @@ function renderSetup(){
   box.dataset.state = st;
   $('#setupPill').textContent = {new: 'Not set up', run: 'Setting up…', ok: '● Connected', off: 'Runner off'}[st];
   $('#setupSub').innerHTML = {
-    new: 'One paste — installs everything this computer needs (Python, Claude Code, Chrome, packages) and runs it in the background.',
+    new: 'One paste — installs everything this computer needs (Python, the AI tools, Chrome, packages) and runs it in the background.',
     run: `Paste the command below in ${setupOs() === 'win' ? 'Command Prompt' : 'Terminal'}. This card updates by itself as each step finishes.`,
     ok: `This computer is ready${localOnline && aiName ? ' · ' + esc(aiName()) : ''}. It runs in the background and updates itself.`,
     off: `Set up, but the runner isn’t answering — the computer may be asleep. Double-click <b>${START_FILE()}</b> in the “Creator Studio” folder to restart it, or run setup again.`
@@ -6148,7 +6262,7 @@ $('#setupGo').addEventListener('click', () => {
       setupLine('✓ Connected — Local run is on');
       $('#setupState').textContent = 'done';
       localOnline = true; toast('This computer is set up — Local run is on.', 'ok');
-      setSeg('runMode', 'local'); setSeg('setMode', 'local'); markBlocks('local'); pingLocal(); renderSetup();
+      setSeg('runMode', 'local'); markBlocks('local'); pingLocal(); renderSetup();
     }
   }, 3000);
   setTimeout(() => { if (setupPoll){ stopSetup(); setupRunning = false; renderSetup(); setupLine('⚠ Stopped waiting after 30 minutes — run setup again'); } }, 30 * 60 * 1000);
@@ -6290,7 +6404,7 @@ buildPipe($('#sPipe'), ['Angle & hook','Outline','Write draft','Tone pass']);
 let lastScript = '', lastSpoken = '';
 const S_NOTES = {
   auto: 'Picks the best of the team’s formats for your topic.',
-  cooked: 'News-jack: “Oh my god, ClickFunnels is so cooked… Claude replaced it.” Hook → Demo → Insight → CTA, with on-screen titles and visuals.',
+  cooked: 'News-jack: “Oh my god, ClickFunnels is so cooked… AI replaced it.” Hook → Demo → Insight → CTA, with on-screen titles and visuals.',
   system: 'Education in Hinglish: a costly mistake → the missing piece (Pixel, CAPI, CRM, tracking…) → the platform → 14-day trial CTA.',
   list: '“Bhai… reel end tak dekhna.” Sabse pehla / Doosra / Teesra → Aur best part? → Comment keyword.',
   money: 'Income angle: “Ek funnel banane ke ₹50,000–80,000…” / “Stop selling your time.” Before vs now with AI → CTA.'};
@@ -7100,20 +7214,20 @@ renderCmpOut();
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
 
 /* =========================================================
-   CAPTIONS — Captik transcribes, Claude checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
-   Runs on the Studio device (office Mac) — or on this computer when its runner has Claude Code + Captik — as a
+   CAPTIONS — Captik transcribes, the AI checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
+   Runs on the Studio device (office Mac) — or on this computer when its runner has the AI + Captik — as a
    "captions" job of the local runner (agent/transcribe.py). Uploads travel as git blob pieces (no Drive needed);
    Drive links are read with that computer's Drive connection.
    ========================================================= */
 const TR_ACTIVE = ['uploading', 'starting', 'queued', 'running'];
 const TR_ST = {uploading: 'Uploading', starting: 'Sending', queued: 'Waiting in line', running: 'Working', done: 'Done', partial: 'Partly done', error: 'Failed', cancelled: 'Cancelled'};
-const TR_STEPS = ['Get the file', 'Transcribe', 'Claude checks', 'Claude verifies', 'Captions'];
+const TR_STEPS = ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions'];
 const TR_ICON = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>';
 let trJobs = store.get('fsa_tr2', []), trPicked = [];
 const trRes = {}, trPolling = new Set();
 const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr2', JSON.stringify(trJobs)); }catch(_){} };
 const trJr = job => journal.find(x => x.id === job.jr) || null;
-const trSetLabel = st => st ? [st.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[st.output] || 'Hinglish'), st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
+const trSetLabel = st => st ? [st.engine === 'claude' ? 'Speech model' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[st.output] || 'Hinglish'), st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
 const trEngine = () => segVal('trEngine') || 'captik';
 const TR_MIN = () => '1.11';   // 1.11: word-for-word transcripts + the Auto option
 /* where caption jobs run: this computer when it has its own runner (and it can do captions); otherwise the team's
@@ -7131,13 +7245,13 @@ function trLocalProblem(l){
   const eng = trEngine();
   if (!l.online) return {why: `This computer’s runner isn’t running. Double-click <b>${startFileName()}</b> in the “Creator Studio” folder.`};
   if (!l.paired) return {why: 'This browser isn’t paired with this computer’s runner — Settings → This computer → <b>Start setup</b> and paste the command again.'};
-  if (verLess(l.version, TR_MIN(eng))) return {why: `This computer’s runner is version ${esc(l.version)} — ${eng === 'claude' ? 'Claude Code transcription' : 'Captions'} needs ${TR_MIN(eng)}.`, fix: 'update'};
-  if (!l.claude) return {why: 'Claude Code isn’t installed on this computer — run setup again (Settings → This computer).'};
+  if (verLess(l.version, TR_MIN(eng))) return {why: `This computer’s runner is version ${esc(l.version)} — ${eng === 'claude' ? 'Speech-model transcription' : 'Captions'} needs ${TR_MIN(eng)}.`, fix: 'update'};
+  if (!l.claude) return {why: 'The AI isn’t installed on this computer — run setup again (Settings → This computer).'};
   if (eng === 'claude'){
     if (!l.asr) return {why: 'The on-device speech model isn’t installed on this computer yet — press Update now (the runner installs it).', fix: 'update'};
   } else {
-    if (!l.checked || l.checking) return {why: 'Looking for Captik in this computer’s Claude Code (it checks every connector, up to a minute)…', wait: true};
-    if (!l.captik) return {why: `Claude Code on this computer doesn’t list <b>Captik</b>${l.mcp.length ? ` (it has: ${l.mcp.map(esc).join(', ')})` : ''}. Connect Captik in Claude Code and press Check again — or choose <b>Claude Code</b> above.`, fix: 'recheck'};
+    if (!l.checked || l.checking) return {why: 'Looking for Captik on this computer (it checks every connector, up to a minute)…', wait: true};
+    if (!l.captik) return {why: `This computer doesn’t list <b>Captik</b>${l.mcp.length ? ` (it has: ${l.mcp.map(esc).join(', ')})` : ''}. Connect Captik and press Check again — or choose <b>Speech model</b> above.`, fix: 'recheck'};
   }
   if (!l.ffmpeg) return {why: 'FFmpeg isn’t installed on this computer — in Terminal: <b>brew install ffmpeg</b>, then Check again.', fix: 'recheck'};
   return null;
@@ -7145,13 +7259,17 @@ function trLocalProblem(l){
 function trTarget(){
   // The Studio device gets caption jobs ONLY when "Studio device" is chosen in Settings.
   // In every other mode they run on this computer's own runner — never sent anywhere else.
+  if (runOn() === 'cloud'){
+    if (!cfg.token) return {ok: false, why: 'Enter the passcode to use the cloud.'};
+    return {via: 'cloud', name: 'the cloud', ok: true, online: true};
+  }
   if (runOn() === 'studio'){
     const t = window.__studioReady ? studioTarget() : null, w = (t && t.w) || {}, eng = trEngine();
     if (!window.__studioReady) return {ok: false, wait: true, why: 'Connecting to the team…'};
     if (!t) return {ok: false, why: 'No Studio device is online. Turn on “Team Studio device” on the office Mac — or switch Settings to <b>This computer</b> to run it here.'};
     const can = !t.online || !w.version || (!!(eng === 'claude' ? w.asr : w.captic) && !verLess(w.version, TR_MIN(eng)));
     if (can) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy)};
-    return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : eng === 'claude' ? `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.` : `<b>${esc(t.name)}</b> has no Captik in Claude Code — connect it there, or choose <b>Claude Code</b> above.`};
+    return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : eng === 'claude' ? `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.` : `<b>${esc(t.name)}</b> has no Captik — connect it there, or choose <b>Speech model</b> above.`};
   }
   if (!cfg.runnerToken) return {ok: false, why: 'This device has no runner. Set it up in Settings → <b>This computer</b> → Start setup — or choose <b>Studio device</b> in Settings to send captions to the office Mac.'};
   if (!trLocal) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
@@ -7180,15 +7298,15 @@ function renderTrForm(){
   $('#trDriveBlock').hidden = up; $('#trUpBlock').hidden = !up;
   $('#trStyleHint').textContent = segVal('trStyle') === 'reels' ? '2–4 words at a time · for reels and shorts' : 'full lines · for YouTube and long videos';
   $('#trEngineHint').textContent = trEngine() === 'claude'
-    ? 'Claude can’t hear audio, so a free speech model on the computer listens (offline — first run downloads ~1.6 GB), then Claude checks and fixes it.'
-    : 'Captik (in Claude Code) transcribes, then Claude checks and fixes it.';
+    ? 'A free speech model on the computer listens (offline — first run downloads ~1.6 GB), then the AI checks and fixes it.'
+    : 'Captik transcribes, then the AI checks and fixes it.';
   $('#trOutHint').textContent = {auto: 'Detects the language and writes exactly what is said — English as English, Hindi in English letters. Nothing is corrected.', english: 'English words exactly as spoken; only the Hindi parts are translated into plain English, word for word.'}[segVal('trOutput')] || 'As spoken — Hindi words in English letters, English stays English. Only misheard words and brand names are fixed.';
   const t = trTarget();
   const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
   $('#trWhere').innerHTML = !cfg.token && !guestOK('captions') ? '<span class="bad">Enter the passcode on this device</span> to use the transcriber.'
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
     : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
-    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>Claude Code</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
+    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>the AI</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
       ;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
@@ -7228,7 +7346,7 @@ async function trFollow(job, f){
   while (TR_ACTIVE.includes(f.status)){
     try{
       const r = await runner(`/jobs/${f.rjob}?since=${since}`, {}, job.via);
-      if (r.status === 404){ f.status = 'error'; f.err = job.via === 'studio' ? 'The Studio device lost this job (its runner restarted). Run it again.' : 'This computer’s runner restarted and lost this job.'; break; }
+      if (r.status === 404){ f.status = 'error'; f.err = isRemote(job.via) ? `${job.via === 'cloud' ? 'The cloud' : 'The Studio device'} lost this job. Run it again.` : 'This computer’s runner restarted and lost this job.'; break; }
       const st = await r.json(); misses = 0;
       (st.log || []).forEach(l => { if (!/^✗ /.test(String(l))) trLog(job, f, l); }); since = f.since = st.log_total ?? since;
       if (st.step >= 0) f.step = st.step;
@@ -7238,7 +7356,7 @@ async function trFollow(job, f){
       else if (st.status === 'done'){ f.status = 'error'; f.err = 'It finished, but this browser no longer has the result — open it on the computer that ran it (its team card → Open here).'; }
       else if (st.status === 'error'){ f.status = 'error'; f.err = st.error || 'It stopped.'; }
       else if (st.status === 'cancelled'){ f.status = 'cancelled'; f.err = 'Stopped.'; }
-    }catch(_){ if (++misses > 30){ f.status = 'error'; f.err = 'Lost contact with ' + (job.via === 'studio' ? 'the Studio device.' : 'this computer’s runner.'); } }
+    }catch(_){ if (++misses > 30){ f.status = 'error'; f.err = 'Lost contact with ' + (job.via === 'cloud' ? 'the cloud.' : job.via === 'studio' ? 'the Studio device.' : 'this computer’s runner.'); } }
     trSave(); renderTrOut();
     if (TR_ACTIVE.includes(f.status)) await sleep(2500);
   }
@@ -7276,7 +7394,7 @@ function trFileCard(job, f, single){
   const st = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : f.status === 'cancelled' ? 'cancelled' : 'live';
   const icon = f.audio ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>';
-  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Claude Code' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on, job.proj && pjName(job)] : [];
+  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Speech model' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on, job.proj && pjName(job)] : [];
   const k = f.step ?? -1, base = job.up ? 20 : 3;
   const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
   const badge = st === 'done' ? '✓ Done' : st === 'error' ? 'Failed' : st === 'cancelled' ? 'Stopped' : pct + '%';
@@ -7291,8 +7409,8 @@ function trFileCard(job, f, single){
     const res = trResult(job, f), id = `${job.key}:${f.i}`, view = f.view || 'text', dis = res ? '' : 'disabled', fixes = f.changes || [];
     const cues = res && view === 'srt' ? trCues(res.srt) : [];
     body = `<div class="trc-stats"><div><b>${fmtDurS(Math.round(f.duration || 0)) || '–'}</b><small>length</small></div><div><b>${f.words || 0}</b><small>words</small></div><div><b>${f.cues || 0}</b><small>captions</small></div>
-        <div><button type="button" data-tr-fixes="${id}" ${fixes.length ? '' : 'disabled'}><b>${f.fixed || 0}</b><small>${fixes.length ? (f.showFixes ? 'hide fixes ▴' : 'fixes by Claude ▾') : 'fixes by Claude'}</small></button></div></div>
-      ${f.verified ? `<div class="trc-ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Verified by Claude</b> · every line checked for ${esc(({english: 'English', auto: 'Auto'}[s.output]) || 'Hinglish')}${f.verified.fixed ? ` · ${f.verified.fixed} more fixed` : ' · nothing needed fixing'}${f.verified.reheard ? ` · ${f.verified.reheard} part${f.verified.reheard > 1 ? 's' : ''} re-heard as Hindi` : ''}</span></div>` : ''}
+        <div><button type="button" data-tr-fixes="${id}" ${fixes.length ? '' : 'disabled'}><b>${f.fixed || 0}</b><small>${fixes.length ? (f.showFixes ? 'hide fixes ▴' : 'AI fixes ▾') : 'AI fixes'}</small></button></div></div>
+      ${f.verified ? `<div class="trc-ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Verified by AI</b> · every line checked for ${esc(({english: 'English', auto: 'Auto'}[s.output]) || 'Hinglish')}${f.verified.fixed ? ` · ${f.verified.fixed} more fixed` : ' · nothing needed fixing'}${f.verified.reheard ? ` · ${f.verified.reheard} part${f.verified.reheard > 1 ? 's' : ''} re-heard as Hindi` : ''}</span></div>` : ''}
       ${f.showFixes && fixes.length ? `<div class="trc-fixes">${fixes.map(trFixHTML).join('')}</div>` : ''}
       <div class="tr-tabs"><button type="button" class="${view === 'text' ? 'on' : ''}" data-tr-view="${id}:text">Transcript</button><button type="button" class="${view === 'srt' ? 'on' : ''}" data-tr-view="${id}:srt">Captions with times</button></div>
       ${!res ? '<div class="tr-text">This transcript was made on another device.</div>'
@@ -7392,7 +7510,7 @@ $('#trGo').addEventListener('click', async () => {
   const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
                title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, did: x.did || ((x.drive || '').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/) || []).slice(1).find(Boolean) || '', thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
   job.proj = PJ.active; job.projName = pjA().name;
-  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + Claude Code · ${t.name}`; job.jr = jr.id; jSave(); }
+  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + AI · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
   // the button is free again at once: start another video while this one uploads / transcribes
@@ -9071,7 +9189,7 @@ function admOpen(fresh){
   a.hidden = false; v.classList.add('open'); document.body.classList.add('adm-open');
   a.classList.remove('in'); void a.offsetWidth; a.classList.add('in');
   if (fresh) a.classList.add('granted'); setTimeout(() => a.classList.remove('granted'), 1400);
-  requestAnimationFrame(() => $$('#adm .seg').forEach(placeSeg));
+  admTab(($('.adm-tabs button.on') || {}).dataset ? $('.adm-tabs button.on').dataset.adm : 'places');
 }
 function admClose(){
   const a = $('#adm'); if (a.hidden) return;
@@ -9084,9 +9202,103 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#adm')
 $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
   $$('.adm-sec').forEach(s => s.classList.toggle('on', s.dataset.adm === b.dataset.adm));
-  if (b.dataset.adm === 'team' && window.__guestReady){ grLoad(); grListen(); grRender(); }
-  if (b.dataset.adm === 'team' && window.__aiReady){ admLimitsRender(); aiLoad(true).then(admLimitsRender); }
+  admTab(b.dataset.adm);
 }));
+function admTab(k){
+  if (k === 'places'){ try{ renderStudioBlock(); }catch(_){} try{ renderShareCard(); }catch(_){} try{ admCloudRender(); }catch(_){} }
+  if (k === 'ai'){ try{ if (window.__aiReady){ aiLoad(true); rlLoad(true); } }catch(_){} try{ aiRenderAdmin(); }catch(_){} try{ if (window.__cliReady){ cliRender(); cliRefresh(); } }catch(_){} }
+  if (k === 'skills' && window.__skReady){ skRender(); skLoad(true); }
+  requestAnimationFrame(() => $$('#adm .seg').forEach(placeSeg));
+}
+/* ---- Admin → Run places → Cloud: secrets of the repository + config/cloud.json ---- */
+const SODIUM_JS = ['https://cdn.jsdelivr.net/npm/libsodium@0.7.16/dist/modules/libsodium.js', 'https://cdn.jsdelivr.net/npm/libsodium-wrappers@0.7.15/dist/modules/libsodium-wrappers.js'];
+let sodiumP = null;
+function loadSodium(){
+  if (window.sodium && window.sodium.ready) return window.sodium.ready.then(() => window.sodium);
+  if (!sodiumP){
+    sodiumP = SODIUM_JS.reduce((p, src) => p.then(() => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('Couldn’t load the encryption helper — check the internet and try again.')); document.head.appendChild(sc); })), Promise.resolve())
+      .then(() => window.sodium.ready).then(() => window.sodium);
+    sodiumP.catch(() => { sodiumP = null; });
+  }
+  return sodiumP;
+}
+const cloudAccts = () => AI.accts.map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret}));
+async function cloudFp(){ return b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(cloudAccts()))))).slice(0, 16); }
+async function cloudSecrets(list){
+  const so = await loadSodium();
+  const r = await gh('/actions/secrets/public-key', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'The access key can’t save secrets — give it “Secrets: Read and write” on GitHub, then try again.' : `Couldn’t reach the project (${r.status}).`);
+  const {key, key_id} = await r.json(), pk = so.from_base64(key, so.base64_variants.ORIGINAL);
+  for (const [name, val] of list){
+    const encrypted_value = so.to_base64(so.crypto_box_seal(so.from_string(String(val)), pk), so.base64_variants.ORIGINAL);
+    const w = await gh(`/actions/secrets/${name}`, {method: 'PUT', body: JSON.stringify({encrypted_value, key_id})});
+    if (!w.ok) throw new Error(w.status === 403 || w.status === 404 ? 'The access key can’t save secrets — give it “Secrets: Read and write” on GitHub, then try again.' : `Couldn’t save the cloud settings (${w.status}).`);
+  }
+}
+async function cloudWrite(on){
+  const content = btoa(JSON.stringify({on, at: Date.now()}));
+  for (let k = 0; k < 3; k++){
+    const r = await gh('/contents/config/cloud.json', {method: 'PUT', body: JSON.stringify({message: on ? 'Cloud on' : 'Cloud off', branch: cfg.ref || 'main', content, ...(CLOUD.sha ? {sha: CLOUD.sha} : {})})});
+    if (r.ok){ CLOUD.sha = (await r.json()).content.sha; CLOUD.on = on; CLOUD.at = Date.now(); return; }
+    if (r.status === 409 || r.status === 422){ const cur = await gh(`/contents/config/cloud.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'}); CLOUD.sha = cur.ok ? (await cur.json()).sha : ''; continue; }
+    throw new Error(r.status === 403 || r.status === 404 ? 'The access key can’t save files — it needs “Contents: Read and write”.' : `Couldn’t save (${r.status}).`);
+  }
+  throw new Error('Couldn’t save — try again.');
+}
+async function cloudAiSync(){   // AI accounts changed → the cloud gets the same logins
+  if (CLOUD.on !== true || !cfg.token) return;
+  try{ const fp = await cloudFp(); if (store.get('fsa_cloud_fp', '') === fp) return;
+    await cloudSecrets([['STUDIO_AI', JSON.stringify(cloudAccts())]]); store.set('fsa_cloud_fp', fp); admCloudRender(); }
+  catch(e){ toast('The cloud didn’t get the new AI accounts: ' + e.message, 'err'); }
+}
+async function admCloudRender(){
+  const el = $('#admCloudState'); if (!el) return;
+  const n = (AI.accts || []).length;
+  let h = !cfg.token ? '<span class="bad">Save the GitHub connection below first.</span>'
+    : CLOUD.on === true ? `<span class="ok">● On for everyone</span> · ${n} AI account${n === 1 ? '' : 's'}${CLOUD.at ? ` · set up ${new Date(CLOUD.at).toLocaleDateString()}` : ''}`
+    : CLOUD.on === false ? '<span class="bad">● Off</span> · teammates use the Studio device until you set it up.' : '<span>Checking…</span>';
+  if (CLOUD.on === true && AI.loaded && store.get('fsa_cloud_fp', '') && store.get('fsa_cloud_fp', '') !== await cloudFp()) h += '<br><span class="bad">The AI accounts changed since the last setup — press “Set up / update the cloud”.</span>';
+  if (el.innerHTML !== h) el.innerHTML = h;
+  $('#admCloudOff').hidden = CLOUD.on !== true;
+}
+async function admCloudBusy(btn, fn){
+  const out = $('#admCloudState'); btn.disabled = true; btn.classList.add('busy');
+  try{ await fn(out); }catch(e){ out.innerHTML = `<span class="bad">${esc(e.message || String(e))}</span>`; }
+  finally{ btn.disabled = false; btn.classList.remove('busy'); }
+}
+$('#admCloudSetup').addEventListener('click', e => admCloudBusy(e.currentTarget, async out => {
+  if (!cfg.token) throw new Error('Save the GitHub connection below first.');
+  out.innerHTML = '<span>Reading the AI accounts…</span>';
+  AI.loaded = false; await aiLoad(true); if (AI.err) throw new Error(AI.err);
+  if (!AI.accts.length) throw new Error('Add at least one AI account first (AI accounts tab) — the cloud signs in with them.');
+  out.innerHTML = '<span>Saving the cloud settings as secrets…</span>';
+  const list = [['STUDIO_CHANNEL', await teamChannel()], ['STUDIO_GH_KEY', cfg.token], ['STUDIO_AI', JSON.stringify(cloudAccts())]];
+  if (cfg.teamHome) list.push(['STUDIO_HOME', cfg.teamHome]);
+  await cloudSecrets(list); store.set('fsa_cloud_fp', await cloudFp());
+  out.innerHTML = '<span>Switching the cloud on…</span>';
+  await cloudWrite(true); out.innerHTML = '';
+  await admCloudRender(); renderMode(); toast('The cloud is on for everyone.', 'ok');
+}));
+$('#admCloudOff').addEventListener('click', e => admCloudBusy(e.currentTarget, async () => {
+  await cloudWrite(false); if (cfg.via === 'cloud'){ cfg.via = 'studio'; store.set('fsa_cfg', cfg); }
+  await admCloudRender(); renderMode(); toast('The cloud is off. Teammates now use the Studio device.', 'ok');
+}));
+$('#admCloudTest').addEventListener('click', e => admCloudBusy(e.currentTarget, async out => {
+  if (!cfg.token) throw new Error('Save the GitHub connection below first.');
+  out.innerHTML = '<span>Checking…</span>';
+  const need = ['STUDIO_CHANNEL', 'STUDIO_GH_KEY', 'STUDIO_AI', 'GDRIVE_OAUTH_JSON'];
+  const r = await gh('/actions/secrets?per_page=100', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'The access key can’t read secrets — give it “Secrets: Read and write”.' : `Couldn’t check (${r.status}).`);
+  const have = new Set(((await r.json()).secrets || []).map(x => x.name));
+  const w = await gh('/actions/workflows/cloud-run.yml/runs?per_page=1', {cache: 'no-store'});
+  const last = w.ok ? ((await w.json()).workflow_runs || [])[0] : null;
+  const row = (ok, t) => `<span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✕'} ${t}</span>`;
+  out.innerHTML = [row(have.has('STUDIO_CHANNEL') && have.has('STUDIO_GH_KEY'), 'Team channel and key saved'), row(have.has('STUDIO_AI'), 'AI accounts saved'),
+    row(have.has('GDRIVE_OAUTH_JSON') || have.has('GDRIVE_SA_JSON'), 'Drive connected (for uploads and saving results)'), row(w.ok, 'Cloud run workflow found'),
+    row(CLOUD.on === true, CLOUD.on === true ? 'Switched on' : 'Switched off'),
+    last ? `<span>Last cloud run: ${esc(last.conclusion || last.status)} · ${new Date(last.created_at).toLocaleString()}</span>` : '<span>No cloud runs yet.</span>'].join('<br>');
+}));
+
 document.addEventListener('click', e => { if (e.target.closest('[data-open-admin]')){ closeDrawer(); setTimeout(() => admOpen(), 200); } });
 
 function admFill(){
@@ -9204,7 +9416,7 @@ async function unlockWith(code){
   cfg = Object.assign(cfg, {owner: j.o, repo: j.r, ref: j.ref || 'main', token: cfg.managed === false && cfg.token ? cfg.token : j.t, managed: !(cfg.managed === false && cfg.token), teamDrive: j.d || '', teamHome: j.h || '', pixabay: j.px || (cfg.managed === false ? cfg.pixabay : '') || '', heygen: j.hg || (cfg.managed === false ? cfg.heygen : '') || ''});
   try{ sessionStorage.setItem('fsa_code', normCode(code)); }catch(_){}
   if (cfg.mode === 'demo') cfg.mode = 'cloud';
-  if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = 'studio'; cfg.worker = cfg.worker || 'studio'; }   // phones etc.: run on the office Mac
+  if (!cfg.runnerToken && !cfg.picked){ cfg.mode = 'local'; cfg.via = defaultRemote(); cfg.worker = cfg.worker || 'studio'; }   // phones etc.: the cloud or the office PC
   store.set('fsa_cfg', cfg);
   const now = Date.now(); store.set('fsa_unlock', {at: now, last: now});
   try{ wasOpen = true; }catch(_){}
@@ -9215,7 +9427,7 @@ async function unlockWith(code){
 function gateLock(why){
   try{ localStorage.removeItem('fsa_unlock'); }catch(_){}
   renderMode();
-  if (why) document.querySelectorAll('.tl-why').forEach(p => p.textContent = why + ' Type the code to open Thumbnails, B-roll Lab, Script Studio and Captions again.');
+  if (why) document.querySelectorAll('.tl-why').forEach(p => p.textContent = why + ' Type the 6-digit passcode to open every tool again.');
 }
 let gateBusy = false;
 /* six boxes + Unlock button, wired to unlockWith(); used by the lock card on each team tool and by the dialog */
@@ -9241,7 +9453,7 @@ function pinWire(scope, card, done){
   scope.querySelector('.gate-go').onclick = submit;
   return boxes;
 }
-const PIN_HTML = `<div class="gate-boxes">${Array.from({length: 6}, (_, i) => `<input inputmode="text" autocomplete="one-time-code" maxlength="1" aria-label="Character ${i + 1}" data-gi="${i}">`).join('')}</div>
+const PIN_HTML = `<div class="gate-boxes">${Array.from({length: 6}, (_, i) => `<input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1}" data-gi="${i}">`).join('')}</div>
       <div class="gate-err" role="alert"></div>
       <button class="btn gate-go" type="button"><span class="lbl">Unlock</span></button>`;
 document.querySelectorAll('[data-pin-here]').forEach(acts => {
@@ -9259,7 +9471,7 @@ function gateOpen(note){
   el.innerHTML = `<div class="gate-card">
       <div class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
       <b>${note ? 'Locked' : 'Enter the passcode'}</b>
-      <p>${note ? esc(note) + ' ' : ''}Type the dashboard passcode to use Thumbnails, B-roll, Script Studio and Captions — or open a tool and press <b>Request access</b>.</p>
+      <p>${note ? esc(note) + ' ' : ''}Type the 6-digit passcode to use every tool on this device.</p>
       ${PIN_HTML}
       <button class="linkish gate-skip" type="button">Just use the Compressor →</button>
     </div>`;
@@ -9298,9 +9510,9 @@ async function admMakeAccess(){
   const out = $('#admCodeOut');
   if (!cfg.token || cfg.managed){ out.innerHTML = '<div class="test-out"><span class="bad">Do this from the admin browser that holds the GitHub access key.</span></div>'; return; }
   const keep = normCode($('#admKeepCode').value);
-  if (keep && (keep.length !== 6 || [...keep].some(ch => !CODE_ABC.includes(ch)))){ out.innerHTML = '<div class="test-out"><span class="bad">The code to keep must be the 6 characters you share now (letters and digits, no 0 / O / 1 / I).</span></div>'; return; }
+  if (keep && !/^\d{6}$/.test(keep)){ out.innerHTML = '<div class="test-out"><span class="bad">The passcode is 6 digits — type the one you share now, or leave it empty for a new one.</span></div>'; return; }
   const drive = cfg.teamDrive || '', home = cfg.teamHome || '';
-  const code = keep || rnd(6, CODE_ABC), iter = 300000;
+  const code = keep || rnd(6, '0123456789'), iter = 300000;
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
   const body = te.encode(JSON.stringify({v: 3, o: cfg.owner, r: cfg.repo, ref: cfg.ref || 'main', t: cfg.token, d: drive, h: home, px: cfg.pixabay || '', hg: cfg.heygen || '', at: Date.now()}));
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await codeKey(code, salt, iter), body));
@@ -9315,7 +9527,7 @@ async function admMakeAccess(){
     const r = await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'New dashboard access code', content: btoa(content), branch: 'main', ...(sha ? {sha} : {})})});
     saved = r.ok;
   }catch(_){}
-  const show = `<div class="adm-code big"><span>Access code</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
+  const show = `<div class="adm-code big"><span>Passcode</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
   out.innerHTML = saved
     ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ''}</p>`
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
@@ -9510,7 +9722,7 @@ async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
   try{
-    const h = cfg.runnerToken && cfg.via !== 'studio' ? await runnerHealth() : null;
+    const h = cfg.runnerToken && !isRemote(cfg.via) ? await runnerHealth() : null;
     TD.h = h && h.paired ? h : null;
     const run = TD.h && TD.h.worker && TD.h.worker.running;
     if (run && run.job){
@@ -9637,7 +9849,7 @@ setInterval(teamDockTick, 5000); setTimeout(teamDockTick, 1500);
    STUDIO LAPTOPS — run anything on a teammate's laptop from any device (phone included).
    Laptops that turn on "Share this laptop" listen to the team's private live channel. A run request goes out as a
    "job" message; the first free laptop to "claim" it (everyone sees claims in the same order) runs it with its own
-   Claude Code / Codex / Antigravity / FFmpeg, and streams the run's state back on a one-off channel. To the rest of
+   The AI / the AI / the AI / FFmpeg, and streams the run's state back on a one-off channel. To the rest of
    the dashboard this looks exactly like a local runner, so every tool works unchanged.
    ========================================================= */
 const STUDIO = {workers: {}, claims: {}, q: {}, jobs: store.get('fsa_sjobs', {}), es: {}};
@@ -9702,6 +9914,10 @@ function studioTeamMessage(msg, at){      // called for every team-channel messa
   if (msg.t === 'worker' && msg.id){ if (msg.off) delete STUDIO.workers[msg.id]; else STUDIO.workers[msg.id] = {...msg, seen: at}; if (cfg.via === 'studio') pingLocal(); renderStudioBlock(); }
   else if (msg.t === 'job' && msg.id && msg.to){ STUDIO.q[msg.id] = {id: msg.id, to: msg.to, at, tool: msg.tool, from: msg.fromName || ''}; (STUDIO.msgs = STUDIO.msgs || {})[msg.id] = {msg, at}; }
   else if (msg.t === 'cancel' && msg.id){ delete STUDIO.q[msg.id]; }
+  else if (msg.t === 'cloudfail' && msg.id && STUDIO.jobs[msg.id]){   // the cloud machine couldn't run it
+    const j = STUDIO.jobs[msg.id];
+    if (['queued', 'running'].includes(j.st.status)){ j.st.status = 'error'; j.st.error = String(msg.why || 'The cloud machine stopped.').slice(0, 300); j.st.ended = Date.now() / 1000; j.ended = Date.now(); sSave(); }
+  }
   else if (msg.t === 'claim' && msg.id && !STUDIO.claims[msg.id]){
     const q = STUDIO.q[msg.id], w = STUDIO.workers[msg.worker];
     if (w && q) w.running = {req: msg.id, tool: q.tool, from: q.from};   // busy from the claim, before its next hello
@@ -9733,6 +9949,18 @@ async function teamPost(ch, obj, onWait){
     await sleep(wait);
   }
 }
+async function blobFile(j, p){   // a result too big for the relay: the cloud saved it as a git blob of the repo
+  if (!/^[a-f0-9]{40}$/.test(String(p.blob))) return;
+  for (let k = 0; k < 4; k++){
+    try{
+      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${p.blob}`, {headers: {Accept: 'application/vnd.github.raw', ...(cfg.token ? {Authorization: `Bearer ${cfg.token}`} : {})}});
+      if (r.ok){ const b = await r.blob(); const ext = String(p.name || '').split('.').pop().toLowerCase();
+        const type = {mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', zip: 'application/zip', srt: 'text/plain', txt: 'text/plain'}[ext] || b.type;
+        j.files[p.id] = URL.createObjectURL(type && type !== b.type ? new Blob([b], {type}) : b); sSave(); return; }
+    }catch(_){}
+    await sleep(3000 * (k + 1));
+  }
+}
 function studioListen(id){
   const j = STUDIO.jobs[id]; if (!j || STUDIO.es[id]) return;
   if (['done', 'error', 'cancelled'].includes(j.st.status) && j.ended) return;
@@ -9742,14 +9970,15 @@ function studioListen(id){
     let m; try{ m = JSON.parse(e.data); }catch(_){ return; }
     if (m.event !== 'message') return;
     const p = await ntfyJSON(m); if (!p) return;
-    if (p.t === 'file'){ j.files[p.id] = p.url || ''; if (p.big) j.big = (j.big || 0) + 1; }
+    if (p.t === 'file'){ j.files[p.id] = p.url || ''; if (p.big) j.big = (j.big || 0) + 1; if (p.blob) blobFile(j, p); }
     else if (p.t === 'note' && p.text){ if (!(j.notes || []).some(x => x[0] === p.text)) (j.notes = j.notes || []).push([String(p.text).slice(0, 300), Date.now() / 1000]); }
     else if (p.t === 'st' && p.st){
       j.lastSt = Date.now();
       const v = p.st, st = j.st;
       if (v.log){ const s0 = Math.max(0, (v.log_total ?? v.log.length) - v.log.length); st.log = st.log.slice(0, s0).concat(v.log); st.log_t = st.log_t.slice(0, s0).concat(v.log_t || v.log.map(() => Date.now() / 1000)); st.log_step = st.log_step.slice(0, s0).concat(v.log_step || v.log.map(() => -1)); }
       if (v.events){ const e0 = (v.events_total ?? v.events.length) - v.events.length; st.events = st.events.slice(0, Math.max(0, e0)).concat(v.events); }
-      ['status', 'step', 'steps', 'result', 'error', 'started', 'ended', 'step_times', 'covers', 'usage', 'meta', 'kind'].forEach(k => { if (v[k] !== undefined) st[k] = v[k]; });
+      ['status', 'step', 'steps', 'result', 'error', 'started', 'ended', 'step_times', 'covers', 'usage', 'meta', 'kind', 'review', 'acct_use'].forEach(k => { if (v[k] !== undefined) st[k] = v[k]; });
+      if (v.review === undefined && st.review && v.status && v.status !== 'running') delete st.review;
       if (p.worker) j.worker = p.worker;
     } else if (p.t === 'end'){ j.ended = Date.now(); setTimeout(() => { es.close(); delete STUDIO.es[id]; }, 4000); }
     sSave();
@@ -9773,29 +10002,45 @@ function studioResend(j){
   })();
 }
 const fakeResp = (status, data) => ({ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data)});
-async function studioFetch(path, opts = {}){
+/* the cloud: a GitHub machine runs the job with the same runner (cloud-run.yml → agent/cloud.py) */
+async function cloudDispatch(id){
+  if (!cfg.token) return {ok: false, why: 'Enter the passcode first.'};
+  try{
+    const r = await gh('/actions/workflows/cloud-run.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {job: id}})});
+    if (r.status === 204 || r.ok) return {ok: true};
+    return {ok: false, why: r.status === 404 || r.status === 403 ? 'The cloud isn’t set up yet — ask the admin (Admin settings → Run places → Cloud).' : `The cloud didn’t start (${r.status}) — try again in a minute.`};
+  }catch(_){ return {ok: false, why: 'Couldn’t reach the cloud — check your internet and try again.'}; }
+}
+const CLOUD_START_MAX = 25 * 60000;   // a cloud machine normally starts in 2–4 minutes
+async function studioFetch(path, opts = {}, via = cfg.via){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
   if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the passcode.'});
   let m;
   if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
-    const t = studioTarget();
+    const cloud = via === 'cloud';
+    const t = cloud ? {to: '', name: 'the cloud', online: true, cloud: true} : studioTarget();
     if (!t) return fakeResp(409, {error: studioPick() === 'studio' ? 'No Studio device is set up and no Studio laptop is online. On the office Mac: Settings → This computer → turn on “Team Studio device”.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    if (cloud) t.to = 'cloud-' + id;
     const body = JSON.parse(opts.body || '{}');
-    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'Claude checks', 'Claude verifies', 'Captions']}[m[1]] || [];
-    const ahead = t.to === 'any' ? 0 : queueFor(t.to).length;
-    const first = !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
+    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions']}[m[1]] || [];
+    const ahead = cloud || t.to === 'any' ? 0 : queueFor(t.to).length;
+    const first = cloud ? 'Starting a cloud machine for this job — the work begins in about 2–3 minutes. You can close this page; it keeps going.' : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`
       : ahead ? `Sent to ${t.name} — ${ahead} job${ahead === 1 ? '' : 's'} ahead of yours` : `Sent to ${t.name}`;
     const run0 = t.online && t.w && t.w.running ? t.w.running : null;
-    STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
+    STUDIO.jobs[id] = {id, ch, tool: m[1], at: Date.now(), worker: null, cloud, to: t.to, target: t.name, ahead, qkey: t.to === 'any' ? '' : !t.online ? 'off' : `${ahead}|${run0 ? run0.req || run0.tool : ''}`, files: {}, notes: [[first.replace(/&amp;/g, '&'), now]],
       st: {id, kind: m[1], status: 'queued', step: -1, steps, log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {brief: body}, usage: {}}};
     sSave(); studioListen(id);
     STUDIO.jobs[id].sentAt = Date.now();
     try{ await teamPost(TEAM.ch, {t: 'job', id, tool: m[1], body, to: t.to, toName: t.to === 'any' ? '' : t.name, ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(id))},
         (sec, n) => { const j = STUDIO.jobs[id]; if (j){ j.notes.push([`The team channel is busy — trying again in ${sec} s (try ${n + 1})`, Date.now() / 1000]); sSave(); } if (n === 1) toast('The team channel is busy — retrying for you, no need to press again.', 'ok'); }); }
     catch(err){ delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: err.message}); }
-    guestCounted(m[1]);
+    if (cloud){
+      const d = await cloudDispatch(id);
+      if (!d.ok){ teamPost(TEAM.ch, {t: 'cancel', id, from: TEAM.me}).catch(() => {}); delete STUDIO.jobs[id]; sSave(); return fakeResp(502, {error: d.why}); }
+      STUDIO.jobs[id].notes.push(['Cloud machine requested — setting it up', Date.now() / 1000]); sSave();
+    }
     return fakeResp(202, {job: id});
   }
   if (method === 'GET' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})$/))){
@@ -9808,7 +10053,9 @@ async function studioFetch(path, opts = {}){
       st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
       st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
     }
-    if (st.status === 'queued' && !j.worker && j.to && j.to !== 'any'){
+    if (st.status === 'queued' && !j.worker && j.cloud){
+      if (Date.now() - j.at > CLOUD_START_MAX){ st.status = 'error'; st.error = 'The cloud machine didn’t start in time — run it again. If it keeps happening, ask the admin to check the cloud.'; st.ended = Date.now() / 1000; j.ended = Date.now(); sSave(); }
+    } else if (st.status === 'queued' && !j.worker && j.to && j.to !== 'any'){
       const w = STUDIO.workers[j.to], ahead = queueFor(j.to, j.id).length;
       if (Date.now() - j.at > SD_WAIT + 5 * 60000){ st.status = 'error'; st.error = `${j.target || 'The Studio device'} didn’t come back within 3 hours, so the job was dropped. Run it again when it’s online.`; st.ended = Date.now() / 1000; j.ended = Date.now(); }
       else {
@@ -9839,6 +10086,7 @@ async function studioFetch(path, opts = {}){
   if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/cancel$/))){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
     teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me}).catch(() => {});
+    if (j.cloud && cfg.token) ghCancelRun('cloud-run.yml', j.id, 6).catch(() => {});   // stop the GitHub machine too
     if (!j.worker){ j.st.status = 'cancelled'; j.st.error = 'Stopped by you'; j.st.ended = Date.now() / 1000; j.ended = Date.now(); }
     sSave();
     return fakeResp(200, {ok: true, status: j.st.status});
@@ -9860,10 +10108,10 @@ function renderStudioBlock(){
   const pq = p ? queueFor(p.id).length : 0;
   const card = !p ? `<div class="sd-card"><div class="sd-h"><span class="sd-dot"></span><b>No Studio device yet</b></div><div class="sd-s">On the office Mac: open this dashboard → Settings → <b>This computer</b> → turn on <b>Share this laptop</b>, then <b>Team Studio device</b>. Until then runs go to any free Studio laptop.</div></div>`
     : `<div class="sd-card ${wOnline(p) ? 'on' : ''} ${wOnline(p) && (p.running || p.busy) ? 'busy' : ''}"><div class="sd-h"><span class="sd-dot"></span><b>${esc(p.name)}</b><small>Team Studio device · ${esc(String(p.id || '').slice(1, 7))}</small></div>
-       <div class="sd-s">${wOnline(p) ? `<b>Online</b> · ${busyLine(p)}${pq ? ` · <b>${pq}</b> waiting` : ''} · ${esc(Object.entries(p.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool')} · ${p.drive ? 'Drive connected' : '<span class="bad">Drive not connected</span>'}`
+       <div class="sd-s">${wOnline(p) ? `<b>Online</b> · ${busyLine(p)}${pq ? ` · <b>${pq}</b> waiting` : ''} · ${esc(Object.entries(p.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'AI 1', codex: 'AI 2', antigravity: 'AI 3'}[k])).join(', ') || 'no AI tool')} · ${p.drive ? 'Drive connected' : '<span class="bad">Drive not connected</span>'}`
          : `<span class="bad">Offline</span> · last seen ${ago(p.seen)} — jobs sent now wait in its queue for up to 3 hours.`}</div></div>`;
   const sub = w => [w.running ? `busy · ${esc(TOOLN[(w.running && w.running.tool)] || '')}` : w.busy ? 'busy' : 'free',
-          Object.entries(w.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity'}[k])).join(', ') || 'no AI tool',
+          Object.entries(w.providers || {}).filter(([, v]) => v).map(([k]) => ({claude: 'AI 1', codex: 'AI 2', antigravity: 'AI 3'}[k])).join(', ') || 'no AI tool',
           w.ffmpeg ? (w.apple ? 'FFmpeg + Apple chip' : 'FFmpeg') : '', w.drive ? 'Drive' : 'no Drive'].filter(Boolean).join(' · ');
   box.innerHTML = !TEAM.ch ? '<div class="cloud-state"><span class="bad">● Not connected to the team.</span> Enter the access code first.</div>'
     : card + opt('studio', p ? `Studio device — ${p.name}` : 'Studio device', p ? 'Recommended · every run goes to the office Mac and waits in line if it’s busy' : 'Recommended · uses the office Mac as soon as it’s set up')
@@ -9938,25 +10186,25 @@ function tourSteps(){
   if (!teamOK() && !TOUR.setup) return [
     {center: true, icon: IC.wave, title: 'Welcome to Creator Studio', text: 'The <b>Compressor</b> is open to everyone. Thumbnails, B-roll and scripts are for the team.'},
     {sel: '.nav-btn[data-page="compress"]', title: 'Compress any video', text: 'Paste Google Drive links, pick a size or <b>AiSensy</b> (under 15 MB), and cloud machines do the work — nothing to install.', pad: 4},
-    {sel: '#openSettings', title: 'Team member?', text: 'Ask your admin for the <b>access code</b> and enter it here to unlock every tool. We’ll then set up your computer in a minute.', pad: 6},
+    {sel: '#openSettings', title: 'Team member?', text: 'Ask your admin for the 6-digit <b>passcode</b>. Open any tool and type it there to unlock everything.', pad: 6},
     {center: true, icon: IC.spark, title: 'That’s it', text: 'Replay this tour any time from the bottom of Settings.', last: true}
   ];
   const keys = win ? '<kbd>⊞ Win</kbd> → type <i>cmd</i> → <kbd>Enter</kbd>' : '<kbd>⌘</kbd> + <kbd>Space</kbd> → type <i>Terminal</i> → <kbd>Return</kbd>';
   if (tourPhone()) return [
     {center: true, icon: IC.wave, title: 'Welcome to Creator Studio', text: 'Covers, B-roll, scripts and video compression — all from this screen. Quick 20-second tour?'},
-    {sel: 'nav', title: 'Your tools', text: 'Home, Thumbnails, B-roll Lab, Script Studio, Compressor and Runs. Every run shows up live on all your devices.', optional: true, pad: 4},
-    {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where runs happen. <b>Tap it</b> to continue.', wait: 'settings', pad: 6},
-    {sel: '[data-seg="setMode"]', title: 'Pick where runs happen', text: '<b>This computer</b> runs everything on this machine’s runner. <b>Studio device</b> sends Thumbnails, B-roll, Script and Captions to the office Mac — perfect on a phone. Tap one, then <b>Save</b>.'},
-    {center: true, icon: IC.spark, title: 'You’re all set', text: 'Want to use your own laptop’s Claude too? Open this dashboard on the laptop — the setup tour runs there.', last: true}
+    {sel: 'nav', title: 'Your tools', text: 'Each tool does one job: covers, scripts, B-roll, video edits, captions and compressing. Every run shows up live on all your devices.', optional: true, pad: 4},
+    {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where your work runs. <b>Tap it</b> to continue.', wait: 'settings', pad: 6},
+    {sel: '#drawer .places', title: 'Pick where work runs', text: '<b>Cloud</b> works anywhere, even with every computer off. <b>Studio device</b> is the office computer — faster to start. Tap one; it’s saved at once.'},
+    {center: true, icon: IC.spark, title: 'You’re all set', text: 'Open any tool and start. You can switch between Cloud and Studio device any time.', last: true}
   ];
   return [
-    {center: true, icon: IC.wave, title: 'Welcome to Creator Studio', text: 'Let’s connect this computer in under a minute — one copy, one paste. Everything else installs by itself.'},
-    {sel: '#openSettings', title: 'Open Settings', text: 'Everything about where your runs happen lives here. <b>Click it</b> to continue.', wait: 'settings', pad: 6},
-    {sel: '[data-seg="setMode"]', title: 'Run on this computer', text: 'We’ll pick <b>Local run</b> — your covers, B-roll and scripts run on this computer with its own Claude Code.', before: () => { setSeg('setMode', 'local'); markBlocks('local'); }},
+    {center: true, icon: IC.wave, title: 'Welcome to Creator Studio', text: 'Your work can run on the cloud right away. Want this computer to do it instead? Let’s connect it in a minute — one copy, one paste.'},
+    {sel: '#openSettings', title: 'Open Settings', text: 'This is where you choose where your work runs. <b>Click it</b> to continue.', wait: 'settings', pad: 6},
+    {sel: '#placeLocal', title: 'Run on this computer', text: 'We’ll pick <b>This computer</b> — your work runs here and the results stay on it. (You can always switch to Cloud or the Studio device.)', before: () => { markBlocks('local'); }},
     {sel: '[data-seg="setupOs"]', title: win ? 'This is a Windows PC' : 'This is a Mac', text: `We detected <b>${win ? 'Windows' : 'macOS'}</b>. If that’s wrong, tap the other one — the command changes to match.`},
     {sel: '#setupGo', title: 'Start setup', text: 'This makes a one-time command just for this computer. <b>Click Start setup.</b>', wait: 'setup'},
     {sel: '.setup-cmd', title: 'Copy the command', text: '<b>Click the copy button</b> on the right of the command.', wait: 'copy', pad: 8},
-    {sel: '#setupBox', title: `Paste it in ${term}`, text: `Open <b>${term}</b>: ${keys}. Paste with ${win ? 'right-click' : '<kbd>⌘</kbd> <kbd>V</kbd>'}, press <kbd>${win ? 'Enter' : 'Return'}</kbd>. It installs Python, Claude Code and everything else, and this card fills in live. When it says <b>Connected</b>, you’re done.`, last: true}
+    {sel: '#setupBox', title: `Paste it in ${term}`, text: `Open <b>${term}</b>: ${keys}. Paste with ${win ? 'right-click' : '<kbd>⌘</kbd> <kbd>V</kbd>'}, press <kbd>${win ? 'Enter' : 'Return'}</kbd>. It installs Python, the AI tools and everything else, and this card fills in live. When it says <b>Connected</b>, you’re done.`, last: true}
   ];
 }
 function tourBuild(){
@@ -10195,7 +10443,7 @@ function pjHint(p, page){
   const s = k => pjStage(p, k), btn = (go, label) => `<button class="small-btn pj-cta" type="button" data-go="${go}">${label} →</button>`;
   if (page === 'script'){
     if (s('script') === 'run') return ['Writing the script for this project…', ''];
-    if (!p.script) return ['Write this reel’s script first — it flows into Captions (as context for Claude), B-roll and the thumbnail.', ''];
+    if (!p.script) return ['Write this reel’s script first — it flows into Captions (as context for the AI), B-roll and the thumbnail.', ''];
     if (pjCap(p) === 'todo') return ['Script saved. Next: <b>shoot it on your phone</b>, then add the video in Captions — it links to this project by itself.',
       (p.shot ? '' : `<button class="small-btn" type="button" data-pj-shot>I’ve shot it</button>`) + btn('captions', 'Add the video')];
     return ['Script is in this project and already sent along to Captions and B-roll.', btn(p.broll ? 'thumb' : 'broll', p.broll ? 'Thumbnail' : 'B-roll')];
@@ -10203,7 +10451,7 @@ function pjHint(p, page){
   if (page === 'captions'){
     if (pjCap(p) === 'run') return ['Transcribing this project’s video… you can start another project meanwhile.', ''];
     if (p.cap) return [`Video linked: <b>${esc(p.cap.name)}</b>. Its transcript and word timings are waiting in B-roll Lab${p.script ? ' together with the script' : ''}.`, btn('broll', 'Open B-roll')];
-    return [`Add the video you shot — Drive link or upload. When it’s transcribed it joins <b>${esc(p.name)}</b> by itself${p.script ? ', and Claude gets the script as context to fix misheard words' : ''}.`, p.script ? '' : btn('script', 'Write a script first')];
+    return [`Add the video you shot — Drive link or upload. When it’s transcribed it joins <b>${esc(p.name)}</b> by itself${p.script ? ', and the AI gets the script as context to fix misheard words' : ''}.`, p.script ? '' : btn('script', 'Write a script first')];
   }
   if (page === 'broll'){
     if (s('broll') === 'run') return ['Working on this project’s B-roll… switch projects freely, the result lands here.', ''];
@@ -10492,7 +10740,7 @@ PJ_READY = true; PJ_LATER.splice(0).forEach(fn => { try{ fn(); }catch(_){} });
 })();
 
 /* =========================================================
-   VOICE TYPING — a mic in every place you write (like Claude's). Tap it, speak, the words appear where the cursor is.
+   VOICE TYPING — a mic in every place you write (like the AI’s). Tap it, speak, the words appear where the cursor is.
    Uses the browser's own speech recognition (Chrome, Edge, Safari) — nothing to install, no keys, no cost.
    English (India) understands Hinglish and writes it in English letters; हिन्दी writes Devanagari; English (US) too.
    Say "comma", "full stop", "question mark" or "new line" for punctuation. Alt+M toggles it in the focused box.
@@ -10861,7 +11109,7 @@ async function rzLaptop(m){
     await sleep(2500);
     let st;
     try{ st = await (await runner(`/jobs/${m.job}?since=${since}`, {}, m.via)).json(); misses = 0; }
-    catch(_){ if (++misses > 40){ rzFail(m, m.via === 'studio' ? 'Lost contact with the Studio device that was doing this.' : 'Lost contact with the runner on this computer.'); return; } continue; }
+    catch(_){ if (++misses > 40){ rzFail(m, isRemote(m.via) ? `Lost contact with ${RUN_NAME[m.via === 'cloud' ? 'cloud' : 'studio']}, which was doing this.` : 'Lost contact with the runner on this computer.'); return; } continue; }
     since = st.log_total ?? since;
     if (window.__rvReady) rvSeen(m.job, st, m.via);
     if (st.status === 'done'){ try{ rzApply(m, {job: m.job, ...st}); }catch(e){ rzFail(m, e.message); } return; }
@@ -11051,7 +11299,7 @@ async function aiSaveCfg(msg){
   const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)}));
   for (let k = 0; k < 3; k++){
     const r = await gh('/contents/config/ai.json', {method: 'PUT', body: JSON.stringify({message: msg || 'AI accounts', branch: cfg.ref || 'main', content, ...(AI.sha ? {sha: AI.sha} : {})})});
-    if (r.ok){ AI.sha = (await r.json()).content.sha; aiRenderAll(); aiPush(true); return; }
+    if (r.ok){ AI.sha = (await r.json()).content.sha; aiRenderAll(); aiPush(true); cloudAiSync(); return; }
     if (r.status === 409 || r.status === 422){ const cur = await gh(`/contents/config/ai.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'}); AI.sha = cur.ok ? (await cur.json()).sha : ''; continue; }
     throw new Error(r.status === 403 || r.status === 404 ? 'The GitHub key can’t save files — it needs “Contents: Read and write”.' : `Couldn’t save (${r.status}).`);
   }
@@ -11060,7 +11308,7 @@ async function aiSaveCfg(msg){
 /* hand the accounts to this computer's runner (localhost + pairing token only) */
 let aiPushBusy = false;
 async function aiPush(force){
-  if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken || cfg.via === 'studio') return;
+  if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken || isRemote(cfg.via)) return;
   aiPushBusy = true;
   try{
     const sig = await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(AI.accts.map(a => [a.id, a.kind, a.name, a.secret]))));
@@ -11080,7 +11328,7 @@ function aiStamp(path, bodyStr){
     if (window.__skReady && tool){ const k = path === '/run/captions' || ['edit', 'sbads', 'skill'].includes(b.engine) ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude'); b.skills = ['sbads', 'skill'].includes(b.engine) ? [] : skFor(tool, k); }
     if (!id){ if ((b.provider || cfg.provider) !== 'claude') b.model = cfg.aiModelKind === (cfg.provider === 'codex' ? 'gpt' : cfg.provider) ? cfg.aiModel || '' : ''; return JSON.stringify(b); }
     const a = aiAcct(id);
-    if (path === '/run/captions' && a.kind !== 'claude') return JSON.stringify(b);   // the transcriber checks with Claude
+    if (path === '/run/captions' && a.kind !== 'claude') return JSON.stringify(b);   // the transcriber checks with the AI
     b.account = id; b.provider = aiProv(a.kind);
     if (a.kind === 'gpt') b.model = cfg.aiModel && cfg.aiModelKind === 'gpt' ? cfg.aiModel : '';
     return JSON.stringify(b);
@@ -11118,21 +11366,21 @@ function aiLimitHit(path){
   return '';
 }
 const agoTxt = t => { if (!t) return 'not used yet'; const s = (Date.now() - t) / 1000; return s < 90 ? 'last used just now' : s < 5400 ? `last used ${Math.round(s / 60)} min ago` : s < 86400 * 1.5 ? `last used ${Math.round(s / 3600)} h ago` : `last used ${Math.round(s / 86400)} days ago`; };
-const prettyModel = (m, k) => { const x = String(m || '').toLowerCase(); const mm = x.match(/claude-(opus|sonnet|haiku|fable)-(\d+)-(\d+)/); if (mm) return mm[1][0].toUpperCase() + mm[1].slice(1) + ' ' + mm[2] + '.' + mm[3];
+const prettyModel = (m, k) => { const x = String(m || '').toLowerCase(); const mm = x.match(/claude-(opus|sonnet|haiku|fable)-(\d+)-(\d+)/); if (mm) return MODEL_SHORT[mm[1]] || 'Pro';
   const n = (AI_KIND[k] || AI_KIND.claude).models.find(([v]) => v === m); return n ? n[1] : (m || 'Default'); };
 /* ---- "Build with" row on each AI tool ---- */
 /* model + effort choices, shown as rich drop-downs (title, one-line description, "Available" from Check models) */
 const MODEL_OPTS = {
-  claude: [['', 'Plan default', 'whatever Claude Code picks for this plan'], ['fable', 'Fable 5.2', 'top tier — if your plan has it'], ['opus', 'Opus 5.5', 'best quality'], ['sonnet', 'Sonnet 5.5', 'fast, solid'], ['haiku', 'Haiku 5.5', 'quickest, lightest']],
-  gpt: [['', 'Plan default', 'whatever Codex picks for this plan']],
-  antigravity: [['', 'Plan default', 'whatever Antigravity picks']]};
+  claude: [['', 'Plan default', 'whatever the AI picks for this plan'], ['fable', 'Max', 'top tier — if your plan has it'], ['opus', 'Pro', 'best quality'], ['sonnet', 'Standard', 'fast, solid'], ['haiku', 'Lite', 'quickest, lightest']],
+  gpt: [['', 'Plan default', 'whatever the AI picks for this plan']],
+  antigravity: [['', 'Plan default', 'whatever the AI picks']]};
 const EFFORT_OPTS = cli => [['default', 'Default', `${cli}’s normal effort`], ['low', 'Low', 'fastest, fewest tokens'], ['medium', 'Medium', 'balanced'], ['high', 'High', 'more care, more tokens'], ['xhigh', 'Extra high', 'very thorough'], ['max', 'Max', 'deepest thinking, most tokens']];
 function aiKindNow(){ const a = aiAcct(aiCurrentId()); return a ? a.kind : cfg.provider === 'codex' ? 'gpt' : cfg.provider === 'antigravity' ? 'antigravity' : 'claude'; }
-const cliName = k => k === 'gpt' ? 'Codex' : k === 'antigravity' ? 'Antigravity' : 'Claude Code';
+const cliName = () => 'The AI';
 function modelOpts(){
   const k = aiKindNow(), a = aiAcct(aiCurrentId()), list = (MODEL_OPTS[k] || MODEL_OPTS.claude).map(x => x.slice());
   const chk = (a && a.models) || {};
-  if (k === 'gpt') Object.values(chk).forEach(v => { if (v.ok && v.used && !list.some(x => x[0] === v.used)) list.push([v.used, v.used, 'seen on this plan']); });
+  if (k === 'gpt') Object.values(chk).forEach(v => { if (v.ok && v.used && !list.some(x => x[0] === v.used)) list.push([v.used, 'Model ' + (list.length), 'seen on this plan']); });
   return list.map(([v, l, d]) => { const c = chk[v || 'default']; return {v, l: c && c.used && k === 'claude' && v ? prettyModel(c.used.split(',')[0], k) : l, d, badge: c ? (c.ok ? 'ok' : 'no') : ''}; });
 }
 function modelNow(){ const k = aiKindNow(); return k === 'claude' ? ((MODEL_OPTS.claude.some(([v]) => v === cfg.model)) ? cfg.model : 'opus') : (cfg.aiModelKind === k ? cfg.aiModel || '' : ''); }
@@ -11149,7 +11397,7 @@ function ddOpen(btn){
   const cur = kind === 'model' ? modelNow() : effortNow();
   const pop = document.createElement('div'); pop.className = 'aip-pop'; pop.setAttribute('role', 'listbox');
   pop.innerHTML = opts.map(o => `<button type="button" role="option" class="aip-opt ${o.v === cur ? 'on' : ''}" data-aiopt="${kind}:${esc(o.v)}"><span><b>${esc(o.l)}</b><small>${esc(o.d)}</small></span>${o.badge === 'ok' ? '<em class="ok">Available</em>' : o.badge === 'no' ? '<em class="no">Not on plan</em>' : ''}</button>`).join('')
-    + (kind === 'model' && a && cfg.runnerToken && cfg.via !== 'studio' ? `<button type="button" class="aip-chk" data-aicheck="${esc(a.id)}">↻ Check which models ${esc(a.name)}’s plan has</button>` : '');
+    + (kind === 'model' && a && cfg.runnerToken && !isRemote(cfg.via) ? `<button type="button" class="aip-chk" data-aicheck="${esc(a.id)}">↻ Check which models ${esc(a.name)}’s plan has</button>` : '');
   document.body.appendChild(pop);
   btn.classList.add('open'); ddOpen.btn = btn; ddPlace();
   requestAnimationFrame(() => pop.classList.add('show'));
@@ -11184,7 +11432,7 @@ function aiPickHTML(tool){
   if (cfg.mode !== 'local') return '';
   const cur = aiCurrentId(), a = aiAcct(cur), L0 = AI.limits || {}, {S, by} = aiStats();
   const list = aiList().map(x => { const off = tool === 'captions' && x.kind !== 'claude', locked = !aiAllowed(x.id), ok = Object.values(x.models || {}).some(v => v.ok);
-    return `<button type="button" class="${x.id === cur ? 'on' : ''} ${locked ? 'lock' : ''}" data-aipick="${esc(x.id)}" ${off || locked ? `disabled title="${locked ? 'Not part of your access' : 'The transcriber checks with Claude'}"` : ''}>${locked ? '<b class="lk">🔒</b>' : `<i class="${ok || !AI.accts.length ? 'ok' : ''}"></i>`}${esc(x.name)}</button>`; }).join('');
+    return `<button type="button" class="${x.id === cur ? 'on' : ''} ${locked ? 'lock' : ''}" data-aipick="${esc(x.id)}" ${off || locked ? `disabled title="${locked ? 'Not part of your access' : 'The transcriber checks with the AI'}"` : ''}>${locked ? '<b class="lk">🔒</b>' : `<i class="${ok || !AI.accts.length ? 'ok' : ''}"></i>`}${esc(x.name)}</button>`; }).join('');
   const own = `<div class="aip-seg"><button type="button" class="on" disabled><i class="ok"></i>${esc(cliName(tool === 'captions' ? 'claude' : aiKindNow()))} · ${cfg.via === 'studio' ? 'Studio device' : 'this computer'}</button></div>`;
   const u = by[cur] || {today: {tokens: 0}, month: {tokens: 0}};
   const dots = L0.builds > 0 ? Array.from({length: Math.min(L0.builds, 10)}, (_, i) => `<i class="${i < Math.round(Math.min(L0.builds, 10) * S.today.builds / L0.builds) ? 'on' : ''}"></i>`).join('') : '';
@@ -11242,7 +11490,7 @@ function aiStartConnect(kind, replaceId){
   const ex = replaceId ? aiAcct(replaceId) : null;
   const n = AI.accts.filter(a => a.kind === kind).length + 1;
   const code = rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789') + '-' + rnd(4, 'abcdefghjkmnpqrstuvwxyz23456789');
-  AIC.on = {kind: ex ? ex.kind : kind, id: ex ? ex.id : '', name: ex ? ex.name : `${AI_KIND[kind].label} ${n}`, how: 'terminal', os: /Win/.test(navigator.platform) ? 'win' : 'mac', gptHow: 'login',
+  AIC.on = {kind: ex ? ex.kind : kind, id: ex ? ex.id : '', name: ex ? ex.name : `AI ${n}`, how: 'terminal', os: /Win/.test(navigator.platform) ? 'win' : 'mac', gptHow: 'login',
             topic: 'ffai' + rnd(26, 'abcdefghijklmnopqrstuvwxyz0123456789'), key: crypto.getRandomValues(new Uint8Array(32)), iv: crypto.getRandomValues(new Uint8Array(16)),
             code, until: Date.now() + 15 * 60 * 1000, parts: {}, status: 'wait'};
   const c = AIC.on;
@@ -11293,7 +11541,7 @@ function aiConnectHTML(){
       : `<div class="aic-step"><span class="aic-n">1</span><p>On the computer for <b>${esc(c.name)}</b>, open a terminal and sign in to ChatGPT with Codex. It opens the browser.</p></div>${copyBox('codex login', 'aicS1')}<p class="aic-note">No Codex there yet? Install it first: <code>npm install -g @openai/codex</code>. Tip: give the studio its own ChatGPT login — Codex renews it, and a copy used in two places can sign the other out.</p>`;
   const step2txt = c.kind === 'gpt' && c.gptHow !== 'key' ? 'Run this. It locks your Codex login with a one-time key and sends it straight here.' : 'Run this, then paste the token when it asks. It’s hidden as you paste and goes straight here, locked with a one-time key.';
   const busy = c.relayBusy ? `<p class="aic-busy">The relay is refusing this internet connection right now (too many messages from the office today), so the terminal command can’t get through. Paste instead — it doesn’t use the relay.</p>` : '';
-  const here = c.kind === 'gpt' && c.gptHow !== 'key' && cfg.runnerToken && cfg.via !== 'studio'
+  const here = c.kind === 'gpt' && c.gptHow !== 'key' && cfg.runnerToken && !isRemote(cfg.via)
     ? `<div class="aic-here"><button class="btn" type="button" data-aic="here"><span class="lbl">Use this computer’s Codex login</span></button><small>For when you ran <code>codex login</code> on this computer — read by your own runner, nothing goes through the relay.</small></div>` : '';
   const body = c.how === 'paste'
     ? `${busy}${here}${c.kind === 'gpt' && c.gptHow !== 'key' ? `<p class="aic-note">Or copy it yourself: run <code>pbcopy &lt; ~/.codex/auth.json</code> in Terminal (Windows: <code>Get-Content $env:USERPROFILE\\.codex\\auth.json | Set-Clipboard</code>) and paste below.</p>` : ''}<div class="field"><label>${c.kind === 'claude' ? 'Token (sk-ant-oat…)' : 'API key (sk-…) or the contents of ~/.codex/auth.json'}</label><textarea class="input aic-paste" id="aicPaste" spellcheck="false" autocomplete="off" placeholder="${c.kind === 'claude' ? 'sk-ant-oat01-…' : 'sk-… or { … }'}"></textarea></div>
@@ -11348,7 +11596,7 @@ function aiUsageHTML(){
     <p class="aiu-foot">Counts every AI run this dashboard can see — yours, and the team’s from the shared run log. $ is the API-equivalent value; a Claude or ChatGPT plan isn’t billed per call. Limits are set by the admin and stop new runs for the whole team until midnight (or the 1st for the budget).</p>`;
 }
 function aiRenderAdmin(){
-  const blk = $('#blkAI'); if (blk) blk.hidden = !teamOK();
+  const blk = $('#blkAI'); if (blk) blk.hidden = false;
   const box = $('#aiAccts'); if (!box) return;
   const list = AI.err ? `<p class="bad">${esc(AI.err)}</p>` : !AI.loaded ? '<p>Loading…</p>'
     : AI.accts.length ? AI.accts.map(aiAcctHTML).join('') : '<p class="aia-empty">No AI accounts yet — runs use each computer’s own Claude Code / Codex login. Connect one below to choose per run.</p>';
@@ -11419,12 +11667,12 @@ setInterval(() => { aiPush(); if ($('#drawer').classList.contains('open')) aiRen
       counts the runs (agent/worker.py) — so nothing a browser changes can widen it. Revoking tells the Studio device.
    Teammates' own jobs carry auth = HMAC(team key, job id): the channel name alone runs nothing.
    ========================================================= */
-var GUEST = null;   // {grant, gsig, ch, accts, used, rid, topic}
-try{ GUEST = JSON.parse(localStorage.getItem('fsa_grant') || 'null'); }catch(_){ GUEST = null; }
+var GUEST = null;   // guest access was removed: the 6-digit passcode is the only way in
+try{ ['fsa_grant', 'fsa_req', 'fsa_req_name'].forEach(k => localStorage.removeItem(k)); }catch(_){}
 const TOOL_PAGE = {thumbnail: 'page-thumb', broll: 'page-broll', script: 'page-script', captions: 'page-captions'};
 const TOOL_LABEL = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', captions: 'Captions'};
 function guestLeft(){ return GUEST && GUEST.grant ? Math.max(0, (GUEST.grant.builds || 0) - (GUEST.used || 0)) : 0; }
-function guestActive(){ return !!(GUEST && GUEST.grant && !GUEST.revoked && GUEST.grant.exp > Date.now() && !(cfg.token && isUnlocked())); }
+function guestActive(){ return false; }
 function guestOK(tool){ return guestActive() && (GUEST.grant.tools || []).includes(tool) && guestLeft() > 0; }
 function toolOK(tool){ return teamOK() || guestOK(tool); }
 function guestSave(){ try{ localStorage.setItem('fsa_grant', JSON.stringify(GUEST)); }catch(_){} }
@@ -11489,7 +11737,7 @@ function reqListen(){
       const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(p.iv)}, k, unb64u(p.ct))));
       GUEST = {grant: d.grant, gsig: d.gsig, ch: d.ch, accts: d.accts || [], used: 0, reply: R1.reply};
       guestSave(); store.set('fsa_req', {...R1, status: 'ok'});
-      if (!cfg.runnerToken){ cfg.mode = 'local'; cfg.via = 'studio'; }
+      if (!cfg.runnerToken){ cfg.mode = 'local'; cfg.via = defaultRemote(); }
       const okAcct = (d.grant.accts || [])[0]; if (okAcct) cfg.aiAcct = okAcct;
       store.set('fsa_cfg', cfg);
       toast(`Approved — you have ${d.grant.builds} run${d.grant.builds === 1 ? '' : 's'}.`, 'ok');
@@ -11612,8 +11860,8 @@ document.addEventListener('click', async e => {
 });
 window.__guestReady = true;
 guestRender(); reqListen();
-setTimeout(() => { grListen(); if (isAdminHere()) grLoad(); }, 3000);
-setInterval(() => { grListen(); guestRender(); }, 30000);
+
+
 
 /* =========================================================
    START THE RUNNER — one click in Settings instead of double-clicking a file.
@@ -11662,7 +11910,7 @@ document.addEventListener('click', async e => {
     if (!r || !r.ok){ location.href = 'creatorstudio://restart'; }
     runHeroWatch('restarting'); return;
   }
-  if (k === 'setup'){ setSeg('setMode', 'local'); markBlocks('local'); const blk = $('#blkLocal'); if (blk) blk.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  if (k === 'setup'){ markBlocks('local'); const blk = $('#blkLocal'); if (blk) blk.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 });
 setInterval(() => { if ($('#drawer') && $('#drawer').classList.contains('open')) runHeroRender(); }, 3000);
 (async () => { const h = await runnerHealth().catch(() => null); if (h && h.ok) RH.ver = h.version || ''; runHeroRender(); })();
@@ -12048,14 +12296,14 @@ const CLI_EXTRAS = os => [
   ['HyperFrames skills: sound effects and render tools for SB Ads (optional)', os === 'win' ? 'claude plugin marketplace add heygen-com/hyperframes; claude plugin install hyperframes@hyperframes' : 'claude plugin marketplace add heygen-com/hyperframes && claude plugin install hyperframes@hyperframes'],
   ['FFmpeg (video tools)', os === 'win' ? 'winget install Gyan.FFmpeg' : 'brew install ffmpeg']];
 async function cliRefresh(){
-  if (!cfg.runnerToken || cfg.via === 'studio'){ CLI.h = null; return cliRender(); }
+  if (!cfg.runnerToken || isRemote(cfg.via)){ CLI.h = null; return cliRender(); }
   const h = await runnerHealth(); CLI.h = h && h.paired ? h : false; CLI.at = Date.now(); cliRender();
 }
 function cliRender(){
   const box = $('#cliBox'); if (!box) return;
   const os = CLI.os, h = CLI.h, pv = (h && h.providers) || {};
   const chip = (ok, label, tip) => `<span class="aia-chip ${ok ? 'ok' : 'no'}"${tip ? ` title="${esc(tip)}"` : ''}>${ok ? '✓' : '✗'} ${esc(label)}</span>`;
-  const status = !cfg.runnerToken || cfg.via === 'studio' ? `<p class="aic-note">Runs happen on the Studio device: set these up there. On a computer with the runner, this shows what it has.</p>`
+  const status = !cfg.runnerToken || isRemote(cfg.via) ? `<p class="aic-note">Runs happen on the Studio device: set these up there. On a computer with the runner, this shows what it has.</p>`
     : h === null ? '<p class="aic-note"><span class="spin"></span> Checking this computer…</p>'
     : h === false ? '<p class="aic-note">This computer’s runner isn’t answering — start it (Local run above), then these show what it has.</p>'
     : `<div class="cli-st"><span>This computer</span>${chip(!!pv.claude, 'Claude Code')}${chip(!!pv.codex, 'Codex')}${h.sbads ? chip(!!h.sbads.ok, 'SB Ads' + (h.sbads.ok && !h.sbads.sfx ? ' · no sound effects yet' : ''), h.sbads.why || '') : chip(false, 'SB Ads: restart the runner to update it')}</div>`;
@@ -12078,21 +12326,21 @@ window.__cliReady = true;
 
 /* =========================================================
    EDITING STUDIO — the editing tools: Reels (agent/edit.py with the viral-video-editor skill: the runner writes the
-   words down itself, frames the face, plans with Claude Code and renders with HyperFrames) and every skill shown as an
-   edit option in Settings → Skills (SB Ads → agent/sbads.py; any other skill → Claude follows it end to end).
+   words down itself, frames the face, plans with the AI and renders with HyperFrames) and every skill shown as an
+   edit option in Settings → Skills (SB Ads → agent/sbads.py; any other skill → the AI follows it end to end).
    The clip, assets and music go to the computer that does the work: this computer's runner (localhost upload) or the
    Studio device (git blob pieces). Results live on the project: P.reel and P.ad; the run flag is P.run.edit.
    ========================================================= */
 const BRA = {mode: 'reels', clip: null, assets: [], music: null};
-const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (Claude + SB Ads)', 'Build & check', 'Your check', 'Render', 'Deliver'];
-const SKILL_STEPS = ['Get the clip', 'Assets', 'Claude + skill', 'Deliver'];
-const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (Claude + skill)', 'Check', 'Your check', 'Render', 'Deliver'];
+const SB_STEPS = ['Get the clip', 'Assets', 'Words & sheets', 'Plan (AI + SB Ads)', 'Build & check', 'Your check', 'Render', 'Deliver'];
+const SKILL_STEPS = ['Get the clip', 'Assets', 'AI + skill', 'Deliver'];
+const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (AI + skill)', 'Check', 'Your check', 'Render', 'Deliver'];
 PJ_BOX.edit = '#eOut'; PJ_STASH.edit = {};
 const brSkill = () => BRA.mode.startsWith('sk:') ? skList().find(x => x.id === BRA.mode.slice(3) && x.broll && x.on !== false) || null : null;
 const brIsSB = sk => !!sk && (sk.engine === 'sbads' || sk.id === 'sb-ads');
 const ED_ORB = '<div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></div>';
 const edEmpty = () => brSkill() ? `<div class="empty">${ED_ORB}<h4>Your ${brIsSB(brSkill()) ? 'ad' : 'video'} shows here</h4>Add the talking clip${brIsSB(brSkill()) ? ' and your assets' : ''}, then press the button. It takes 20–40 minutes; you can leave this page.</div>`
-  : `<div class="empty">${ED_ORB}<h4>Your edited reel shows here</h4>Add the talking clip and say what you want. The runner writes down the words, frames the face, and Claude plans and renders the edit: 15–40 minutes.</div>`;
+  : `<div class="empty">${ED_ORB}<h4>Your edited reel shows here</h4>Add the talking clip and say what you want. The runner writes down the words, frames the face, and the AI plans and renders the edit: 15–40 minutes.</div>`;
 function brModes(){
   const seg = $('#bModeSeg'); if (!seg) return;
   const opts = skBrollOpts();
@@ -12108,8 +12356,8 @@ function brApplyMode(){
   $$('#bAdBox [data-only]').forEach(el => { const o = el.dataset.only; el.hidden = o === 'reels' ? !reels : o === 'ad' ? reels : o === 'sb' ? !sb : false; });
   $('#bLeftH').textContent = reels ? 'Your clip' : 'Talking clip & assets';
   $('#bAdIntro').innerHTML = reels
-    ? 'Edits a talking clip into a finished <b>9:16 reel</b>: the runner writes down every word and frames the face, Claude Code plans the cuts, captions, B-roll and motion graphics with the video-editor skill, and HyperFrames renders it.'
-    : sb ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; Claude animates only what’s missing.'
+    ? 'Edits a talking clip into a finished <b>9:16 reel</b>: the runner writes down every word and frames the face, the AI plans the cuts, captions, B-roll and motion graphics with the video-editor skill, and HyperFrames renders it.'
+    : sb ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; the AI animates only what’s missing.'
     : `Makes a finished <b>9:16 video</b> from a talking clip with the <b>${esc(sk.name)}</b> skill. ${esc(sk.desc || '')}`;
   $('#eLinkNote').textContent = reels ? 'optional · a page to read for context and images (your site, the offer)' : 'optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none';
   $('#eCtxLabel').firstChild.textContent = reels ? 'What the video is about ' : 'What the ad is for ';
@@ -12194,7 +12442,7 @@ async function brSend(files, via, say){
   const out = [];
   for (const [i, f] of files.entries()){
     const label = `${f.name} (${i + 1} of ${files.length})`;
-    if (via === 'studio'){
+    if (isRemote(via)){
       const up = {status: 'uploading'};
       const shas = await ghUpload(up, f, () => say(`Uploading ${esc(label)} · ${Math.round((done + f.size * (up.upPct || 0) / 100) / total * 100)}%`));
       out.push({blobs: shas, repo: `${cfg.owner}/${cfg.repo}`, name: f.name});
@@ -12207,7 +12455,7 @@ async function brSend(files, via, say){
   return out;
 }
 async function brAdReady(via, reels){
-  if (via === 'studio') return '';
+  if (isRemote(via)) return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
   if (!h.sbads || verLess(h.version || '0', '1.37')){
@@ -12225,7 +12473,7 @@ $('#bAdGo').addEventListener('click', async () => {
   if (cfg.mode !== 'local'){ toast('Edits are made on this computer or the Studio device — pick one in Settings.', 'err'); openDrawer(); return; }
   const link = ($('#bAdLink').value || '').trim();
   if (link && !/^https?:\/\/\S+$/i.test(link)){ toast('The link should start with https://', 'err'); $('#bAdLink').focus(); return; }
-  const via = cfg.via === 'studio' ? 'studio' : 'this';
+  const via = isRemote(cfg.via) ? cfg.via : 'this';
   const btn = $('#bAdGo'), P0 = pjA(), pid = P0.id, ctx = ($('#bAdContext').value || '').trim();
   const what = reels ? 'reel' : sb ? 'ad' : 'video';
   const title = (ctx.split(/[.!?\n]/)[0] || BRA.clip.name.replace(/\.[^.]+$/, '')).slice(0, 60) || (sk ? sk.name : 'Reel');
@@ -12279,7 +12527,7 @@ function adShowResult(ad){
       <div><div class="g-top"><span><b>${esc(o.title || (sk && sk.broll) || 'Edit')}</b>${o.duration ? ` · ${fmt(o.duration)}` : ''}${o.scenes ? ` · ${o.scenes} scenes` : ''}</span></div>
         <ul><li>${ad.skill === 'reels' ? 'Edited with the video-editor skill' : `Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill`}${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
           <li>${n} asset${n === 1 ? '' : 's'} used${o.link === 'page' ? ' · the link was read for context and images' : o.link === 'drive' ? ' · files from the Drive link' : o.link === 'file' ? ' · the linked file' : ''}</li>
-          ${o.saved_to ? `<li>Saved on ${ad.via === 'studio' ? 'the Studio device' : 'this computer'}: <code>${esc(o.saved_to)}</code></li>` : ''}</ul>
+          ${o.saved_to && ad.via !== 'cloud' ? `<li>Saved on ${ad.via === 'studio' ? 'the Studio device' : 'this computer'}: <code>${esc(o.saved_to)}</code></li>` : ''}</ul>
         ${o.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(o.notes)}</p></div>` : ''}
         <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(o.video.name)}" target="_blank" rel="noopener">${ICON_DOWN}Download full quality</a>` : ''}
           ${prev && !full ? `<a class="small-btn" href="${esc(prev)}" download="preview.mp4" target="_blank" rel="noopener">${ICON_DOWN}Download preview</a>` : ''}
@@ -12622,7 +12870,7 @@ const rvSegThumb = s => { const a = rvAsset(s.asset); return a ? rvThumb(a) : s.
 function rvSeen(job, st, via){
   const r = st && st.review;
   if (r && r.state === 'waiting' && (RV.job !== job || RV.seq !== r.seq)){ rvOpen(job, r, via); return; }
-  if (r && r.state === 'waiting' && RV.d && RV.job === job && (r.draft !== RV.d.draft || r.draft_state !== RV.d.draft_state)){   // Claude's preview arrived
+  if (r && r.state === 'waiting' && RV.d && RV.job === job && (r.draft !== RV.d.draft || r.draft_state !== RV.d.draft_state)){   // the AI’s preview arrived
     RV.d.draft = r.draft; RV.d.draft_state = r.draft_state; RV.dthumbFor = ''; rvRender(); return; }
   if (RV.job === job && (!r || r.state !== 'waiting' || ['done', 'error', 'cancelled'].includes(st.status))) rvClose();
 }
@@ -13067,7 +13315,7 @@ function rvIns(){
   if (s){
     const a = rvAsset(s.asset), eff = rvEff(s), th = rvSegThumb(s), len = s.end - s.start, plain = rvPlain(s);
     const title = a ? a.name : s.anim ? (s.label || 'Graphic') : 'Speaker';
-    const what = a ? (a.kind === 'video' ? 'B-roll video' : 'B-roll photo') : s.anim ? 'Claude’s graphic' + (RV.d.draft ? ' — playing in the preview' : RV.d.draft_state === 'rendering' ? ' — its preview is rendering' : '') : 'The speaker on camera';
+    const what = a ? (a.kind === 'video' ? 'B-roll video' : 'B-roll photo') : s.anim ? 'The AI’s graphic' + (RV.d.draft ? ' — playing in the preview' : RV.d.draft_state === 'rendering' ? ' — its preview is rendering' : '') : 'The speaker on camera';
     h = `<div class="erv-ins-h"><span class="erv-thumb" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : s.anim ? '✦' : '🎙'}</span><div><b>${esc(title)}</b><small>${what} · ${rvT(s.start)}–${rvT(s.end)} · ${len.toFixed(1)} s</small></div></div>
       <div class="erv-f"><span>Time</span><div class="erv-times"><label>from<input type="number" step="0.1" min="0" value="${s.start.toFixed(2)}" data-rv-k="start" data-fk="ss"></label><label>to<input type="number" step="0.1" min="0" value="${s.end.toFixed(2)}" data-rv-k="end" data-fk="se"></label>
         ${a && a.kind === 'video' ? `<label>clip from<input type="number" step="0.1" min="0" value="${(s.in || 0).toFixed(2)}" data-rv-k="in" data-fk="si"></label><small class="erv-none">of ${rvT(a.dur)}</small>` : ''}</div></div>
@@ -13109,9 +13357,9 @@ function rvStatus(){
 }
 function rvDNote(){
   const n = $('#ervDNote'), st = RV.d.draft_state, g = (RV.d.scenes || []).filter(x => x.anim && !x.asset).length;
-  const h = RV.d.draft ? `<b>Claude’s ${g ? 'graphics play' : 'plan plays'} in the preview.</b> Watch “Claude’s plan” for the whole planned video, then keep it, move parts or swap them for your own B-roll.`
-    : st === 'rendering' ? `<span class="spin"></span> Rendering a preview of what Claude made${g ? ` (${g} graphic${g > 1 ? 's' : ''})` : ''} — it shows here in about a minute. You can edit meanwhile.`
-    : st === 'failed' ? 'Couldn’t render a preview of Claude’s graphics — they show as labels here, and they’re still in the final video.' : '';
+  const h = RV.d.draft ? `<b>The AI’s ${g ? 'graphics play' : 'plan plays'} in the preview.</b> Watch “AI plan” for the whole planned video, then keep it, move parts or swap them for your own B-roll.`
+    : st === 'rendering' ? `<span class="spin"></span> Rendering a preview of what the AI made${g ? ` (${g} graphic${g > 1 ? 's' : ''})` : ''} — it shows here in about a minute. You can edit meanwhile.`
+    : st === 'failed' ? 'Couldn’t render a preview of the AI’s graphics — they show as labels here, and they’re still in the final video.' : '';
   if (n.dataset.h !== h){ n.dataset.h = h; n.innerHTML = h; } n.hidden = !h;
 }
 function rvRender(){ if (!RV.d) return; rvDraftThumbs(); rvTl(); rvSide(); rvIns(); rvStatus(); rvDNote(); rvFrame(); }
@@ -13143,7 +13391,7 @@ function rvFrame(){
     const was = ov.dataset.k; ov.dataset.k = key;
     scn.className = scn.className.replace(/\blay-\S+/g, '').trim() + ' lay-' + lay;
     ov.innerHTML = !s ? '' : a ? (!u ? '<div class="erv-card"><small>B-roll</small><b>Preview on its way…</b></div>' : a.kind === 'image' ? `<img src="${esc(u)}" alt="">` : `<video muted playsinline preload="auto" src="${esc(u)}"></video>`)
-      : s.anim ? `<div class="erv-card"><small>Claude’s ${esc(s.type || 'graphic')}</small><b>${esc(s.label || '')}</b><span>${RV.d.draft_state === 'rendering' ? 'its preview is rendering…' : 'made when it renders'}</span></div>` : '';
+      : s.anim ? `<div class="erv-card"><small>The AI’s ${esc(s.type || 'graphic')}</small><b>${esc(s.label || '')}</b><span>${RV.d.draft_state === 'rendering' ? 'its preview is rendering…' : 'made when it renders'}</span></div>` : '';
     if (was && s && s.trans && s.trans !== 'cut' && !v.paused && RV.view !== 'plan' && was.split('|')[0] !== s.id) rvFx(s.trans);
   }
   const m = ov.firstElementChild;
@@ -13164,12 +13412,12 @@ function rvFrame(){
     if (dv.readyState && Math.abs(dv.currentTime - dT) > .25) try{ dv.currentTime = dT; }catch(_){}
     if (!v.paused && dv.paused) dv.play().catch(() => {}); if (v.paused && !dv.paused) dv.pause();
   } else { if (!dv.hidden) dv.hidden = true; if (!dv.paused) dv.pause(); }
-  const w = $('#ervWait'), wh = plan && !du ? (RV.d.draft_state === 'rendering' ? '<span class="spin"></span>Rendering Claude’s planned video…<small>It shows here as soon as it’s ready — about a minute.</small>'
-    : RV.d.draft_state === 'failed' ? 'Couldn’t render a preview of Claude’s plan.<small>Your edit view still works, and the final video renders as usual.</small>' : 'This runner doesn’t make a preview of Claude’s plan yet.<small>Update the runner (1.37 or newer).</small>') : '';
+  const w = $('#ervWait'), wh = plan && !du ? (RV.d.draft_state === 'rendering' ? '<span class="spin"></span>Rendering the AI plan as a video…<small>It shows here as soon as it’s ready — about a minute.</small>'
+    : RV.d.draft_state === 'failed' ? 'Couldn’t render a preview of the AI plan.<small>Your edit view still works, and the final video renders as usual.</small>' : 'This runner doesn’t make a preview of the AI plan yet.<small>Update the runner (1.37 or newer).</small>') : '';
   if (w.dataset.h !== wh){ w.dataset.h = wh; w.innerHTML = wh; } w.hidden = !wh;
   const c = RV.caps.find(c => t >= c.start && t < c.end);
   $('#ervCap').textContent = c && !plan ? c.text : '';
-  $('#ervBadge').textContent = plan ? `Claude’s plan · ${rvT(t)}` : s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? 'Claude’s graphic · ' + (s.label || s.type) : 'Speaker'}` : '';
+  $('#ervBadge').textContent = plan ? `AI plan · ${rvT(t)}` : s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? 'The AI’s graphic · ' + (s.label || s.type) : 'Speaker'}` : '';
   $('#ervT').textContent = `${rvT(t)} / ${rvT(D)}`;
   if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / D * 1000);
   rvHead(!v.paused);

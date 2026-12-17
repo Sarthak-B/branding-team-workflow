@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import subprocess
 import threading
@@ -31,7 +32,7 @@ from . import cli_ai
 PENDING: dict = {}          # job id → {"ev": Event, "ans": dict | None}
 VID = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
 IMG = {".png", ".jpg", ".jpeg", ".webp"}
-WAIT_MAX = 24 * 3600
+WAIT_MAX = int(os.environ.get("REVIEW_WAIT_MAX", str(24 * 3600)))   # the cloud waits 2 h at most
 
 
 def answer(job_id: str, ans) -> bool:

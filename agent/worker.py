@@ -272,6 +272,8 @@ def _alive(gen) -> bool:
 
 
 def _hello(gen):
+    if API.get("only"):
+        return            # a cloud machine runs one job and isn't a laptop teammates can pick
     h = API["health"]() if API.get("health") else {}
     _post(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": CFG["name"], "at": time.time(), **h,
                            "running": STATE["running"], "served": STATE["served"], "queue": _queue_len(),
@@ -294,7 +296,7 @@ def _hello_loop(gen):
 
 def _listen(gen):
     # catch jobs posted before this laptop came online: the Studio device keeps a 3-hour queue
-    since = "3h" if CFG.get("primary") else "10m"
+    since = "3h" if CFG.get("primary") else "30m" if API.get("only") else "10m"
     while _alive(gen):
         try:
             with requests.get(f"{RELAY}/{CFG['channel']}/json?since={since}", stream=True, timeout=(10, 120)) as r:
@@ -350,6 +352,8 @@ def _handle(msg: dict, at: float):
                 del rv[:-500]
                 _save()
         return
+    if t == "job" and API.get("only") and msg.get("id") != API["only"]:
+        return            # a cloud machine only takes the job it was started for
     if t == "job" and msg.get("tool") in TOOLS and msg.get("id") and JOB_CH_RE.match(str(msg.get("ch") or "")):
         if msg.get("to") not in ("any", CFG["id"]):
             if msg.get("toName") and msg.get("toName") == CFG.get("name"):
@@ -483,7 +487,7 @@ def _can_do(j: dict, h: dict) -> bool:
         return bool(h.get("ffmpeg"))
     if j["tool"] == "captions":   # needs Claude Code, plus Captik or the on-device speech model
         st = (j.get("body") or {}).get("settings") or {}
-        engine = st.get("engine", "captik") if isinstance(st, dict) else "captik"
+        engine = "claude" if API.get("only") else st.get("engine", "captik") if isinstance(st, dict) else "captik"
         return bool((h.get("providers") or {}).get("claude") and (h.get("asr") if engine == "claude" else h.get("captic")))
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":   # video edits: Claude Code + Node 22 + FFmpeg
         return bool((h.get("edit") or {}).get("ok"))
@@ -508,6 +512,8 @@ def _run(req: dict):
             return
         body = dict(req.get("body") or {})
         body.pop("local", None)   # only this laptop's own browser can hand over files on disk
+        if API.get("only") and req["tool"] == "captions" and isinstance(body.get("settings"), dict):
+            body["settings"] = {**body["settings"], "engine": "claude"}   # the cloud transcribes with the speech model
         if req.get("grant"):
             body["account_strict"] = True
         code, payload = API["start_tool"]("/run/" + req["tool"], body)
@@ -535,6 +541,9 @@ def _run(req: dict):
                 if 0 < size <= ATTACH_MAX:
                     url = _put_file(ch, path, {"t": "file", "id": fid, "name": Path(path).name})
                     _post(ch, {"t": "file", "id": fid, "url": url, "name": Path(path).name}) if url else None
+                elif size and API.get("blob"):            # the cloud has no disk to keep it on: a git blob of the repo
+                    sha = API["blob"](path)
+                    _post(ch, {"t": "file", "id": fid, "name": Path(path).name, "bytes": size, **({"blob": sha} if sha else {"big": True})})
                 else:
                     _post(ch, {"t": "file", "id": fid, "big": True, "name": Path(path).name, "bytes": size})
             # ntfy.sh allows each internet connection a short burst, then about one message every 5 s — shared by
