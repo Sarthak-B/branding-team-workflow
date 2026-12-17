@@ -155,6 +155,21 @@ start), Captions (times, text) and Assets (tap to put one on the picked scene); 
 `{t:'review'}` message on the team channel, relayed by `worker.py`). The runner applies it (`sbads_apply` /
 `reel_apply`), rebuilds/checks, then renders. Waits up to 24 h; Cancel still works. `/file` now serves byte ranges so
 the player can seek.
+**Timeline editor (Dec 17, runner 1.36):** the check panel is a small editor (`index.html`, search `EDITING STUDIO → YOUR CHECK`,
+state `RV`). Track = segments back to back 0 → end (`rvNorm`); every edit overwrites what it covers (`rvCarve`/`rvPlace`) and a
+gap shows the speaker. Drag assets in (mouse drag; touch = hold 0.28 s then drag, window auto-scrolls at the edges), move
+clips, trim/stretch edges (a video longer than its footage plays slower: `rvEff`), split (S), duplicate (D), remove
+(Delete), transitions / movement / layout / speed in the inspector (`#ervIns`), snap, zoom (Ctrl+wheel), undo/redo
+(Ctrl+Z / Ctrl+Shift+Z), add files from the device, ✕ remove assets, B-roll Lab cards/preview have "Send to Editing Studio"
+(`baSend` → `edTake`: into the open check, else the next edit's assets). "Edit captions in the caption editor" opens the
+caption editor on the speaker preview (`rvToCed`; job `{rv:true}`), whose "Finalize · back to the edit" (`rvFromCed`)
+returns text + timing. Render sends answer **v2** `{v:2, timeline:[{orig,start,end,asset,in,speed,trans,motion,layout}],
+captions?, add:[{key:'new:n', file: upload spec}]}`; added files upload only if used. Runner: `review.sbads_apply2` /
+`reel_apply2` rebuild the plan (cut pieces of a graphic become speaker; B-roll on a graphic replaces it), engines gained
+asset `motion` (SB builder `mo()`, Reels pbroll), SB transitions `fade` (dip), `whip`, `zoom`, Reels pbroll `from`/`speed`
+(`data-media-start`/`data-playback-rate`). Payloads now carry `v:2`, `transitions`, `layouts`, per-scene trans/motion/speed.
+Tests: `/home/claude/sbtest/ui4.py` (full flow, 5 devices), `ui5.py` (slow-mo, caption drag, scrub, touch drag).
+
 **Tools are independent:** the B-roll shot list accepts a script, captions (no full stops needed — split at commas / ~12
 words, client `brLines` and runner `broll_fn`), the context line, or keywords. Editing Studio needs only a video;
 "Context from" chips (`#eSrc`, `edSrcRender`) optionally pull a script or captions into the context box.

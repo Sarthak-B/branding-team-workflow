@@ -9,10 +9,15 @@ The engine applies the answer to its plan, builds, checks and renders.
 Timeline sent to the dashboard:
   {state, seq, engine, duration, speaker: file id, assets: [{key, name, kind, dur, id}],
    scenes: [{i, start, end, type, label, asset, in}], captions: [{i, start, end, text}]}
-Answer: {action: "render", scenes: [{i, start, end, asset, in}], captions: [{start, end, text}]}  (missing = unchanged)
+Answer v1: {action: "render", scenes: [{i, start, end, asset, in}], captions: [{start, end, text}]}  (missing = unchanged)
+Answer v2 (the timeline editor, dashboard ≥ runner 1.36): {action: "render", v: 2,
+   timeline: [{orig, start, end, asset, in, speed, trans, motion, layout}]  — the whole B-roll track, back to back;
+             orig = index of the planned scene it came from (-1 = new), asset = key ("" = speaker / the planned graphic),
+   captions: [{start, end, text}] (optional, all of them), add: [{key: "new:…", file: upload spec}]}
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import subprocess
@@ -133,12 +138,16 @@ def sbads_payload(job_dir: Path, remember, log) -> dict:
         a = s.get("asset") if isinstance(s.get("asset"), dict) else {}
         an = s.get("anim") if isinstance(s.get("anim"), dict) else {}
         label = s.get("title") or an.get("big") or an.get("kind") or (Path(an["file"]).stem if an.get("file") else "") or s.get("type", "")
+        lay = {"asset": "full", "split": "split", "circle": "circle"}.get(s.get("type"), "")
         scenes.append({"i": i, "start": _num(s.get("start")), "end": _num(s.get("end")), "type": s.get("type", ""), "label": str(label)[:60],
-                       "asset": str(a.get("file") or ""), "in": _num(a.get("in"))})
+                       "asset": str(a.get("file") or ""), "in": _num(a.get("in")), "speed": _num(a.get("speed"), 1.0) or 1.0,
+                       "motion": str(a.get("motion") or "auto"), "trans": str(s.get("in") or "cut") if isinstance(s.get("in"), str) else "cut",
+                       "layout": lay, "anim": bool(an) or s.get("type") in ("anim", "cta", "stack3")})
     caps = [{"i": i, "start": _num(c.get("start")), "end": _num(c.get("end")), "text": str(c.get("text") or "")}
             for i, c in enumerate(plan.get("captions", []))]
     dur = scenes[-1]["end"] if scenes else _dur(job_dir / "work" / "speaker.mp4")
-    return {"engine": "sbads", "duration": round(dur, 2), "speaker": sp and sp["id"], "assets": assets, "scenes": scenes, "captions": caps}
+    return {"engine": "sbads", "v": 2, "duration": round(dur, 2), "speaker": sp and sp["id"], "assets": assets, "scenes": scenes, "captions": caps,
+            "transitions": ["cut", "fade", "flash", "whip", "zoom", "leak"], "layouts": ["split", "full", "circle"]}
 
 
 def _clean_caps(caps, dur):
@@ -155,6 +164,8 @@ def _clean_caps(caps, dur):
 
 def sbads_apply(job_dir: Path, ans: dict, log) -> bool:
     """Write the team's changes into plan.json. True when something changed."""
+    if ans.get("v") == 2:
+        return sbads_apply2(job_dir, ans, log)
     p = job_dir / "plan.json"
     plan = json.loads(p.read_text(encoding="utf-8"))
     sc = plan.get("scenes", [])
@@ -217,6 +228,163 @@ def sbads_apply(job_dir: Path, ans: dict, log) -> bool:
     return changed
 
 
+
+# ------------------------------------------------------------------ v2: the whole timeline from the editor
+TRANS = {"cut", "fade", "flash", "whip", "zoom", "leak", "blur", "push"}
+MOTIONS = {"auto", "none", "zoomin", "zoomout", "panl", "panr"}
+
+
+def _added(ans: dict, folder: Path, key_of, log) -> dict:
+    """Files the team added in the check (uploads / Drive): saved next to the other assets. 'new:…' key → plan key."""
+    from .sbads import get_file
+    out = {}
+    for a in (ans.get("add") or [])[:40]:
+        k, spec = str(a.get("key") or ""), a.get("file")
+        if not k.startswith("new:") or not isinstance(spec, dict):
+            continue
+        try:
+            f = get_file(spec, folder, "asset.mp4", f"your added asset {spec.get('name') or ''}".strip(), log)
+        except Exception as e:                         # one bad file shouldn't stop the edit
+            log(f"⚠ couldn't get {spec.get('name') or 'an added asset'}: {e}")
+            continue
+        out[k] = key_of(f)
+        log(f"✓ added {f.name}")
+    return out
+
+
+def _segments(ans: dict, dur: float) -> list[dict]:
+    """The editor's track, cleaned: sorted, inside the video, back to back from 0 to the end, none shorter than 0.4 s."""
+    tl = []
+    for e in ans.get("timeline") or []:
+        if not isinstance(e, dict):
+            continue
+        a, b = max(0.0, min(dur, _num(e.get("start")))), max(0.0, min(dur, _num(e.get("end"))))
+        if b - a >= .05:
+            tl.append({**e, "start": a, "end": b})
+    tl.sort(key=lambda e: e["start"])
+    out = []
+    for e in tl:
+        if out and e["end"] - e["start"] < .4:         # too short to show: the one before keeps going
+            out[-1]["end"] = max(out[-1]["end"], e["end"]); continue
+        out.append(e)
+    if not out:
+        return []
+    out[0]["start"] = 0.0
+    for k in range(1, len(out)):
+        out[k]["start"] = out[k - 1]["end"] = round(max(out[k - 1]["start"] + .4, min(out[k]["start"], out[k]["end"] - .4)), 2)
+    out[-1]["end"] = round(dur, 2)
+    while len(out) > 1 and out[-1]["end"] - out[-1]["start"] < .4:
+        out[-2]["end"] = out[-1]["end"]; out.pop()
+    return out
+
+
+def _speed(f: Path, start_in: float, length: float, want) -> tuple[float, float]:
+    """Source start and speed for a video that has to fill `length` seconds: slowed down when it's too short."""
+    d = _dur(f)
+    sp = min(4.0, max(.1, _num(want, 1.0) or 1.0))
+    if d <= 0:
+        return start_in, sp
+    start_in = max(0.0, min(start_in, max(0.0, d - .3)))
+    if start_in + length * sp > d - .05:
+        sp = (d - .05 - start_in) / length
+        if sp < .1:                                    # not enough footage after that point: start earlier
+            start_in, sp = 0.0, max(.1, min(1.0, (d - .05) / length))
+    return round(start_in, 2), round(sp, 3)
+
+
+def _fit_tags(x: dict) -> None:
+    lo, hi = _num(x.get("start")) + .05, max(_num(x.get("start")) + .05, _num(x.get("end")) - .1)
+
+    def fit(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("at", "until", "select_at") and isinstance(v, (int, float)):
+                    o[k] = round(min(hi, max(lo, v)), 2)
+                else:
+                    fit(v)
+        elif isinstance(o, list):
+            for v in o:
+                fit(v)
+    for k, v in x.items():
+        if k not in ("start", "end"):
+            fit(v)
+
+
+def sbads_apply2(job_dir: Path, ans: dict, log) -> bool:
+    p = job_dir / "plan.json"
+    plan = json.loads(p.read_text(encoding="utf-8"))
+    sc = plan.get("scenes", [])
+    if not sc:
+        return False
+    before = json.dumps(plan, sort_keys=True)
+    dur = _num(sc[-1].get("end"))
+    adir = job_dir / "assets"
+    new = _added(ans, adir, lambda f: f.relative_to(adir).as_posix(), log)
+    names = {f.relative_to(adir).as_posix() for f in _media(adir)} | set(new.values())
+    segs, out, used = _segments(ans, dur), [], set()
+    if not segs:
+        return False
+    for e in segs:
+        o = int(_num(e.get("orig"), -1))
+        base = copy.deepcopy(sc[o]) if 0 <= o < len(sc) else {}
+        dup = o in used and o >= 0
+        used.add(o)
+        if dup:                                        # the second piece of a cut scene: no repeated graphics
+            for k in ("anim", "tags", "icons", "title", "lower", "assets"):
+                base.pop(k, None)
+            if base.get("type") not in ("split", "circle", "asset", "live", "card"):
+                base = {"type": "speaker"}
+        key = str(e.get("asset") or "")
+        key = new.get(key, key)
+        if key and key not in names:
+            key = ""
+        if dup and not key:
+            base = {"type": "speaker"}
+        had = str((base.get("asset") or {}).get("file") or "") if isinstance(base.get("asset"), dict) else ""
+        lay = {"full": "asset", "split": "split", "circle": "circle"}.get(str(e.get("layout") or ""))
+        if key:
+            ty = lay or (base.get("type") if base.get("type") in ("split", "circle", "asset", "live") else "split")
+            prev = base.get("asset") if isinstance(base.get("asset"), dict) and had == key else {}
+            a = {k: v for k, v in prev.items() if k in ("crop", "fit")}
+            a["file"] = key
+            f = adir / key
+            if f.suffix.lower() in VID:
+                a["in"], a["speed"] = _speed(f, _num(e.get("in")), _num(e.get("end")) - _num(e.get("start")), e.get("speed"))
+                if a["speed"] == 1:
+                    a.pop("speed")
+            if str(e.get("motion") or "auto") in MOTIONS - {"auto"}:
+                a["motion"] = e["motion"]
+            if not had:                                # B-roll put where a graphic was: the B-roll shows
+                base.pop("anim", None)
+            base["type"], base["asset"] = ty, a
+            base.pop("assets", None)
+            if ty == "asset":
+                base.pop("anim", None)
+        elif had and not dup:                          # B-roll taken off: a graphic still carries it, or the speaker does
+            base.pop("asset", None)
+            if not (base.get("type") in ("split", "circle") and base.get("anim")):
+                base = {k: v for k, v in base.items() if k in ("zoom", "captions", "caption_y")}
+                base["type"] = "speaker"
+        elif not base:
+            base = {"type": "speaker"}
+        base["start"], base["end"] = round(e["start"], 2), round(e["end"], 2)
+        tr = str(e.get("trans") or "cut")
+        if tr == "cut" or not out:
+            base.pop("in", None)
+        elif tr in ("fade", "flash", "whip", "zoom", "leak"):
+            base["in"] = tr
+        _fit_tags(base)
+        out.append(base)
+    plan["scenes"] = out
+    if isinstance(ans.get("captions"), list):
+        plan["captions"] = _clean_caps(ans["captions"], dur)
+    changed = json.dumps(plan, sort_keys=True) != before
+    if changed:
+        p.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"✓ your timeline is in the plan · {len(out)} scenes" + (f" · {len(new)} new asset{'s' if len(new) != 1 else ''}" if new else ""))
+    return changed
+
+
 # ------------------------------------------------------------------ Reels (viral-video-editor plan)
 def _reel_src(s: dict) -> str:
     if isinstance(s.get("broll"), dict) and s["broll"].get("src"):
@@ -253,15 +421,21 @@ def reel_payload(work: Path, remember, log) -> dict:
     for i, s in enumerate(sc):
         end = _num(s.get("end"), _num(sc[i + 1].get("start")) if i + 1 < len(sc) else dur)
         label = s.get("title") or s.get("headline") or s.get("text") or s.get("big") or s.get("word") or s.get("visual") or s.get("type", "")
+        en = str(s.get("enter") or "cut")
         scenes.append({"i": i, "start": _num(s.get("start")), "end": end, "type": s.get("type", ""),
-                       "label": re.sub(r"[*\[\]|]", "", str(label))[:60], "asset": _reel_src(s), "in": _num(s.get("from") or s.get("in"))})
+                       "label": re.sub(r"[*\[\]|]", "", str(label))[:60], "asset": _reel_src(s), "in": _num(s.get("from") or s.get("in")),
+                       "speed": _num(s.get("speed"), 1.0) or 1.0, "motion": str(s.get("motion") or "auto"), "trans": "zoom" if en == "zoomout" else en,
+                       "layout": "full" if _reel_src(s) else "", "anim": not _reel_src(s) and s.get("type") not in ("kfull", "paroll")})
     words = json.loads((work / "raw.words.json").read_text(encoding="utf-8"))
     caps = [{"i": i, "start": _num(words[g[0]].get("s")), "end": _num(words[g[-1]].get("e")), "text": " ".join(str(words[k].get("w")) for k in g)}
             for i, g in enumerate(_word_lines(words))]
-    return {"engine": "edit", "duration": round(dur, 2), "speaker": sp and sp["id"], "assets": assets, "scenes": scenes, "captions": caps}
+    return {"engine": "edit", "v": 2, "duration": round(dur, 2), "speaker": sp and sp["id"], "assets": assets, "scenes": scenes, "captions": caps,
+            "transitions": ["cut", "fade", "flash", "whip", "zoom", "blur", "push"], "layouts": ["full"]}
 
 
 def reel_apply(work: Path, ans: dict, log) -> bool:
+    if ans.get("v") == 2:
+        return reel_apply2(work, ans, log)
     p = work / "plan.json"
     plan = json.loads(p.read_text(encoding="utf-8"))
     sc = plan.get("scenes", [])
@@ -321,4 +495,94 @@ def reel_apply(work: Path, ans: dict, log) -> bool:
     if changed:
         p.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
         log("✓ your changes are in the plan")
+    return changed
+
+
+def _reel_words(work: Path, caps: list, log) -> bool:
+    """Captions back into raw.words.json: unchanged lines keep their exact word times, edited ones are spread evenly."""
+    wf = work / "raw.words.json"
+    words = json.loads(wf.read_text(encoding="utf-8"))
+    groups = {}
+    for g in _word_lines(words):
+        t = " ".join(str(words[k].get("w")) for k in g)
+        groups[(t, round(_num(words[g[0]].get("s")), 1), round(_num(words[g[-1]].get("e")), 1))] = [dict(words[k]) for k in g]
+    dur = max([_num(w.get("e")) for w in words] + [0]) + 30
+    out = []
+    for c in _clean_caps(caps, dur):
+        same = groups.get((c["text"], round(c["start"], 1), round(c["end"], 1)))
+        if same:
+            out += same; continue
+        ws = c["text"].split(" ")
+        step = (c["end"] - c["start"]) / len(ws)
+        out += [{"w": t, "s": round(c["start"] + n * step, 3), "e": round(c["start"] + (n + 1) * step, 3)} for n, t in enumerate(ws)]
+    if out == words:
+        return False
+    wf.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return True
+
+
+def reel_apply2(work: Path, ans: dict, log) -> bool:
+    p = work / "plan.json"
+    plan = json.loads(p.read_text(encoding="utf-8"))
+    sc = plan.get("scenes", [])
+    if not sc:
+        return False
+    before = json.dumps(plan, sort_keys=True)
+    style = (plan.get("theme") or {}).get("style", "kallaway")
+    dur = _num(plan.get("duration")) or _dur(work / "raw.mp4")
+    new = _added(ans, work / "assets" / "team", lambda f: f.relative_to(work).as_posix(), log)
+    speaker = lambda: {"type": "kfull"} if style == "kallaway" else {"type": "paroll", "text": ""}
+    segs, out, used = _segments(ans, dur), [], set()
+    if not segs:
+        return False
+    for e in segs:
+        o = int(_num(e.get("orig"), -1))
+        base = copy.deepcopy(sc[o]) if 0 <= o < len(sc) else {}
+        dup = o in used and o >= 0
+        used.add(o)
+        had = _reel_src(base)
+        key = str(e.get("asset") or "")
+        key = new.get(key, key)
+        if key and not (work / key).is_file():
+            key = ""
+        mo = str(e.get("motion") or "auto")
+        if key:
+            if not dup and base and key == had and base.get("type") != "pbroll":
+                pass                                        # the planned scene as it was
+            elif not dup and base and had and base.get("type") != "pbroll":
+                if isinstance(base.get("broll"), dict):     # the planned layout keeps its look, with the new media
+                    base["broll"]["src"] = key
+                else:
+                    base["src"] = key
+            else:
+                if dup or not base or base.get("type") != "pbroll":
+                    base = {"type": "pbroll", "fx": ["none"], "look": "clean"}
+                base["src"] = key
+                for k in ("from", "speed", "motion"):
+                    base.pop(k, None)
+                f = work / key
+                if f.suffix.lower() in VID:
+                    base["from"], base["speed"] = _speed(f, _num(e.get("in")), e["end"] - e["start"], e.get("speed"))
+                    if base["speed"] == 1:
+                        base.pop("speed")
+                if mo in MOTIONS - {"auto"}:
+                    base["motion"] = mo
+        elif dup or had or not base:
+            base = speaker()
+        base.pop("end", None)
+        base["start"] = round(e["start"], 2)
+        tr = str(e.get("trans") or "cut")
+        tr = "zoomout" if tr == "zoom" else tr
+        if tr == "cut" or not out:
+            base.pop("enter", None)
+        elif tr in ("fade", "flash", "whip", "zoomout", "blur", "push"):
+            base["enter"] = tr
+        out.append(base)
+    plan["scenes"] = out
+    changed = json.dumps(plan, sort_keys=True) != before
+    if isinstance(ans.get("captions"), list) and _reel_words(work, ans["captions"], log):
+        changed = True
+    if changed:
+        p.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"✓ your timeline is in the plan · {len(out)} scenes" + (f" · {len(new)} new asset{'s' if len(new) != 1 else ''}" if new else ""))
     return changed

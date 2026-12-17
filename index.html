@@ -3469,7 +3469,7 @@ body.light .ced-pop{filter:drop-shadow(0 18px 36px rgba(30,30,60,.25))}
 
 
 /* =========================================================
-   EDITING STUDIO · YOUR CHECK (rough-cut player + timeline before the final render)
+   EDITING STUDIO · YOUR CHECK — a small editor before the final render (player, tabs, timeline, inspector)
    ========================================================= */
 #eReview[hidden]{display:none!important}
 .erv{margin-top:18px;border-color:rgba(var(--sg),.45)!important;box-shadow:0 0 0 1px rgba(var(--sg),.18),0 30px 80px -40px rgba(var(--sg),.55)}
@@ -3479,51 +3479,117 @@ body.light .erv-tag{color:var(--s1)!important}
 @keyframes ervPulse{50%{opacity:.55}}
 .erv-intro{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px}
 .erv-on{margin:4px 0 12px}
-.erv-grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px;align-items:start}
-.erv-stage{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:.5px solid var(--line-2)}
-.erv-stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.erv-ov{position:absolute;inset:0;pointer-events:none}
-.erv-ov img,.erv-ov video{width:100%;height:100%;object-fit:cover;display:block}
-.erv-ov.top{bottom:50%;border-bottom:2px solid rgba(255,255,255,.7)}
+.erv-grid{display:grid;grid-template-columns:minmax(220px,290px) 1fr;gap:18px;align-items:start}
+/* the player */
+.erv-stage{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:.5px solid var(--line-2);isolation:isolate}
+.erv-scene{position:absolute;inset:0;overflow:hidden}
+.erv-scene>video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:all .32s cubic-bezier(.2,.8,.2,1);z-index:1}
+.erv-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.erv-ov img,.erv-ov video{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%;will-change:transform}
+.erv-scene.lay-split .erv-ov{bottom:50%;border-bottom:2px solid rgba(255,255,255,.75)}
+.erv-scene.lay-split>video{top:50%;height:50%;object-position:50% 32%}
+.erv-scene.lay-circle>video{left:7%;top:5%;width:46%;height:auto;aspect-ratio:1;border-radius:50%;border:4px solid #4efe00;box-shadow:0 0 22px rgba(78,254,0,.45);z-index:3;object-position:50% 30%}
 .erv-card{position:absolute;inset:18% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:16px;background:rgba(20,18,40,.82);backdrop-filter:blur(6px);color:#fff;padding:14px}
 .erv-card small{font:600 10px/1 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--s3)}.erv-card b{font-size:16px}.erv-card span{font-size:11px;opacity:.7}
-.erv-cap{position:absolute;left:8%;right:8%;bottom:24%;text-align:center;font:800 17px/1.25 var(--sans,system-ui);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px #000}
-.erv-badge{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);font:600 10.5px/1 var(--mono,monospace);padding:6px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erv-fx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5}
+.erv-fx.fx-fade{background:#000;animation:ervDip .4s ease both}.erv-fx.fx-flash{background:#fff;animation:ervFlash .28s ease-out both}
+.erv-fx.fx-leak{background:radial-gradient(circle at 12% 72%,#ffd08a,#ff7a1e 40%,rgba(160,30,60,.75));animation:ervDip .5s ease both}
+@keyframes ervDip{0%{opacity:.95}100%{opacity:0}}@keyframes ervFlash{0%{opacity:.92}100%{opacity:0}}
+.erv-scene.fx-whip{animation:ervWhip .3s cubic-bezier(.2,.8,.2,1) both}.erv-scene.fx-zoom{animation:ervZoom .38s cubic-bezier(.2,.8,.2,1) both}
+.erv-scene.fx-blur{animation:ervBlur .32s ease-out both}.erv-scene.fx-push{animation:ervPush .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ervWhip{from{transform:translateX(70%);filter:blur(14px)}to{transform:none;filter:none}}
+@keyframes ervZoom{from{transform:scale(1.25)}to{transform:none}}
+@keyframes ervBlur{from{transform:scale(1.15);filter:blur(16px);opacity:.3}to{transform:none;filter:none;opacity:1}}
+@keyframes ervPush{from{transform:translateY(100%)}to{transform:none}}
+.erv-cap{position:absolute;left:8%;right:8%;bottom:22%;text-align:center;font:800 17px/1.25 var(--sans,system-ui);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px #000;z-index:6;pointer-events:none}
+.erv-badge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font:600 10.5px/1 var(--mono,monospace);padding:6px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:7}
 .erv-badge:empty{display:none}
 .erv-ctl{display:flex;align-items:center;gap:10px;margin-top:10px}.erv-ctl input[type=range]{flex:1;accent-color:var(--s2)}
-.erv-play{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--s1),var(--s2))!important;color:#fff!important;border:0}
+body #eReview .erv-play,body.light #eReview .erv-play{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--s1),var(--s2))!important;color:#fff!important;border:0!important;flex:none;font-size:14px;box-shadow:0 8px 20px -8px rgba(var(--sg),.8)!important}
 .erv-t{font:500 12px/1 var(--mono,monospace);color:var(--muted);white-space:nowrap}
-.erv-right .seg{margin-bottom:10px}
-.erv-list{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}
-.erv-row{display:flex;gap:10px;padding:10px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);cursor:pointer;transition:border-color .2s,background .2s}
-.erv-row.on{border-color:var(--s2);background:rgba(var(--sg),.1)}.erv-row.chg{box-shadow:inset 3px 0 0 var(--s2)}
-.erv-row.cap{flex-direction:column}
-.erv-thumb{flex:0 0 54px;height:96px;border-radius:10px;overflow:hidden;background:#111;display:grid;place-items:center}
-.erv-thumb img,.erv-thumb video{width:100%;height:100%;object-fit:cover}.erv-thumb span{font:600 10px/1.2 var(--mono,monospace);color:var(--muted);text-transform:uppercase;text-align:center;padding:4px}
-.erv-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.erv-rh{display:flex;align-items:baseline;gap:8px}.erv-rh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erv-rh small{font-size:11px;color:var(--muted)}
-.erv-times{display:flex;gap:8px;flex-wrap:wrap}.erv-times label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
-.erv-times input{width:70px;padding:6px 8px;border-radius:9px;border:.5px solid var(--line-2);background:var(--bg-2,rgba(0,0,0,.25));color:var(--text);font:500 12px/1 var(--mono,monospace)}
-.erv-sel{padding:7px 10px!important;font-size:12.5px!important}
-.erv-none{font-size:12.5px;color:var(--muted);margin:6px 2px}
-.erv-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.erv-a{display:flex;flex-direction:column;gap:3px;text-align:left;padding:6px;border-radius:12px;border:.5px solid var(--line-2);background:var(--fill);color:var(--text);cursor:pointer}
-.erv-a.used{border-color:rgba(var(--sg),.6)}.erv-a:hover{transform:translateY(-1px)}
-.erv-am{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#111;display:block}.erv-am img,.erv-am video{width:100%;height:100%;object-fit:cover;display:block}
+/* the side tabs */
+.erv-right{min-width:0}.erv-right .seg{margin-bottom:10px}
+.erv-list{max-height:480px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}
+.erv-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.erv-row:hover{transform:translateX(2px)}.erv-row.on{border-color:var(--s2);background:rgba(var(--sg),.1)}.erv-row.dim{opacity:.62}
+.erv-row.cap{flex-wrap:wrap;cursor:default}.erv-row.cap .input{flex:1 1 100%;padding:7px 10px!important;font-size:13px!important}
+.erv-thumb{flex:0 0 40px;height:56px;border-radius:8px;overflow:hidden;background:#111 center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:16px}
+.erv-rb{flex:1;min-width:0}.erv-rb b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erv-rb small{font-size:11.5px;color:var(--muted)}
+.erv-times{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.erv-times label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.erv-times input{width:72px;padding:6px 8px;border-radius:9px;border:.5px solid var(--line-2);background:var(--bg-2,rgba(0,0,0,.25));color:var(--text);font:500 12px/1 var(--mono,monospace)}
+.erv-none{font-size:12.5px;color:var(--muted);margin:6px 2px;line-height:1.5}
+.erv-x{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 6px;border-radius:8px}.erv-x:hover{color:#ff6b6b;background:rgba(255,80,80,.1)}
+.erv-atools{display:flex;gap:8px;flex-wrap:wrap}
+.erv-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.erv-a{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;padding:6px;border-radius:12px;border:.5px solid var(--line-2);background:var(--fill);color:var(--text);cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .18s,border-color .2s;-webkit-touch-callout:none}
+.erv-a.used{border-color:rgba(var(--sg),.6)}.erv-a:hover{transform:translateY(-2px)}.erv-a.new::after{content:"NEW";position:absolute;top:10px;left:10px;font:700 9px/1 var(--mono,monospace);padding:3px 5px;border-radius:5px;background:var(--s2);color:#fff}
+.erv-am{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#111 center/cover no-repeat;display:grid;place-items:center;color:#888}.erv-am img,.erv-am video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .erv-a b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erv-a small{font-size:10.5px;color:var(--muted)}
-.erv-tl{position:relative;margin:16px 0 12px;padding:10px 12px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2)}
-.erv-tr{display:flex;align-items:center;gap:10px;height:30px;margin:4px 0}
-.erv-tn{flex:0 0 64px;font-size:11px;color:var(--muted)}
-.erv-lane{position:relative;flex:1;height:100%;border-radius:8px;background:rgba(255,255,255,.04)}
-body.light .erv-lane{background:rgba(0,0,0,.05)}
-.erv-b{position:absolute;top:2px;bottom:2px;min-width:3px;border-radius:6px;border:0;padding:0;font:600 10px/1 var(--mono,monospace);color:#fff;cursor:pointer;overflow:hidden;opacity:.9}
-.erv-b.has{background:linear-gradient(135deg,var(--s1),var(--s2))}.erv-b.anim{background:#7c5cff}.erv-b.spk{background:rgba(150,150,170,.35);color:var(--text)}
-.erv-b.cap{background:rgba(255,255,255,.35)}body.light .erv-b.cap{background:rgba(0,0,0,.25)}
-.erv-b.on{outline:2px solid #fff;outline-offset:1px;opacity:1;z-index:2}body.light .erv-b.on{outline-color:#111}
-.erv-head{position:absolute;top:6px;bottom:6px;width:2px;background:var(--s2);pointer-events:none;box-shadow:0 0 8px var(--s2)}
-.erv-tl .erv-head{left:0}
-.erv-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.erv-chg{margin-right:auto;font-size:12.5px;color:var(--muted)}
-@media (max-width:820px){.erv-grid{grid-template-columns:1fr}.erv-stage{max-width:280px;margin:0 auto}.erv-tn{flex-basis:52px}}
+.erv-a .erv-ax{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:11px;opacity:0;transition:opacity .2s}
+.erv-a:hover .erv-ax,.erv-a:focus-within .erv-ax{opacity:1}@media (hover:none){.erv-a .erv-ax{opacity:1}}
+.ba-send{position:absolute;right:6px;bottom:6px;z-index:3;border:0;border-radius:99px;padding:5px 9px;font:600 10.5px/1 var(--sans,system-ui);color:#fff;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.ba-c:hover .ba-send,.ba-c:focus-within .ba-send{opacity:1;transform:none}@media (hover:none){.ba-send{opacity:1;transform:none}}
+.ba-send-b{margin-left:auto;margin-right:8px}
+.erv-ghost{position:fixed;z-index:9999;pointer-events:none;width:84px;padding:5px;border-radius:12px;background:var(--panel,#16161f);border:1px solid var(--s2);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,-60%) rotate(-3deg);font-size:10.5px;color:var(--text)}
+.erv-ghost i{display:block;aspect-ratio:4/5;border-radius:8px;background:#111 center/cover no-repeat;margin-bottom:3px}
+/* the timeline */
+.erv-tlbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0 8px}
+.erv-grp{display:flex;align-items:center;gap:4px}.erv-grp-r{margin-left:auto}
+.erv-tb{min-width:32px;height:32px;padding:0 9px;border-radius:9px;border:.5px solid var(--line-2);background:var(--fill);color:var(--text);cursor:pointer;font-size:14px;transition:background .2s,border-color .2s,transform .15s}
+.erv-tb.txt{font-size:12.5px;font-weight:600}.erv-tb:hover:not(:disabled){border-color:var(--s2)}.erv-tb:active:not(:disabled){transform:scale(.96)}.erv-tb:disabled{opacity:.4;cursor:default}
+.erv-tb.on{background:rgba(var(--sg),.18);border-color:rgba(var(--sg),.6)}
+.erv-tb.ced-go{background:linear-gradient(135deg,var(--s1),var(--s2));color:#fff;border:0}
+.erv-z{min-width:44px;text-align:center;font:500 11.5px/1 var(--mono,monospace);color:var(--muted)}
+.erv-tlw{display:flex;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);overflow:hidden}
+.erv-tlab{flex:0 0 74px;display:flex;flex-direction:column;border-right:.5px solid var(--line-2);font-size:11px;color:var(--muted)}
+.erv-tlab span{display:flex;align-items:center;padding-left:12px}.erv-tlab span:nth-child(1){height:26px}.erv-tlab span:nth-child(2){height:66px}.erv-tlab span:nth-child(3){height:40px}
+.erv-tls{flex:1;overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:thin;touch-action:pan-x}
+.erv-tli{position:relative;height:132px;min-width:100%;user-select:none;-webkit-user-select:none}
+.erv-ruler{position:absolute;left:0;right:0;top:0;height:26px;border-bottom:.5px solid var(--line-2);cursor:ew-resize;touch-action:none}
+.erv-ruler i{position:absolute;bottom:0;width:1px;height:6px;background:var(--line-2)}.erv-ruler i.mj{height:10px;background:var(--muted)}
+.erv-ruler span{position:absolute;top:4px;font:500 9.5px/1 var(--mono,monospace);color:var(--muted);transform:translateX(3px);white-space:nowrap}
+.erv-lane{position:absolute;left:0;right:0}.erv-lane.v{top:30px;height:58px}.erv-lane.c{top:94px;height:32px}
+.erv-b{position:absolute;top:0;bottom:0;border-radius:9px;overflow:hidden;cursor:grab;touch-action:none;display:flex;align-items:flex-end;padding:0 4px 4px;box-sizing:border-box;transition:box-shadow .2s,filter .2s;animation:ervIn .25s ease both}
+@keyframes ervIn{from{opacity:0;transform:scaleY(.6)}}
+.erv-b.has{background:linear-gradient(135deg,var(--s1),var(--s2));color:#fff}
+.erv-b.anim{background:repeating-linear-gradient(135deg,#6a4cff,#6a4cff 8px,#7b5fff 8px,#7b5fff 16px);color:#fff}
+.erv-b.spk{background:rgba(150,150,175,.16);color:var(--muted);cursor:pointer;border:1px dashed rgba(150,150,175,.35)}
+.erv-b .erv-bt{position:absolute;inset:0;background:center/cover no-repeat;opacity:.55}
+.erv-b b{position:relative;font:600 10.5px/1.1 var(--sans,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6);max-width:100%}
+.erv-b.spk b{text-shadow:none}
+.erv-b em{position:absolute;top:4px;right:6px;font:700 9.5px/1 var(--mono,monospace);font-style:normal;padding:2px 4px;border-radius:4px;background:rgba(0,0,0,.55);color:#ffd86b}
+.erv-b .erv-btr{position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:4px;background:rgba(255,255,255,.92);color:#222;font:700 9px/15px var(--sans,system-ui);text-align:center;font-style:normal}
+.erv-b.on{box-shadow:0 0 0 2px #fff,0 0 18px rgba(var(--sg),.8);z-index:3}body.light .erv-b.on{box-shadow:0 0 0 2px #111,0 0 14px rgba(var(--sg),.6)}
+.erv-b.drag{filter:brightness(1.15);z-index:4;cursor:grabbing}
+.erv-h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:2;touch-action:none}
+.erv-h::after{content:"";position:absolute;top:30%;bottom:30%;left:3px;width:4px;border-radius:2px;background:rgba(255,255,255,.85);opacity:0;transition:opacity .2s}
+.erv-h.l{left:0}.erv-h.r{right:0}.erv-b:hover .erv-h::after,.erv-b.on .erv-h::after,.erv-c:hover .erv-h::after,.erv-c.on .erv-h::after{opacity:1}
+.erv-c{position:absolute;top:2px;bottom:2px;border-radius:7px;background:rgba(255,255,255,.22);color:var(--text);font-size:10px;line-height:28px;padding:0 6px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;touch-action:none;animation:ervIn .25s ease both}
+body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg),.5);color:#fff;z-index:3}
+.erv-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ff4d6d;pointer-events:none;z-index:6;box-shadow:0 0 8px rgba(255,77,109,.7)}
+.erv-head i{position:absolute;top:0;left:-6px;width:14px;height:14px;border-radius:3px 3px 7px 7px;background:#ff4d6d}
+.erv-snapl{position:absolute;top:26px;bottom:0;width:1px;background:#ffd86b;z-index:5;pointer-events:none;box-shadow:0 0 6px #ffd86b}
+.erv-drop{position:absolute;top:30px;height:58px;border-radius:9px;border:2px dashed var(--s3);background:rgba(var(--sg),.25);z-index:5;pointer-events:none}
+.erv-tls.over{outline:2px solid var(--s2);outline-offset:-2px}
+/* the inspector */
+.erv-ins{margin-top:12px;padding:14px;border-radius:14px;background:var(--fill);border:.5px solid var(--line-2);display:flex;flex-direction:column;gap:12px}
+.erv-ins-h{display:flex;gap:12px;align-items:center}.erv-ins-h .erv-thumb{flex-basis:46px;height:62px}
+.erv-ins-h b{font-size:14px}.erv-ins-h small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.erv-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.erv-f>span{flex:0 0 92px;font-size:12px;color:var(--muted)}
+.erv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.erv-chip{padding:6px 10px;border-radius:99px;border:.5px solid var(--line-2);background:transparent;color:var(--text);font-size:12px;cursor:pointer;transition:all .18s}
+.erv-chip:hover{border-color:var(--s2)}.erv-chip.on{background:linear-gradient(135deg,var(--s1),var(--s2));color:#fff;border-color:transparent}
+.erv-note{font-size:12px;color:#ffd86b}body.light .erv-note{color:#a46a00}
+.erv-sel{max-width:320px;padding:7px 10px!important;font-size:12.5px!important}
+.erv-ins .erv-acts2{display:flex;gap:8px;flex-wrap:wrap}
+.erv-keys{font-size:11.5px;color:var(--muted);line-height:1.7}.erv-keys kbd{font:600 10.5px/1 var(--mono,monospace);padding:2px 5px;border-radius:4px;border:.5px solid var(--line-2);background:rgba(255,255,255,.05)}
+.erv-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}.erv-chg{margin-right:auto;font-size:12.5px;color:var(--muted)}
+/* caption editor opened from the check */
+.ced-rvnote{font-size:12px;color:var(--muted);margin-right:8px}
+.ced-expbtn.rvdone{background:linear-gradient(135deg,#1fbf75,#12a35f)}
+@media (max-width:820px){.erv-grid{grid-template-columns:1fr}.erv-stage{max-width:240px;margin:0 auto}.erv-grp-r{margin-left:0}.erv-tlab{flex-basis:58px}.erv-f>span{flex-basis:100%}
+  .erv-list{max-height:330px}.erv-assets{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.erv-am{aspect-ratio:1}
+  .erv-tlbar{gap:6px 8px}.erv-tb{height:30px;min-width:30px;padding:0 7px}.erv-tb.txt{font-size:11.5px}}
 
 
 @media (prefers-reduced-motion:reduce){
@@ -3901,20 +3967,30 @@ body.light .erv-lane{background:rgba(0,0,0,.05)}
         </div>
       </div>
       <div class="panel rise erv" id="eReview" hidden>
-        <div class="panel-h"><h3>Your check <em class="erv-sub">before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
-        <p class="erv-intro">This is a rough preview of the plan: the speaker with each B-roll at its time, and the captions. Move a B-roll, swap it for another asset, or remove it; fix any caption. Nothing is rendered until you press Render.</p>
+        <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
+        <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
         <div class="erv-grid">
           <div class="erv-left">
-            <div class="erv-stage" id="ervStage"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
-            <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
+            <div class="erv-stage" id="ervStage"><div class="erv-scene lay-none" id="ervScene"><video id="ervSpk" playsinline preload="auto"></video><div class="erv-ov" id="ervOv"></div></div><div class="erv-fx" id="ervFx"></div><div class="erv-cap" id="ervCap"></div><span class="erv-badge" id="ervBadge"></span></div>
+            <div class="erv-ctl"><button class="icon-btn erv-play" type="button" id="ervPlay" aria-label="Play or pause (Space)">▶</button><span class="erv-t" id="ervT">0:00</span><input type="range" id="ervScrub" min="0" max="1000" value="0" aria-label="Position"></div>
           </div>
           <div class="erv-right">
-            <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="scenes" class="on">B-roll</button><button type="button" data-v="caps">Captions</button><button type="button" data-v="assets">Assets</button></div>
+            <div class="seg" data-seg="ervTab"><div class="seg-pill"></div><button type="button" data-v="assets" class="on">Assets</button><button type="button" data-v="scenes">B-roll</button><button type="button" data-v="caps">Captions</button></div>
             <div class="erv-list" id="ervList"></div>
+            <input type="file" id="ervAddIn" accept="image/*,video/*,.mov,.mkv,.m4v,.webp" multiple hidden>
           </div>
         </div>
-        <div class="erv-tl" id="ervTl"></div>
-        <div class="erv-acts"><span class="erv-chg" id="ervChg">No changes</span><button class="small-btn" type="button" id="ervUndo">Undo my changes</button><button class="btn" type="button" id="ervGo"><span class="lbl">Render as planned</span></button></div>
+        <div class="erv-tlbar" id="ervBar">
+          <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="erv-tb" data-rv-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
+          <div class="erv-grp"><button type="button" class="erv-tb txt" data-rv-act="split" title="Split the clip at the playhead (S)">✂ Split</button><button type="button" class="erv-tb txt" data-rv-act="dup" title="Duplicate the selected clip (D)">⧉ Duplicate</button><button type="button" class="erv-tb txt" data-rv-act="del" title="Remove the selected clip (Delete)">✕ Remove</button></div>
+          <div class="erv-grp"><button type="button" class="erv-tb txt on" data-rv-act="snap" title="Clips snap to the playhead, cuts and captions">🧲 Snap</button></div>
+          <div class="erv-grp"><button type="button" class="erv-tb" data-rv-act="zout" title="Zoom out (−)" aria-label="Zoom out">−</button><span class="erv-z" id="ervZ">Fit</span><button type="button" class="erv-tb" data-rv-act="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="erv-tb txt" data-rv-act="fit">Fit</button></div>
+          <div class="erv-grp erv-grp-r"><button type="button" class="erv-tb txt ced-go" data-rv-act="ced" title="Open every caption in the caption editor, then come back here">✎ Edit captions in the caption editor</button></div>
+        </div>
+        <div class="erv-tlw"><div class="erv-tlab"><span></span><span>B-roll</span><span>Captions</span></div>
+          <div class="erv-tls" id="ervTls"><div class="erv-tli" id="ervTli"></div></div></div>
+        <div class="erv-ins" id="ervIns"></div>
+        <div class="erv-acts"><span class="erv-chg" id="ervChg">No changes</span><button class="small-btn" type="button" id="ervUndo">Start over</button><button class="btn" type="button" id="ervGo"><span class="lbl">Render as planned</span></button></div>
       </div>
     </section>
 
@@ -7569,7 +7645,8 @@ function openCaptionEditor(job, f){
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
   el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Caption editor · saves as you go</span>
       <span class="ced-sp"></span>
-      <button class="ced-expbtn" type="button" data-ced="export" title="Burn the captions into the video, with their look and animation">${IC.export}Export video</button>
+      ${job.rv ? '<span class="ced-rvnote">Text and timing go back to your edit</span><button class="ced-expbtn rvdone" type="button" data-ced="rvdone" title="Send these captions back to Editing Studio">✓ Finalize · back to the edit</button>'
+        : `<button class="ced-expbtn" type="button" data-ced="export" title="Burn the captions into the video, with their look and animation">${IC.export}Export video</button>`}
       <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${IC.undo}</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${IC.redo}</button>
       <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, outline, shadow, background, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
       <button class="ced-x" type="button" data-ced="close" aria-label="Close">${IC.x}</button></div>
@@ -8029,6 +8106,7 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('.ced-blk')) && !e.target.closest('button, input, .ced-menu')){ const c = C.p.cues[+b.dataset.ci]; if (c) cedSeek(c.a + 0.01); return; }
   b = e.target.closest('[data-ced]'); if (!b) return;
   const act = b.dataset.ced, sel = C.sel, c = sel && C.p.cues[sel[0]], w = c && c.words[sel[1]];
+  if (act === 'rvdone'){ rvFromCed(); return; }
   if (act === 'close') cedClose();
   else if (act === 'undo') cedRestore(C.undo, C.redo);
   else if (act === 'redo') cedRestore(C.redo, C.undo);
@@ -9345,7 +9423,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.35';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.36';   // the runner version that has every team-job fix
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -11999,7 +12077,7 @@ async function brAdReady(via, reels){
   if (via === 'studio') return '';
   const h = await runnerHealth();
   if (!h || !h.paired) return 'This computer’s runner isn’t answering — start it (Settings → Local run), or switch to the Studio device.';
-  if (!h.sbads || verLess(h.version || '0', '1.35')){
+  if (!h.sbads || verLess(h.version || '0', '1.36')){
     fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => {});
     return 'This computer’s runner is being updated for SB Ads (about a minute) — press Make the ad again when it’s back.';
   }
@@ -12233,6 +12311,7 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-ba-src]'); if (s) return baUse(s.dataset.baSrc);
   const x = e.target.closest('[data-ba-kw-x]'); if (x){ BA.kws = baKws().filter(k => k !== x.dataset.baKwX); store.set('fsa_ba_kws', BA.kws); return baRender(); }
   const m = e.target.closest('[data-ba-more]'); if (m){ BA.shown += 120; return baRender(); }
+  const sd = e.target.closest('[data-ba-send]'); if (sd){ e.stopPropagation(); return baSend(+sd.dataset.baSend); }
   const c = e.target.closest('#baGrid .ba-c'); if (c) return baOpen(+c.dataset.ba);
   const z = e.target.closest('[data-ba-close]') || (e.target.id === 'baBox' ? e.target : null); if (z){ const b = $('#baBox'); if (b) b.remove(); }
 });
@@ -12270,7 +12349,7 @@ async function baOpen(i){
   const old = $('#baBox'); if (old) old.remove();
   const u = a.kind === 'image' && a.src === 'drive' ? a.url : await baUrl(a).catch(() => '');
   const el = document.createElement('div'); el.id = 'baBox'; el.className = 'ba-box';
-  el.innerHTML = `<div class="ba-box-in" role="dialog" aria-label="${esc(a.name)}"><div class="ba-box-h"><b>${esc(a.name)}</b><small>${esc(a.path || (a.src === 'drive' ? 'Drive folder' : BA.pcName))} · ${a.src === 'drive' ? 'Google Drive' : 'this computer'}</small><button class="icon-btn" type="button" data-ba-close aria-label="Close">✕</button></div>
+  el.innerHTML = `<div class="ba-box-in" role="dialog" aria-label="${esc(a.name)}"><div class="ba-box-h"><b>${esc(a.name)}</b><small>${esc(a.path || (a.src === 'drive' ? 'Drive folder' : BA.pcName))} · ${a.src === 'drive' ? 'Google Drive' : 'this computer'}</small><button class="small-btn ba-send-b" type="button" data-ba-send="${i}">→ Send to Editing Studio</button><button class="icon-btn" type="button" data-ba-close aria-label="Close">✕</button></div>
     ${a.kind === 'video' ? `<video src="${esc(u)}" controls autoplay playsinline></video>` : `<img src="${esc(u)}" alt="${esc(a.name)}">`}</div>`;
   document.body.appendChild(el);
 }
@@ -12299,7 +12378,7 @@ function baRender(){
   const total = BA.pc.length + BA.drive.length;
   $('#baCount').textContent = !total ? (BA.pcState === 'loading' || BA.dState === 'loading' ? 'READING…' : 'NO SOURCE') : `${hits.length} MATCH${hits.length === 1 ? '' : 'ES'} · ${total} FILES`;
   const card = (x, i) => { const a = x.a;
-    return `<div class="ba-c${x.sc ? '' : ' miss'}" data-ba="${i}" tabindex="0"><div class="ba-m">${a.kind === 'video' ? `<video muted loop playsinline preload="none"></video><span class="ba-play">▶</span>` : '<img alt="" loading="lazy" decoding="async">'}<span class="ba-k">${a.kind === 'video' ? (a.dur ? fmt(a.dur) : 'VIDEO') : 'PHOTO'}</span><span class="ba-s">${a.src === 'drive' ? 'Drive' : 'PC'}</span></div>
+    return `<div class="ba-c${x.sc ? '' : ' miss'}" data-ba="${i}" tabindex="0"><div class="ba-m">${a.kind === 'video' ? `<video muted loop playsinline preload="none"></video><span class="ba-play">▶</span>` : '<img alt="" loading="lazy" decoding="async">'}<span class="ba-k">${a.kind === 'video' ? (a.dur ? fmt(a.dur) : 'VIDEO') : 'PHOTO'}</span><span class="ba-s">${a.src === 'drive' ? 'Drive' : 'PC'}</span><button type="button" class="ba-send" data-ba-send="${i}" title="Send to Editing Studio">→ Editing Studio</button></div>
       <div class="ba-t"><b title="${esc(a.name)}">${esc(a.name)}</b>${a.path ? `<small title="${esc(a.path)}">${esc(a.path)}</small>` : ''}${x.hit.length ? `<div class="ba-hit">${x.hit.slice(0, 3).map(h => `<i>${esc(h)}</i>`).join('')}</div>` : ''}</div></div>`; };
   const grid = $('#baGrid');
   const h = !total ? `<div class="empty ba-empty">${BA.pcState === 'loading' || BA.dState === 'loading' ? '<span class="spin"></span> Reading your files…' : '<h4>Pick where your footage lives</h4>Choose a folder on this computer or paste a Google Drive folder link above. The photos and videos that match the keywords show here.'}</div>`
@@ -12326,145 +12405,712 @@ window.__baReady = true;
 baRender();
 
 /* =========================================================
-   EDITING STUDIO → YOUR CHECK. When a run asked for it (the checkbox), the runner stops before the final render and
-   puts the plan on the job (agent/review.py): small previews of the speaker and every asset, the B-roll scenes and the
-   captions. This panel plays a rough cut from those previews (the speaker underneath, the B-roll on top at its time,
-   the caption line), lets the team move, swap or remove B-roll and fix captions, and answers the job:
-   POST /jobs/<id>/review locally, or a "review" message on the team channel for Studio jobs.
+   EDITING STUDIO → YOUR CHECK: a small video editor before the final render.
+   With the checkbox on, the runner stops before rendering and puts its plan on the job (agent/review.py): small previews
+   of the speaker and every asset, the B-roll track (back to back, 0 → end) and the captions. Here the team edits it like
+   an editing app: drag assets onto the timeline at a time, move clips, stretch or trim them (a video stretched past its
+   footage plays slower to fill), split, duplicate, remove, pick a transition, movement, layout and speed, fix captions
+   (or take them all to the caption editor and back), add assets from this device or from B-roll Lab, undo / redo.
+   Render answers the job with the whole track (v2): POST /jobs/<id>/review locally, or a "review" message for Studio jobs.
+   Track rules (same as the runner): an edit overwrites what it covers; a gap left behind shows the speaker.
    ========================================================= */
-const RV = {job: '', via: 'this', seq: 0, d: null, sc: [], caps: [], sel: -1, tab: 'scenes', sent: false, raf: 0};
+const RV = {job: '', via: 'this', seq: 0, d: null, sc: [], caps: [], assets: [], sel: null, tab: 'assets', sent: false, raf: 0,
+  hist: [], fut: [], base: '', baseCaps: '', pps: 0, fit: true, snap: true, nid: 0, newN: 0, pend: 0, drag: null, noClick: 0};
+const RV_TR = {cut: 'Cut', fade: 'Fade', flash: 'Flash', whip: 'Whip', zoom: 'Zoom', leak: 'Light leak', blur: 'Blur', push: 'Push'};
+const RV_TRI = {fade: 'F', flash: '✦', whip: 'W', zoom: 'Z', leak: 'L', blur: 'B', push: 'P'};
+const RV_MO = {auto: 'Auto', none: 'Still', zoomin: 'Zoom in', zoomout: 'Zoom out', panl: 'Pan left', panr: 'Pan right'};
+const RV_LAY = {split: 'Split (top half)', full: 'Full screen', circle: 'Speaker in a circle'};
+const RV_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const RV_MIN = 0.5, RV_PAD = 12;
 const rvT = t => { t = Math.max(0, +t || 0); return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
-const rvAsset = key => (RV.d && RV.d.assets || []).find(a => a.key === key);
-const rvUrl = id => id ? fileUrl(RV.job, id) : '';
+const rvR = t => Math.round((+t || 0) * 1000) / 1000;
+const rvDur = () => (RV.d && +RV.d.duration) || 0;
+const rvAsset = key => RV.assets.find(a => a.key === key);
+const rvSrc = a => a ? (a.url || (a.id ? fileUrl(RV.job, a.id) : '')) : '';
+const rvPlain = s => !s.asset && !s.anim;
+const rvId = () => 'g' + (++RV.nid);
+const rvLays = () => (RV.d && RV.d.layouts && RV.d.layouts.length ? RV.d.layouts : ['full']);
+const rvTrs = () => (RV.d && RV.d.transitions && RV.d.transitions.length ? RV.d.transitions : ['cut', 'fade', 'flash']);
+const rvSeg = id => RV.sc.find(s => s.id === id);
+const rvCapOf = id => RV.caps.find(c => c.id === id);
+const rvSelSeg = () => RV.sel && RV.sel.k === 'v' ? rvSeg(RV.sel.id) : null;
+const rvSelCap = () => RV.sel && RV.sel.k === 'c' ? rvCapOf(RV.sel.id) : null;
+const rvNow = () => { const v = $('#ervSpk'); return Math.min(rvDur(), (v && v.readyState ? v.currentTime : RV.pend) || 0); };
+const rvSpeaker = s => ({...s, orig: -1, asset: '', anim: false, type: 'speaker', label: 'Speaker', layout: '', motion: 'auto', speed: 1, in: 0});
+function rvEff(s){   // the speed a clip really plays at: slowed down when it's longer than the footage it has
+  const a = s.asset && rvAsset(s.asset), sp = +s.speed || 1;
+  if (!a || a.kind !== 'video' || !a.dur) return sp;
+  const len = Math.max(.05, s.end - s.start), avail = Math.max(0, a.dur - (s.in || 0));
+  return len * sp > avail ? Math.max(.1, avail / len) : sp;
+}
+function rvThumb(a){ if (!a) return ''; if (a.kind === 'image') return rvSrc(a); rvPoster(a); return a.poster || ''; }
+function rvPoster(a){   // one still from each video, for the timeline and the lists
+  if (!a || a.kind !== 'video' || a.poster || a.posterTry) return;
+  const u = rvSrc(a); if (!u) return;
+  a.posterTry = 1;
+  const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true;
+  if (!/^(blob|data):/.test(u)) v.crossOrigin = 'anonymous';
+  v.addEventListener('loadeddata', () => { try{ v.currentTime = Math.min(.6, (v.duration || 1) / 2); }catch(_){} }, {once: true});
+  v.addEventListener('seeked', () => {
+    try{ const c = document.createElement('canvas'); c.width = 96; c.height = Math.max(1, Math.round(96 * (v.videoHeight || 16) / (v.videoWidth || 9)));
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); a.poster = c.toDataURL('image/jpeg', .7); }catch(_){ a.poster = ''; }
+    v.removeAttribute('src'); try{ v.load(); }catch(_){}
+    if (RV.d){ rvTl(); rvSide(); rvIns(); }
+  }, {once: true});
+  v.src = u;
+}
+
+/* ---------- opening and closing ---------- */
 function rvSeen(job, st, via){
   const r = st && st.review;
   if (r && r.state === 'waiting' && (RV.job !== job || RV.seq !== r.seq)){ rvOpen(job, r, via); return; }
   if (RV.job === job && (!r || r.state !== 'waiting' || ['done', 'error', 'cancelled'].includes(st.status))) rvClose();
 }
+function rvFromPlan(d){
+  return {sc: rvNorm((d.scenes || []).map(s => ({id: rvId(), orig: +s.i, start: +s.start || 0, end: +s.end || 0, type: s.type || '', label: s.label || s.type || '',
+            asset: s.asset || '', in: +s.in || 0, speed: +s.speed || 1, trans: s.trans || 'cut', motion: s.motion || 'auto', layout: s.layout || '', anim: !!s.anim}))),
+          caps: rvCapNorm((d.captions || []).map(c => ({id: rvId(), start: +c.start || 0, end: +c.end || 0, text: String(c.text || '')})))};
+}
 function rvOpen(job, d, via){
-  RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = -1;
-  RV.sc = (d.scenes || []).map(x => ({...x})); RV.caps = (d.captions || []).map(x => ({...x}));
+  RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = null; RV.hist = []; RV.fut = []; RV.fit = true; RV.drag = null;
+  RV.assets = (d.assets || []).map(a => ({...a}));
+  const p = rvFromPlan(d); RV.sc = p.sc; RV.caps = p.caps;
+  RV.base = rvSig(); RV.baseCaps = rvCapSig();
   const el = $('#eReview'); el.hidden = false;
-  if (current !== 'edit') toast('Editing Studio: your check is ready — look at the timeline, then press Render.', 'ok');
-  rvRender(); rvLoad();
+  if (current !== 'edit') toast('Editing Studio: your check is ready — edit the timeline, then press Render.', 'ok');
+  rvSegTab(); rvRender(); rvLoad();
+  requestAnimationFrame(() => { rvSegTab(); if (RV.fit) rvTl(); });
   el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
 }
 function rvClose(){
   const el = $('#eReview'); if (el) el.hidden = true;
-  const v = $('#ervSpk'); if (v){ v.pause(); }
-  cancelAnimationFrame(RV.raf); RV.job = ''; RV.d = null;
+  const v = $('#ervSpk'); if (v) v.pause();
+  cancelAnimationFrame(RV.raf); RV.job = ''; RV.d = null; RV.drag = null;
 }
 function rvLoad(){   // the previews arrive as job files (Studio jobs: through the relay, a few seconds apart)
-  const v = $('#ervSpk'), u = rvUrl(RV.d && RV.d.speaker);
+  if (!RV.d) return;
+  const v = $('#ervSpk'), u = RV.d.speaker ? fileUrl(RV.job, RV.d.speaker) : '';
   if (u && v.dataset.u !== u){ v.dataset.u = u; v.src = u; }
-  if (RV.job && (!u || (RV.d.assets || []).some(a => !rvUrl(a.id)))) setTimeout(() => { if (RV.job) { rvLoad(); rvRender(); } }, 2000);
+  if (!u || RV.assets.some(a => !rvSrc(a))) setTimeout(() => { if (RV.d){ rvLoad(); rvRender(); } }, 2000);
 }
-function rvChanged(){
-  const o = RV.d, n = [];
-  RV.sc.forEach((x, i) => { const y = o.scenes[i]; if (y && (Math.abs(x.start - y.start) > .01 || Math.abs(x.end - y.end) > .01 || x.asset !== y.asset || Math.abs((x.in || 0) - (y.in || 0)) > .01)) n.push(i); });
-  const capsChanged = JSON.stringify(RV.caps.map(c => [c.start, c.end, c.text])) !== JSON.stringify(o.captions.map(c => [c.start, c.end, c.text]));
-  return {scenes: n, caps: capsChanged};
-}
-const RV_FULL = new Set(['speaker', 'kfull', 'paroll', 'phook', 'pcutout']);
-function rvRender(){
-  if (!RV.d) return;
-  const dur = RV.d.duration || 1, list = $('#ervList');
-  const opts = (sel, cur) => `<option value="">— Speaker only (no B-roll)</option>` + (RV.d.assets || []).map(a => `<option value="${esc(a.key)}" ${a.key === cur ? 'selected' : ''}>${esc(a.name)}${a.kind === 'video' ? ` · ${rvT(a.dur)}` : ' · photo'}</option>`).join('')
-    + (cur && !rvAsset(cur) ? `<option value="${esc(cur)}" selected>${esc(cur.split('/').pop())}</option>` : '');
-  let h = '';
-  if (RV.tab === 'scenes') h = RV.sc.map((x, i) => { const a = rvAsset(x.asset), ch = rvChanged().scenes.includes(i);
-    return `<div class="erv-row${RV.sel === i ? ' on' : ''}${ch ? ' chg' : ''}" data-rv-i="${i}">
-      <div class="erv-thumb">${a ? (a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video src="${esc(rvUrl(a.id))}#t=${(x.in || 0) + .2}" muted preload="metadata"></video>`) : `<span>${esc((x.type || '').slice(0, 6))}</span>`}</div>
-      <div class="erv-rb"><div class="erv-rh"><b>${i + 1} · ${esc(x.label || x.type)}</b><small>${esc(x.type)}</small></div>
-        <div class="erv-times"><label>from<input type="number" step="0.1" min="0" max="${dur}" value="${x.start.toFixed(1)}" data-rv-k="start"></label><label>to<input type="number" step="0.1" min="0" max="${dur}" value="${x.end.toFixed(1)}" data-rv-k="end"></label>
-          ${a && a.kind === 'video' ? `<label>clip at<input type="number" step="0.1" min="0" max="${a.dur || 999}" value="${(x.in || 0).toFixed(1)}" data-rv-k="in"></label>` : ''}</div>
-        <select class="input erv-sel" data-rv-k="asset" aria-label="B-roll for scene ${i + 1}">${opts(i, x.asset)}</select></div></div>`; }).join('') || '<p class="erv-none">No scenes in this plan.</p>';
-  else if (RV.tab === 'caps') h = RV.caps.map((c, i) => `<div class="erv-row cap${RV.sel === 1000 + i ? ' on' : ''}" data-rv-c="${i}"><div class="erv-times"><label>from<input type="number" step="0.1" value="${c.start.toFixed(1)}" data-rv-ck="start"></label><label>to<input type="number" step="0.1" value="${c.end.toFixed(1)}" data-rv-ck="end"></label></div>
-      <input class="input" value="${esc(c.text)}" data-rv-ck="text" aria-label="Caption ${i + 1}"></div>`).join('') || '<p class="erv-none">No captions in this plan.</p>';
-  else h = `<div class="erv-assets">${(RV.d.assets || []).map(a => { const used = RV.sc.map((x, i) => x.asset === a.key ? i : -1).filter(i => i >= 0);
-      return `<button type="button" class="erv-a${used.length ? ' used' : ''}" data-rv-a="${esc(a.key)}" title="${RV.sel >= 0 && RV.sel < 1000 ? 'Put this on scene ' + (RV.sel + 1) : 'Pick a scene first, then an asset to put on it'}">
-        <span class="erv-am">${a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video src="${esc(rvUrl(a.id))}#t=.3" muted preload="metadata"></video>`}</span>
-        <b>${esc(a.name)}</b><small>${used.length ? 'on scene ' + used.map(i => i + 1).join(', ') : 'not used'}${a.kind === 'video' ? ' · ' + rvT(a.dur) : ''}</small></button>`; }).join('') || '<p class="erv-none">No assets.</p>'}</div>
-      <p class="erv-none">${RV.sel >= 0 && RV.sel < 1000 ? `Tap an asset to put it on scene ${RV.sel + 1}.` : 'Pick a scene on the timeline, then tap an asset to put it there.'}</p>`;
-  if (list.dataset.h !== h){ list.dataset.h = h; list.innerHTML = h; }
-  // the timeline
-  const pct = t => (Math.max(0, Math.min(dur, t)) / dur * 100).toFixed(3) + '%';
-  $('#ervTl').innerHTML = `<div class="erv-tr"><span class="erv-tn">B-roll</span><div class="erv-lane">${RV.sc.map((x, i) => `<button type="button" class="erv-b ${x.asset ? 'has' : RV_FULL.has(x.type) ? 'spk' : 'anim'}${RV.sel === i ? ' on' : ''}" data-rv-i="${i}" style="left:${pct(x.start)};width:calc(${pct(x.end)} - ${pct(x.start)})" title="${esc(`${i + 1} · ${x.label || x.type} · ${rvT(x.start)}–${rvT(x.end)}`)}">${i + 1}</button>`).join('')}</div></div>
-    <div class="erv-tr"><span class="erv-tn">Captions</span><div class="erv-lane">${RV.caps.map((c, i) => `<button type="button" class="erv-b cap${RV.sel === 1000 + i ? ' on' : ''}" data-rv-c="${i}" style="left:${pct(c.start)};width:calc(${pct(c.end)} - ${pct(c.start)})" title="${esc(c.text)}"></button>`).join('')}</div></div>
-    <div class="erv-head" id="ervHead"></div>`;
-  const chg = rvChanged(), n = chg.scenes.length + (chg.caps ? 1 : 0);
-  $('#ervChg').textContent = n ? `${chg.scenes.length ? chg.scenes.length + ' B-roll change' + (chg.scenes.length > 1 ? 's' : '') : ''}${chg.scenes.length && chg.caps ? ' · ' : ''}${chg.caps ? 'captions edited' : ''}` : 'No changes';
-  $('#ervGo .lbl').textContent = RV.sent ? 'Sent — rendering…' : n ? 'Render with my changes' : 'Render as planned';
-  $('#ervUndo').hidden = !n; $('#ervTag').textContent = RV.sent ? 'RENDERING' : 'WAITING FOR YOU';
-  rvFrame();
-}
-function rvFrame(){   // what the rough cut shows at the speaker's current time
-  if (!RV.d) return;
-  const v = $('#ervSpk'), t = (v.readyState ? v.currentTime : RV.pend) || 0, dur = RV.d.duration || 1;
-  const x = RV.sc.find(s => t >= s.start && t < s.end) || null, a = x && rvAsset(x.asset), ov = $('#ervOv');
-  const key = x ? `${RV.sc.indexOf(x)}|${x.asset}|${x.type}` : '';
-  if (ov.dataset.k !== key){
-    ov.dataset.k = key;
-    ov.className = 'erv-ov' + (x && /split|hook/.test(x.type) ? ' top' : '');
-    ov.innerHTML = !x ? '' : a ? (a.kind === 'image' ? `<img src="${esc(rvUrl(a.id))}" alt="">` : `<video muted playsinline preload="auto" src="${esc(rvUrl(a.id))}"></video>`)
-      : RV_FULL.has(x.type) ? '' : `<div class="erv-card"><small>${esc(x.type)}</small><b>${esc(x.label || '')}</b><span>made by Claude when it renders</span></div>`;
+
+/* ---------- the track: always back to back from 0 to the end ---------- */
+function rvNorm(list){
+  const D = rvDur(); if (!D) return list;
+  const a = list.map(s => ({...s, start: Math.max(0, Math.min(D, +s.start || 0)), end: Math.max(0, Math.min(D, +s.end || 0))}))
+    .filter(s => s.end - s.start > .02).sort((x, y) => x.start - y.start || x.end - y.end);
+  const fill = (s, e) => rvSpeaker({id: rvId(), start: s, end: e, trans: 'cut'});
+  let out = [], cur = 0;
+  for (const s of a){
+    if (s.start < cur) s.start = cur;
+    if (s.end - s.start <= .02) continue;
+    if (s.start - cur > .02) out.push(fill(cur, s.start)); else s.start = cur;
+    out.push(s); cur = s.end;
   }
+  if (D - cur > .02) out.push(fill(cur, D)); else if (out.length) out[out.length - 1].end = D;
+  // gaps the edits left (new speaker pieces) join a speaker part next to them
+  const fresh = s => s.orig === -1 && rvPlain(s);
+  for (let i = 0; i < out.length; i++){
+    const s = out[i], p = out[i - 1], n = out[i + 1];
+    if (!fresh(s)) continue;
+    if (p && rvPlain(p)){ p.end = s.end; out.splice(i--, 1); }
+    else if (n && rvPlain(n)){ n.start = s.start; n.trans = s.trans === 'cut' ? n.trans : s.trans; out.splice(i--, 1); }
+  }
+  // pieces too short to show (< 0.4 s) go to a speaker part next to them, else to the clip before
+  for (let i = 0; i < out.length && out.length > 1; i++){
+    const s = out[i]; if (s.end - s.start >= .4) continue;
+    const p = out[i - 1], n = out[i + 1];
+    if (p && (rvPlain(p) || !n || !rvPlain(n))) p.end = s.end; else if (n) n.start = s.start;
+    out.splice(i--, 1);
+  }
+  if (out.length) out[0].start = 0;
+  return out;
+}
+function rvCarve(list, a, b, keep){   // take [a, b] out of every clip but `keep` (an edit overwrites what it covers)
+  const out = [];
+  for (const s of list){
+    if (s.id === keep || s.end <= a + 1e-6 || s.start >= b - 1e-6){ out.push(s); continue; }
+    const left = s.start < a - 1e-6;
+    if (left) out.push({...s, end: a});
+    if (s.end > b + 1e-6){
+      let r = {...s, id: left ? rvId() : s.id, start: b, trans: left ? 'cut' : s.trans};
+      if (s.asset) r.in = (s.in || 0) + (b - s.start) * rvEff(s);
+      else if (left) r = rvSpeaker(r);   // a planned graphic or a speaker part isn't repeated
+      out.push(r);
+    }
+  }
+  return out;
+}
+const rvPlace = (list, seg) => rvNorm([...rvCarve(list.filter(s => s.id !== seg.id), seg.start, seg.end, seg.id), seg]);
+function rvCapNorm(caps){
+  const D = rvDur() || 1e9;
+  const c = caps.map(x => ({...x, start: Math.max(0, Math.min(D, +x.start || 0)), end: Math.max(0, Math.min(D, +x.end || 0)), text: String(x.text || '').replace(/\s+/g, ' ').trim()}))
+    .filter(x => x.text).sort((x, y) => x.start - y.start);
+  c.forEach((x, i) => { x.end = Math.max(x.end, x.start + .2); const n = c[i + 1]; if (n && x.end > n.start) x.end = Math.max(x.start + .1, n.start); });
+  return c.filter(x => x.end - x.start >= .1);
+}
+const rvSig = () => JSON.stringify(RV.sc.map(s => [s.orig, rvR(s.start), rvR(s.end), s.asset, rvR(s.in), +s.speed || 1, s.trans, s.motion, s.layout]));
+const rvCapSig = () => JSON.stringify(RV.caps.map(c => [rvR(c.start), rvR(c.end), c.text]));
+function rvChanged(){
+  const v = rvSig() !== RV.base, caps = rvCapSig() !== RV.baseCaps;
+  const used = new Set(RV.sc.map(s => s.asset).filter(Boolean));
+  const added = RV.assets.filter(a => a.added && used.has(a.key)).length;
+  return {v, caps, added, any: v || caps};
+}
+
+/* ---------- edits (all undoable) ---------- */
+const rvState = () => JSON.stringify({sc: RV.sc, caps: RV.caps});
+function rvSetState(st){ const o = JSON.parse(st); RV.sc = o.sc; RV.caps = o.caps; if (RV.sel && !(rvSelSeg() || rvSelCap())) RV.sel = null; }
+function rvCommit(before){ if (rvState() !== before){ RV.hist.push(before); if (RV.hist.length > 150) RV.hist.shift(); RV.fut = []; } }
+function rvEdit(fn){
+  if (!RV.d || RV.sent) return;
+  const before = rvState();
+  try{ fn(); RV.sc = rvNorm(RV.sc); RV.caps = rvCapNorm(RV.caps); }
+  catch(err){ console.warn('timeline edit failed', err); rvSetState(before); toast('That edit didn’t work — nothing changed.', 'err'); }
+  rvCommit(before); rvRender();
+}
+function rvUndo(){ if (!RV.hist.length || RV.sent) return; RV.fut.push(rvState()); rvSetState(RV.hist.pop()); rvRender(); }
+function rvRedo(){ if (!RV.fut.length || RV.sent) return; RV.hist.push(rvState()); rvSetState(RV.fut.pop()); rvRender(); }
+function rvSelect(k, id, seek){
+  RV.sel = id ? {k, id} : null;
+  const o = k === 'v' ? rvSeg(id) : rvCapOf(id);
+  if (o && seek){ const t = rvNow(); if (t < o.start || t >= o.end) rvSeek(o.start + .01); }
+  rvRender();
+}
+function rvInsert(key, t){
+  const a = rvAsset(key), D = rvDur(); if (!a || !D) return;
+  const len = Math.min(D, a.kind === 'video' ? Math.max(1, Math.min(3, a.dur || 3)) : 2.5), s = Math.max(0, Math.min(D - len, t));
+  const seg = {id: rvId(), orig: -1, start: s, end: s + len, type: '', label: a.name, asset: key, in: 0, speed: 1, trans: 'cut', motion: 'auto', layout: rvLays()[0], anim: false};
+  rvEdit(() => { RV.sc = rvPlace(RV.sc, seg); RV.sel = {k: 'v', id: seg.id}; });
+  rvSeek(s + .01);
+}
+function rvSetAsset(seg, key){
+  rvEdit(() => { const s = rvSeg(seg.id); if (!s) return;
+    if (!key){ if (s.anim) s.asset = ''; else Object.assign(s, rvSpeaker(s)); return; }
+    const a = rvAsset(key); s.asset = key; s.in = 0; s.label = a ? a.name : key; s.anim = false;
+    if (!s.layout) s.layout = rvLays()[0]; });
+}
+function rvSplit(){
+  const t = rvNow(), sel = rvSelSeg();
+  const s = sel && t > sel.start && t < sel.end ? sel : RV.sc.find(x => t > x.start && t < x.end);
+  if (!s || !s.asset){ toast('Put the playhead over a B-roll clip to split it.', 'err'); return; }
+  if (t - s.start < RV_MIN || s.end - t < RV_MIN){ toast('Too close to the clip’s edge — keep at least half a second on each side.', 'err'); return; }
+  rvEdit(() => { const x = rvSeg(s.id), eff = rvEff(x), r = {...x, id: rvId(), start: t, trans: 'cut', in: (x.in || 0) + (t - x.start) * eff};
+    x.end = t; RV.sc.push(r); RV.sel = {k: 'v', id: r.id}; });
+}
+function rvDup(){
+  const s = rvSelSeg(); if (!s || !s.asset){ toast('Pick a B-roll clip to duplicate.', 'err'); return; }
+  const D = rvDur(), len = s.end - s.start, st = Math.min(s.end, D - len);
+  if (len > D - .01){ toast('No room for a copy.', 'err'); return; }
+  const c = {...s, id: rvId(), orig: -1, start: st, end: st + len, layout: s.layout || rvLays()[0]};
+  rvEdit(() => { RV.sc = rvPlace(RV.sc, c); RV.sel = {k: 'v', id: c.id}; });
+}
+function rvDelete(){
+  const c = rvSelCap(); if (c){ rvEdit(() => { RV.caps = RV.caps.filter(x => x.id !== c.id); RV.sel = null; }); return; }
+  const s = rvSelSeg(); if (!s || rvPlain(s)) return;
+  rvEdit(() => { const x = rvSeg(s.id); if (x.asset && x.anim) x.asset = ''; else Object.assign(x, rvSpeaker(x)); });
+}
+function rvAddCap(){
+  const t = rvNow(), D = rvDur();
+  if (RV.caps.some(c => t >= c.start && t < c.end)){ toast('There is a caption here already — move the playhead to a gap.', 'err'); return; }
+  const n = RV.caps.find(c => c.start > t), end = Math.min(D, t + 1.5, n ? n.start : D);
+  if (end - t < .2){ toast('No room for a caption here.', 'err'); return; }
+  const c = {id: rvId(), start: t, end, text: 'New caption'};
+  rvEdit(() => { RV.caps.push(c); RV.sel = {k: 'c', id: c.id}; });
+  RV.tab = 'caps'; rvSegTab(); rvSide();
+  setTimeout(() => { const i = $(`#ervList [data-rv-cid="${c.id}"] .input`); if (i){ i.focus(); i.select(); } }, 60);
+}
+
+/* ---------- assets: add, remove, bring from B-roll Lab ---------- */
+const rvKind = f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif)$/i.test(f.name) ? 'image' : /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name) ? 'video' : '';
+function rvAddFiles(files){
+  const ok = [];
+  for (const f of files){
+    const kind = rvKind(f); if (!kind){ toast(`${esc(f.name)} isn’t a photo or a video.`, 'err'); continue; }
+    if (RV.assets.filter(a => a.added).length >= 40){ toast('Up to 40 added assets.', 'err'); break; }
+    const a = {key: 'new:' + (++RV.newN), name: f.name, kind, dur: 0, file: f, url: URL.createObjectURL(f), added: true};
+    if (kind === 'video'){ const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+      v.addEventListener('loadedmetadata', () => { a.dur = Math.round((v.duration || 0) * 100) / 100; v.removeAttribute('src'); if (RV.d) rvRender(); }, {once: true}); v.src = a.url; }
+    RV.assets.push(a); ok.push(a);
+  }
+  if (ok.length){ RV.tab = 'assets'; rvSegTab(); rvRender(); toast(`Added ${ok.length} asset${ok.length > 1 ? 's' : ''} — drag ${ok.length > 1 ? 'them' : 'it'} onto the timeline.`, 'ok'); }
+  return ok;
+}
+function rvRemoveAsset(key){
+  const a = rvAsset(key); if (!a) return;
+  const n = RV.sc.filter(s => s.asset === key).length;
+  rvEdit(() => { RV.sc.forEach(s => { if (s.asset === key){ if (s.anim) s.asset = ''; else Object.assign(s, rvSpeaker(s)); } }); });
+  RV.assets = RV.assets.filter(x => x !== a);
+  if (a.added && a.url) setTimeout(() => URL.revokeObjectURL(a.url), 5000);
+  rvRender(); toast(`Removed ${esc(a.name)}${n ? ` — the speaker shows where it was (${n} clip${n > 1 ? 's' : ''})` : ''}.`, 'ok');
+}
+/* B-roll Lab (or anywhere) → Editing Studio: into the open check if there is one, else into the next edit's assets */
+function edTake(files){
+  files = files.filter(Boolean); if (!files.length) return;
+  if (RV.d && !RV.sent){ rvAddFiles(files); return 'check'; }
+  for (const f of files) if (!BRA.assets.some(a => a.name === f.name && a.size === f.size)) BRA.assets.push(f);
+  brRenderPicked();
+  toast(`Sent ${files.length} asset${files.length > 1 ? 's' : ''} to Editing Studio. <button class="linkish" type="button" data-go="edit">Open it →</button>`, 'ok');
+  return 'next';
+}
+async function baSend(i){
+  const a = BA_LIST[i]; if (!a) return;
+  try{
+    let f;
+    if (a.src === 'drive'){
+      toast(`Getting ${esc(a.name)} from Drive…`, 'ok');
+      const r = await fetch(a.url); if (!r.ok) throw new Error('Drive said ' + r.status);
+      const b = await r.blob(); f = new File([b], a.name, {type: b.type || (a.kind === 'image' ? 'image/jpeg' : 'video/mp4')});
+    } else f = a.file || await a.h.getFile();
+    const where = edTake([f]);
+    if (where === 'check') toast(`${esc(a.name)} is in your check’s assets — drag it onto the timeline.`, 'ok');
+  }catch(err){ toast(`Couldn’t send ${esc(a.name)}: ${esc(err.message || 'error')}`, 'err'); }
+}
+
+/* ---------- the timeline ---------- */
+const rvX = t => RV_PAD + t * RV.pps;
+function rvXT(clientX){ const r = $('#ervTli').getBoundingClientRect(); return Math.max(0, Math.min(rvDur(), (clientX - r.left - RV_PAD) / RV.pps)); }
+function rvFitPps(){ const box = $('#ervTls'); return Math.max(2, ((box && box.clientWidth) || 600) - RV_PAD * 2) / Math.max(.5, rvDur()); }
+function rvTl(){
+  const D = rvDur(), box = $('#ervTls'), inner = $('#ervTli'); if (!D || !box || !inner || !box.clientWidth) return;
+  if (RV.fit || !RV.pps) RV.pps = rvFitPps();
+  const pps = RV.pps, W = D * pps + RV_PAD * 2;
+  inner.style.width = Math.max(box.clientWidth, W) + 'px';
+  const step = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120].find(s => s * pps >= 56) || 300, minor = step / 4;
+  let ru = '';
+  for (let t = 0, k = 0; t <= D + 1e-6 && k < 4000; t = ++k * minor){
+    const mj = k % 4 === 0; ru += `<i class="${mj ? 'mj' : ''}" style="left:${rvX(t).toFixed(1)}px"></i>` + (mj ? `<span style="left:${rvX(t).toFixed(1)}px">${step < 1 ? rvT(t) : rvT(t).replace(/\.0$/, '')}</span>` : '');
+  }
+  const sel = RV.sel || {}, dragId = RV.drag && RV.drag.id;
+  const vb = RV.sc.map(s => {
+    const a = rvAsset(s.asset), eff = rvEff(s), w = Math.max(2, (s.end - s.start) * pps), th = rvThumb(a), plain = rvPlain(s);
+    const name = a ? a.name : s.anim ? (s.label || 'Graphic') : 'Speaker';
+    return `<div class="erv-b ${s.asset ? 'has' : s.anim ? 'anim' : 'spk'}${sel.k === 'v' && sel.id === s.id ? ' on' : ''}${dragId === s.id ? ' drag' : ''}" data-seg-id="${s.id}" style="left:${rvX(s.start).toFixed(1)}px;width:${w.toFixed(1)}px" title="${esc(`${name} · ${rvT(s.start)}–${rvT(s.end)}${s.trans !== 'cut' ? ' · ' + (RV_TR[s.trans] || s.trans) + ' in' : ''}`)}">`
+      + (th ? `<span class="erv-bt" style="background-image:url('${esc(th)}')"></span>` : '')
+      + (s.trans && s.trans !== 'cut' && w > 22 ? `<i class="erv-btr">${RV_TRI[s.trans] || '•'}</i>` : '')
+      + (s.asset && Math.abs(eff - 1) > .01 && w > 40 ? `<em>${eff.toFixed(2).replace(/0$/, '')}×</em>` : '')
+      + (w > 30 ? `<b>${esc(name)}</b>` : '')
+      + (plain ? '' : '<i class="erv-h l" data-h="l"></i><i class="erv-h r" data-h="r"></i>') + '</div>';
+  }).join('');
+  const cb = RV.caps.map(c => `<div class="erv-c${sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-cap-id="${c.id}" style="left:${rvX(c.start).toFixed(1)}px;width:${Math.max(3, (c.end - c.start) * pps).toFixed(1)}px" title="${esc(c.text)}">${(c.end - c.start) * pps > 26 ? esc(c.text) : ''}<i class="erv-h l" data-h="l"></i><i class="erv-h r" data-h="r"></i></div>`).join('');
+  inner.innerHTML = `<div class="erv-ruler">${ru}</div><div class="erv-lane v" id="ervLV">${vb}</div><div class="erv-lane c" id="ervLC">${cb}</div>`
+    + `<div class="erv-drop" id="ervDrop" hidden></div><i class="erv-snapl" id="ervSnapL" hidden></i><div class="erv-head" id="ervHead"><i></i></div>`;
+  $('#ervZ').textContent = Math.round(pps / rvFitPps() * 100) + '%';
+  rvHead();
+}
+function rvHead(follow){
+  const h = $('#ervHead'); if (!h || !RV.d) return;
+  const x = rvX(rvNow()); h.style.left = x.toFixed(1) + 'px';
+  if (follow){ const box = $('#ervTls'); if (x < box.scrollLeft + 20 || x > box.scrollLeft + box.clientWidth - 40) box.scrollLeft = Math.max(0, x - box.clientWidth * .25); }
+}
+function rvZoom(f, clientX){
+  const box = $('#ervTls'); if (!box || !RV.d) return;
+  const fit = rvFitPps(), old = RV.pps || fit, r = box.getBoundingClientRect(), ax = clientX != null ? clientX - r.left : box.clientWidth / 2;
+  const t = (box.scrollLeft + ax - RV_PAD) / old, nw = Math.max(fit, Math.min(600, old * f));
+  RV.fit = nw <= fit + .01; RV.pps = nw; rvTl();
+  box.scrollLeft = Math.max(0, RV_PAD + t * nw - ax);
+}
+function rvSnapPts(skip){
+  const pts = [0, rvDur(), rvNow()];
+  RV.sc.forEach(s => { if (s.id !== skip){ pts.push(s.start, s.end); } });
+  RV.caps.forEach(c => { if (c.id !== skip){ pts.push(c.start, c.end); } });
+  return pts;
+}
+function rvSnapT(t, pts){
+  const l = $('#ervSnapL');
+  if (RV.snap){ let best = null, bd = 9 / RV.pps; for (const p of pts){ const d = Math.abs(p - t); if (d < bd){ bd = d; best = p; } }
+    if (best != null){ if (l){ l.hidden = false; l.style.left = rvX(best).toFixed(1) + 'px'; } return best; } }
+  if (l) l.hidden = true; return t;
+}
+function rvSnapPair(a, len, pts){   // moving a clip: whichever edge is nearer a snap point wins
+  if (!RV.snap) return a;
+  const l = $('#ervSnapL'), lim = 9 / RV.pps; let best = null, bd = lim, at = 0;
+  for (const p of pts){ const d1 = Math.abs(p - a), d2 = Math.abs(p - (a + len)); if (d1 < bd){ bd = d1; best = p; at = p; } if (d2 < bd){ bd = d2; best = p - len; at = p; } }
+  if (best != null){ if (l){ l.hidden = false; l.style.left = rvX(at).toFixed(1) + 'px'; } return best; }
+  if (l) l.hidden = true; return a;
+}
+/* dragging on the timeline: scrub, move a clip or caption, stretch / trim its edges */
+$('#ervTls').addEventListener('pointerdown', e => {
+  if (e.button > 0 || !RV.d || RV.sent) return;
+  const inner = $('#ervTli'), hd = e.target.closest('.erv-h'), blk = e.target.closest('[data-seg-id]'), cb = e.target.closest('[data-cap-id]');
+  let mode = '', id = '';
+  if (blk){ id = blk.dataset.segId; const s = rvSeg(id); if (!s) return; mode = hd ? 'trim-' + hd.dataset.h : rvPlain(s) ? 'pick' : 'move'; }
+  else if (cb){ id = cb.dataset.capId; if (!rvCapOf(id)) return; mode = hd ? 'ctrim-' + hd.dataset.h : 'cmove'; }
+  else if (e.target.closest('.erv-ruler, .erv-head') || (e.pointerType !== 'touch' && e.target.closest('#ervTli'))) mode = 'scrub';
+  else return;
+  e.preventDefault();
+  const x0 = e.clientX, t0 = rvXT(e.clientX), S0 = rvState(), o = JSON.parse(S0), pts = rvSnapPts(id);
+  const seg0 = mode[0] !== 'c' && id ? o.sc.find(s => s.id === id) : null, cap0 = mode[0] === 'c' ? o.caps.find(c => c.id === id) : null;
+  RV.drag = {mode, id, moved: false};
+  try{ inner.setPointerCapture(e.pointerId); }catch(_){}
+  if (mode === 'scrub'){ RV.sel = null; rvSeek(t0); rvTl(); }
+  else if (id && !(RV.sel && RV.sel.id === id)){ RV.sel = {k: cap0 ? 'c' : 'v', id}; rvTl(); rvIns(); rvSide(); }
+  const D = rvDur();
+  const move = ev => {
+    if (!RV.drag) return;
+    if (!RV.drag.moved && Math.abs(ev.clientX - x0) < 4) return;
+    RV.drag.moved = true;
+    const t = rvXT(ev.clientX), dt = t - t0;
+    if (mode === 'scrub'){ rvSeek(rvSnapT(t, [0, D, ...RV.sc.map(s => s.start), ...RV.caps.map(c => c.start)])); return; }
+    if (mode === 'pick') return;
+    if (seg0){
+      const len = seg0.end - seg0.start, base = o.sc.filter(s => s.id !== id);
+      let ns = {...seg0};
+      if (mode === 'move'){ ns.start = rvSnapPair(Math.max(0, Math.min(D - len, seg0.start + dt)), len, pts); ns.end = ns.start + len; }
+      else if (mode === 'trim-r'){ ns.end = Math.max(seg0.start + RV_MIN, Math.min(D, rvSnapT(seg0.end + dt, pts))); }
+      else { const st = Math.max(0, Math.min(seg0.end - RV_MIN, rvSnapT(seg0.start + dt, pts))); ns.start = st;
+        if (seg0.asset) ns.in = Math.max(0, (seg0.in || 0) + (st - seg0.start) * rvEff(seg0)); }
+      RV.sc = rvPlace(base.map(s => ({...s})), ns);
+      rvTl(); rvSeek(mode === 'trim-r' ? Math.max(ns.start, ns.end - .05) : ns.start + .01);
+    } else if (cap0){
+      const i = o.caps.findIndex(c => c.id === id), p = o.caps[i - 1], n = o.caps[i + 1], lo = p ? p.end : 0, hi = n ? n.start : D, len = cap0.end - cap0.start;
+      const c = {...cap0};
+      if (mode === 'cmove'){ c.start = Math.max(lo, Math.min(hi - len, rvSnapPair(cap0.start + dt, len, pts))); c.end = c.start + len; }
+      else if (mode === 'ctrim-r') c.end = Math.max(c.start + .2, Math.min(hi, rvSnapT(cap0.end + dt, pts)));
+      else c.start = Math.max(lo, Math.min(c.end - .2, rvSnapT(cap0.start + dt, pts)));
+      RV.caps = o.caps.map(x => x.id === id ? c : {...x});
+      rvTl(); rvSeek(c.start + .01);
+    }
+  };
+  const up = () => {
+    inner.removeEventListener('pointermove', move); inner.removeEventListener('pointerup', up); inner.removeEventListener('pointercancel', up);
+    const d = RV.drag; RV.drag = null;
+    const l = $('#ervSnapL'); if (l) l.hidden = true;
+    if (!d) return;
+    if (d.moved && mode !== 'scrub' && mode !== 'pick'){ RV.sc = rvNorm(RV.sc); RV.caps = rvCapNorm(RV.caps); rvCommit(S0); }
+    else if (!d.moved && id) rvSelect(cap0 ? 'c' : 'v', id, true);
+    rvRender();
+  };
+  inner.addEventListener('pointermove', move); inner.addEventListener('pointerup', up); inner.addEventListener('pointercancel', up);
+});
+$('#ervTls').addEventListener('wheel', e => { if (!RV.d || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); rvZoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX); }, {passive: false});
+$('#ervTls').addEventListener('dblclick', e => {
+  const c = e.target.closest('[data-cap-id]'); if (!c) return;
+  RV.sel = {k: 'c', id: c.dataset.capId}; RV.tab = 'caps'; rvSegTab(); rvRender();
+  const i = $(`#ervList [data-rv-cid="${c.dataset.capId}"] .input`); if (i){ i.scrollIntoView({block: 'nearest'}); i.focus(); i.select(); }
+});
+/* dragging an asset from the Assets tab onto the timeline (mouse: drag; touch: hold, then drag) */
+document.addEventListener('pointerdown', e => {
+  const card = e.target.closest('#ervList [data-rv-a]');
+  if (!card || e.button > 0 || e.target.closest('[data-rv-ax]') || !RV.d || RV.sent) return;
+  const key = card.dataset.rvA, a = rvAsset(key); if (!a) return;
+  const sx = e.clientX, sy = e.clientY, touch = e.pointerType === 'touch';
+  let ghost = null, armed = !touch, timer = 0, lastT = 0, over = false, edge = 0, lx = sx, ly = sy;
+  if (touch) timer = setTimeout(() => { armed = true; start(sx, sy); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){} }, 280);
+  const start = (x, y) => {
+    if (ghost) return;
+    ghost = document.createElement('div'); ghost.className = 'erv-ghost';
+    const th = rvThumb(a); ghost.innerHTML = `<i style="${th ? `background-image:url('${esc(th)}')` : ''}"></i>${esc(a.name)}`;
+    document.body.appendChild(ghost); RV.adrag = true; place(x, y);
+    edge = setInterval(() => {   // near the top or bottom of the window: scroll, so the timeline can be reached on a phone
+      if (!ghost) return;
+      const dy = ly > innerHeight - 70 ? 16 : ly < 70 ? -16 : 0;
+      if (dy){ scrollBy(0, dy); place(lx, ly); }
+    }, 30);
+  };
+  const place = (x, y) => {
+    lx = x; ly = y;
+    ghost.style.left = x + 'px'; ghost.style.top = y + 'px';
+    const box = $('#ervTls'), r = box.getBoundingClientRect(), lv = $('#ervLV'), drop = $('#ervDrop');
+    over = x >= r.left && x <= r.right && y >= r.top - 24 && y <= r.bottom + 24;
+    box.classList.toggle('over', over);
+    if (!over || !lv || !drop){ if (drop) drop.hidden = true; return; }
+    if (x > r.right - 30) box.scrollLeft += 12; else if (x < r.left + 30) box.scrollLeft -= 12;
+    const D = rvDur(), len = Math.min(D, a.kind === 'video' ? Math.max(1, Math.min(3, a.dur || 3)) : 2.5);
+    lastT = Math.max(0, Math.min(D - len, rvSnapPair(rvXT(x), len, rvSnapPts(''))));
+    drop.hidden = false; drop.style.left = rvX(lastT).toFixed(1) + 'px'; drop.style.width = (len * RV.pps).toFixed(1) + 'px';
+  };
+  const move = ev => {
+    const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+    if (!ghost){ if (armed && dist > 5) start(ev.clientX, ev.clientY); else if (!armed && dist > 8){ clearTimeout(timer); end(); } return; }
+    ev.preventDefault(); place(ev.clientX, ev.clientY);
+  };
+  const tm = ev => { if (ghost) ev.preventDefault(); };
+  const end = () => {
+    clearTimeout(timer); clearInterval(edge);
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
+    document.removeEventListener('touchmove', tm);
+    if (ghost) ghost.remove(); RV.adrag = false;
+    const box = $('#ervTls'); if (box) box.classList.remove('over');
+    const drop = $('#ervDrop'); if (drop) drop.hidden = true; const l = $('#ervSnapL'); if (l) l.hidden = true;
+  };
+  const up = () => { const g = ghost, ok = over; end(); if (g){ RV.noClick = Date.now(); if (ok) rvInsert(key, lastT); } };
+  const cancel = () => end();
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
+  document.addEventListener('touchmove', tm, {passive: false});
+});
+document.addEventListener('contextmenu', e => { if (RV.adrag || e.target.closest('#ervList [data-rv-a]')) e.preventDefault(); });
+
+/* ---------- the side tabs and the inspector ---------- */
+function rvSegTab(){ const seg = $('[data-seg="ervTab"]'); if (!seg) return; seg.querySelectorAll('button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === RV.tab)); placeSeg(seg); }
+function rvMorph(el, h){   // re-render without losing the field the person is typing in
+  if (!el || el.dataset.h === h) return;
+  const f = document.activeElement, fk = f && el.contains(f) ? f.dataset.fk : '', ss = f && fk ? [f.selectionStart, f.selectionEnd] : null;
+  el.dataset.h = h; el.innerHTML = h;
+  if (fk){ const n = el.querySelector(`[data-fk="${fk}"]`); if (n){ n.focus(); try{ if (ss) n.setSelectionRange(ss[0], ss[1]); }catch(_){} } }
+}
+function rvSide(){
+  if (!RV.d) return;
+  const list = $('#ervList'), sel = RV.sel || {};
+  let h = '';
+  if (RV.tab === 'assets'){
+    const S = rvSelSeg();
+    h = `<div class="erv-atools"><button type="button" class="small-btn" data-rv-act="addlocal">＋ Add from this device</button><button type="button" class="small-btn" data-rv-act="fromlab">From B-roll Lab</button></div>
+      <p class="erv-none">${S ? `Tap an asset to put it on the selected clip (${rvT(S.start)}–${rvT(S.end)}), or drag it onto the timeline.` : 'Drag an asset onto the timeline where you want it, or tap it to add it at the playhead.'}</p>
+      <div class="erv-assets">${RV.assets.map(a => { const used = RV.sc.filter(s => s.asset === a.key).length, th = rvThumb(a);
+        return `<div class="erv-a${used ? ' used' : ''}${a.added ? ' new' : ''}" data-rv-a="${esc(a.key)}" tabindex="0" role="button" aria-label="${esc(a.name)}">
+          <span class="erv-am" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : a.kind === 'video' ? '🎬' : '🖼'}</span>
+          <b>${esc(a.name)}</b><small>${used ? `on ${used} clip${used > 1 ? 's' : ''}` : 'not used'}${a.kind === 'video' ? ' · ' + (a.dur ? rvT(a.dur) : 'video') : ' · photo'}</small>
+          <button type="button" class="erv-ax" data-rv-ax="${esc(a.key)}" title="Remove this asset" aria-label="Remove ${esc(a.name)}">✕</button></div>`; }).join('') || '<p class="erv-none">No assets yet — add some from this device or from B-roll Lab.</p>'}</div>`;
+  } else if (RV.tab === 'scenes'){
+    h = RV.sc.map((s, i) => { const a = rvAsset(s.asset), th = rvThumb(a), eff = rvEff(s);
+      return `<div class="erv-row${sel.k === 'v' && sel.id === s.id ? ' on' : ''}${rvPlain(s) ? ' dim' : ''}" data-rv-pick="${s.id}">
+        <span class="erv-thumb" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : s.anim ? '✦' : '🎙'}</span>
+        <span class="erv-rb"><b>${i + 1} · ${esc(a ? a.name : s.anim ? s.label : 'Speaker')}</b><small>${rvT(s.start)}–${rvT(s.end)} · ${(s.end - s.start).toFixed(1)} s${s.trans !== 'cut' ? ' · ' + RV_TR[s.trans] : ''}${a && Math.abs(eff - 1) > .01 ? ` · ${eff.toFixed(2)}×` : ''}</small></span></div>`; }).join('');
+  } else {
+    h = `<div class="erv-atools"><button type="button" class="small-btn" data-rv-act="addcap">＋ Caption at the playhead</button><button type="button" class="small-btn" data-rv-act="ced">✎ Open in the caption editor</button></div>`
+      + (RV.caps.map(c => `<div class="erv-row cap${sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-rv-cid="${c.id}"><div class="erv-times">
+          <label>from<input type="number" step="0.1" min="0" value="${c.start.toFixed(1)}" data-rv-ck="start" data-fk="cs${c.id}"></label><label>to<input type="number" step="0.1" min="0" value="${c.end.toFixed(1)}" data-rv-ck="end" data-fk="ce${c.id}"></label>
+          <button type="button" class="erv-x" data-rv-cdel="${c.id}" title="Delete this caption" aria-label="Delete caption">✕</button></div>
+          <input class="input" value="${esc(c.text)}" data-rv-ck="text" data-fk="ct${c.id}" aria-label="Caption text"></div>`).join('') || '<p class="erv-none">No captions in this plan.</p>');
+  }
+  rvMorph(list, h);
+}
+function rvIns(){
+  if (!RV.d) return;
+  const box = $('#ervIns'), s = rvSelSeg(), c = rvSelCap();
+  const chips = (attr, opts, cur) => `<div class="erv-chips">${opts.map(([v, l]) => `<button type="button" class="erv-chip${String(v) === String(cur) ? ' on' : ''}" ${attr}="${v}">${l}</button>`).join('')}</div>`;
+  let h = '';
+  if (s){
+    const a = rvAsset(s.asset), eff = rvEff(s), th = rvThumb(a), len = s.end - s.start, plain = rvPlain(s);
+    const title = a ? a.name : s.anim ? (s.label || 'Graphic') : 'Speaker';
+    const what = a ? (a.kind === 'video' ? 'B-roll video' : 'B-roll photo') : s.anim ? 'Planned graphic — made when it renders' : 'The speaker on camera';
+    h = `<div class="erv-ins-h"><span class="erv-thumb" style="${th ? `background-image:url('${esc(th)}')` : ''}">${th ? '' : s.anim ? '✦' : '🎙'}</span><div><b>${esc(title)}</b><small>${what} · ${rvT(s.start)}–${rvT(s.end)} · ${len.toFixed(1)} s</small></div></div>
+      <div class="erv-f"><span>Time</span><div class="erv-times"><label>from<input type="number" step="0.1" min="0" value="${s.start.toFixed(2)}" data-rv-k="start" data-fk="ss"></label><label>to<input type="number" step="0.1" min="0" value="${s.end.toFixed(2)}" data-rv-k="end" data-fk="se"></label>
+        ${a && a.kind === 'video' ? `<label>clip from<input type="number" step="0.1" min="0" value="${(s.in || 0).toFixed(2)}" data-rv-k="in" data-fk="si"></label><small class="erv-none">of ${rvT(a.dur)}</small>` : ''}</div></div>
+      <div class="erv-f"><span>B-roll</span><select class="input erv-sel" data-rv-k="asset" aria-label="B-roll for this clip"><option value="">${s.anim && !a ? '— The planned graphic' : '— Speaker only (no B-roll)'}</option>${RV.assets.map(x => `<option value="${esc(x.key)}" ${x.key === s.asset ? 'selected' : ''}>${esc(x.name)}${x.kind === 'video' ? ` · ${rvT(x.dur)}` : ' · photo'}</option>`).join('')}</select></div>
+      ${a && rvLays().length > 1 ? `<div class="erv-f"><span>Layout</span>${chips('data-rv-lay', rvLays().map(v => [v, RV_LAY[v] || v]), s.layout || rvLays()[0])}</div>` : ''}
+      <div class="erv-f"><span>Transition in</span>${chips('data-rv-tr', rvTrs().map(v => [v, RV_TR[v] || v]), s.trans || 'cut')}</div>
+      ${a ? `<div class="erv-f"><span>Movement</span>${chips('data-rv-mo', Object.entries(RV_MO), s.motion || 'auto')}</div>` : ''}
+      ${a && a.kind === 'video' ? `<div class="erv-f"><span>Speed</span>${chips('data-rv-sp', RV_SPEEDS.map(v => [v, v + '×']), +s.speed || 1)}</div>
+        ${Math.abs(eff - (+s.speed || 1)) > .01 ? `<div class="erv-note">Stretched past its footage — plays at ${eff.toFixed(2)}× (slow motion) to fill ${len.toFixed(1)} s.</div>` : ''}` : ''}
+      <div class="erv-acts2">${a ? '<button type="button" class="small-btn" data-rv-act="split">✂ Split at the playhead</button><button type="button" class="small-btn" data-rv-act="dup">⧉ Duplicate</button>' : ''}
+        ${plain ? '<button type="button" class="small-btn" data-rv-act="pickasset">Put B-roll here</button>' : `<button type="button" class="small-btn" data-rv-act="del">${a ? '✕ Remove B-roll' : '✕ Remove graphic'}</button>`}</div>`;
+  } else if (c){
+    h = `<div class="erv-ins-h"><span class="erv-thumb">Aa</span><div><b>Caption</b><small>${rvT(c.start)}–${rvT(c.end)}</small></div></div>
+      <div class="erv-f"><span>Text</span><input class="input" style="flex:1;min-width:180px" value="${esc(c.text)}" data-rv-ik="text" data-fk="it"></div>
+      <div class="erv-f"><span>Time</span><div class="erv-times"><label>from<input type="number" step="0.1" min="0" value="${c.start.toFixed(2)}" data-rv-ik="start" data-fk="is"></label><label>to<input type="number" step="0.1" min="0" value="${c.end.toFixed(2)}" data-rv-ik="end" data-fk="ie"></label></div></div>
+      <div class="erv-acts2"><button type="button" class="small-btn" data-rv-act="del">✕ Delete caption</button><button type="button" class="small-btn" data-rv-act="ced">✎ All captions in the caption editor</button></div>`;
+  } else {
+    h = `<div class="erv-keys"><b>Pick a clip or a caption on the timeline to change it.</b><br>
+      Drag a clip to move it · drag its edges to trim or stretch (a video stretched past its footage plays in slow motion) · drag assets in from the Assets tab.<br>
+      <kbd>Space</kbd> play · <kbd>S</kbd> split · <kbd>D</kbd> duplicate · <kbd>Delete</kbd> remove · <kbd>←</kbd><kbd>→</kbd> step · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+scroll zoom</div>`;
+  }
+  rvMorph(box, h);
+}
+function rvStatus(){
+  const ch = rvChanged(), bar = $('#ervBar');
+  const parts = [ch.v ? 'timeline edited' : '', ch.caps ? 'captions edited' : '', ch.added ? `${ch.added} new asset${ch.added > 1 ? 's' : ''}` : ''].filter(Boolean);
+  if (!RV.sent) $('#ervChg').textContent = parts.length ? parts.join(' · ').replace(/^./, m => m.toUpperCase()) : 'No changes';
+  $('#ervGo .lbl').textContent = RV.sent ? 'Sent — rendering…' : ch.any ? 'Render with my changes' : 'Render as planned';
+  $('#ervGo').disabled = RV.sent;
+  $('#ervUndo').hidden = !ch.any || RV.sent; $('#ervTag').textContent = RV.sent ? 'RENDERING' : 'WAITING FOR YOU';
+  const s = rvSelSeg();
+  bar.querySelector('[data-rv-act="undo"]').disabled = !RV.hist.length || RV.sent;
+  bar.querySelector('[data-rv-act="redo"]').disabled = !RV.fut.length || RV.sent;
+  bar.querySelector('[data-rv-act="split"]').disabled = RV.sent;
+  bar.querySelector('[data-rv-act="dup"]').disabled = !s || !s.asset || RV.sent;
+  bar.querySelector('[data-rv-act="del"]').disabled = !(rvSelCap() || (s && !rvPlain(s))) || RV.sent;
+  bar.querySelector('[data-rv-act="snap"]').classList.toggle('on', RV.snap);
+  $('#eReview').classList.toggle('sent', RV.sent);
+}
+function rvRender(){ if (!RV.d) return; rvTl(); rvSide(); rvIns(); rvStatus(); rvFrame(); }
+
+/* ---------- the player ---------- */
+function rvMotion(mo, p, w){
+  const k = (w || 300) / 1080 * 40;
+  if (mo === 'none') return 'none';
+  if (mo === 'zoomin') return `scale(${(1 + .15 * p).toFixed(4)})`;
+  if (mo === 'zoomout') return `scale(${(1.15 - .15 * p).toFixed(4)})`;
+  if (mo === 'panl') return `scale(1.14) translateX(${(k * (1 - 2 * p)).toFixed(2)}px)`;
+  if (mo === 'panr') return `scale(1.14) translateX(${(-k * (1 - 2 * p)).toFixed(2)}px)`;
+  return `scale(${(1 + .06 * p).toFixed(4)})`;
+}
+function rvFx(kind){
+  const fx = $('#ervFx'), sc = $('#ervScene');
+  const onScene = ['whip', 'zoom', 'blur', 'push'].includes(kind), el = onScene ? sc : fx;
+  [...el.classList].filter(c => c.startsWith('fx-')).forEach(c => el.classList.remove(c));
+  void el.offsetWidth; el.classList.add('fx-' + kind);
+  clearTimeout(el._fxT); el._fxT = setTimeout(() => el.classList.remove('fx-' + kind), 600);
+}
+function rvFrame(){
+  if (!RV.d) return;
+  const v = $('#ervSpk'), D = rvDur() || 1, t = rvNow();
+  const s = RV.sc.find(x => t >= x.start && t < x.end) || RV.sc[RV.sc.length - 1], a = s && rvAsset(s.asset), ov = $('#ervOv'), scn = $('#ervScene');
+  const lay = a ? (s.layout || rvLays()[0]) : 'none', u = rvSrc(a);
+  const key = s ? `${s.id}|${s.asset}|${lay}|${u}|${s.anim}` : '';
+  if (ov.dataset.k !== key){
+    const was = ov.dataset.k; ov.dataset.k = key;
+    scn.className = scn.className.replace(/\blay-\S+/g, '').trim() + ' lay-' + lay;
+    ov.innerHTML = !s ? '' : a ? (!u ? '<div class="erv-card"><small>B-roll</small><b>Preview on its way…</b></div>' : a.kind === 'image' ? `<img src="${esc(u)}" alt="">` : `<video muted playsinline preload="auto" src="${esc(u)}"></video>`)
+      : s.anim ? `<div class="erv-card"><small>${esc(s.type || 'graphic')}</small><b>${esc(s.label || '')}</b><span>made by Claude when it renders</span></div>` : '';
+    if (was && s && s.trans && s.trans !== 'cut' && !v.paused && was.split('|')[0] !== s.id) rvFx(s.trans);
+  }
+  const m = ov.firstElementChild;
+  if (m && a && s){ const p = Math.max(0, Math.min(1, (t - s.start) / Math.max(.05, s.end - s.start))); m.style.transform = rvMotion(s.motion, p, ov.clientWidth); }
   const av = ov.querySelector('video');
-  if (av && x){ const want = (x.in || 0) + (t - x.start); if (Math.abs(av.currentTime - want) > .35) try{ av.currentTime = want; }catch(_){}; if (!v.paused && av.paused) av.play().catch(() => {}); if (v.paused && !av.paused) av.pause(); }
+  if (av && s){
+    const eff = rvEff(s), want = (s.in || 0) + (t - s.start) * eff;
+    try{ const r = Math.max(.0625, Math.min(4, eff)); if (Math.abs(av.playbackRate - r) > .001) av.playbackRate = r; }catch(_){}
+    if (Math.abs(av.currentTime - want) > .3) try{ av.currentTime = want; }catch(_){}
+    if (!v.paused && av.paused) av.play().catch(() => {}); if (v.paused && !av.paused) av.pause();
+  }
   const c = RV.caps.find(c => t >= c.start && t < c.end);
   $('#ervCap').textContent = c ? c.text : '';
-  $('#ervBadge').textContent = x ? `${RV.sc.indexOf(x) + 1} · ${a ? a.name : x.label || x.type}` : '';
-  $('#ervT').textContent = `${rvT(t)} / ${rvT(dur)}`;
-  if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / dur * 1000);
-  const hd = $('#ervHead'), ln = $('#ervTl .erv-lane'); if (hd && ln) hd.style.left = (ln.offsetLeft + ln.offsetWidth * Math.min(dur, t) / dur) + 'px';
+  $('#ervBadge').textContent = s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? s.label || s.type : 'Speaker'}` : '';
+  $('#ervT').textContent = `${rvT(t)} / ${rvT(D)}`;
+  if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / D * 1000);
+  rvHead(!v.paused);
   $('#ervPlay').textContent = v.paused ? '▶' : '❚❚';
 }
 function rvLoop(){ rvFrame(); if (!$('#ervSpk').paused) RV.raf = requestAnimationFrame(rvLoop); }
-function rvSeek(t){ const v = $('#ervSpk'); RV.pend = Math.max(0, Math.min((RV.d && RV.d.duration) || 0, t)); try{ v.currentTime = RV.pend; }catch(_){} rvFrame(); }
-$('#ervPlay').addEventListener('click', () => { const v = $('#ervSpk'); if (v.paused){ v.play().catch(() => toast('The preview is still on its way — try again in a moment.', 'err')); } else v.pause(); });
+function rvSeek(t){ const v = $('#ervSpk'); RV.pend = Math.max(0, Math.min(rvDur(), t)); try{ v.currentTime = RV.pend; }catch(_){} rvFrame(); }
+function rvToggle(){ const v = $('#ervSpk'); if (v.paused){ if (rvNow() >= rvDur() - .05) rvSeek(0); v.play().catch(() => toast('The preview is still on its way — try again in a moment.', 'err')); } else v.pause(); }
+$('#ervPlay').addEventListener('click', rvToggle);
+$('#ervStage').addEventListener('click', rvToggle);
 $('#ervSpk').addEventListener('play', () => { cancelAnimationFrame(RV.raf); RV.raf = requestAnimationFrame(rvLoop); });
 $('#ervSpk').addEventListener('pause', rvFrame);
 $('#ervSpk').addEventListener('seeked', rvFrame);
 $('#ervSpk').addEventListener('loadedmetadata', e => { if (RV.pend) try{ e.target.currentTime = RV.pend; }catch(_){} rvFrame(); });
-$('#ervScrub').addEventListener('input', e => { if (RV.d) rvSeek(e.target.value / 1000 * RV.d.duration); });
-$('[data-seg="ervTab"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b){ RV.tab = b.dataset.v; rvRender(); } });
+$('#ervScrub').addEventListener('input', e => { if (RV.d) rvSeek(e.target.value / 1000 * rvDur()); });
+$('[data-seg="ervTab"]').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b){ RV.tab = b.dataset.v; rvSide(); } });
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (RV.d && !RV.drag){ rvTl(); placeSeg($('[data-seg="ervTab"]')); } }).observe($('#ervTls'));
+else addEventListener('resize', () => { if (RV.d && RV.fit) rvTl(); });
+
+/* ---------- clicks and fields ---------- */
 $('#eReview').addEventListener('click', e => {
-  const s = e.target.closest('[data-rv-i]'), c = e.target.closest('[data-rv-c]'), a = e.target.closest('[data-rv-a]');
-  if (e.target.closest('input,select')) return;
-  if (a){ if (RV.sel >= 0 && RV.sel < 1000){ const x = RV.sc[RV.sel]; x.asset = a.dataset.rvA; x.in = 0; rvRender(); rvSeek(x.start + .01); } else toast('Pick a scene on the timeline first.', 'err'); return; }
-  if (s){ RV.sel = +s.dataset.rvI; rvRender(); rvSeek(RV.sc[RV.sel].start + .01); return; }
-  if (c){ RV.sel = 1000 + +c.dataset.rvC; rvRender(); rvSeek(RV.caps[+c.dataset.rvC].start + .01); }
+  if (!RV.d) return;
+  let b;
+  if ((b = e.target.closest('[data-rv-act]'))){
+    const act = b.dataset.rvAct;
+    if (RV.sent && !['zin', 'zout', 'fit'].includes(act)) return;
+    if (act === 'undo') rvUndo(); else if (act === 'redo') rvRedo(); else if (act === 'split') rvSplit(); else if (act === 'dup') rvDup(); else if (act === 'del') rvDelete();
+    else if (act === 'snap'){ RV.snap = !RV.snap; rvStatus(); }
+    else if (act === 'zin') rvZoom(1.5); else if (act === 'zout') rvZoom(1 / 1.5); else if (act === 'fit'){ RV.fit = true; rvTl(); }
+    else if (act === 'addcap') rvAddCap(); else if (act === 'ced') rvToCed();
+    else if (act === 'addlocal') $('#ervAddIn').click();
+    else if (act === 'fromlab'){ go('broll'); toast('Open any photo or video in the gallery and press “Send to Editing Studio” — it lands in your check.', 'ok'); }
+    else if (act === 'pickasset'){ RV.tab = 'assets'; rvSegTab(); rvSide(); }
+    return;
+  }
+  if ((b = e.target.closest('[data-rv-ax]'))){ rvRemoveAsset(b.dataset.rvAx); return; }
+  if ((b = e.target.closest('[data-rv-a]'))){
+    if (Date.now() - RV.noClick < 400 || RV.sent) return;
+    const s = rvSelSeg(); if (s) rvSetAsset(s, b.dataset.rvA); else rvInsert(b.dataset.rvA, rvNow());
+    return;
+  }
+  if ((b = e.target.closest('[data-rv-pick]'))){ rvSelect('v', b.dataset.rvPick, true); return; }
+  if ((b = e.target.closest('[data-rv-cdel]'))){ const id = b.dataset.rvCdel; rvEdit(() => { RV.caps = RV.caps.filter(x => x.id !== id); if (RV.sel && RV.sel.id === id) RV.sel = null; }); return; }
+  if ((b = e.target.closest('[data-rv-cid]')) && !e.target.closest('input,button')){ rvSelect('c', b.dataset.rvCid, true); return; }
+  const s = rvSelSeg(); if (!s) return;
+  if ((b = e.target.closest('[data-rv-tr]'))){ const v = b.dataset.rvTr; rvEdit(() => { rvSeg(s.id).trans = v; }); if (v !== 'cut'){ rvSeek(s.start + .01); setTimeout(() => rvFx(v), 30); } return; }
+  if ((b = e.target.closest('[data-rv-mo]'))){ const v = b.dataset.rvMo; rvEdit(() => { rvSeg(s.id).motion = v; }); return; }
+  if ((b = e.target.closest('[data-rv-sp]'))){ const v = +b.dataset.rvSp; rvEdit(() => { rvSeg(s.id).speed = v; }); return; }
+  if ((b = e.target.closest('[data-rv-lay]'))){ const v = b.dataset.rvLay; rvEdit(() => { rvSeg(s.id).layout = v; }); rvSeek(Math.max(s.start + .01, Math.min(s.end - .05, rvNow()))); return; }
 });
 $('#eReview').addEventListener('change', e => {
-  const k = e.target.dataset.rvK, ck = e.target.dataset.rvCk, dur = (RV.d && RV.d.duration) || 0;
-  if (k){ const i = +e.target.closest('[data-rv-i]').dataset.rvI, x = RV.sc[i];
-    if (k === 'asset'){ x.asset = e.target.value; x.in = 0; }
-    else { const v = Math.max(0, Math.min(k === 'in' ? 999 : dur, +e.target.value || 0));
-      if (k === 'start'){ x.start = Math.min(v, x.end - .3); if (RV.sc[i - 1]) RV.sc[i - 1].end = Math.max(RV.sc[i - 1].start + .3, x.start); }   // scenes stay back to back
-      else if (k === 'end'){ x.end = Math.max(v, x.start + .3); if (RV.sc[i + 1]) RV.sc[i + 1].start = Math.min(RV.sc[i + 1].end - .3, x.end); }
-      else x.in = v; }
-    RV.sel = i; rvRender(); rvSeek(x.start + .01); return; }
-  if (ck){ const i = +e.target.closest('[data-rv-c]').dataset.rvC, c = RV.caps[i];
-    if (ck === 'text') c.text = e.target.value.replace(/\s+/g, ' ').trim(); else c[ck] = Math.max(0, Math.min(dur, +e.target.value || 0));
-    if (c.end < c.start + .1) c.end = c.start + .1;
-    RV.sel = 1000 + i; rvRender(); rvSeek(c.start + .01); }
+  if (!RV.d || RV.sent) return;
+  const k = e.target.dataset.rvK, ck = e.target.dataset.rvCk, ik = e.target.dataset.rvIk, D = rvDur(), num = v => Math.max(0, Math.min(D, +v || 0));
+  if (k){ const s = rvSelSeg(); if (!s) return;
+    if (k === 'asset'){ rvSetAsset(s, e.target.value); return; }
+    if (k === 'in'){ rvEdit(() => { const a = rvAsset(s.asset); rvSeg(s.id).in = Math.max(0, Math.min(a && a.dur ? a.dur - .2 : 1e9, +e.target.value || 0)); }); return; }
+    const ns = {...s};
+    if (k === 'start'){ ns.start = Math.min(num(e.target.value), s.end - RV_MIN); if (s.asset) ns.in = Math.max(0, (s.in || 0) + (ns.start - s.start) * rvEff(s)); }
+    else ns.end = Math.max(num(e.target.value), s.start + RV_MIN);
+    if (rvPlain(s)){ rvRender(); toast('Change the speaker’s parts by moving the clips around them.', 'err'); return; }
+    rvEdit(() => { RV.sc = rvPlace(RV.sc, ns); }); rvSeek(ns.start + .01); return; }
+  const cid = ck ? (e.target.closest('[data-rv-cid]') || {}).dataset?.rvCid : ik ? (RV.sel && RV.sel.id) : '';
+  const key = ck || ik; if (!key || !cid) return;
+  rvEdit(() => { const c = rvCapOf(cid); if (!c) return;
+    if (key === 'text'){ const t = e.target.value.replace(/\s+/g, ' ').trim(); if (t) c.text = t; else { RV.caps = RV.caps.filter(x => x !== c); RV.sel = null; } }
+    else { c[key] = num(e.target.value); if (c.end < c.start + .2) c.end = Math.min(D, c.start + .2); } });
 });
-$('#ervUndo').addEventListener('click', () => { if (!RV.d) return; RV.sc = RV.d.scenes.map(x => ({...x})); RV.caps = RV.d.captions.map(x => ({...x})); rvRender(); });
+$('#ervAddIn').addEventListener('change', e => { rvAddFiles([...e.target.files]); e.target.value = ''; });
+$('#ervUndo').addEventListener('click', () => { if (!RV.d || RV.sent) return; rvEdit(() => { const p = rvFromPlan(RV.d); RV.sc = p.sc; RV.caps = p.caps; RV.sel = null; }); toast('Back to the plan as it was — Undo brings your edits back.', 'ok'); });
+document.addEventListener('keydown', e => {
+  if (!RV.d || RV.sent || $('#eReview').hidden || current !== 'edit' || (typeof CED !== 'undefined' && CED) || $('#baBox')) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  const k = e.key, mod = e.ctrlKey || e.metaKey;
+  if (mod && k.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? rvRedo() : rvUndo(); return; }
+  if (mod && k.toLowerCase() === 'y'){ e.preventDefault(); rvRedo(); return; }
+  if (mod || e.altKey) return;
+  if (k === ' '){ e.preventDefault(); rvToggle(); }
+  else if (k === 's' || k === 'S') rvSplit();
+  else if (k === 'd' || k === 'D') rvDup();
+  else if (k === 'Delete' || k === 'Backspace'){ e.preventDefault(); rvDelete(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); rvSeek(rvNow() + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : .1)); }
+  else if (k === '+' || k === '=') rvZoom(1.5); else if (k === '-' || k === '_') rvZoom(1 / 1.5);
+  else if (k === 'Escape' && RV.sel){ RV.sel = null; rvRender(); }
+});
+
+/* ---------- captions → the caption editor → back ---------- */
+function rvCedJob(){ return {key: 'rv' + RV.job, title: 'Your edit', rv: true, settings: {}, files: [{i: 0, name: 'Your edit — captions'}]}; }
+function rvToCed(){
+  if (!RV.d || RV.sent) return;
+  if (typeof openCaptionEditor !== 'function'){ toast('The caption editor isn’t available here.', 'err'); return; }
+  $('#ervSpk').pause();
+  const job = rvCedJob(), f = job.files[0], k = cedKey(job, f);
+  const cues = RV.caps.map(c => { const ws = c.text.split(' ').filter(Boolean), d = (c.end - c.start) / Math.max(1, ws.length);
+    return {a: c.start, b: c.end, words: ws.map((t, i) => ({t, a: c.start + i * d, b: c.start + (i + 1) * d}))}; });
+  const avg = cues.length ? cues.reduce((n, c) => n + c.words.length, 0) / cues.length : 3;
+  CED_CACHE[k] = {cues, style: cedClean({maxWords: Math.max(1, Math.min(8, Math.round(avg)))}), tpl: '', name: 'Your edit — captions', vw: 1080, vh: 1920};
+  try{ localStorage.removeItem(k); }catch(_){}
+  TR_VIDEO[`${job.key}:0`] = RV.d.speaker ? fileUrl(RV.job, RV.d.speaker) : '';
+  openCaptionEditor(job, f);
+  if (CED) CED.rvJob = RV.job;
+}
+function rvFromCed(){
+  const C = CED; if (!C || !C.job.rv) return;
+  if (!RV.d || C.rvJob !== RV.job || RV.sent){ toast('That check has finished — the captions couldn’t go back.', 'err'); cedClose(); return; }
+  const caps = C.p.cues.filter(c => c.words && c.words.length).map(c => ({id: rvId(), start: c.a, end: c.b, text: c.words.map(w => w.t).join(' ')}));
+  const k = cedKey(C.job, C.job.files[0]);
+  cedClose();
+  try{ localStorage.removeItem(k); }catch(_){} delete CED_CACHE[k];
+  rvEdit(() => { RV.caps = caps; RV.sel = null; });
+  go('edit'); RV.tab = 'caps'; rvSegTab(); rvSide();
+  setTimeout(() => $('#eReview').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}), 80);
+  toast(`${caps.length} caption${caps.length === 1 ? '' : 's'} back in your edit — check the preview, then press Render.`, 'ok');
+}
+
+/* ---------- Render ---------- */
 $('#ervGo').addEventListener('click', async () => {
   if (!RV.d || RV.sent) return;
-  const chg = rvChanged(), ans = {action: 'render', scenes: chg.scenes.map(i => ({i, start: RV.sc[i].start, end: RV.sc[i].end, asset: RV.sc[i].asset, in: RV.sc[i].in || 0}))};
-  if (chg.caps) ans.captions = RV.caps.map((c, i) => ({i, start: c.start, end: c.end, text: c.text}));
-  const btn = $('#ervGo'); busy(btn, true);
+  const ch = rvChanged(), btn = $('#ervGo'); busy(btn, true);
   try{
+    let ans = {action: 'render'};
+    if (ch.any && RV.d.v === 2){
+      const used = new Set(RV.sc.map(s => s.asset).filter(Boolean)), adds = RV.assets.filter(a => a.added && used.has(a.key));
+      let sent = [];
+      if (adds.length) sent = await brSend(adds.map(a => a.file), RV.via, h => { $('#ervChg').innerHTML = h; });
+      ans = {action: 'render', v: 2, timeline: RV.sc.map(s => ({orig: s.orig, start: rvR(s.start), end: rvR(s.end), asset: s.asset, in: rvR(s.in), speed: +s.speed || 1, trans: s.trans || 'cut', motion: s.motion || 'auto', layout: s.layout || ''})),
+        add: adds.map((a, k) => ({key: a.key, file: sent[k]}))};
+      if (ch.caps) ans.captions = RV.caps.map(c => ({start: rvR(c.start), end: rvR(c.end), text: c.text}));
+    } else if (ch.any){   // a job from a runner older than 1.36: only changes to the planned scenes can go back
+      const seen = new Set();
+      ans.scenes = RV.sc.filter(s => s.orig >= 0 && !seen.has(s.orig) && seen.add(s.orig) && !String(s.asset).startsWith('new:')).map(s => ({i: s.orig, start: s.start, end: s.end, asset: s.asset, in: s.in || 0}));
+      if (ch.caps) ans.captions = RV.caps.map((c, i) => ({i, start: c.start, end: c.end, text: c.text}));
+      toast('This job started on an older runner: new clips and added assets are skipped. Update the runner for the full editor.', 'err');
+    }
     const r = await runner(`/jobs/${RV.job}/review`, {method: 'POST', body: JSON.stringify(ans)}, RV.via);
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `The runner said ${r.status}`);
-    RV.sent = true; $('#ervSpk').pause(); rvRender();
-    toast(chg.scenes.length || chg.caps ? 'Sent your changes — rendering now.' : 'Rendering as planned.', 'ok');
+    RV.sent = true; $('#ervSpk').pause(); RV.sel = null; rvRender();
+    toast(ch.any ? 'Sent your edit — rendering now.' : 'Rendering as planned.', 'ok');
     $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
-  }catch(err){ toast(esc(err.message), 'err'); }
-  busy(btn, false);
+  }catch(err){ toast(esc(err.message || 'Couldn’t send'), 'err'); rvStatus(); }
+  busy(btn, false); if (RV.sent) $('#ervGo').disabled = true;
 });
+
 /* Editing Studio's optional context: any script or captions made in this browser */
 function edSrcRender(){
   const box = $('#eSrc'); if (!box || !window.__baReady) return;

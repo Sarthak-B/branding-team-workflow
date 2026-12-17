@@ -58,6 +58,7 @@ def build(job, run, probe, die, FPS, IMG, SKILLS):
     ban = opt.get("banner")
     bh, sy = (176, 850) if ban else (0, 800)          # banner height, split line
     body, css, js, sfx, stills, warn = [], [], [], [], [], []
+    bx = {}   # scene → the ids of its media boxes (for the zoom transition)
 
     def clip(src, name, w, h, t, d, crop=None, speed=1, fit="cover"):
         w, h = int(w) // 2 * 2, int(h) // 2 * 2
@@ -77,10 +78,13 @@ def build(job, run, probe, die, FPS, IMG, SKILLS):
 
     def box(n, src, s, x, y, w, h, z, r=0, zoom=(1, 1.04)):
         d = round(s["end"] - s["start"], 4)
+        bx.setdefault(id(s), []).append(n)
         css.append(f"#{n} {{ position: absolute; left: {x:.0f}px; top: {y:.0f}px; width: {w:.0f}px; height: {h:.0f}px; border-radius: {r}px; overflow: hidden; z-index: {z}; }}")
         css.append(f"#{n} div, #{n} video {{ width: 100%; height: 100%; display: block; object-fit: cover; }}")
         body.append(f'<div id="{n}"><div id="{n}-z"><video id="{n}-v" class="clip" src="{src}" muted playsinline data-start="{s["start"]}" data-duration="{d}" data-track-index="0"></video></div></div>')
-        if zoom: js.append(f'tl.fromTo("#{n}-z", {{ scale: {zoom[0]} }}, {{ scale: {zoom[1]}, duration: {d}, ease: "none" }}, {s["start"]});')
+        if zoom:
+            f0, t0 = zoom if isinstance(zoom[0], dict) else ({"scale": zoom[0]}, {"scale": zoom[1]})
+            js.append(f'tl.fromTo("#{n}-z", {json.dumps(f0)}, {{ ...{json.dumps(t0)}, duration: {d}, ease: "none" }}, {s["start"]});')
 
     def speaker(s, n, w, h, zoom=1.0, fy=.36):
         """Crop the speaker so the face sits at height fy of the box."""
@@ -89,6 +93,13 @@ def build(job, run, probe, die, FPS, IMG, SKILLS):
         if ch > 1: cw, ch = cw / ch, 1.0
         x, y = min(max(face["x"] - cw / 2, 0), 1 - cw), min(max(face["y"] - ch * fy, 0), 1 - ch)
         return clip(sp, n, w, h, s["start"], s["end"] - s["start"], [x, y, cw, ch])
+
+    MOT = {"none": False, "zoomin": ({"scale": 1}, {"scale": 1.15}), "zoomout": ({"scale": 1.15}, {"scale": 1}),
+           "panl": ({"scale": 1.14, "x": 40}, {"scale": 1.14, "x": -40}), "panr": ({"scale": 1.14, "x": -40}, {"scale": 1.14, "x": 40})}
+
+    def mo(a, dflt):   # the asset's movement, chosen in Editing Studio's check (auto = the layout's own slow push)
+        m = (a or {}).get("motion")
+        return MOT[m] if m in MOT else dflt
 
     def media(s, a, n, w, h):
         return clip(job / "assets" / a["file"], n, w, h, a.get("in", 0), s["end"] - s["start"], a.get("crop"), a.get("speed", 1), a.get("fit", "cover"))
@@ -135,26 +146,26 @@ def build(job, run, probe, die, FPS, IMG, SKILLS):
         if ty in ("speaker", "cta"): box(n + "sp", speaker(s, n + "sp", W, H, zm), s, 0, 0, W, H, z + 1)
         elif ty == "split":
             reg = (0, bh, W, sy - bh)
-            if a: box(n + "a", media(s, a, n + "a", W, sy - bh), s, 0, bh, W, sy - bh, z + 1)
+            if a: box(n + "a", media(s, a, n + "a", W, sy - bh), s, 0, bh, W, sy - bh, z + 1, 0, mo(a, (1, 1.04)))
             if s.get("lower"): box(n + "lo", media(s, s["lower"], n + "lo", W, H - sy), s, 0, sy, W, H - sy, z + 4)
             else: box(n + "sp", speaker(s, n + "sp", W, H - sy, zm, .34), s, 0, sy, W, H - sy, z + 4)
         elif ty == "circle":
             if s.get("side", "top") == "top": d, cx, cy, reg = 480, 300, 70 + bh, (90, 590 + bh, 560, 1230 - bh)
             else: d, cx, cy, reg = 420, 30, 300 + bh, (250, 200 + bh, 780, 1600 - bh)
             tagx, tagy = 540, reg[1] + 150
-            if a: box(n + "a", media(s, a, n + "a", reg[2], reg[3]), s, *reg, z + 1, s.get("radius", 70))
+            if a: box(n + "a", media(s, a, n + "a", reg[2], reg[3]), s, *reg, z + 1, s.get("radius", 70), mo(a, (1, 1.04)))
             box(n + "sp", speaker(s, n + "sp", d, d, s.get("zoom", 1.35), .42), s, cx, cy, d, d, z + 4, d // 2, None)
             oh += f'<div id="{n}rg"></div>'
             oc += f"#{n}rg{{position:absolute;left:{cx - 10}px;top:{cy - 10}px;width:{d + 20}px;height:{d + 20}px;border-radius:50%;border:12px solid {C['green']};box-shadow:0 0 34px rgba(78,254,0,.45)}}\n"
             oj += f'tl.fromTo("#{n}rg",{{opacity:0,scale:1.12}},{{opacity:1,scale:1,duration:.25,ease:"power3.out"}},0);\n'
         elif ty == "card": box(n + "sp", speaker(s, n + "sp", 1020, 1270, zm, .34), s, 30, 24 + bh, 1020, 1270, z + 1, 14)
-        elif ty == "asset": box(n + "a", media(s, a, n + "a", W, H - bh), s, 0, bh, W, H - bh, z + 1, 0, (1, 1.08))
+        elif ty == "asset": box(n + "a", media(s, a, n + "a", W, H - bh), s, 0, bh, W, H - bh, z + 1, 0, mo(a, (1, 1.08)))
         elif ty == "stack3":
             hh = (H - bh) / 3
             for k, x in enumerate(s["assets"]): box(f"{n}a{k}", media(s, x, f"{n}a{k}", W, hh), s, 0, bh + k * hh, W, hh + 1, z + 1 + k, 0, (1, 1.08) if k % 2 == 0 else (1.08, 1))
         elif ty == "live":
             y, t = 330 + bh // 2, s.get("title", "LIVE WORKSHOP")
-            box(n + "a", media(s, a, n + "a", 1040, 1780 - y), s, 20, y, 1040, 1780 - y, z + 1, 24)
+            box(n + "a", media(s, a, n + "a", 1040, 1780 - y), s, 20, y, 1040, 1780 - y, z + 1, 24, mo(a, (1, 1.04)))
             oh += f'<div id="{n}lt"><i></i><span id="{n}lx"></span></div>'
             oc += f"#{n}lt{{position:absolute;left:110px;top:{y - 96}px;height:80px;display:flex;align-items:center;gap:22px;color:#fff;font-size:72px;font-weight:900;font-style:italic;white-space:nowrap}}#{n}lt i{{width:30px;height:30px;border-radius:50%;background:#ff1b1b}}\n"
             oj += f'const {n}p={{n:0}},{n}e=document.querySelector("#{n}lx");tl.to({n}p,{{n:{len(t)},duration:{min(.9, D * .45):.2f},ease:"none",onUpdate:()=>{{{n}e.textContent={J(t)}.slice(0,Math.round({n}p.n))}}}},.05);\ntl.fromTo("#{n}lt i",{{opacity:1}},{{opacity:.25,duration:.35,yoyo:true,repeat:{int(D / .35)}}},0);\n'
@@ -244,7 +255,17 @@ def build(job, run, probe, die, FPS, IMG, SKILLS):
             comp(n + "-tr", round(st - .25, 4), .5, 900, f'<div id="{n}fx" data-layout-ignore></div>',
                  f"#{n}fx{{position:absolute;inset:0;background:radial-gradient(circle at 10% 70%,#FFD08A,#FF7A1E 40%,rgba(160,30,60,.75))}}",
                  f'tl.fromTo("#{n}fx",{{opacity:0}},{{opacity:.92,duration:.25,ease:"power2.in"}},0);tl.to("#{n}fx",{{opacity:0,duration:.23,ease:"power2.out"}},.25);', tr=4)
-        if i and tr in ("flash", "leak"): snd("whoosh-short", st - .15, .35)
+        elif i and tr == "fade":   # dip through black
+            comp(n + "-tr", round(max(0, st - .2), 4), .4, 900, f'<div id="{n}fx" data-layout-ignore></div>', f"#{n}fx{{position:absolute;inset:0;background:#000}}",
+                 f'tl.fromTo("#{n}fx",{{opacity:0}},{{opacity:1,duration:.2,ease:"power1.in"}},0);tl.to("#{n}fx",{{opacity:0,duration:.2,ease:"power1.out"}},.2);', tr=4)
+        elif i and tr == "whip":   # a light streak sweeps across the cut
+            comp(n + "-tr", round(max(0, st - .15), 4), .3, 900, f'<div id="{n}fx" data-layout-ignore></div>',
+                 f"#{n}fx{{position:absolute;top:0;left:0;width:{W * 2}px;height:{H}px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 45%,rgba(255,255,255,.9) 55%,rgba(255,255,255,0));filter:blur(18px)}}",
+                 f'tl.fromTo("#{n}fx",{{x:-{W * 2}}},{{x:{W},duration:.3,ease:"power2.inOut"}},0);', tr=4)
+        elif i and tr == "zoom" and bx.get(id(s)):   # the new shot punches in
+            js.append(f'tl.fromTo({J(", ".join("#" + b for b in bx[id(s)]))},{{scale:1.22}},{{scale:1,duration:.38,ease:"power3.out"}},{st});')
+        if i and tr in ("flash", "leak", "whip", "zoom"): snd("whoosh-short", st - .15, .35)
+        elif i and tr == "fade": snd("whoosh-short", st - .2, .2)
 
     # ---- captions: upcoming words grey, spoken words black
     caps = plan.get("captions", []) if opt.get("captions", True) else []

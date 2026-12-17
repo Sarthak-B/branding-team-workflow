@@ -258,7 +258,7 @@ def bg_premium(sc):
 
 
 # ------------------------------------------------------------------ visuals (box: top, height)
-def media_tag(sc, ctx, file, dur, style, fit="cover", grade=None):
+def media_tag(sc, ctx, file, dur, style, fit="cover", grade=None, mstart=0.0, rate=1.0):
     if not file:
         return ""
     f = ctx["asset"](file)
@@ -267,7 +267,8 @@ def media_tag(sc, ctx, file, dur, style, fit="cover", grade=None):
     g = f" data-color-grading='{json.dumps(grade)}'" if grade else ""
     if re.search(r"\.(mp4|mov|webm|m4v)$", f, re.I):
         vid = sc.uid("m")
-        return f'<video id="{vid}" class="clip" data-start="0" data-duration="{dur:.3f}" muted playsinline src="{f}"{g} style="{style};object-fit:{fit}"></video>'
+        tm = (f' data-media-start="{float(mstart):.3f}"' if mstart else "") + (f' data-playback-rate="{float(rate):.3f}"' if rate and abs(float(rate) - 1) > .001 else "")
+        return f'<video id="{vid}" class="clip" data-start="0" data-duration="{dur:.3f}"{tm} muted playsinline src="{f}"{g} style="{style};object-fit:{fit}"></video>'
     return f'<img src="{f}"{g} style="{style};object-fit:{fit}" alt="">'
 
 
@@ -554,8 +555,13 @@ def SC_pbroll(sc, ctx, s, start):
     th = sc.th; fx = s.get("fx", ["text"]); fx = fx if isinstance(fx, list) else [fx]; clean = s.get("look") == "clean"
     grade = {"preset": GRADES.get(s.get("grade", ""), "deep-contrast"), "intensity": 1, "details": {"vignette": 0 if clean else .45, "grain": .12 if clean else .3}}
     mid = sc.uid("bw")
-    sc.html.append(f'<div id="{mid}" style="position:absolute;inset:0">' + media_tag(sc, ctx, s.get("src"), sc.dur, "position:absolute;left:0;top:0;width:100%;height:100%", "cover", grade) + "</div>")
-    if not ("label" in fx or "select" in fx):
+    sc.html.append(f'<div id="{mid}" style="position:absolute;inset:0">' + media_tag(sc, ctx, s.get("src"), sc.dur, "position:absolute;left:0;top:0;width:100%;height:100%", "cover", grade,
+                                                                                   s.get("from", 0), s.get("speed", 1)) + "</div>")
+    mo = {"none": None, "zoomin": ({"scale": 1}, {"scale": 1.15}), "zoomout": ({"scale": 1.15}, {"scale": 1}),
+          "panl": ({"scale": 1.14, "x": 40}, {"scale": 1.14, "x": -40}), "panr": ({"scale": 1.14, "x": -40}, {"scale": 1.14, "x": 40})}
+    if s.get("motion") in mo:          # chosen in Editing Studio's check
+        if mo[s["motion"]]: sc.tw(f"#{mid}", *mo[s["motion"]], 0, sc.dur, "none")
+    elif not ("label" in fx or "select" in fx):
         sc.tw(f"#{mid}", {"scale": 1.06}, {"scale": 1.1}, 0, sc.dur, "none")
     if s.get("grade") == "theme":
         sc.html.append(f'<div style="position:absolute;inset:0;background:{th["deep"]};mix-blend-mode:color;opacity:.45"></div>')
