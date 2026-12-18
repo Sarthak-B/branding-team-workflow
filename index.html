@@ -9508,7 +9508,7 @@ addEventListener('storage', e => { if (e.key === 'fsa_unlock') { wasOpen = isUnl
 /* admin: make a new access code → config/access.json */
 async function admMakeAccess(){
   const out = $('#admCodeOut');
-  if (!cfg.token || cfg.managed){ out.innerHTML = '<div class="test-out"><span class="bad">Do this from the admin browser that holds the GitHub access key.</span></div>'; return; }
+  if (!cfg.token){ out.innerHTML = '<div class="test-out"><span class="bad">Unlock this device with the current passcode first, then make the new one.</span></div>'; return; }
   const keep = normCode($('#admKeepCode').value);
   if (keep && !/^\d{6}$/.test(keep)){ out.innerHTML = '<div class="test-out"><span class="bad">The passcode is 6 digits — type the one you share now, or leave it empty for a new one.</span></div>'; return; }
   const drive = cfg.teamDrive || '', home = cfg.teamHome || '';
