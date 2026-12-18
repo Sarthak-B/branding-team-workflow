@@ -300,6 +300,11 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 - Security trade-off the user chose: a 6-digit passcode protects `config/access.json` and `config/ai.json` in a
   PUBLIC repo — it can be brute-forced offline. Cloud AI logins live in repo secrets, not in public files.
 
+- **This computer setup (Settings, everyone on a computer):** the setup card is always shown on desktop. The first paste
+  installs everything and writes `~/.creator-studio/installed`; any later paste (another browser, re-pair) only saves the
+  new pairing token and starts the runner if it's off — seconds, nothing reinstalled (`STUDIO_FULL=1` forces a full run).
+  Every browser keeps its own token: `runner-tokens` (one per line, 12 kept) is accepted by `_authed` (runner 1.39).
+
 ## 8. Known loose ends
 
 1. Replace the `ADM_DEFAULT` salt containing "flexi" once the admin sets a new secret word.

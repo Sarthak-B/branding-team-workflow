@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.38"
+VERSION = "1.39"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -893,17 +893,24 @@ class Handler(BaseHTTPRequestHandler):
     def _authed(self, q=None):
         given = self.headers.get("X-Runner-Token") or (q or {}).get("token", [""])[0]
         global TOKEN
-        if not secrets.compare_digest(given or "", TOKEN):
-            # setup from the dashboard may have written a new token while this runner was already running
-            try:
-                fresh = (HOME / "runner-token").read_text().strip()
-            except Exception:
-                return False
-            if fresh and fresh != TOKEN and secrets.compare_digest(given or "", fresh):
-                TOKEN = fresh
-                return True
+        if not given:
             return False
-        return True
+        if secrets.compare_digest(given, TOKEN):
+            return True
+        # setup from the dashboard may have written a new token while this runner was already running,
+        # and every browser that ever connected this computer keeps its own token (runner-tokens, one per line)
+        try:
+            fresh = (HOME / "runner-token").read_text().strip()
+        except Exception:
+            fresh = ""
+        if fresh and fresh != TOKEN and secrets.compare_digest(given, fresh):
+            TOKEN = fresh
+            return True
+        try:
+            more = (HOME / "runner-tokens").read_text().split()
+        except Exception:
+            more = []
+        return any(len(t) >= 16 and secrets.compare_digest(given, t) for t in more)
 
     def do_OPTIONS(self):
         self.send_response(204)

@@ -48,6 +48,38 @@ Write-Host "  Creator Studio - setting up this computer"
 Write-Host "----------------------------------------------"
 Say "Setup started on $env:COMPUTERNAME (Windows $([Environment]::OSVersion.Version))"
 
+function Save-Token {   # this browser's pairing; earlier browsers keep theirs (runner-tokens, newest last, 12 kept)
+  [IO.File]::WriteAllText((Join-Path $State "runner-token"), $Token)
+  $tf = Join-Path $State "runner-tokens"
+  $list = @(); if (Test-Path $tf) { $list = @(Get-Content $tf | Where-Object { $_ -and $_ -ne $Token }) }
+  $list = @($list | Select-Object -Last 11) + $Token
+  [IO.File]::WriteAllText($tf, (($list -join "`n") + "`n"))
+}
+function Start-Runner {
+  $t = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+  if ($t) { try { Start-ScheduledTask -TaskName $TaskName -ErrorAction Stop; return } catch {} }
+  $vbs = Join-Path ([Environment]::GetFolderPath("Startup")) "Creator Studio.vbs"
+  if (Test-Path $vbs) { Start-Process -FilePath "wscript.exe" -ArgumentList "`"$vbs`""; return }
+  $run = Join-Path $Dir "local-runner\run.ps1"
+  Start-Process -WindowStyle Hidden -FilePath "powershell.exe" -ArgumentList "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$run`""
+}
+
+# ---- already set up? Just connect this browser - nothing is downloaded or reinstalled (a few seconds) --
+$py = Join-Path $Dir ".venv\Scripts\python.exe"
+$was = (Test-Path (Join-Path $State "installed")) -or (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path ([Environment]::GetFolderPath("Startup")) "Creator Studio.vbs"))
+if ($env:STUDIO_FULL -ne "1" -and $was -and (Test-Path $py) -and (Test-Path (Join-Path $Dir "agent\local_server.py")) -and $Token -match '^[A-Za-z0-9_-]{16,64}$') {
+  Say "This computer is already set up - connecting it, nothing to install"
+  Save-Token
+  if (-not (Health)) { Say "Starting the runner..."; Start-Runner }
+  for ($i = 0; $i -lt 45 -and -not (Health); $i++) { Start-Sleep -Seconds 2 }
+  if (Health) {
+    Say "$OK Paired with the dashboard"
+    Say "$OK All set - this window can be closed. The runner keeps working in the background."
+    exit 0
+  }
+  Say "$WARN The runner didn't answer - doing the full setup instead"
+}
+
 # ---- stop an older runner so its files can be replaced --------------------------------------------
 try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction Stop } catch {}
 $old = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and ($_.CommandLine -like "*agent.local_server*" -or $_.CommandLine -like "*local-runner\run.ps1*") }
@@ -66,15 +98,14 @@ Say "$OK Project and Python ready"
 
 # ---- Claude Code ---------------------------------------------------------------------------------
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
-  Say "Installing Claude Code (one time)..."
+  Say "Installing the AI tool (one time)..."
   & powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex" *> (Join-Path $State "claude-install.log")
   $env:Path = (Join-Path $HOME ".local\bin") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
 }
 $claude = Get-Command claude -ErrorAction SilentlyContinue
 if (-not $claude -and (Test-Path (Join-Path $HOME ".local\bin\claude.exe"))) { $claude = Get-Item (Join-Path $HOME ".local\bin\claude.exe") }
-if ($claude) { Say ("$OK Claude Code " + ((& claude --version 2>$null) -join " ")) }
-else { Say ("$WARN Claude Code didn't install: " + (Tail (Join-Path $State "claude-install.log"))) }
-foreach ($t in @(@("codex", "Codex"), @("agy", "Antigravity"))) { if (Get-Command $t[0] -ErrorAction SilentlyContinue) { Say "$OK $($t[1]) found too" } }
+if ($claude) { Say "$OK AI tool ready" }
+else { Say ("$WARN The AI tool didn't install: " + (Tail (Join-Path $State "claude-install.log"))) }
 
 # ---- Google Chrome (B-roll / Google Flow runs in your own Chrome) ----------------------------------
 $chromes = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")
@@ -87,7 +118,7 @@ elseif (Get-Command winget -ErrorAction SilentlyContinue) {
 
 # ---- pairing token from the dashboard (kept only on this computer) --------------------------------
 if ($Token -match '^[A-Za-z0-9_-]{16,64}$') {
-  [IO.File]::WriteAllText((Join-Path $State "runner-token"), $Token)
+  Save-Token
   Say "$OK Paired with the dashboard"
 } elseif (Test-Path (Join-Path $State "runner-token")) { Say "$OK Keeping this computer's existing pairing" }
 else { Say "$WARN No pairing token given - run setup from the dashboard to pair" }
@@ -120,6 +151,7 @@ try {
 for ($i = 0; $i -lt 60 -and -not (Health); $i++) { Start-Sleep -Seconds 2 }
 if (-not (Health)) { Fail ("The runner didn't start. Last lines: " + (Tail (Join-Path $State "runner.log") 3)) }
 Say "$OK Runner is running on this computer"
+[IO.File]::WriteAllText((Join-Path $State "installed"), (Get-Date).ToString("s"))   # next time a browser connects, setup only pairs
 
 # ---- Claude sign-in check (one tiny request) ------------------------------------------------------
 if ($claude) {
@@ -128,9 +160,9 @@ if ($claude) {
     $job = Start-Job -ScriptBlock { param($s) Set-Location $s; (& claude -p "Reply with just the word OK" 2>&1) -join " " } -ArgumentList $State
     if (Wait-Job $job -Timeout 90) { $out = Receive-Job $job } ; Remove-Job $job -Force -ErrorAction SilentlyContinue
   } catch {}
-  if ($out -match '\bOK\b' -and $out -notmatch '(?i)log ?in|sign ?in|auth|credit|invalid api') { Say "$OK Claude Code is signed in and answering" }
+  if ($out -match '\bOK\b' -and $out -notmatch '(?i)log ?in|sign ?in|auth|credit|invalid api') { Say "$OK The AI is signed in and answering" }
   else {
-    Say "$WARN Claude Code needs a one-time sign-in - a window is opening: sign in there, then type /exit"
+    Say "$WARN The AI needs a one-time sign-in - a window is opening: sign in there, then type /exit"
     Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit", "-Command", "claude"
   }
 }

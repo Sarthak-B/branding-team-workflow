@@ -40,6 +40,37 @@ echo "────────────────────────�
 say "Setup started on $(scutil --get ComputerName 2>/dev/null || hostname) ($( [ "$OS" = Darwin ] && echo "macOS $(sw_vers -productVersion)" || echo "$OS"))"
 command -v curl >/dev/null 2>&1 || fail "curl is missing."
 
+health() { curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; }
+save_token() {   # this browser's pairing; earlier browsers keep theirs (runner-tokens, newest last, 12 kept)
+  printf '%s' "$TOKEN" > "$STATE/runner-token"; chmod 600 "$STATE/runner-token"
+  { grep -vx "$TOKEN" "$STATE/runner-tokens" 2>/dev/null | tail -n 11; echo "$TOKEN"; } > "$STATE/runner-tokens.new" \
+    && mv "$STATE/runner-tokens.new" "$STATE/runner-tokens"; chmod 600 "$STATE/runner-tokens"
+}
+start_service() {
+  if [ "$OS" = Darwin ] && [ -f "$HOME/Library/LaunchAgents/$LABEL.plist" ]; then
+    launchctl kickstart "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$LABEL.plist" >/dev/null 2>&1
+  elif command -v systemctl >/dev/null 2>&1 && [ -f "$HOME/.config/systemd/user/$UNIT.service" ]; then
+    systemctl --user start "$UNIT" >/dev/null 2>&1
+  else
+    nohup bash "$DIR/local-runner/run.sh" >>"$STATE/runner.log" 2>&1 &
+  fi
+}
+
+# ---- already set up? Just connect this browser — nothing is downloaded or reinstalled (a few seconds) --
+if [ "${STUDIO_FULL:-0}" != 1 ] && { [ -f "$STATE/installed" ] || [ -f "$HOME/Library/LaunchAgents/$LABEL.plist" ] || [ -f "$HOME/.config/systemd/user/$UNIT.service" ]; } && [ -x "$DIR/.venv/bin/python" ] && [ -f "$DIR/agent/local_server.py" ] \
+   && [[ "$TOKEN" =~ ^[A-Za-z0-9_-]{16,64}$ ]]; then
+  say "This computer is already set up — connecting it, nothing to install"
+  save_token
+  health || { say "Starting the runner…"; start_service; }
+  for i in $(seq 1 45); do health && break; sleep 2; done
+  if health; then
+    say "✓ Paired with the dashboard"
+    say "✓ All set — this window can be closed. The runner keeps working in the background."
+    return 0
+  fi
+  say "⚠ The runner didn't answer — doing the full setup instead"
+fi
+
 # ---- stop an older runner so its files can be replaced --------------------------------------
 if [ "$OS" = Darwin ]; then
   launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1
@@ -69,18 +100,15 @@ say "✓ Project and Python ready"
 
 # ---- Claude Code (the AI the runner drives) ----------------------------------------------------
 if ! command -v claude >/dev/null 2>&1; then
-  say "Installing Claude Code (one time)…"
+  say "Installing the AI tool (one time)…"
   curl -fsSL https://claude.ai/install.sh | bash >"$STATE/claude-install.log" 2>&1
   export PATH="$HOME/.local/bin:$PATH"
 fi
 if command -v claude >/dev/null 2>&1; then
-  say "✓ Claude Code $(claude --version 2>/dev/null | head -n 1)"
+  say "✓ AI tool ready"
 else
-  say "⚠ Claude Code didn't install: $(tail -n 2 "$STATE/claude-install.log" 2>/dev/null | tr '\n' ' ')"
+  say "⚠ The AI tool didn't install: $(tail -n 2 "$STATE/claude-install.log" 2>/dev/null | tr '\n' ' ')"
 fi
-for t in codex:"Codex" agy:"Antigravity"; do
-  command -v "${t%%:*}" >/dev/null 2>&1 && say "✓ ${t#*:} found too"
-done
 
 # ---- Google Chrome (B-roll / Google Flow runs in your own Chrome) ------------------------------
 if [ "$OS" = Darwin ]; then
@@ -105,7 +133,7 @@ fi
 
 # ---- pairing token from the dashboard (kept only on this computer) ----------------------------
 if [[ "$TOKEN" =~ ^[A-Za-z0-9_-]{16,64}$ ]]; then
-  printf '%s' "$TOKEN" > "$STATE/runner-token"; chmod 600 "$STATE/runner-token"
+  save_token
   say "✓ Paired with the dashboard"
 elif [ -f "$STATE/runner-token" ]; then
   say "✓ Keeping this computer's existing pairing"
@@ -164,14 +192,15 @@ for i in $(seq 1 60); do
 done
 curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 || fail "The runner didn't start. Last lines: $(tail -n 3 "$STATE/runner.log" | tr '\n' ' ')"
 say "✓ Runner is running on this computer"
+date > "$STATE/installed"    # next time a browser connects, setup only pairs (seconds)
 
 # ---- Claude sign-in check (one tiny request) ----------------------------------------------------
 if command -v claude >/dev/null 2>&1; then
   OUT="$(cd "$STATE" && tmo 90 claude -p "Reply with just the word OK" 2>&1 </dev/null)"
   if echo "$OUT" | grep -qw 'OK' && ! echo "$OUT" | grep -qiE 'log ?in|sign ?in|auth|credit|invalid api'; then
-    say "✓ Claude Code is signed in and answering"
+    say "✓ The AI is signed in and answering"
   else
-    say "⚠ Claude Code needs a one-time sign-in — a Terminal window is opening: sign in there, then type /exit"
+    say "⚠ The AI needs a one-time sign-in — a Terminal window is opening: sign in there, then type /exit"
     if [ "$OS" = Darwin ]; then
       osascript -e 'tell application "Terminal" to activate' -e 'tell application "Terminal" to do script "claude"' >/dev/null 2>&1 \
         || echo "Open a new Terminal window and run:  claude"
