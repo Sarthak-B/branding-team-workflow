@@ -3563,6 +3563,16 @@ body.light .place-st .ok{color:#14894a}body.light .place-st .bad{color:#c62840}
 body.light .place-ic{background:rgba(0,0,0,.05)}
 #blkLocal[hidden]{display:none!important}
 .place[hidden],.place-note[hidden]{display:none!important}
+.run-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--fill);font-size:13px;line-height:1.35;width:fit-content;max-width:100%}
+.run-live:empty{display:none}
+.rl-dot{flex:0 0 9px;height:9px;border-radius:50%;background:var(--muted)}
+.rl-ok{background:#3ad07a;box-shadow:0 0 0 0 rgba(58,208,122,.6);animation:rlPulse 2s infinite}.rl-busy{background:#f5b83d}.rl-bad{background:#ff5d73}.rl-mid{background:var(--muted)}
+@keyframes rlPulse{0%{box-shadow:0 0 0 0 rgba(58,208,122,.55)}70%{box-shadow:0 0 0 8px rgba(58,208,122,0)}100%{box-shadow:0 0 0 0 rgba(58,208,122,0)}}
+@media (prefers-reduced-motion:reduce){.rl-ok{animation:none}}
+.rl-t{color:var(--text);flex:1 1 auto;min-width:0}.rl-t b{font-weight:600}
+.rl-act{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--text);cursor:pointer;text-decoration:none;white-space:nowrap}
+.rl-act:hover{border-color:var(--s2,#7c5cff)}.rl-act.rl-main{background:var(--s2,#7c5cff);border-color:transparent;color:#fff}
+@media (max-width:560px){.run-live{border-radius:16px;padding:10px 12px;width:100%}}
 .drawer-body #blkLocal{display:block;margin-top:18px}#blkLocal h4 em{display:block;font-style:normal;font-family:var(--body,inherit);text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--muted);margin-top:4px}
 .erv-ghost{position:fixed;z-index:9999;pointer-events:none;width:84px;padding:5px;border-radius:12px;background:var(--panel,#16161f);border:1px solid var(--s2);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,-60%) rotate(-3deg);font-size:10.5px;color:var(--text)}
 .erv-ghost i{display:block;aspect-ratio:4/5;border-radius:8px;background:#111 center/cover no-repeat;margin-bottom:3px}
@@ -4756,7 +4766,22 @@ const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', edit:'editing-stu
 const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
 let current = 'home';
 /* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
+/* The site page (sb…/branding) shows the dashboard in a same-origin frame, so each tool's link lives on that page's
+   address: …/branding#thumbnails, …/branding#b-roll … Opening that link opens that tool. */
+const HOSTWIN = (() => { try{ if (window.parent !== window && window.parent.location.href) return window.parent; }catch(_){} return window; })();
+const hostBase = () => { try{ return HOSTWIN.location.href.split('#')[0]; }catch(_){ return location.href.split('#')[0]; } };
+const hostHash = () => { try{ return (HOSTWIN.location.hash || location.hash || ''); }catch(_){ return location.hash || ''; } };
+function hostMark(slug){ if (HOSTWIN === window) return; try{ HOSTWIN.history.replaceState(HOSTWIN.history.state, '', '#' + slug); }catch(_){} }
+const toolLink = page => hostBase() + '#' + SLUG[page];
+/* Sidebar and Home cards: every tool opens in its own browser tab (falls back to this tab if pop-ups are blocked) */
+function openTool(page){
+  if (!paths[page]) return;
+  if (page === current){ $('#main').scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); return; }
+  let w = null; try{ w = window.open(toolLink(page), '_blank'); }catch(_){}
+  if (!w) go(page);
+}
 function hist(method, state, slug){
+  hostMark(slug);
   try{ history[method](state, '', '#' + slug); return true; }
   catch(e){ try{ history[method](state, ''); return true; }catch(e2){ return false; } }  /* embedded in an about:srcdoc frame the URL can't change, but entries still work */
 }
@@ -4789,8 +4814,8 @@ window.addEventListener('popstate', e => {
   if (st.drawer) { if (st.page !== current) go(st.page, {push:false}); openDrawer(true); return; }
   go(st.page || 'home', {push:false});
 });
-$$('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
-document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+$$('.nav-btn').forEach(b => { b.title = 'Opens in a new tab'; b.addEventListener('click', e => { e.preventDefault(); openTool(b.dataset.page); }); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; if (g.closest('#page-home .launch-grid')) openTool(g.dataset.go); else go(g.dataset.go); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); return; }
   if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -10356,11 +10381,45 @@ $('#runsRefresh').onclick = loadRuns;
 
 /* Initial route: open the page in the link (#thumbnails, #runs …) and seed history */
 (function initRoute(){
-  const slug = (location.hash || '').slice(1).split('/')[0];
+  const slug = hostHash().slice(1).split('/')[0];
   const page = FROM_SLUG[slug] || 'home';
   hist('replaceState', {page}, SLUG[page]);
   if (page !== 'home') go(page, {push:false, initial:true});
+  try{ if (HOSTWIN !== window) HOSTWIN.addEventListener('hashchange', () => { const p = FROM_SLUG[hostHash().slice(1).split('/')[0]]; if (p && p !== current) go(p, {push: false}); }); }catch(_){}
 })();
+
+/* Every tool page says, right under its heading, where its work runs and whether that place is live and taking requests */
+const LIVE_PAGES = ['thumb', 'broll', 'edit', 'script', 'captions', 'compress'];
+LIVE_PAGES.forEach(pg => { const sub = $(`#page-${pg} .page-head .sub`); if (sub && !sub.parentElement.querySelector('[data-run-live]')) sub.insertAdjacentHTML('afterend', '<div class="run-live" data-run-live aria-live="polite"></div>'); });
+function runLiveHTML(pg){
+  const L = (k, t, act = '') => `<span class="rl-dot rl-${k}"></span><span class="rl-t">${t}</span>${act}`;
+  const change = '<button type="button" class="rl-act" data-open-settings>Change</button>';
+  if (pg === 'compress') return L('ok', '<b>Cloud compressor</b> · always on, taking requests');
+  const m = runOn();
+  if (m === 'local'){
+    if (!cfg.runnerToken) return L('mid', '<b>This computer</b> · not set up yet', '<button type="button" class="rl-act rl-main" data-open-settings>Set up</button>');
+    if (localOnline === true) return L('ok', '<b>This computer</b> · runner is live and taking requests', change);
+    if (localOnline === false) return L('bad', '<b>This computer</b> · the runner is off', '<a class="rl-act rl-main" href="creatorstudio://start">Start the runner</a>' + change);
+    return L('mid', '<b>This computer</b> · checking the runner…', change);
+  }
+  if (m === 'cloud'){
+    if (!cloudOn()) return L('bad', '<b>Cloud</b> · not switched on yet — ask the admin', change);
+    if (!cfg.token) return L('mid', '<b>Cloud</b> · enter the passcode to use it', change);
+    return L('ok', '<b>Cloud</b> · live and taking requests · each job starts a machine (about 2–3 min)', change);
+  }
+  if (!cfg.token) return L('mid', '<b>Studio device</b> · enter the passcode to use it', change);
+  if (!window.__studioReady) return L('mid', '<b>Studio device</b> · connecting…', change);
+  const w = primaryWorker();
+  if (!w) return L('bad', '<b>Studio device</b> · none set up yet — ask the admin', change);
+  if (!wOnline(w)) return L('bad', `<b>Studio device</b> · ${esc(w.name)} is offline — jobs wait until it’s back`, change);
+  const q = +(w.queue || 0);
+  return (w.running || w.busy) ? L('busy', `<b>Studio device</b> · ${esc(w.name)} is live · busy${q ? ` — ${q} job${q === 1 ? '' : 's'} in line` : ''}, yours waits its turn`, change)
+    : L('ok', `<b>Studio device</b> · ${esc(w.name)} is live and taking requests`, change);
+}
+function runLiveRender(){
+  LIVE_PAGES.forEach(pg => { const el = $(`#page-${pg} [data-run-live]`); if (!el) return; let h = ''; try{ h = runLiveHTML(pg); }catch(_){ h = ''; } if (el.innerHTML !== h) el.innerHTML = h; });
+}
+runLiveRender(); setInterval(runLiveRender, 3000);
 
 /* =========================================================
    PROJECTS — one reel = one project, made in five connected steps:

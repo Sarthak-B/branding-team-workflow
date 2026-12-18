@@ -305,6 +305,14 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   new pairing token and starts the runner if it's off — seconds, nothing reinstalled (`STUDIO_FULL=1` forces a full run).
   Every browser keeps its own token: `runner-tokens` (one per line, 12 kept) is accepted by `_authed` (runner 1.39).
 
+- **Tool links + new tabs:** each tool has its own link on the site page: `…/branding#thumbnails`, `#b-roll`,
+  `#editing-studio`, `#script`, `#compressor`, `#captions`, `#runs`. The dashboard sits in a same-origin srcdoc frame, so
+  it reads/writes the site page's address (`HOSTWIN`, `hostMark`). Sidebar items and Home cards open the tool in a new
+  browser tab (`openTool`; falls back to the same tab if pop-ups are blocked). Buttons inside tools (e.g. "send to
+  Editing Studio") stay in the same tab because they carry in-memory state.
+- **Live status line** under every tool heading (`runLiveHTML`, every 3 s): where work runs and whether it's live and
+  taking requests (busy / in line / offline / not set up, with Start the runner / Set up / Change).
+
 ## 8. Known loose ends
 
 1. Replace the `ADM_DEFAULT` salt containing "flexi" once the admin sets a new secret word.
