@@ -5861,7 +5861,12 @@ function ringFor(p, d){
   const q = d.quota || {};
   if (p === 'groq' && q.requests_limit) return {pct: 100 * q.requests_left / q.requests_limit, big: kfmt(q.requests_left), unit: 'req left', left: `${kfmt(q.requests_left)} of ${kfmt(q.requests_limit)} requests today` + (q.tokens_limit ? ` · ${kfmt(q.tokens_left)} tokens/min free` : '')};
   if (p === 'codex' && q.primary){ const l = 100 - q.primary.used_percent; return {pct: l, big: Math.round(l) + '%', unit: '5h left', left: `${Math.round(l)}% of 5-hour limit` + (q.secondary ? ` · ${Math.round(100 - q.secondary.used_percent)}% of weekly` : '')}; }
-  if ((p === 'claude' || p === 'antigravity') && q.windows && q.windows.length){ const w = q.windows[0]; return {pct: w.left_percent, big: Math.round(w.left_percent) + '%', unit: 'left', left: q.windows.map(x => `${x.label}: ${Math.round(x.left_percent)}% left`).join(' · ')}; }
+  if (p === 'claude' || p === 'antigravity'){   // only the plan's own live meter counts — never a guess
+    const mine = q.source === 'plan' && (p !== 'claude' || (q.account || '') === credAcct());
+    if (mine && q.windows && q.windows.length){ const w = q.windows[0];
+      return {pct: w.left_percent, big: Math.round(w.left_percent) + '%', unit: 'left', left: q.windows.map(x => `${x.label}: ${Math.round(x.left_percent)}% left${x.resets_at ? ' (resets ' + resetTxt(x.resets_at) + ')' : ''}`).join(' · ')}; }
+    return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: mine && q.note ? q.note : 'reading the plan limit…', probe: true};
+  }
   if (p === 'flow' && q.balance != null){ const allow = +cfg.flowAllow || 1000; return {pct: Math.min(100, 100 * q.balance / allow), big: kfmt(q.balance), unit: 'credits', left: `${Math.round(q.balance).toLocaleString('en-IN')} Flow credits`}; }
   if (p === 'flow') return {pct: null, big: '—', unit: 'credits', left: (credState.flow && credState.flow.signed_in) ? 'balance not visible — press Check credits' : 'connect Flow in Settings'};
   if (p === 'groq') return {pct: null, big: kfmt(d.today.tokens), unit: 'tokens today', left: 'shows after your next cloud run'};
@@ -5899,7 +5904,7 @@ function creditHTML(tool){
       </div>
     </div>
     ${chips ? `<div class="credit-srcs">${chips}</div>` : ''}
-    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; the AI plan isn\'t billed per call. "check" asks the AI for your plan limit.' : p === 'groq' ? 'Free speech tier — limits reported on every reply.' : p === 'codex' ? 'Limits reported by the AI after each call.' : p === 'antigravity' ? 'Token usage from the AI. "check" asks its /usage panel for your plan limit.' : ''}</div>`;
+    <div class="credit-foot">${p === 'claude' ? '$ = API-equivalent value of the tokens; the AI plan isn\'t billed per call. "Left" is your plan\'s live usage meter.' : p === 'groq' ? 'Free speech tier — limits reported on every reply.' : p === 'codex' ? 'Limits reported by the AI after each call.' : p === 'antigravity' ? 'Token usage from the AI. "check" asks its /usage panel for your plan limit.' : ''}</div>`;
 }
 var activeJob = {}, credJob = {}, runningTool = {};
 function renderCredits(){
@@ -5911,11 +5916,17 @@ function renderCredits(){
     else { const r = ringFor(ps[0], providerData(ps[0], 'thumbnail')); side.textContent = r.pct == null ? r.big + (r.unit === 'tokens today' ? ' tok' : ' ' + r.unit) : r.big + ' ' + r.unit; }
   }
 }
+const credAcct = () => { try{ return window.__aiReady && aiList().length ? (aiCurrentId() || '') : ''; }catch(_){ return ''; } };
+function resetTxt(iso){
+  const t = new Date(iso); if (isNaN(t)) return '';
+  const h = (t - Date.now()) / 36e5, tm = t.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  return h < 20 ? tm : t.toLocaleDateString([], {weekday: 'short'}) + ' ' + tm;
+}
 async function pollCredits(){
   if (cfg.mode !== 'local' || (!cfg.runnerToken && !isRemote(cfg.via))) return renderCredits();
   const jobs = [L && L.mode === 'local' && L.job, activeJob.broll, activeJob.script].filter(Boolean);
   try{
-    const r = await runner('/credits' + (jobs.length ? '?jobs=' + jobs.join(',') : ''));
+    const r = await runner('/credits?acct=' + encodeURIComponent(credAcct()) + (jobs.length ? '&jobs=' + jobs.join(',') : ''));
     if (r.status === 404){ credState = {...credState, status: 'old'}; return renderCredits(); }
     const j = await r.json();
     credState = {summary: j.summary || {}, flow: j.flow || null, t: Date.now(), status: 'ok', probing: j.probing || []};
@@ -5928,7 +5939,7 @@ setInterval(() => { if (document.visibilityState === 'visible') pollCredits(); }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-probe]'); if (!b) return;
   b.disabled = true; b.textContent = 'checking…';
-  try{ const r = await runner('/credits/probe', {method:'POST', body: JSON.stringify({provider: b.dataset.probe})}); const j = await r.json();
+  try{ const r = await runner('/credits/probe', {method:'POST', body: JSON.stringify({provider: b.dataset.probe, account: credAcct()})}); const j = await r.json();
     if (j.busy) toast('A run is going — check the plan limit when it finishes.', 'err');
     else if (!j.started) toast('Checked less than a minute ago — try again shortly.', 'err');
   }catch(err){ toast('Couldn\'t reach the runner.', 'err'); }

@@ -10,6 +10,8 @@ so other websites can't use the runner even though the browser can reach it.
 from __future__ import annotations
 
 import json
+import urllib.error
+import urllib.request
 import mimetypes
 import os
 import platform
@@ -29,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.39"
+VERSION = "1.40"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -355,30 +357,105 @@ def ai_check(aid: str, models: list[str]):
     st["t"] = time.time()
 
 
-def probe_quota(provider: str):
-    """Ask the CLI's own usage panel for plan limits (best effort, at most every 10 min, in the background)."""
-    if time.time() - QUOTA_PROBE["t"].get(provider, 0) < 60 or RUN_LOCK.locked():
+USAGE_URL = os.environ.get("STUDIO_CLAUDE_USAGE_URL", "https://api.anthropic.com/api/oauth/usage")
+
+
+def _claude_plan_token(acct: str = "") -> tuple[str, str]:
+    """(OAuth token, why-not) for reading a subscription's live usage meter. Account token first, then this computer's login."""
+    a = ai_accounts.get(acct) if acct else None
+    if a and a.get("kind") == "claude":
+        s = (a.get("secret") or "").strip()
+        if s.startswith("sk-ant-api"):
+            return "", "this account uses a pay-as-you-go key, which has no plan limit"
+        return s, ""
+    t = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").strip()
+    if t:
+        return t, ""
+    for f in (Path.home() / ".claude" / ".credentials.json", Path(os.environ.get("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))) / ".credentials.json"):
+        try:
+            tok = json.loads(f.read_text()).get("claudeAiOauth", {}).get("accessToken", "")
+            if tok:
+                return tok, ""
+        except Exception:
+            pass
+    if sys.platform == "darwin":
+        try:
+            r = subprocess.run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                               capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+            tok = json.loads(r.stdout or "{}").get("claudeAiOauth", {}).get("accessToken", "")
+            if tok:
+                return tok, ""
+        except Exception:
+            pass
+    return "", "this computer isn't signed in to the AI yet"
+
+
+USAGE_WINDOWS = (("five_hour", "Session (5 h)"), ("seven_day", "This week"), ("seven_day_opus", "This week · Pro model"),
+                 ("seven_day_sonnet", "This week · Standard model"))
+
+
+def claude_plan_usage(acct: str = "") -> dict:
+    """The plan's live usage meter (the same numbers as the app's usage panel): % used per window + reset time."""
+    tok, why = _claude_plan_token(acct)
+    if not tok:
+        return {"windows": [], "note": why}
+    req = urllib.request.Request(USAGE_URL, headers={"Authorization": f"Bearer {tok}", "anthropic-beta": "oauth-2025-04-20",
+                                                     "Accept": "application/json", "User-Agent": "creator-studio-runner"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        return {"windows": [], "note": "the plan didn't share its limit" + (" (sign in again)" if e.code in (401, 403) else f" ({e.code})")}
+    except Exception:
+        return {"windows": [], "note": "couldn't reach the plan's usage meter"}
+    out = []
+    for key, label in USAGE_WINDOWS:
+        w = d.get(key)
+        if isinstance(w, dict) and isinstance(w.get("utilization"), (int, float)):
+            used = max(0.0, min(100.0, float(w["utilization"])))
+            out.append({"label": label, "left_percent": round(100 - used, 1), "used_percent": round(used, 1), "resets_at": w.get("resets_at") or ""})
+    return {"windows": out, "note": "" if out else "the plan didn't share its limit"}
+
+
+def probe_quota(provider: str, acct: str = ""):
+    """Read plan limits (best effort, at most once a minute per provider, in the background)."""
+    key = provider + ":" + (acct or "")
+    if time.time() - QUOTA_PROBE["t"].get(key, 0) < 60:
         return False
-    QUOTA_PROBE["t"][provider] = time.time()
-    cmd = {"claude": ["claude", "-p", "/usage"], "antigravity": ["agy", "-p", "/usage", "--print-timeout", "40s"]}.get(provider)
+    if provider == "claude":
+        QUOTA_PROBE["t"][key] = time.time()
+
+        def work_claude():
+            QUOTA_PROBE["busy"][provider] = True
+            try:
+                res = claude_plan_usage(acct)
+                usage.set_quota("claude", windows=res["windows"], checked=time.time(), note=res["note"], account=acct, source="plan")
+            finally:
+                QUOTA_PROBE["busy"][provider] = False
+        threading.Thread(target=work_claude, daemon=True).start()
+        return True
+    if RUN_LOCK.locked():
+        return False
+    cmd = {"antigravity": ["agy", "-p", "/usage", "--print-timeout", "40s"]}.get(provider)
     if not cmd or not cli_ai.installed().get(provider):
         return False
+    QUOTA_PROBE["t"][key] = time.time()
+
     def work():
         QUOTA_PROBE["busy"][provider] = True
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
             text = r.stdout + "\n" + r.stderr
             windows = []
-            for m in re.finditer(r"([A-Za-z][^\n%]{0,40}?)[:\s]+(\d{1,3}(?:\.\d)?)\s*%\s*(used|left|remaining)?", text):
+            # only lines that say plainly "N% used" or "N% left" — never guess
+            for m in re.finditer(r"(?m)^\s*([A-Za-z][A-Za-z ()/\-]{2,40}?)\s*[:\-]?\s+(\d{1,3}(?:\.\d)?)\s*%\s*(used|left|remaining)\b", text):
                 pct = float(m.group(2))
-                left = 100 - pct if (m.group(3) or "used").lower() == "used" else pct
+                left = 100 - pct if m.group(3).lower() == "used" else pct
                 windows.append({"label": m.group(1).strip()[:30], "left_percent": round(left, 1)})
-            if windows:
-                usage.set_quota(provider, windows=windows[:4], source="usage panel")
-            else:
-                usage.set_quota(provider, windows=[], checked=time.time(), note="the usage panel didn't report a plan limit")
+            usage.set_quota(provider, windows=windows[:4], checked=time.time(), source="plan",
+                            note="" if windows else "the usage panel didn't report a plan limit")
         except Exception:
-            usage.set_quota(provider, windows=[], checked=time.time(), note="couldn't read the usage panel")
+            usage.set_quota(provider, windows=[], checked=time.time(), note="couldn't read the usage panel", source="plan")
         finally:
             QUOTA_PROBE["busy"][provider] = False
     threading.Thread(target=work, daemon=True).start()
@@ -951,6 +1028,10 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/ai/check":
             return self._send(200, AI_CHECK.get(q.get("id", [""])[0]) or {"status": "none"})
         if u.path == "/credits":
+            acct = q.get("acct", [""])[0][:40]
+            qc = (usage.QUOTA.get("claude") or {})
+            if qc.get("source") != "plan" or qc.get("account", "") != acct or time.time() - float(qc.get("t") or 0) > 300:
+                probe_quota("claude", acct)   # keep the live meter fresh (at most once a minute)
             jobs = [j for j in q.get("jobs", [""])[0].split(",") if re.fullmatch(r"[a-f0-9]{12}", j)][:6]
             return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs), "flow": flow.STATE,
                                     "probing": [p for p, t in QUOTA_PROBE["busy"].items() if t], "now": time.time()})
@@ -1198,7 +1279,7 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=ai_check, args=(aid, models or [""]), daemon=True).start()
             return self._send(202, {"ok": True})
         if u.path == "/credits/probe":
-            started = probe_quota(str(body.get("provider", "")))
+            started = probe_quota(str(body.get("provider", "")), str(body.get("account", "") or "")[:40])
             return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
         if u.path == "/flow/connect":
             try:

@@ -313,6 +313,12 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 - **Live status line** under every tool heading (`runLiveHTML`, every 3 s): where work runs and whether it's live and
   taking requests (busy / in line / offline / not set up, with Start the runner / Set up / Change).
 
+- **Plan usage ("Left" in the credits card):** read from the plan's live usage meter
+  (`GET https://api.anthropic.com/api/oauth/usage`, header `anthropic-beta: oauth-2025-04-20`, the same numbers as the
+  app's usage panel) with the selected AI account's token, else this computer's own login (credentials file / macOS
+  Keychain). `claude -p /usage` is no longer used: in print mode the AI answered it with made-up numbers.
+  Old guessed values (`source` ≠ `plan`) are ignored by the dashboard. Refreshed at most once a minute (runner 1.40).
+
 ## 8. Known loose ends
 
 1. Replace the `ADM_DEFAULT` salt containing "flexi" once the admin sets a new secret word.
