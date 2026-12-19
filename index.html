@@ -9044,19 +9044,21 @@ window.__cedReady = true;
    added. Half-float textures keep it smooth; strokes follow the pointer's path, so fast moves stay continuous.
    Off on touch screens, with reduced motion, without WebGL2 float support, or from Settings. */
 (() => {
-  const cv = document.getElementById('fxTrail'), ring = document.getElementById('fxRing');
+  let cv = document.getElementById('fxTrail'); const ring = document.getElementById('fxRing');
   if (!cv || !ring || matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const tg = document.getElementById('fxOn'), on = () => localStorage.getItem('fsa_fx') !== 'off';
-  const gl = cv.getContext('webgl2', {alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false});
-  const okGL = !!(gl && gl.getExtension('EXT_color_buffer_float'));
-  const apply = () => { document.body.classList.toggle('fx-off', !on()); document.body.classList.toggle('fx-gl', okGL && on()); if (tg) tg.checked = on(); };
+  /* Chrome keeps only ~16 live WebGL contexts for all tabs together and kills the oldest past that; each tool opens
+     in its own tab, so a hidden tab gives its contexts back (glDown) and builds them again when it is shown (glUp).
+     A context that is lost anyway falls back to the still CSS wallpaper instead of a blank sheet. */
+  let gl = null, okGL = false, tries = 0;
+  const alive = () => !!(gl && okGL && !gl.isContextLost());
+  const apply = () => { document.body.classList.toggle('fx-off', !on()); document.body.classList.toggle('fx-gl', alive() && on()); if (tg) tg.checked = on(); };
   if (tg) tg.addEventListener('change', () => { localStorage.setItem('fsa_fx', tg.checked ? 'on' : 'off'); apply(); });
   /* ring: always available (it doesn't need WebGL) */
   let px = -99, py = -99, rx = -99, ry = -99, seen = false, ringRaf = 0;
   const ringStep = () => { ringRaf = 0; rx += (px - rx) * 0.2; ry += (py - ry) * 0.2; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`; if (Math.abs(px - rx) + Math.abs(py - ry) > 0.4) ringRaf = requestAnimationFrame(ringStep); };
   addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down'));
   document.addEventListener('mouseleave', () => { ring.style.opacity = 0; seen = false; });
-  if (!okGL){ apply(); addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; } if (!ringRaf) ringRaf = requestAnimationFrame(ringStep); }, {passive: true}); return; }
 
   /* ---- the wallpaper, painted exactly like the CSS (base colour, then the blobs; last CSS layer first) ---- */
   const WALL = {   // a light leak from the top-left corner over deep indigo-black; the cursor stirs it
@@ -9070,7 +9072,7 @@ window.__cedReady = true;
   /* ---- GL helpers ---- */
   const VS = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const H = '#version 300 es\nprecision highp float;in vec2 uv;out vec4 o;uniform vec2 tx;';
-  const progs = {};
+  let progs = {};
   function prog(name, fs){
     const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, H + fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
@@ -9078,6 +9080,16 @@ window.__cedReady = true;
     const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++){ const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
     progs[name] = {p, u};
   }
+  let quad = null, texW = null;
+  function glUp(){
+  if (alive()) return true;
+  if (gl){ const n = cv.cloneNode(); cv.replaceWith(n); cv = n; }   // a lost canvas can't get a new context: use a fresh one
+  gl = cv.getContext('webgl2', {alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false});
+  okGL = !!(gl && gl.getExtension('EXT_color_buffer_float'));
+  if (!okGL){ apply(); return false; }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); live = false; if (raf){ cancelAnimationFrame(raf); raf = 0; } apply();
+    if (!document.hidden && tries++ < 3) setTimeout(() => { if (!document.hidden) glUp(); }, 600); });
+  progs = {};
   try{
     prog('splat', `uniform sampler2D T;uniform vec2 A,B,V;uniform float R,asp;
       float seg(vec2 q,vec2 a,vec2 b){vec2 pa=q-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-7),0.,1.);return length(pa-ba*h);}
@@ -9103,12 +9115,18 @@ window.__cedReady = true;
         if(shade<0.) c+=vec3(.34,.36,.56)*ink*(-shade); else c=mix(c,vec3(.035,.04,.047),ink*shade);
         c+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(c,1.);}`);
   }catch(err){   // this browser's GPU can't run it: keep the still background and just the ring
-    console.warn('liquid background off:', err.message); document.body.classList.remove('fx-gl'); document.body.classList.add('fx-nogl');
-    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!seen){ seen = true; rx = px; ry = py; ring.style.opacity = 1; } if (!ringRaf) ringRaf = requestAnimationFrame(ringStep); }, {passive: true});
-    return;
+    if (gl.isContextLost()) return false;
+    console.warn('liquid background off:', err.message); okGL = false; document.body.classList.remove('fx-gl'); document.body.classList.add('fx-nogl');
+    return false;
   }
-  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  texW = gl.createTexture();
+  setup(); apply();
+  return true;
+  }
+  function glDown(){ if (!gl || gl.isContextLost()) return; live = false; if (raf){ cancelAnimationFrame(raf); raf = 0; }
+    const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   function target(w, h, fmt = gl.RG16F, f = gl.RG){
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -9118,7 +9136,6 @@ window.__cedReady = true;
     return {t, fb, w, h};
   }
   const pair = (w, h, fmt, f) => { const a = [target(w, h, fmt, f), target(w, h, fmt, f)]; return {get r(){ return a[0]; }, get w(){ return a[1]; }, swap(){ a.reverse(); }}; };
-  const texW = gl.createTexture();
   let vel, map, prs, dvg, crl, SW, SH, MW, MH, asp = 1;
   function run(name, out, uni){
     const P = progs[name]; gl.useProgram(P.p); let unit = 0;
@@ -9150,6 +9167,7 @@ window.__cedReady = true;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   }
   function setup(){
+    if (!alive()) return;
     const dpr = 1;   // the background is soft colour, so full device resolution buys nothing but GPU work
     cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); asp = innerWidth / innerHeight;
     SH = 144; SW = Math.round(SH * asp); MH = 360; MW = Math.round(MH * asp);
@@ -9172,7 +9190,7 @@ window.__cedReady = true;
     run('map', map.w, {V: vel.r, M: map.r, dt, relax: 0.028, tx: [1 / SW, 1 / SH]}); map.swap();
   }
   function frame(now){
-    raf = 0; if (document.hidden || !on()) { live = false; return; }
+    raf = 0; if (document.hidden || !on() || !alive()) { live = false; return; }
     const dt = Math.min(1 / 30, Math.max(1 / 240, (now - (last || now)) / 1000)); last = now;
     step(dt); show(1);
     if (now - lastMove < 5000) raf = requestAnimationFrame(frame);
@@ -9185,7 +9203,7 @@ window.__cedReady = true;
     if (!ringRaf) ringRaf = requestAnimationFrame(ringStep);
     const hot = e.target.closest && e.target.closest('a, button, [role=button], input, select, textarea, label, .dv-card, .nav-btn, .ch');
     ring.classList.toggle('hot', !!hot);
-    if (!on()) return;
+    if (!on() || !alive()) return;
     const dx = nx - bx, dy = ny - by;
     bx = nx; by = ny;
     fvx = Math.max(-200, Math.min(200, dx * SW * 60 * 0.065 + fvx * 0.35)); fvy = Math.max(-200, Math.min(200, dy * SH * 60 * 0.065 + fvy * 0.35));
@@ -9195,9 +9213,11 @@ window.__cedReady = true;
   }, {passive: true});
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 150); });
   let wasLight = document.body.classList.contains('light');
-  new MutationObserver(() => { const l = document.body.classList.contains('light'); if (l !== wasLight){ wasLight = l; paintWall(); show(live ? 1 : 0); } })
+  new MutationObserver(() => { const l = document.body.classList.contains('light'); if (l !== wasLight){ wasLight = l; if (alive()){ paintWall(); show(live ? 1 : 0); } } })
     .observe(document.body, {attributes: true, attributeFilter: ['class']});
-  setup(); apply();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) glDown(); else { tries = 0; if (on() && !document.body.classList.contains('fx-nogl')) glUp(); } });
+  if (tg) tg.addEventListener('change', () => { if (tg.checked) glUp(); else glDown(); });
+  if (!document.hidden && on()) glUp(); apply();
 })();
 
 /* =========================================================
@@ -13881,11 +13901,12 @@ function makeBall(host, opt = {}){
   wrap.className = 'ai-ball ' + (opt.cls || ''); if (opt.interactive){ wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'AI activity — tap to burst, hold to charge, double-tap to reshape'); }
   wrap.innerHTML = '<span class="ab-glow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas>' + (opt.pop ? '<div class="ab-pop" hidden></div>' : '');
   host.appendChild(wrap);
-  const cv = wrap.querySelector('canvas'), pop = wrap.querySelector('.ab-pop');
+  let cv = wrap.querySelector('canvas'); const pop = wrap.querySelector('.ab-pop');
   const st = {b: 0, k: 0, was: 0, hov: 0, hovT: 0, yaw: Math.random() * 6, pitch: -0.3, vy: 0, vp: 0, drag: null, moved: 0, t: Math.random() * 50, spin: 0,
     over: false, ux: 0, uy: 0, pux: 0, puy: 0, pts: 0, pvx: 0, pvy: 0, tt: 0, trail: Array.from({length: 6}, () => ({x: 0, y: 0, s: 0})),
     bu: {age: 9, str: 0}, charge: 0, fA: 0, fB: 0, fm: 1, lastTap: 0, popT: 0};
-  const ball = {wrap, st, pop, visible: true};
+  const ball = {wrap, st, pop, visible: true, shown: () => ball.visible && wrap.getClientRects().length > 0};
+  const inPop = e => pop && pop.contains(e.target);
   const S = opt.zoom || .86;
   if (pop){
     pop.addEventListener('click', e => { const r = e.target.closest('[data-ab-go]'); if (!r) return; e.stopPropagation(); openPop(false);
@@ -13907,33 +13928,45 @@ function makeBall(host, opt = {}){
     return [nx * S * (r.width / Math.max(1, r.height)), ny * S, r]; };
   if (opt.interactive){
     wrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } else if (e.key === 'Escape') openPop(false); });
-    cv.addEventListener('pointerenter', e => { st.hovT = 1; st.over = true; const [x, y] = where(e); st.ux = st.pux = x; st.uy = st.puy = y; st.pts = e.timeStamp; });
-    cv.addEventListener('pointerleave', () => { if (!st.drag){ st.hovT = 0; st.over = false; } });
-    cv.addEventListener('pointermove', e => {
+    wrap.addEventListener('pointerenter', e => { st.hovT = 1; st.over = true; const [x, y] = where(e); st.ux = st.pux = x; st.uy = st.puy = y; st.pts = e.timeStamp; });
+    wrap.addEventListener('pointerleave', () => { if (!st.drag){ st.hovT = 0; st.over = false; } });
+    wrap.addEventListener('pointermove', e => { if (inPop(e)) return;
       const [x, y, r] = where(e); const dtE = Math.max(.008, (e.timeStamp - st.pts) / 1000);
       st.pvx += (Math.max(-6, Math.min(6, (x - st.pux) / dtE)) - st.pvx) * .5; st.pvy += (Math.max(-6, Math.min(6, (y - st.puy) / dtE)) - st.pvy) * .5;
       st.ux = st.pux = x; st.uy = st.puy = y; st.pts = e.timeStamp; st.over = true;
       if (st.drag){ const dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y; st.drag.x = e.clientX; st.drag.y = e.clientY; st.moved += Math.abs(dx) + Math.abs(dy);
         if (st.moved > 5){ const k = 3 / Math.max(40, r.width); st.vy = dx * k; st.vp = dy * k * .7; st.yaw += dx * k; st.pitch = Math.max(-1.2, Math.min(1.2, st.pitch + dy * k * .7)); } }
     });
-    cv.addEventListener('pointerdown', e => { e.stopPropagation(); st.drag = {x: e.clientX, y: e.clientY, t0: performance.now()}; st.moved = 0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} wrap.classList.add('press'); });
-    cv.addEventListener('pointerup', () => {
+    wrap.addEventListener('pointerdown', e => { if (inPop(e)) return; e.stopPropagation(); st.drag = {x: e.clientX, y: e.clientY, t0: performance.now()}; st.moved = 0; try{ wrap.setPointerCapture(e.pointerId); }catch(_){} wrap.classList.add('press'); });
+    wrap.addEventListener('pointerup', e => { if (inPop(e)) return;
       const still = st.drag && st.moved < 5, held = still && performance.now() - st.drag.t0 > 260;
       st.drag = null; wrap.classList.remove('press');
       if (held && st.charge > .12){ st.bu = {age: 0, str: .5 + 1.25 * st.charge}; st.spin += 2.5 * st.charge; st.charge = 0; }   // release the charge
       else if (still) tap(); });
-    cv.addEventListener('pointercancel', () => { st.drag = null; wrap.classList.remove('press'); });
-    cv.addEventListener('click', e => e.stopPropagation());
+    wrap.addEventListener('pointercancel', () => { st.drag = null; wrap.classList.remove('press'); });
+    wrap.addEventListener('click', e => { if (!inPop(e)) e.stopPropagation(); });
   }
   // only draw while it can be seen
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(x => { ball.visible = x.isIntersecting; }), {threshold: 0}).observe(wrap);
-  const gl = cv.getContext('webgl2', {alpha: true, premultipliedAlpha: true, antialias: false, depth: true});
-  if (!gl){ wrap.classList.add('nogl'); AIB.balls.push(ball); return ball; }
+  /* WebGL is made only while the ball is on screen and given back when it's hidden (Chrome keeps ~16 live contexts
+     across all tabs and kills the oldest); a lost one shows the CSS ball (.nogl), never Chrome's broken-canvas icon. */
+  let gl = null;
+  ball.down = () => { ball.draw = null; if (gl && !gl.isContextLost()){ const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+  ball.up = glUp;
+  AIB.balls.push(ball);
+  return ball;
+  function glUp(){
+  if (ball.draw && gl && !gl.isContextLost()) return true;
+  if (gl){ const n = cv.cloneNode(); cv.replaceWith(n); cv = n; }
+  ball.draw = null;
+  gl = cv.getContext('webgl2', {alpha: true, premultipliedAlpha: true, antialias: false, depth: true});
+  if (!gl){ ball.dead = true; wrap.classList.add('nogl'); return false; }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ball.draw = null; wrap.classList.add('nogl'); });
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   let P;
   try{ P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, AIB_VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, AIB_FS));
     gl.bindAttribLocation(P, 0, 'id'); gl.bindAttribLocation(P, 1, 'pid'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
-  catch(err){ console.warn('AI ball off:', err.message); wrap.classList.add('nogl'); AIB.balls.push(ball); return ball; }
+  catch(err){ if (!gl.isContextLost()){ console.warn('AI ball off:', err.message); ball.dead = true; } wrap.classList.add('nogl'); return false; }
   const U = {}; ['N', 'T', 'B', 'K', 'H', 'S', 'CH', 'FM', 'MODE', 'SZ', 'R', 'PV', 'BU', 'FA', 'PT', 'RO', 'LT'].forEach(k => U[k] = gl.getUniformLocation(P, k));
   const N = AIB_COUNT[opt.cls] || 2000, SZ = AIB_SIZE[opt.cls] || .04;
   const ids = new Float32Array(N + 1); for (let i = 0; i <= N; i++) ids[i] = i;   // the last one is the glowing core
@@ -13996,8 +14029,9 @@ function makeBall(host, opt = {}){
     gl.depthMask(true);
     wrap.style.setProperty('--act', st.b.toFixed(3)); wrap.style.setProperty('--hov', st.hov.toFixed(3));
   };
-  AIB.balls.push(ball);
-  return ball;
+  wrap.classList.remove('nogl');
+  return true;
+  }
 }
 (() => {
   // where the logo used to be
@@ -14010,8 +14044,12 @@ function makeBall(host, opt = {}){
     requestAnimationFrame(frame);
     if (document.hidden){ last = now; return; }
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    AIB.balls.forEach(b => { try{ b.draw && b.draw(dt); }catch(_){} });
+    AIB.balls.forEach(b => { try{
+      if (b.shown()){ b.seenAt = now; if (!b.draw && b.up && !b.dead && (b.tries || 0) < 4){ b.tries = (b.tries || 0) + 1; b.up(); } if (b.draw) b.draw(dt); }
+      else if (b.draw && now - (b.seenAt || 0) > 8000) b.down();   // off screen for a while: give its WebGL back
+    }catch(_){} });
   }
+  document.addEventListener('visibilitychange', () => { AIB.balls.forEach(b => { if (document.hidden){ if (b.down) b.down(); } else b.tries = 0; }); });
   requestAnimationFrame(frame);
   // busy or not, once a second (the ball itself plays the transformation)
   let was = 0;

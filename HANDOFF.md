@@ -350,3 +350,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   the studio worker refuses HeyGen jobs when its key is missing. Cloud: `HEYGEN_API_KEY` secret in cloud-run.yml.
 - Dashboard: Admin → AI accounts → HeyGen card (`#admHg*`, saves into access.json `hg`), `hgToRunner()`, `hgWhy()`.
   All Flow credit chips/cards and Settings Flow block are gone. Not yet tried against a real HeyGen account.
+- **Dec 19, WebGL fix:** each tool opening in its own tab meant ~5 WebGL contexts per tab; Chrome keeps ~16 in all and
+  kills the oldest, which left a white wallpaper (`fx-gl` still on over a dead canvas) and a broken-canvas icon for the
+  logo ball. Now the wallpaper (`glUp`/`glDown`) and every AI ball (`ball.up`/`ball.down`) give their contexts back
+  when the tab is hidden (and a ball after 8 s off screen), rebuild on a fresh canvas when shown, and fall back to the
+  CSS wallpaper / `.nogl` ball when lost. Ball pointer handlers sit on the wrapper so the canvas can be swapped.
