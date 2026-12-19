@@ -4776,12 +4776,20 @@ const hostBase = () => { try{ return HOSTWIN.location.href.split('#')[0]; }catch
 const hostHash = () => { try{ return (HOSTWIN.location.hash || location.hash || ''); }catch(_){ return location.hash || ''; } };
 function hostMark(slug){ if (HOSTWIN === window) return; try{ HOSTWIN.history.replaceState(HOSTWIN.history.state, '', '#' + slug); }catch(_){} }
 const toolLink = page => hostBase() + '#' + SLUG[page];
-/* Sidebar and Home cards: every tool opens in its own browser tab (falls back to this tab if pop-ups are blocked) */
+/* Sidebar and Home cards: every tool opens in its own browser tab (falls back to this tab if pop-ups are blocked).
+   Each tab names its window after the tool it shows (cs-tool-<slug>), so asking for a tool that already has a tab
+   switches to that tab instead of opening another: window.open('', name) hands back the open one without reloading it. */
+const tabName = page => 'cs-tool-' + SLUG[page];
+function nameTab(page){ try{ HOSTWIN.name = tabName(page); }catch(_){ try{ window.name = tabName(page); }catch(__){} } }
+nameTab(current);
 function openTool(page){
   if (!paths[page]) return;
   if (page === current){ $('#main').scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); return; }
-  let w = null; try{ w = window.open(toolLink(page), '_blank'); }catch(_){}
-  if (!w) go(page);
+  let w = null; try{ w = window.open('', tabName(page)); }catch(_){}
+  if (!w){ go(page); return; }
+  let fresh = true; try{ fresh = !w.location.href || w.location.href === 'about:blank'; }catch(_){ fresh = false; }
+  if (fresh){ try{ w.location.href = toolLink(page); }catch(_){ try{ w.close(); }catch(__){} w = window.open(toolLink(page), '_blank'); if (!w) go(page); return; } }
+  try{ w.focus(); }catch(_){}
 }
 function hist(method, state, slug){
   hostMark(slug);
@@ -4794,7 +4802,7 @@ function go(page, opts = {}){
   const {push = true} = opts;
   const dir = opts.dir || (ORDER.indexOf(page) >= ORDER.indexOf(current) ? 'fwd' : 'back');
   if (page === current && opts.initial !== true && push) { $('#main').scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}); return; }
-  current = page;
+  current = page; nameTab(page);
   if (push) hist('pushState', {page}, SLUG[page]);
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $$('.page').forEach(p => p.classList.remove('active','fwd','back'));

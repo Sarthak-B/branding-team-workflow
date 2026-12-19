@@ -355,3 +355,7 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   logo ball. Now the wallpaper (`glUp`/`glDown`) and every AI ball (`ball.up`/`ball.down`) give their contexts back
   when the tab is hidden (and a ball after 8 s off screen), rebuild on a fresh canvas when shown, and fall back to the
   CSS wallpaper / `.nogl` ball when lost. Ball pointer handlers sit on the wrapper so the canvas can be swapped.
+- **Dec 19, one tab per tool:** each tab names its (top) window `cs-tool-<slug>` (`nameTab`, kept in step by `go()`);
+  `openTool` calls `window.open('', name)` first, so a tool that already has a tab is brought forward without a
+  reload, and only a fresh `about:blank` gets navigated. Works for tabs opened from the dashboard (same browsing
+  group); a tab the user opened by hand from the address bar can't be found that way.
