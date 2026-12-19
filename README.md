@@ -16,7 +16,7 @@ The dashboard was reset to the basics so features can come back one by one. What
 - **Settings:** Start the runner, the passcode, where runs happen (Studio device / This computer), setting up this computer, the passcode, and **Share this laptop** / **Team Studio device**.
 - **Admin:** GitHub connection, the dashboard passcode, the secret word.
 
-Taken off the dashboard: **Cloud run** (Thumbnails, B-roll and Script on GitHub Actions with Groq; a browser that was on Cloud moves to This computer, or to the Studio device if it has no runner; the Runs page's *Cloud runs* list is gone too; the Compressor, caption video export and Captions' Drive fetching still use the cloud behind the scenes); B-roll **Edit a video** (HyperFrames / HeyGen), Pixabay asset picks and the **Stock library**, Google Flow clips, the credits meter on B-roll; Settings → **AI accounts**, **Skills**, Google Flow, the AI / Model / Effort fields, *Connect manually*, the tour replay and cursor-trail switch; Admin → **Public compressor**, **Pixabay**, **HeyGen**, **Google Drive**, **Access requests**, **AI limits & budget**. What was already saved keeps working underneath (connected AI accounts, the team Drive, the public compressor), and the older sections below describe features that are now off the dashboard. Every removed part is in the git history and can be brought back.
+Taken off the dashboard: **Cloud run** (Thumbnails, B-roll and Script on GitHub Actions with Groq; a browser that was on Cloud moves to This computer, or to the Studio device if it has no runner; the Runs page's *Cloud runs* list is gone too; the Compressor, caption video export and Captions' Drive fetching still use the cloud behind the scenes); B-roll **Edit a video** (HyperFrames / HeyGen), Pixabay asset picks and the **Stock library**, the credits meter on B-roll; Settings → **AI accounts**, **Skills**, the AI / Model / Effort fields, *Connect manually*, the tour replay and cursor-trail switch; Admin → **Public compressor**, **Pixabay**, **HeyGen**, **Google Drive**, **Access requests**, **AI limits & budget**. What was already saved keeps working underneath (connected AI accounts, the team Drive, the public compressor), and the older sections below describe features that are now off the dashboard. Every removed part is in the git history and can be brought back.
 
 ## Dashboard
 
@@ -419,16 +419,18 @@ B-roll Lab has a **Stock library** panel that searches the whole Pixabay library
 - **Key:** the admin types the secret word, opens Admin settings → **GitHub & cloud** → **Stock library**, pastes the Pixabay API key and presses **Save for the whole team**. The key is stored inside the encrypted `config/access.json` (the same file as the GitHub and Drive keys), so every dashboard gets it when it unlocks with the access code. It is never kept in the repo in plain text.
 - Searches go from the browser straight to Pixabay and are cached on the device for 24 hours, which is what Pixabay's API terms ask for. "Find stock for every shot" spaces out its requests to stay under Pixabay's limit of 100 searches a minute.
 
-### Google Flow (cover images + B-roll clips)
-Flow has no API, so the runner drives it in your own Google Chrome with a separate profile
-(`~/.creator-studio/flow-chrome`). Dashboard → Settings → Local run → Google Flow → **Connect Flow** opens Chrome on
-Flow: sign in to Google there once, then **Check credits**. After that:
-- Thumbnails → Run settings → Images: **Google Flow** — the AI writes an exact prompt per reference and Flow
-  (Nano Banana) renders each cover with the reference, SB's photo and the logo attached.
-- B-roll Lab → **Google Flow clips**: 3/6/12 Veo clips spread across the shot list, saved to
-  `~/Movies/Creator Studio B-roll/<date>` and playable in the shot list.
-Every Flow failure saves a screenshot + page HTML to `~/.creator-studio/flow-debug` so the automation can be tuned.
-Automating Flow uses your own account at normal volume; Google's terms for Labs tools apply.
+### HeyGen (cover images + B-roll clips)
+Google Flow is gone; picture and video generation now goes through the **HeyGen API** only
+(`agent/heygen_gen.py`, which runs the HyperFrames CLI `media-use generate` with `HEYGEN_API_KEY`).
+- **Key:** Admin settings → **AI accounts** → **HeyGen** → paste the API key (app.heygen.com → Settings → API),
+  **Test key**, then **Save for the whole team**. It is stored in the encrypted `config/access.json`; each dashboard
+  hands it to its own runner (`/heygen/key`, saved as `~/.creator-studio/heygen.key`) and, when the cloud is set up,
+  to the `HEYGEN_API_KEY` Actions secret.
+- Thumbnails → Run settings → Images: **HeyGen** — the AI writes an exact prompt per reference and HeyGen
+  (Nano Banana) renders each 9:16 cover with the reference, SB's photo and the logo attached.
+- B-roll Lab → **HeyGen clips**: 3/6/12 real-looking 9:16 clips (5–15 s each) spread across the shot list, playable
+  and downloadable in the shot cards.
+- Costs come out of the HeyGen account's API credits (about $0.10 for a 5 s clip). Needs runner 1.41+ and Node.js.
 
 ### Video Compressor (cloud only)
 The **Compressor** page compresses big videos (1–20 GB) like HandBrake, but **all encoding runs on GitHub's cloud machines** (`.github/workflows/compress.yml` → `agent/compress.py`, FFmpeg) — never on your computer.
@@ -447,8 +449,7 @@ Teammates get cloud access with a **team code + passcode** (Admin settings → T
 ### Credit meters
 Each tool shows what the current AI is burning: this run (live), today, and what's left —
 Groq's daily request/token limits (cloud), Codex's 5-hour/weekly limit %, Claude Code / Antigravity token use
-(plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value), and your Flow credit
-balance. The local runner keeps the ledger in `~/.creator-studio/usage.json`.
+(plus plan % when their /usage panel reports it; Claude's $ is the API-equivalent value). The local runner keeps the ledger in `~/.creator-studio/usage.json`.
 
 ## Request access (guests without the passcode)
 

@@ -42,6 +42,7 @@ jobs:
           STUDIO_GH_KEY: ${{ secrets.STUDIO_GH_KEY }}
           STUDIO_AI: ${{ secrets.STUDIO_AI }}
           STUDIO_HOME: ${{ secrets.STUDIO_HOME }}
+          HEYGEN_API_KEY: ${{ secrets.HEYGEN_API_KEY }}
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

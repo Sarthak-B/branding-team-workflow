@@ -464,7 +464,14 @@ def _maybe_claim():
         _post(CFG["channel"], {"t": "claim", "id": j["id"], "worker": CFG["id"], "name": CFG["name"], "at": time.time()}, tries=3)
 
 
+def _wants_heygen(j: dict) -> bool:
+    b = j.get("body") or {}
+    return b.get("engine") in ("heygen", "flow") and (j["tool"] == "thumbnail" or int(b.get("clips") or b.get("flow_clips") or 0) > 0)
+
+
 def _cant_why(j: dict, h: dict) -> str:
+    if _wants_heygen(j) and not (h.get("heygen") or {}).get("ok"):
+        return (h.get("heygen") or {}).get("why") or "HeyGen isn't set up on it (the team's HeyGen key, Node.js)."
     if j["tool"] == "compress":
         return "FFmpeg isn't installed on it."
     if j["tool"] == "captions":
@@ -483,6 +490,8 @@ def _cant_why(j: dict, h: dict) -> str:
 
 
 def _can_do(j: dict, h: dict) -> bool:
+    if _wants_heygen(j) and not (h.get("heygen") or {}).get("ok"):   # HeyGen pictures / clips: the team key must be here
+        return False
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
     if j["tool"] == "captions":   # needs Claude Code, plus Captik or the on-device speech model

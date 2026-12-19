@@ -90,7 +90,7 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
   blob pieces (`ghUpload`). Result: preview video, full-quality download, "Check before posting" notes from Claude,
   contact sheet of every scene, scene list; resumes after a refresh (`_rz` kind `ad`, `P.ad`). State object `BRA`
   (not `BR`: that's the compressor's Drive picker). Removed earlier and still only in the runner: Edit a video
-  (`agent/edit.py`), Pixabay, stock library, Flow clips.
+  (`agent/edit.py`), Pixabay, stock library. Google Flow is deleted (agent/flow.py removed); HeyGen replaces it, see below.
 - **Dec 17 split:** B-roll Lab (`#page-broll`) is only for B-roll now: *Fetch from* lists every script (projects) and
   caption transcript (`trJobs` results) made in this browser; the newest unseen one is fetched by itself (`baAuto`,
   `fsa_ba_seen`), Script Studio's and Captions' **Send to B-roll** pick one (`baUse`). Keywords are extracted locally
@@ -107,7 +107,7 @@ Run modes now: **This computer** or **Studio device** (`cfg.mode` is always `'lo
   computer, Share this laptop / Team Studio device, then **AI CLIs · Claude & GPT** (`#blkCLI`: copy-paste install /
   sign-in / `claude setup-token` commands for Mac and Windows, a prompt for an AI with terminal access, SB Ads extras,
   and this computer's runner status from `/health`), **AI accounts** (`#blkAI`, team only, the old connect flows) and
-  **Skills** (`#blkSkills`). Still removed: Google Flow, AI/model/effort fields, connect manually, tour replay,
+  **Skills** (`#blkSkills`). Still removed: AI/model/effort fields, connect manually, tour replay,
   cursor-trail switch.
 - **Skills** are public folders in the repo: `skills/<id>/SKILL.md` + files, listed in `skills/index.json` (name, desc,
   on, tools = which tools' AI runs read it first, clis = claude/gpt, `broll` = B-roll option label, `engine` = `sbads`
@@ -340,3 +340,13 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 (projects), `fsa_tr2` + `fsa_trr2_*` (captions jobs + results), `fsa_sjobs` (Studio jobs), `fsa_team` (team feed),
 `fsa_ced_tpls` + `fsa_tpl_seen` (caption templates), `fsa_live` (thumbnail run), `fsa_br_mode` (B-roll mode), `fsa_out_*`, `fsa_grant`/`fsa_req`
 (guest access), `fsa_admcfg`/`fsa_admin` (admin), `fsa_dev`/`fsa_who` (device id/name), `fsa_errlog`, `fsa_fx`, `fsa_booted`.
+
+## Dec 19: HeyGen replaces Google Flow (runner 1.41)
+- `agent/heygen_gen.py`: `generate(kind, prompt, out_dir, refs, aspect, seconds)` runs `npx hyperframes@0.10.49 media-use
+  generate` with `HEYGEN_API_KEY` (+ `NODE_USE_ENV_PROXY=1`); `status()`, `check_key()` (GET api.heygen.com
+  `/v2/user/remaining_quota`). Errors mapped: 401 key, 402 credits, 429 busy. Key from env or `~/.creator-studio/heygen.key`.
+- Thumbnails engine `heygen` (old `flow` value migrates); B-roll body `engine:'heygen', clips:N` → `shots[i].clip`.
+  Runner endpoints `/heygen/key`, `/heygen/check`; `/flow/*` removed; `/health` + worker hello carry `heygen:{ok,why}`;
+  the studio worker refuses HeyGen jobs when its key is missing. Cloud: `HEYGEN_API_KEY` secret in cloud-run.yml.
+- Dashboard: Admin → AI accounts → HeyGen card (`#admHg*`, saves into access.json `hg`), `hgToRunner()`, `hgWhy()`.
+  All Flow credit chips/cards and Settings Flow block are gone. Not yet tried against a real HeyGen account.

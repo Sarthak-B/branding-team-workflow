@@ -29,9 +29,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import cli_ai, flow, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
+from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.40"
+VERSION = "1.41"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -833,20 +833,21 @@ def broll_fn(body):
                           "stock": s.get("stock") or "", "source": source})
         log(f"✓ {len(shots)} shots ({sum(1 for r in timed if r['i'] in by_i)} written by AI)")
         clips = []
-        n = max(0, min(int(body.get("flow_clips") or 0), 12, len(shots)))
-        if body.get("engine") == "flow" and n:
+        n = max(0, min(int(body.get("clips") or body.get("flow_clips") or 0), 12, len(shots)))
+        if body.get("engine") in ("heygen", "flow") and n:   # 'flow' = a dashboard from before Google Flow was replaced
             set_step(job, 5)
             out = Path(body.get("out") or (Path.home() / "Movies" / "Creator Studio B-roll")) / time.strftime("%Y-%m-%d %H%M")
             job["out_dir"] = str(out)
             # spread the clips over the video: every k-th shot
             pick = [round(i * (len(shots) - 1) / max(n - 1, 1)) for i in range(n)] if n > 1 else [0]
-            log(f"Google Flow: making {n} clip{'s' if n > 1 else ''} ({aspect}) — shots " + ", ".join(str(i + 1) for i in pick))
+            log(f"HeyGen: making {n} clip{'s' if n > 1 else ''} ({aspect}) — shots " + ", ".join(str(i + 1) for i in pick))
             for k, i in enumerate(pick):
                 sh = shots[i]
                 prompt = (f"{sh['ai']} Style: {style or 'clean, modern, cinematic, natural light'}. "
                           f"{'Vertical 9:16' if aspect == '9:16' else 'Widescreen 16:9'} framing. No text, no logos, no watermarks.")
                 try:
-                    f = flow.generate("video", prompt, out, aspect=aspect, name=f"{i + 1:02d} {sh['type']}", log=log)
+                    f = heygen_gen.generate("video", prompt, out, aspect=aspect, name=f"{i + 1:02d} {sh['type']}", log=log,
+                                            seconds=max(5, min(15, round(float(sh.get("end", 0)) - float(sh.get("start", 0))))))
                     fid = uuid.uuid4().hex[:10]
                     remember_file(job, fid, f)
                     sh["clip"] = {"id": fid, "name": f.name}
@@ -854,10 +855,10 @@ def broll_fn(body):
                 except cli_ai.Cancelled:
                     raise
                 except Exception as e:
-                    log(f"⚠ Flow clip for shot {i + 1} failed: {e}")
-                    if k == 0 and "sign" in str(e).lower():
+                    log(f"⚠ HeyGen clip for shot {i + 1} failed: {e}")
+                    if k == 0 and isinstance(e, heygen_gen.HeygenError) and ("key" in str(e).lower() or "credits" in str(e).lower() or "node" in str(e).lower()):
                         raise
-            log(f"✓ {len(clips)} of {n} Flow clips saved to {out}")
+            log(f"✓ {len(clips)} of {n} HeyGen clips saved to {out}")
         return {"shots": shots, "clips": clips, "saved_to": job.get("out_dir", "")}
     return fn
 
@@ -904,7 +905,7 @@ def ads_fn(body):
 
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
-BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "Flow clips"]
+BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "HeyGen clips"]
 CAPTION_STEPS = ["Get the file", "Transcribe", "Claude checks", "Claude verifies", "Captions"]
 CAPTIC = {"server": "", "checked": False, "checking": False, "names": []}   # Claude Code's Captik connector here
 
@@ -1003,7 +1004,7 @@ class Handler(BaseHTTPRequestHandler):
             if info["paired"]:
                 info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
-                            flow={"chrome": bool(flow.chrome_path()), **flow.STATE},
+                            heygen=heygen_gen.status(),
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
                             worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
                             captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(), sbads=ads_ready(),
@@ -1033,7 +1034,7 @@ class Handler(BaseHTTPRequestHandler):
             if qc.get("source") != "plan" or qc.get("account", "") != acct or time.time() - float(qc.get("t") or 0) > 300:
                 probe_quota("claude", acct)   # keep the live meter fresh (at most once a minute)
             jobs = [j for j in q.get("jobs", [""])[0].split(",") if re.fullmatch(r"[a-f0-9]{12}", j)][:6]
-            return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs), "flow": flow.STATE,
+            return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs),
                                     "probing": [p for p, t in QUOTA_PROBE["busy"].items() if t], "now": time.time()})
         if u.path == "/jobs/active":
             live = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
@@ -1236,6 +1237,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True})
             except Exception as e:
                 return self._send(500, {"error": str(e)[:200]})
+        if u.path == "/heygen/check":   # Admin → Test key: the key typed in (or the saved one), checked with HeyGen, nothing charged
+            return self._send(200, heygen_gen.check_key(str(body.get("key") or "") or None))
         if u.path == "/heygen/key":   # same as Pixabay: only this computer's own dashboard, over localhost
             try:
                 edit.save_heygen_key(str(body.get("key") or ""))
@@ -1281,19 +1284,6 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/credits/probe":
             started = probe_quota(str(body.get("provider", "")), str(body.get("account", "") or "")[:40])
             return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
-        if u.path == "/flow/connect":
-            try:
-                flow.launch(visible=True)
-            except Exception as e:
-                return self._send(400, {"error": str(e)})
-            return self._send(200, {"ok": True, "message": "A Chrome window opened on Google Flow — sign in there, then press Check credits."})
-        if u.path == "/flow/refresh":
-            if RUN_LOCK.locked():
-                return self._send(200, {"flow": flow.STATE, "busy": True})
-            try:
-                return self._send(200, {"flow": flow.read_credits()})
-            except Exception as e:
-                return self._send(400, {"error": str(e)})
         if u.path.startswith("/run/"):
             code, payload = start_tool(u.path, body)
             return self._send(code, payload)
@@ -1312,7 +1302,7 @@ def worker_health() -> dict:
     return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "home": bool(team_home()), "version": VERSION,
             "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"], "asr": _asr_ok(),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
-            "flow": {"chrome": bool(flow.chrome_path()), "signed_in": flow.STATE.get("signed_in"), "credits": flow.STATE.get("credits")},
+            "heygen": heygen_gen.status(),
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
             "platform": platform.system(), "edit": {k: v for k, v in edit_ready().items() if k in ("ok", "why")},
             "sbads": {k: v for k, v in ads_ready().items() if k in ("ok", "why", "sfx")}}
@@ -1610,7 +1600,6 @@ def main():
     print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
     print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
     print(f"  Antigravity CLI : {'found' if tools['antigravity'] else 'not found  (curl -fsSL https://antigravity.google/cli/install.sh | bash, then run agy once to sign in)'}")
-    print(f"  Google Flow     : {'Chrome found — connect it from the dashboard (Settings → Google Flow)' if flow.chrome_path() else 'needs Google Chrome installed'}")
     print(f"  Google Drive    : {'connected' if drive_connected() else 'not connected  (dashboard → Settings → Local run → Google Drive access)'}")
     print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
     print(f"  Runs in the background, starts with the computer and updates itself.\n{line}\n", flush=True)

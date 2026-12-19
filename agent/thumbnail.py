@@ -53,17 +53,17 @@ def brand_kit(pf: drive.ProjectFiles) -> dict:
     return kit
 
 
-def _flow_covers(jobs, heads, idea, say, step, board: str = "") -> list[dict]:
-    """Google Flow engine: the AI writes an exact recreation prompt per reference, Flow (Nano Banana) renders it
-    with the reference, SB's photo and the logo attached as ingredients."""
-    from . import flow, render as _r
-    say("Image engine: Google Flow (Nano Banana) — the AI writes each prompt, Flow renders the cover")
+def _heygen_covers(jobs, heads, idea, say, step, board: str = "") -> list[dict]:
+    """HeyGen engine: the AI writes an exact recreation prompt per reference, HeyGen's image model (Nano Banana)
+    renders it with the reference, SB's photo and the logo attached as references. Paid by the team's HeyGen API key."""
+    from . import heygen_gen, render as _r
+    say("Image engine: HeyGen — the AI writes each prompt, HeyGen renders the cover")
     results = []
     for k, (job, h) in enumerate(zip(jobs, heads)):
         cli_ai.check_cancel()
         label = _r.ANGLES[job.angle]["label"]
         res = groq_ai.chat_json(
-            "You write prompts for Google Flow's image model to recreate a reel cover. Image 0 is the Pinterest reference; "
+            "You write prompts for an image model (Nano Banana) to recreate a reel cover. Image 0 is the Pinterest reference; "
             "image 1 is SB (the person who must appear). Describe the reference's layout exactly — where the person stands, "
             "his size and crop, where the headline sits, its size, line breaks, letter style, colours, outline, background and "
             "graphic shapes — so the new 9:16 cover copies it, with SB in place of the reference person. Replace all of the "
@@ -74,22 +74,22 @@ def _flow_covers(jobs, heads, idea, say, step, board: str = "") -> list[dict]:
             images=[job.folder / "reference_9x16.jpg", job.folder / "sb_original.jpg"])
         prompt = str(res.get("prompt") or "").strip()
         if len(prompt) < 40:
-            raise ValueError(f"The AI didn't write a usable Flow prompt for the {label} cover")
-        say(f"{label} Flow prompt: {prompt[:160]}…")
+            raise ValueError(f"The AI didn't write a usable image prompt for the {label} cover")
+        say(f"{label} prompt: {prompt[:160]}…")
         if k == 0:
             step(7)
         refs = [job.folder / "reference_9x16.jpg", job.folder / "sb_original.jpg"]
         logo = next((job.folder / n for n in ("logo.png",) if (job.folder / n).exists()), None)
         if logo:
             refs.append(logo)
-        f = flow.generate("image", prompt, job.folder, refs=refs, aspect="9:16", name="render", log=say)
+        f = heygen_gen.generate("image", prompt, job.folder, refs=refs, aspect="9:16", name="render", log=say)
         if f.suffix != ".png":
             f.rename(job.folder / "render.png")
         from PIL import Image as _I, ImageOps as _O
         with _I.open(job.folder / "render.png") as im:
             _O.fit(im.convert("RGB"), (1080, 1920), method=_I.LANCZOS).save(job.folder / "render.png")
         results.append({"png": job.folder / "render.png", "metrics": {},
-                        "report": {"font_px": 0, "small_size_px": 0, "readable_small": True, "in_grid_crop": True, "flow": True}})
+                        "report": {"font_px": 0, "small_size_px": 0, "readable_small": True, "in_grid_crop": True, "heygen": True}})
     return results
 
 
@@ -232,8 +232,8 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         if dkit["board"]:
             say("Board: the AI designer gets your connections — " + dkit["board"].replace("\n", " · ")[:220])
         eff = os.environ.get(cli_ai.effort_env(groq_ai.provider()), "medium")
-        if opts.get("engine") == "flow":
-            results = _flow_covers(jobs, heads, idea, say, step, opts.get("board_text") or "")
+        if opts.get("engine") in ("heygen", "flow"):   # 'flow' = a dashboard from before Google Flow was replaced
+            results = _heygen_covers(jobs, heads, idea, say, step, opts.get("board_text") or "")
         else:
             results = designer.design_all(jobs, heads, idea, dkit, eff, say, step=step)
         for i, (job, res, h, sb) in enumerate(zip(jobs, results, heads, match)):
