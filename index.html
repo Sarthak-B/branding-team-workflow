@@ -3208,6 +3208,8 @@ body.light .dbg-card{background:#fcfcfe}
 .dbg-err{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;background:rgba(255,77,94,.08);border:1px solid rgba(255,77,94,.25);overflow-wrap:anywhere;max-height:140px;overflow:auto}
 .dbg-pipe{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:6px!important}
 .dbg-pipe .step{min-height:0!important;padding:8px 10px!important}.dbg-pipe .step .t{font-size:12px!important}
+.dbg-tok{margin-top:12px;border-top:.5px solid var(--line-2);padding-top:12px}.dbg-tok summary{cursor:pointer;font-weight:600;font-size:13px}
+.dbg-tok p{font-size:13px;color:var(--muted);margin:10px 0 6px}.dbg-tok p b{color:var(--text)}
 .dbg-st{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.dbg-out:empty{display:none}
 .dbg-ans{white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.dbg-ans .dbg-k{display:inline-block;margin-top:6px;font-size:12px;letter-spacing:.06em;color:#a9b0ff}
 body.light .dbg-ans .dbg-k{color:#4b55c9}.dbg-ans code{font-family:var(--mono);font-size:12.5px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.07)}
@@ -4511,6 +4513,16 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         <div class="field"><label>Claude account used for debugging</label><select class="input" id="admDbgAcct"></select></div>
         <div class="adm-row"><button class="btn" id="admDbgSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
         <div class="test-out" id="admDbgOut"></div>
+        <details class="dbg-tok" id="admDbgTokBox">
+          <summary>Or add a Claude token just for the debugger</summary>
+          <p><b>1.</b> On a computer signed in to the Claude account you want (Pro, Max, Team or Enterprise), open Terminal (Mac) or PowerShell (Windows) and run this. It opens the browser to sign in, then prints a long token that starts with <b>sk-ant-oat</b>:</p>
+          <div class="aic-cmd"><code id="admDbgCmd">claude setup-token</code><button type="button" class="aic-copy" data-copy-el="admDbgCmd" aria-label="Copy">Copy</button></div>
+          <p class="aic-note">No Claude Code there yet? Install it first: <code>npm install -g @anthropic-ai/claude-code</code></p>
+          <p><b>2.</b> Paste the token here and save. It becomes the debugger for the whole team: saved encrypted with the other AI accounts, handed only to each computer’s own runner, never shown again.</p>
+          <div class="row2"><div class="field"><label>Name</label><input class="input" id="admDbgTokName" type="text" maxlength="40" value="Debugger Claude"></div>
+            <div class="field"><label>Claude token</label><input class="input" id="admDbgTok" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-oat…"></div></div>
+          <div class="adm-row"><button class="btn" id="admDbgTokSave" type="button"><span class="lbl">Save the token and use it</span></button></div>
+        </details>
       </div>
       <div class="adm-card" id="admKeyCard">
         <h4>Full GitHub access for every admin</h4>
@@ -14035,6 +14047,25 @@ $('#admDbgSave').onclick = async () => {
   const was = AI.debug; AI.debug = v;
   try{ await aiSaveCfg('AI debugger'); delete out.dataset.busy; dbgAdminRender(); toast(v ? 'The AI debugger is set for the whole team.' : 'The AI debugger is off.', 'ok'); }
   catch(err){ AI.debug = was; delete out.dataset.busy; out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+$('#admDbgTokSave').onclick = async () => {
+  const out = $('#admDbgOut'), raw = $('#admDbgTok').value.trim(), name = ($('#admDbgTokName').value || 'Debugger Claude').trim().slice(0, 40);
+  const sec = aiValidSecret('claude', raw);
+  if (!sec){ out.innerHTML = '<span class="bad">That isn’t a Claude token</span> — it starts with <b>sk-ant-oat</b> (from <code>claude setup-token</code>) or <b>sk-ant-api</b> (an API key).'; return; }
+  if (!ghTok()){ out.innerHTML = '<span class="bad">This browser can’t save team settings yet</span> — unlock with the passcode, or set up full GitHub access below.'; return; }
+  out.dataset.busy = 1; out.textContent = 'Saving…';
+  const old = AI.debug && aiList().find(x => x.id === AI.debug && x.debugOnly);   // replace the debugger's own token, keep other accounts as they are
+  const was = {debug: AI.debug, accts: AI.accts.slice()};
+  try{
+    let id;
+    if (old){ old.secret = sec; old.name = name; old.updated = Date.now(); id = old.id; }
+    else { id = rnd(10, 'abcdefghijklmnopqrstuvwxyz0123456789'); AI.accts.push({id, kind: 'claude', name, secret: sec, added: Date.now(), models: {}, debugOnly: true}); }
+    AI.debug = id;
+    await aiSaveCfg(`AI debugger: ${old ? 'new token for' : 'add'} ${name}`);
+    $('#admDbgTok').value = ''; $('#admDbgTokBox').open = false;
+    delete out.dataset.busy; dbgAdminRender(); try{ aiPush(true); }catch(_){}
+    toast(`${esc(name)} debugs every error now.`, 'ok');
+  }catch(err){ AI.debug = was.debug; AI.accts = was.accts; delete out.dataset.busy; out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
 };
 { const t0 = admTab; admTab = function(k){ const r = t0(k); if (k === 'security') dbgAdminRender(); return r; }; }
 
