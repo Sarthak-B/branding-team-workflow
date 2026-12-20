@@ -6481,6 +6481,8 @@ $('#admHgTest').addEventListener('click', async () => {
     if (r.status === 401 || r.status === 403) return show(false, null, 'HeyGen didn’t accept this key — copy it again from app.heygen.com → Settings → API.');
     if (r.ok){ let j = {}; try{ j = await r.json(); }catch(_){} return show(true, hgCredits(j)); }
     if (r.status === 429) return show(false, null, 'HeyGen is busy right now — try again in a minute.');
+    let msg = ''; try{ const j = await r.json(); msg = (j.error && (j.error.message || j.error.code)) || j.message || ''; }catch(_){}
+    return show(false, null, `HeyGen answered ${r.status}${msg ? ': ' + msg : ''}.`);   // a real answer from HeyGen: don't ask the runner too
   }
   try{
     const rr = await runnerRaw('/heygen/check', {method: 'POST', body: JSON.stringify({key})}, 'this');
