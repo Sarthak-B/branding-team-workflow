@@ -382,3 +382,10 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   Now each copy's manifest is checked like the launcher does (`_hf_launcher_ok`); a launcher that still refuses is
   remembered (`BAD_HF`) and the call is retried once with the regular HyperFrames (HYPERFRAMES_BIN / npx).
   Worker relay errors are explained in plain words (`worker.relay_why`: certificate / DNS / timeout / refused / proxy).
+- **Dec 20, AI debugger:** every error (errHTML blocks, error toasts, and so every coded red line via its chip) has
+  **Analyze** and **Debug & fix** (`dbgButtons`, `DBG.errs`). Admin → Security → *AI debugger* picks one Claude account
+  (`AI.debug`, saved in the encrypted `config/ai.json`). `dbgOpen` sends `/run/debug` {mode, error, context (page, run
+  place, versions, recent errors, the matching Runs record's last steps), debug_account, job} through `runLocalJob`.
+  Runner: `agent/debug.py` (analyze = Read/Grep/Glob only; fix = + Edit/Write/Bash, never secrets/push/media),
+  `start_debug` in local_server (skips RUN_LOCK, Claude models only, falls back to the computer's own login with a
+  note). Fix runs only on this computer's runner; a Studio device only analyzes teammates' errors; guests can't use it.

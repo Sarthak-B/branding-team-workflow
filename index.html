@@ -3196,6 +3196,22 @@ body.light .ab-glow{opacity:calc(var(--act) * .4 + var(--hov) * .15)}
 body.light .ab-pop{background:#fcfcfe}
 .ab-row small{overflow-wrap:anywhere}
 .ab-pop[hidden]{display:none}
+.errx-ai{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.errx-ai-b{all:unset;cursor:pointer;font:600 12px/1 var(--sf,inherit);padding:8px 12px;border-radius:999px;border:1px solid var(--rim);color:var(--text);background:rgba(255,255,255,.05);transition:background .2s}
+.errx-ai-b:hover{background:rgba(255,255,255,.1)}.errx-ai-b.fix{background:rgba(124,138,255,.18);border-color:rgba(150,160,255,.45)}
+body.light .errx-ai-b{background:rgba(0,0,0,.04)}body.light .errx-ai-b.fix{background:rgba(90,100,230,.12)}
+.toast .errx-ai{margin-top:8px}
+.dbg{position:fixed;inset:0;z-index:8600;display:grid;place-items:center;padding:16px;background:rgba(4,4,10,.6)}.dbg[hidden]{display:none}
+.dbg-card{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;border-radius:22px;background:#0d0e13;border:1px solid var(--rim);box-shadow:var(--ag-shadow);display:grid;gap:12px}
+body.light .dbg-card{background:#fcfcfe}
+.dbg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dbg-h small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.dbg-h b{font-family:var(--mono);font-size:15px}
+.dbg-err{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;background:rgba(255,77,94,.08);border:1px solid rgba(255,77,94,.25);overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.dbg-pipe{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:6px!important}
+.dbg-pipe .step{min-height:0!important;padding:8px 10px!important}.dbg-pipe .step .t{font-size:12px!important}
+.dbg-st{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.dbg-out:empty{display:none}
+.dbg-ans{white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.dbg-ans .dbg-k{display:inline-block;margin-top:6px;font-size:12px;letter-spacing:.06em;color:#a9b0ff}
+body.light .dbg-ans .dbg-k{color:#4b55c9}.dbg-ans code{font-family:var(--mono);font-size:12.5px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.07)}
+.dbg-acts{display:flex;gap:8px;justify-content:flex-end}.dbg-acts:empty{display:none}
 .ab-h{padding:6px 8px 4px}.ab-h b{font-size:14px}
 .ab-row{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;transition:background .2s}
 .ab-row:hover{background:rgba(255,255,255,.05)}body.light .ab-row:hover{background:rgba(0,0,0,.04)}
@@ -4477,6 +4493,13 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
     </section>
     <section class="adm-sec" data-adm="security">
       <div class="adm-card" id="admWeak"></div>
+      <div class="adm-card" id="admDbgCard">
+        <h4>AI debugger</h4>
+        <p>Every error in the dashboard has two buttons. <b>Analyze</b>: this Claude reads the error, the run’s log and the runner’s code, and explains what went wrong and how to fix it — it changes nothing. <b>Debug &amp; fix</b>: it finds the cause and fixes it on the computer the person is using (installs, settings, broken plugin copies), then says what it did. It never shows keys and never changes the code in the repo.</p>
+        <div class="field"><label>Claude account used for debugging</label><select class="input" id="admDbgAcct"></select></div>
+        <div class="adm-row"><button class="btn" id="admDbgSave" type="button"><span class="lbl">Save for the whole team</span></button></div>
+        <div class="test-out" id="admDbgOut"></div>
+      </div>
       <div class="adm-card" id="admKeyCard">
         <h4>Full GitHub access for every admin</h4>
         <p>Paste a GitHub key that can do everything on this repo once: a fine-grained key for <b>this repository only</b> with <b>Contents</b>, <b>Actions</b>, <b>Secrets</b> and <b>Workflows</b> set to <i>Read and write</i>. It is locked with the secret word and saved in the repo, so anyone who opens this panel with the word — on any computer — can save files, skills, the cloud and its secrets. Teammates on the passcode keep the run-only key. The repo is public: the secret word is the only lock, so make it long.</p>
@@ -4673,12 +4696,20 @@ function errInfo(msg, area){
   const http = (text.match(/\((?:HTTP )?([1-5]\d\d)\)|\bstatus (?:code )?([1-5]\d\d)\b|\berror ([1-5]\d\d)\b/i) || []).slice(1).find(Boolean);
   return {code: known ? known[0] : `${ar}-${r[0]}`, msg: text, why: r[2] + (http && !r[0].includes(http) ? ` (HTTP ${http})` : ''), fix: r[3], kind: r[0]};
 }
+/* every error gets two buttons: Analyze (Claude explains it) and Debug & fix (Claude fixes it on this computer).
+   The error is kept in DBG.errs; the buttons only carry its id. */
+var DBG = {errs: {}, n: 0};
+function dbgButtons(e){
+  const id = 'e' + (++DBG.n); DBG.errs[id] = {code: e.code, msg: e.msg, why: e.why, fix: e.fix, at: Date.now(), page: (document.querySelector('.page.active') || {id: ''}).id.replace('page-', '')};
+  const ks = Object.keys(DBG.errs); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(k => delete DBG.errs[k]);
+  return `<div class="errx-ai"><button type="button" class="errx-ai-b" data-dbg="${id}:analyze" title="Claude reads the error, the run's log and the code, and explains what's wrong">Analyze</button><button type="button" class="errx-ai-b fix" data-dbg="${id}:fix" title="Claude finds the cause and fixes it on this computer">Debug &amp; fix</button></div>`;
+}
 /* the block shown in result panels and cards */
 function errHTML(msg, area, opts = {}){
   const e = errInfo(msg, area);
   return `<div class="errx${opts.small ? ' sm' : ''}" role="alert"><div class="errx-h"><span class="errx-code">${esc(e.code)}</span><b>${esc(opts.title || e.msg)}</b>
       <button type="button" class="errx-copy" data-err-copy="${esc(e.code + ' — ' + e.msg)}" title="Copy the code and message" aria-label="Copy error">Copy</button></div>
-    ${opts.title ? `<div class="errx-msg">${esc(e.msg)}</div>` : ''}<div class="errx-why"><i>Why</i>${esc(e.why)}</div><div class="errx-fix"><i>Fix</i>${esc(e.fix)}</div>${opts.extra || ''}</div>`;
+    ${opts.title ? `<div class="errx-msg">${esc(e.msg)}</div>` : ''}<div class="errx-why"><i>Why</i>${esc(e.why)}</div><div class="errx-fix"><i>Fix</i>${esc(e.fix)}</div>${opts.extra || ''}${dbgButtons(e)}</div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-err-copy]'); if (!b) return;
   (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.errCopy) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => {}); });
@@ -4699,7 +4730,8 @@ function toast(msg, type='', area){
   if (type === 'err'){
     const e = area === 'APP-JS' ? {code: 'APP-JS-01', msg: String(msg).replace(/<[^>]+>/g, ''), why: 'Something inside the dashboard page broke — a bug in the page, not something you did.', fix: 'Refresh the page. If it keeps happening, copy this and send it to the admin.'} : errInfo(msg, area);
     t.innerHTML = `<div class="tx-h"><span class="errx-code">${esc(e.code)}</span><button type="button" class="errx-copy" data-err-copy="${esc(e.code + ' — ' + e.msg)}">Copy</button><button type="button" class="tx-x" aria-label="Close">×</button></div>
-      <div class="tx-m">${msg}</div><div class="tx-why">${esc(e.why)}</div><div class="tx-fix">→ ${esc(e.fix)}</div>`;
+      <div class="tx-m">${msg}</div><div class="tx-why">${esc(e.why)}</div><div class="tx-fix">→ ${esc(e.fix)}</div>${dbgButtons(e)}`;
+    life = 16000;
     life = 10000; t.setAttribute('role', 'alert');
     try{ const log = JSON.parse(localStorage.getItem('fsa_errlog') || '[]'); log.unshift({t: Date.now(), code: e.code, msg: e.msg.slice(0, 300)}); localStorage.setItem('fsa_errlog', JSON.stringify(log.slice(0, 40))); }catch(_){}
   } else t.innerHTML = msg;
@@ -6030,7 +6062,7 @@ addEventListener('storage', e => {
   try{ jMerge(JSON.parse(e.newValue || '[]')); }catch(_){ return; }
   try{ renderJournal(); }catch(_){} try{ renderLiveDock(); }catch(_){} try{ pjRender(); }catch(_){}
 });
-const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', compress: 'Compressor', captions: 'Captions'};
+const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', compress: 'Compressor', captions: 'Captions', debug: 'AI debugger'};
 function jStart(tool, title){
   if (!window.__jReady) return null;
   const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode, acct: AI_TOOLS.includes(tool) && cfg.mode === 'local' ? aiCurrentId() : '',
@@ -11631,7 +11663,7 @@ async function aiLoad(force){
     else if (r.ok){
       const f = await r.json(), e = JSON.parse(new TextDecoder().decode(unb64u(String(f.content || '').replace(/\s/g, '').replace(/\+/g, '-').replace(/\//g, '_'))));
       const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, await aiKey(), unb64u(e.ct))));
-      Object.assign(AI, {accts: Array.isArray(d.accounts) ? d.accounts : [], limits: {builds: 0, tokens: 0, budget: 0, ...(d.limits || {})}, sha: f.sha, loaded: true, err: ''});
+      Object.assign(AI, {accts: Array.isArray(d.accounts) ? d.accounts : [], limits: {builds: 0, tokens: 0, budget: 0, ...(d.limits || {})}, debug: d.debug || '', sha: f.sha, loaded: true, err: ''}); try{ dbgAdminRender(); }catch(_){}
     } else AI.err = `Couldn’t read the AI accounts (${r.status}).`;
   }catch(_){ AI.err = 'The AI accounts were saved with a different team key — save them again in Settings → AI accounts.'; AI.loaded = true; }
   AI.loading = false;
@@ -11640,7 +11672,7 @@ async function aiLoad(force){
 async function aiSaveCfg(msg){
   if (!ghTok()) throw new Error('Save the GitHub connection first.');
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = JSON.stringify({accounts: AI.accts, limits: AI.limits});
+  const body = JSON.stringify({accounts: AI.accts, limits: AI.limits, debug: AI.debug || ''});
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aiKey(), te.encode(body)));
   const content = btoa(JSON.stringify({v: 1, iv: b64u(iv), ct: b64big(ct)}));
   for (let k = 0; k < 3; k++){
@@ -13928,6 +13960,86 @@ document.addEventListener('click', e => {
 });
 { const goEd = go; go = function(page, opts){ const r = goEd(page, opts); if (page === 'edit') edSrcRender(); return r; }; }
 window.__rvReady = true;
+
+/* =========================================================
+   AI DEBUGGER — "Analyze" and "Debug & fix" on every error (dbgButtons in errHTML and error toasts).
+   The admin picks one Claude account in Admin → Security (saved in config/ai.json as `debug`, encrypted with the team key).
+   Analyze runs on this computer's runner (or the Studio device); Debug & fix runs only on this computer's runner, because
+   it changes that computer. The runner side is agent/debug.py (/run/debug).
+   ========================================================= */
+const DBG_SECRET = /(sk-ant-[A-Za-z0-9_\-]{8,}|github_pat_[A-Za-z0-9_]{12,}|ghp_[A-Za-z0-9]{12,}|AIza[0-9A-Za-z_\-]{20,})/g;
+const dbgScrub = t => String(t == null ? '' : t).replace(DBG_SECRET, '[hidden]');
+function dbgAcct(){ const a = AI.debug && aiList().find(x => x.id === AI.debug && x.kind === 'claude'); return a || null; }
+function dbgAdminRender(){
+  const sel = $('#admDbgAcct'); if (!sel) return;
+  const cl = aiList().filter(a => a.kind === 'claude');
+  const h = `<option value="">${cl.length ? '— pick a Claude account —' : 'Connect a Claude account in AI accounts first'}</option>` + cl.map(a => `<option value="${esc(a.id)}"${a.id === AI.debug ? ' selected' : ''}>${esc(a.name || a.id)}</option>`).join('');
+  if (sel.dataset.h !== h){ sel.dataset.h = h; sel.innerHTML = h; }
+  const out = $('#admDbgOut'); if (out && !out.dataset.busy) out.innerHTML = dbgAcct() ? `<span class="ok">● ${esc(dbgAcct().name || 'Claude')} debugs every error.</span>` : AI.debug ? '<b>○ The picked account was removed</b> — pick another.' : '<b>○ Not picked yet</b> — the buttons use the AI picked for the run until then.';
+}
+$('#admDbgSave').onclick = async () => {
+  const out = $('#admDbgOut'), v = $('#admDbgAcct').value; out.dataset.busy = 1; out.textContent = 'Saving…';
+  const was = AI.debug; AI.debug = v;
+  try{ await aiSaveCfg('AI debugger'); delete out.dataset.busy; dbgAdminRender(); toast(v ? 'The AI debugger is set for the whole team.' : 'The AI debugger is off.', 'ok'); }
+  catch(err){ AI.debug = was; delete out.dataset.busy; out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+{ const t0 = admTab; admTab = function(k){ const r = t0(k); if (k === 'security') dbgAdminRender(); return r; }; }
+
+/* what was going on when the error showed */
+function dbgContext(e){
+  const near = t => String(t || '').slice(0, 70);
+  const run = journal.find(r => r.error && e.msg && (e.msg.includes(near(r.error)) || String(r.error).includes(near(e.msg))))
+    || journal.find(r => r.status === 'error' && Date.now() - (r.ended || 0) < 30 * 60 * 1000) || null;
+  let errs = []; try{ errs = JSON.parse(localStorage.getItem('fsa_errlog') || '[]').slice(0, 8); }catch(_){}
+  const w = window.__studioReady && typeof studioWorker === 'function' ? studioWorker() : null;
+  const ctx = {page: e.page || current, tool: paths[e.page || current] || '', when: new Date(e.at || Date.now()).toString(),
+    run_place: cfg.via, mode: cfg.mode, ai: (() => { try{ return aiName(); }catch(_){ return ''; } })(),
+    runner: {online: typeof localOnline !== 'undefined' ? localOnline : null, version: window.__runnerVer || ''},
+    studio_device: w ? {name: w.name, version: w.version, online: true} : null,
+    browser: navigator.userAgent, screen: `${innerWidth}x${innerHeight}`, theme: document.body.classList.contains('light') ? 'light' : 'dark',
+    recent_errors: errs.map(x => `${x.code} — ${x.msg}`),
+    run: run ? {title: run.title, tool: run.tool, ai: run.ai, place: run.via || '', status: run.status, error: run.error, steps: run.steps,
+                last_steps: (run.events || []).slice(-60).map(x => x.text)} : null};
+  return {ctx: JSON.parse(dbgScrub(JSON.stringify(ctx))), job: run && run.rjob && (run.via || 'this') === 'this' ? run.rjob : ''};
+}
+function dbgAnswerHTML(t){
+  return esc(dbgScrub(t)).replace(/^(WHAT HAPPENED|WHY|HOW TO FIX|CAN THE DEBUGGER FIX IT|WHAT WAS WRONG|WHAT I DID|STATUS|NEXT):/gm, '<b class="dbg-k">$1</b>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+}
+async function dbgOpen(id, mode){
+  const e = DBG.errs[id]; if (!e){ toast('That error is too old to look at — make it happen again.', 'err'); return; }
+  if (!isUnlocked() && !(typeof admOn === 'function' && admOn())){ toast('Enter the passcode first — the debugger is for the team.', 'err'); return; }
+  let box = $('#dbg');
+  if (!box){ box = document.createElement('div'); box.id = 'dbg'; box.className = 'dbg'; document.body.appendChild(box);
+    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('[data-dbg-x]')) box.hidden = true; }); }
+  box.hidden = false;
+  const a = dbgAcct(), fix = mode === 'fix';
+  const where = fix ? 'this' : (cfg.runnerToken && localOnline !== false ? 'this' : window.__studioReady && studioWorker() ? 'studio' : 'this');
+  box.innerHTML = `<div class="dbg-card" role="dialog" aria-label="AI debugger"><div class="dbg-h"><div><small>${fix ? 'Debug &amp; fix' : 'Analyze'} · ${esc(a ? a.name : 'the run’s AI')} · ${where === 'this' ? 'this computer' : 'Studio device'}</small><b>${esc(e.code)}</b></div><button type="button" class="tx-x" data-dbg-x aria-label="Close">×</button></div>
+    <div class="dbg-err">${esc(e.msg)}</div><div class="pipe dbg-pipe" id="dbgPipe"></div><div class="dbg-st" id="dbgSt">Starting…</div><div class="dbg-out" id="dbgOut"></div><div class="dbg-acts" id="dbgActs"></div></div>`;
+  const pipe = $('#dbgPipe'); buildPipe(pipe, fix ? ['Read the error', 'Find the cause', 'Fix it', 'Answer'] : ['Read the error', 'Look into it', 'Answer']);
+  if (fix && !cfg.runnerToken){ $('#dbgSt').innerHTML = '<span class="bad nocode">Debug &amp; fix changes the computer you’re on, so it needs this computer’s runner</span> — Settings → This computer. <b>Analyze</b> also works through the Studio device.'; return; }
+  const {ctx, job} = dbgContext(e);
+  const body = {mode, error: {code: e.code, msg: dbgScrub(e.msg), why: e.why, fix: e.fix}, context: ctx, debug_account: a ? a.id : '', job: where === 'this' ? job : '',
+                title: (fix ? 'Debug & fix · ' : 'Analyze · ') + e.code};
+  const jr = jStart('debug', body.title);
+  const lines = []; const log = l => { lines.push(l); $('#dbgSt') && ($('#dbgSt').innerHTML = String(l).slice(0, 200)); };
+  try{
+    const res = await runLocalJob('debug', body, pipe, log, null, jr, where);
+    const r = res.result || {};
+    jEnd(jr, 'done');
+    $('#dbgSt').innerHTML = fix ? (/fixed/.test(r.status || '') && !/not|partly/.test(r.status || '') ? '<span class="ok">✓ Fixed</span>' : `<b>${esc(r.status || 'done')}</b>`) : '<span class="ok">✓ Analyzed</span>';
+    $('#dbgOut').innerHTML = `<div class="dbg-ans">${dbgAnswerHTML(r.answer || '')}</div>`;
+    $('#dbgActs').innerHTML = `<button type="button" class="small-btn" data-err-copy="${esc(dbgScrub(r.answer || ''))}">Copy</button>${fix ? '' : `<button type="button" class="btn sm" data-dbg="${id}:fix"><span class="lbl">Debug &amp; fix</span></button>`}`;
+  }catch(err){
+    jEnd(jr, 'error', null, err.message);
+    $('#dbgSt').innerHTML = `<span class="bad nocode">The debugger couldn’t finish: ${esc(err.message)}</span>`;
+  }
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-dbg]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const [id, mode] = b.dataset.dbg.split(':');
+  if (mode === 'fix' && !b.dataset.sure){ b.dataset.sure = 1; const t = b.innerHTML; b.innerHTML = 'Tap again — it changes this computer'; setTimeout(() => { delete b.dataset.sure; b.innerHTML = t; }, 3500); return; }
+  dbgOpen(id, mode); });
 
 /* =========================================================
    AI BALL — stands where the logo used to be (sidebar, Home, start screen; a floating one on phones).

@@ -37,7 +37,7 @@ HOME = Path.home() / ".creator-studio"
 CONF = HOME / "worker.json"
 CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
 JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
-TOOLS = {"thumbnail", "broll", "script", "compress", "captions"}
+TOOLS = {"thumbnail", "broll", "script", "compress", "captions", "debug"}
 ATTACH_MAX = 14 * 1024 * 1024
 ANY_WINDOW = 30 * 60          # jobs for "any free laptop" go stale after 30 min
 DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h (Studio device queue)
@@ -551,6 +551,11 @@ def _run(req: dict):
             body["settings"] = {**body["settings"], "engine": "claude"}   # the cloud transcribes with the speech model
         if req.get("grant"):
             body["account_strict"] = True
+        if req["tool"] == "debug":
+            if req.get("grant"):
+                _refuse(ch, "Guests can't use the debugger.")
+                return
+            body["mode"] = "analyze"   # a teammate's error is only analyzed here: fixes run on their own computer
         code, payload = API["start_tool"]("/run/" + req["tool"], body)
         if code != 202:
             _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": payload.get("error", "Couldn't start"), "log": [], "log_total": 0}})

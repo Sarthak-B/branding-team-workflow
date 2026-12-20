@@ -532,6 +532,9 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
         cli_ai.CANCEL.bind(None)
 
     def work():
+        if job["kind"] == "debug":     # the debugger never waits behind the run it is looking at
+            body()
+            return
         if job["kind"] == "captions":
             with CAP_SLOTS:
                 _cap_enter()
@@ -1340,6 +1343,8 @@ def cancel_job(job: dict):
 
 def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
+    if path == "/run/debug":
+        return start_debug(body)
     skill_ids = [str(x) for x in (body.get("skills") or []) if isinstance(x, str)][:8]
     account = str(body.get("account") or "").strip()
     if account and not ai_accounts.get(account):
@@ -1433,6 +1438,34 @@ def start_tool(path: str, body: dict):
     job = new_job(kind, steps, {"brief": {k: body.get(k) for k in ("source", "idea", "topic", "title") if body.get(k)},
                                 "provider": provider, "model": model, "effort": effort})
     run_job(job, provider, make(body), model, effort, account, skill_ids)
+    return 202, {"job": job["id"]}
+
+
+def start_debug(body: dict):
+    """Admin → Security picks one Claude account as the debugger; Analyze / Debug & fix on any error comes here."""
+    from agent import debug
+    if not cli_ai.installed().get("claude"):
+        return 400, {"error": "Claude Code isn't installed on this computer — Settings → AI CLIs shows the one-line install."}
+    acct = str(body.get("debug_account") or "").strip()
+    note = ""
+    if acct and ai_accounts.provider_of(acct) != "claude":
+        acct, note = "", "The debugger account isn't on this computer yet (the admin opens the dashboard here once) — using this computer's own Claude login."
+    mode = "fix" if body.get("mode") == "fix" else "analyze"
+    model = str(body.get("model") or "").strip()
+    if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+        model = ""                     # the run's own model may be a GPT one: the debugger is always Claude
+    body = {**body, "model": model}
+    ref = JOBS.get(str(body.get("job") or ""))
+    run_log = list(ref.get("log") or []) if ref else None
+    job = new_job("debug", debug.FIX_STEPS if mode == "fix" else debug.STEPS,
+                  {"brief": {"title": ("Debug & fix · " if mode == "fix" else "Analyze · ") + str((body.get("error") or {}).get("code") or "error")[:40]},
+                   "provider": "claude", "model": str(body.get("model") or ""), "effort": ""})
+    if note:
+        _append(job, note)
+
+    def fn(j):
+        return debug.run(j, body, logger(j), set_step, run_log)
+    run_job(job, "claude", fn, str(body.get("model") or ""), "", acct, [])
     return 202, {"job": job["id"]}
 
 
