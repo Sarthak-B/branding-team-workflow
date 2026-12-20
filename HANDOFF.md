@@ -371,3 +371,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   15 min idle). `ghTok()` = admin key during an admin session, else the team key; every GitHub call uses it. The team
   access file and runners still only get the run-only `cfg.token`. Needs a secret word of 12+ characters (the repo is
   public, the word is the only lock); changing the word re-encrypts the key.
+- **Dec 20, tabs in sync + run popup:** the AI ball's run list (`.ab-pop`) now lives on `<body>`, `position:fixed`,
+  placed by `placePop()` next to its ball and kept inside the window (cards and the sidebar used to cut it off).
+  All tabs share runs: `jMerge()` folds the stored journal into memory in place on every `storage` event and before
+  every `jSave()`; a tab keeps its own running records (`JMINE`), deletions are remembered (`JGONE`). Projects sync
+  the same way (each tab keeps its own `run` flags and active project). So a run started in one tab shows in every
+  tab's ball, running list, live dock and Runs page within a second.

@@ -3191,9 +3191,10 @@ body.light .ab-glow{opacity:calc(var(--act) * .4 + var(--hov) * .15)}
   animation:abBlob 6s ease-in-out infinite}
 .ai-ball.nogl.busy::before{animation-duration:2s;border-radius:50%}
 @keyframes abBlob{50%{border-radius:55% 45% 48% 52%/45% 55% 45% 55%;transform:rotate(12deg)}}
-.ab-pop{position:absolute;z-index:130;width:min(320px,calc(100vw - 28px));padding:10px;border-radius:18px;background:rgba(13,14,19,.97);
+.ab-pop{position:fixed;z-index:8000;width:min(340px,calc(100vw - 24px));max-height:min(60vh,460px);overflow:auto;padding:10px;border-radius:18px;background:#0d0e13;-webkit-backdrop-filter:none;backdrop-filter:none;
   border:1px solid var(--rim);box-shadow:var(--ag-shadow);display:grid;gap:4px;animation:mPop .28s var(--m-out) backwards;filter:none}
-body.light .ab-pop{background:rgba(252,252,254,.98)}
+body.light .ab-pop{background:#fcfcfe}
+.ab-row small{overflow-wrap:anywhere}
 .ab-pop[hidden]{display:none}
 .ab-h{padding:6px 8px 4px}.ab-h b{font-size:14px}
 .ab-row{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;transition:background .2s}
@@ -5160,7 +5161,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
-  if (jr){ jr.rjob = j.job; jr.via = via; jSave(); }
+  if (jr){ JMINE.add(jr.id); jr.rjob = j.job; jr.via = via; jSave(); }
   if (rz){ rzAdd({...rz, job: j.job, via, jr: jr && jr.id}); if (STOP_WANT.has(rz.pid + ':' + rz.kind)){ STOP_WANT.delete(rz.pid + ':' + rz.kind); runner(`/jobs/${j.job}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); } }
   if (window.__credReady){ activeJob[kind] = j.job; pollCredits(); }
   log(isRemote(via) ? `<span class="cy">↳</span> sent to ${esc((STUDIO.jobs[j.job] && STUDIO.jobs[j.job].worker) || (STUDIO.jobs[j.job] && STUDIO.jobs[j.job].target) || RUN_NAME[via === 'cloud' ? 'cloud' : 'studio'])} — runs there with ${aiName()}` : `<span class="cy">↳</span> running on this computer with ${aiName()}`);
@@ -5178,7 +5179,7 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
     if (st.status === 'running' && st.step >= 0) timer.set(st.step);
     if (window.__rvReady) rvSeen(j.job, st, via);
     if (statusEl) statusEl.textContent = st.review && st.review.state === 'waiting' ? 'YOUR CHECK' : st.status.toUpperCase();
-    if (st.acct_use && jr){ jr.use = st.acct_use; jSave(); }
+    if (st.acct_use && jr){ JMINE.add(jr.id); jr.use = st.acct_use; jSave(); }
     if (st.status === 'done'){ timer.finish(); if (rz) rzDel(rz.id); return {job: j.job, ...st}; }
     if (st.status === 'error'){ timer.stop(); if (rz) rzDel(rz.id); const e = new Error(st.error || 'Run failed'); e.logged = (st.log || []).some(l => l.includes(st.error || '\u0000')) || since > 0; e.showSettings = /Settings/.test(e.message); throw e; }
   }
@@ -5998,11 +5999,37 @@ window.__credReady = true; renderCredits();
 const JKEY = 'fsa_journal';
 let journal = store.get(JKEY, []);
 const jOpen = new Set();
-function jSave(){
-  journal = journal.slice(0, 30);
-  try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }
-  catch(e){ journal = journal.slice(0, 8); try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }catch(_){} }
+/* Every open tab shares the journal (localStorage). A tab only owns the runs it drives itself (JMINE): those it keeps
+   from memory, everything else it takes from storage — so tabs never overwrite each other's runs, and a run started in
+   one tab shows (Runs, the running list, the AI ball) in all of them. Objects are updated in place: code that holds a
+   record keeps writing to the same one. */
+const JMINE = new Set(), JGONE = new Set();
+function jMerge(stored){
+  if (!Array.isArray(stored)) return;
+  const have = new Map(journal.map(x => [x.id, x])), seen = new Set(), out = [];
+  for (const x of stored){
+    if (!x || !x.id || JGONE.has(x.id) || seen.has(x.id)) continue; seen.add(x.id);
+    const cur = have.get(x.id);
+    if (cur && JMINE.has(x.id)) out.push(cur);
+    else if (cur){ for (const k of Object.keys(cur)) if (!(k in x)) delete cur[k]; Object.assign(cur, x); out.push(cur); }
+    else out.push(x);
+  }
+  // our own runs that storage doesn't have yet (or another tab's save raced ours)
+  journal.forEach(x => { if (JMINE.has(x.id) && !seen.has(x.id) && !JGONE.has(x.id) && (ACTIVE_ST.includes(x.status) || Date.now() - (x.ended || 0) < 10000)) out.push(x); });
+  out.sort((a, b) => (b.started || 0) - (a.started || 0));
+  journal.length = 0; out.forEach(x => journal.push(x));
 }
+function jSave(){
+  try{ jMerge(JSON.parse(localStorage.getItem(JKEY) || '[]')); }catch(_){}
+  journal.splice(30);
+  try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }
+  catch(e){ journal.splice(8); try{ localStorage.setItem(JKEY, JSON.stringify(journal)); }catch(_){} }
+}
+addEventListener('storage', e => {
+  if (e.key !== JKEY) return;
+  try{ jMerge(JSON.parse(e.newValue || '[]')); }catch(_){ return; }
+  try{ renderJournal(); }catch(_){} try{ renderLiveDock(); }catch(_){} try{ pjRender(); }catch(_){}
+});
 const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', compress: 'Compressor', captions: 'Captions'};
 function jStart(tool, title){
   if (!window.__jReady) return null;
@@ -6011,10 +6038,10 @@ function jStart(tool, title){
              ended: null, steps: [], events: [], assets: [], error: ''};
   try{ if (PJ && PJ.active) r.proj = PJ.active; }catch(_){}
   [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); });
-  journal.unshift(r); jOpen.add(r.id); jSave(); renderJournal(); return r;
+  JMINE.add(r.id); journal.unshift(r); jOpen.add(r.id); jSave(); renderJournal(); return r;
 }
 function jEvent(r, text, s = -1, t = Date.now()){
-  if (!r) return;
+  if (!r) return; JMINE.add(r.id);   // this tab is driving it (also after a refresh resumed it)
   text = String(text).replace(/<[^>]+>/g, '').replace(/^\[\s*[\d.]+s\]\s*/, '').replace(/^\$\s*/, '').trim();
   if (!text) return;
   r.events.push({t, text, s, k: evKind(text)});
@@ -6023,7 +6050,7 @@ function jEvent(r, text, s = -1, t = Date.now()){
 }
 const isStopped = m => /^(■\s*)?Stopped( by you| by the sender)?\.?$/i.test(String(m || '').trim());
 function jEnd(r, status, assets, error){
-  if (!r) return;
+  if (!r) return; JMINE.add(r.id);
   if (status === 'error' && isStopped(error)) status = 'cancelled';   // a run you stopped isn't a failure
   Object.assign(r, {status, ended: Date.now(), error: error || ''});
   if (assets) r.assets = assets;
@@ -6040,7 +6067,7 @@ function thumbRecord(){
 }
 function saveThumbRun(){
   const r = thumbRecord(); if (!r || ACTIVE_ST.includes(r.status)) return;
-  const i = journal.findIndex(x => x.id === r.id);
+  const i = journal.findIndex(x => x.id === r.id); JMINE.add(r.id);
   if (i >= 0) journal[i] = r; else journal.unshift(r);
   jSave();
 }
@@ -6187,7 +6214,7 @@ function clearRuns(what){
   const keep = x => ACTIVE_ST.includes(x.status), f = jFilt(), weekAgo = Date.now() - 7 * 864e5;
   const hit = x => what === 'all' ? true : what === 'old' ? x.started < weekAgo && (f === 'all' || x.tool === f) : (f === 'all' || x.tool === f);
   const before = journal.length;
-  journal = journal.filter(x => keep(x) || !hit(x)); jSave();
+  journal.filter(x => !(keep(x) || !hit(x))).forEach(x => { JGONE.add(x.id); JMINE.delete(x.id); }); journal = journal.filter(x => keep(x) || !hit(x)); jSave();
   const tr = thumbRecord(); if (tr && hit(tr)) dropThumbLive();
   if (what === 'all' || (what === 'shown' && f === 'all')){ runHistory = []; store.set('fsa_history', runHistory); renderFeed(); renderBars(); }
   if (what === 'all'){ ['broll', 'script'].forEach(clearOut); }
@@ -6208,7 +6235,7 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-jdel]'); if (!d) return;
   e.preventDefault(); e.stopPropagation();
   const id = d.dataset.jdel, tr = thumbRecord();
-  journal = journal.filter(x => x.id !== id); jSave();
+  JGONE.add(id); JMINE.delete(id); journal = journal.filter(x => x.id !== id); jSave();
   if (tr && tr.id === id) dropThumbLive();
   renderJournal(); syncAll();
 }, true);
@@ -6798,7 +6825,7 @@ function cmpHandle(job, ev){
   else if (ev.t === 'cmp'){
     if (ev.k === 'files'){
       job.files = ev.files.map(f => Object.assign(cmpFile(job, f.i), {name: f.name, size: f.size}, f.parts > 1 ? {pp: Array.from({length: f.parts}, () => ({pct: 0}))} : {}));
-      const r = cmpJr(job); if (r){ r.steps = job.files.map(f => `Video ${f.i + 1} · ${f.name}`); jSave(); }
+      const r = cmpJr(job); if (r){ JMINE.add(r.id); r.steps = job.files.map(f => `Video ${f.i + 1} · ${f.name}`); jSave(); }
       if (job.status !== 'cancelled') job.status = 'running';
       job.title = `${job.files.length} video${job.files.length > 1 ? 's' : ''} · ${job.label}`;
     } else if (ev.k === 'probe') Object.assign(cmpFile(job, ev.i), {info: ev.info, plan: ev.plan, notes: ev.notes || []}, ev.parts > 1 ? {} : {phase: 'pass1'});
@@ -10692,6 +10719,17 @@ function pjFreeNo(){   // the lowest "Reel N" not in the list: removing projects
 }
 function pjNew(){ PJ.n = pjFreeNo(); return {id: 'p' + Date.now().toString(36) + rnd(3, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: `Reel ${PJ.n}`, auto: true,
   created: Date.now(), upd: Date.now(), script: null, topic: '', shot: false, cap: null, be: null, bf: {}, bScript: null, shots: null, broll: null, thumb: null, tdrive: '', run: {}}; }
+addEventListener('storage', e => {
+  if (e.key !== PJ_KEY || !e.newValue) return;
+  let n; try{ n = JSON.parse(e.newValue); }catch(_){ return; } if (!n || !Array.isArray(n.list)) return;
+  const have = new Map(PJ.list.map(p => [p.id, p]));
+  const list = n.list.map(q => { const cur = have.get(q.id); if (!cur) return Object.assign(q, {run: {}});
+    const run = cur.run; for (const k of Object.keys(cur)) if (!(k in q)) delete cur[k]; Object.assign(cur, q, {run}); return cur; });
+  PJ.list.forEach(p => { if (!list.includes(p) && pjBusy(p)) list.push(p); });   // removed elsewhere while running here: keep it
+  PJ.list = list; PJ.n = n.n || PJ.n;
+  if (!pjGet(PJ.active)) PJ.active = (n.list.find(q => q.id === n.active) || n.list[n.list.length - 1] || {}).id || PJ.active;
+  try{ pjRender(); }catch(_){}
+});
 function pjSave(){ PJ.list = PJ.list.slice(-PJ_MAX); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(_){
   // too big for this browser: drop the heaviest thing we can re-make (old word timings) and try again
   PJ.list.filter(p => p.id !== PJ.active && p.be && p.be.words).forEach(p => { p.be.words = []; }); try{ localStorage.setItem(PJ_KEY, JSON.stringify(PJ, (k, v) => k === 'run' ? {} : v)); }catch(__){} } }
@@ -14080,9 +14118,20 @@ function makeBall(host, opt = {}){
     pop.addEventListener('click', e => { const r = e.target.closest('[data-ab-go]'); if (!r) return; e.stopPropagation(); openPop(false);
       if (r.dataset.abGo) try{ jOpen.add(r.dataset.abGo); }catch(_){}
       go('runs'); try{ renderJournal(); }catch(_){} });
-    document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) openPop(false); });
+    document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target) && !pop.contains(e.target)) openPop(false); });
+    document.body.appendChild(pop);   // on top of everything: inside the ball, cards and the sidebar cut it off
   }
-  function openPop(on){ if (!pop) return; on = on && AIB.list.length > 0; pop.hidden = !on; wrap.classList.toggle('open', on); if (on){ pop.innerHTML = pop.dataset.h = aibPopHTML(); } }
+  function openPop(on){ if (!pop) return; on = on && AIB.list.length > 0; pop.hidden = !on; wrap.classList.toggle('open', on); if (on){ pop.innerHTML = pop.dataset.h = aibPopHTML(); placePop(); } }
+  function placePop(){   // under the ball (above it when there's no room), inside the window
+    if (!pop || pop.hidden) return;
+    const r = wrap.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 12;
+    const below = r.bottom + 8 + h <= innerHeight - m || r.top - 8 - h < m;
+    let left = opt.cls === 'ab-hero' || r.left + w > innerWidth - m ? r.right - w : r.left;
+    left = Math.max(m, Math.min(left, innerWidth - w - m));
+    const top = below ? Math.min(r.bottom + 8, innerHeight - h - m) : Math.max(m, r.top - 8 - h);
+    pop.style.left = left + 'px'; pop.style.top = Math.max(m, top) + 'px';
+  }
+  ball.placePop = placePop;
   ball.openPop = openPop;
   const reshape = () => { if (AIB.busy) return; st.fA = st.fm < .5 ? st.fA : st.fB; st.fB = (st.fB + 1) % 12; st.fm = 0; st.cyc = 0; };
   ball.reshape = reshape;
@@ -14218,13 +14267,15 @@ function makeBall(host, opt = {}){
     }catch(_){} });
   }
   document.addEventListener('visibilitychange', () => { AIB.balls.forEach(b => { if (document.hidden){ if (b.down) b.down(); } else b.tries = 0; }); });
+  const rePlace = () => AIB.balls.forEach(b => { if (b.pop && !b.pop.hidden && b.placePop) b.placePop(); });
+  addEventListener('scroll', rePlace, {passive: true, capture: true}); addEventListener('resize', rePlace);
   requestAnimationFrame(frame);
   // busy or not, once a second (the ball itself plays the transformation)
   let was = 0;
   setInterval(() => {
     AIB.list = aibRunning(); const now = AIB.list.length ? 1 : 0;
     AIB.balls.forEach(b => { b.wrap.classList.toggle('busy', !!now); b.wrap.dataset.n = AIB.list.length || '';
-      if (b.pop && !b.pop.hidden){ if (!now) b.openPop(false); else { const h = aibPopHTML(); if (b.pop.dataset.h !== h){ b.pop.dataset.h = h; b.pop.innerHTML = h; } } } });
+      if (b.pop && !b.pop.hidden){ if (!now) b.openPop(false); else { const h = aibPopHTML(); if (b.pop.dataset.h !== h){ b.pop.dataset.h = h; b.pop.innerHTML = h; } b.placePop && b.placePop(); } } });
     AIB.busy = now; was = now; favPulse(now);
   }, 1000);
   // the tab icon: the logo, with a breathing light while runs are going
