@@ -3208,6 +3208,7 @@ body.light .dbg-card{background:#fcfcfe}
 .dbg-err{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;background:rgba(255,77,94,.08);border:1px solid rgba(255,77,94,.25);overflow-wrap:anywhere;max-height:140px;overflow:auto}
 .dbg-pipe{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:6px!important}
 .dbg-pipe .step{min-height:0!important;padding:8px 10px!important}.dbg-pipe .step .t{font-size:12px!important}
+.aic-cmd code{-webkit-user-select:all;user-select:all}
 .dbg-tok{margin-top:12px;border-top:.5px solid var(--line-2);padding-top:12px}.dbg-tok summary{cursor:pointer;font-weight:600;font-size:13px}
 .dbg-tok p{font-size:13px;color:var(--muted);margin:10px 0 6px}.dbg-tok p b{color:var(--text)}
 .dbg-st{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.dbg-out:empty{display:none}
@@ -4738,7 +4739,7 @@ function errHTML(msg, area, opts = {}){
     ${opts.title ? `<div class="errx-msg">${esc(e.msg)}</div>` : ''}<div class="errx-why"><i>Why</i>${esc(e.why)}</div><div class="errx-fix"><i>Fix</i>${esc(e.fix)}</div>${opts.extra || ''}${dbgButtons(e)}</div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-err-copy]'); if (!b) return;
-  (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.errCopy) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => {}); });
+  copyText(b.dataset.errCopy, b).then(ok => { if (ok){ b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); } }); });
 /* anything unexpected inside the page itself */
 var errSeen = {};
 function errApp(text, where){
@@ -6540,17 +6541,32 @@ $('#bGo').addEventListener('click', async () => {
   if (pid === PJ.active) busy(btn, false);
 });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-copy]'); if (b){ copyText(b.dataset.copy); copyFlash(b); return; }
+  const b = e.target.closest('[data-copy]'); if (b){ copyText(b.dataset.copy, b).then(ok => ok && copyFlash(b)); return; }
   const c = e.target.closest('[data-copy-el]');   // "copy this command" buttons anywhere (Admin, Settings, panels)
-  if (c){ const el = document.getElementById(c.dataset.copyEl); if (el){ e.preventDefault(); copyText(el.textContent.trim()); copyFlash(c); } }
+  if (c){ const el = document.getElementById(c.dataset.copyEl); if (el){ e.preventDefault(); copyText(el.textContent.trim(), c, el).then(ok => ok && copyFlash(c)); } }
 });
 function copyFlash(b){ if (b.dataset.flash) return; b.dataset.flash = b.innerHTML; b.textContent = 'Copied ✓'; setTimeout(() => { b.innerHTML = b.dataset.flash; delete b.dataset.flash; }, 1400); }
-function copyText(t){
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied to clipboard.', 'ok')).catch(() => {
-    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('Copied to clipboard.', 'ok'); }catch(e){ toast('Copy failed — select the text manually.', 'err'); }
-    ta.remove();
-  });
+/* Copy that works on the hosted page too: the site shows the dashboard inside a frame, where the browser may refuse the
+   clipboard API. Then a hidden text box inside the open panel (so no focus trap pulls focus away) is copied the old
+   way — and the result is checked. If the browser blocks both, the text is selected so ⌘C / Ctrl+C copies it. */
+async function copyText(t, from, showEl){
+  t = String(t == null ? '' : t);
+  let ok = false;
+  try{ if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); ok = true; } }catch(_){ ok = false; }
+  if (!ok){
+    const host = (from && from.closest('#adm,#drawer,.dbg-card,.ced,dialog,[role="dialog"]')) || document.body;
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true');
+    ta.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;padding:0;border:0;opacity:0;pointer-events:none;-webkit-user-select:text;user-select:text';
+    host.appendChild(ta);
+    const back = document.activeElement;
+    try{ ta.focus({preventScroll: true}); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); }catch(_){ ok = false; }
+    ta.remove(); try{ back && back.focus && back.focus({preventScroll: true}); }catch(_){}
+  }
+  if (ok){ toast('Copied to clipboard.', 'ok'); return true; }
+  if (showEl){ try{ const r = document.createRange(); r.selectNodeContents(showEl); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }catch(_){} }
+  toast(`This page isn’t allowed to copy for you here${showEl ? ' — the text is selected: press <b>⌘C</b> (Mac) or <b>Ctrl+C</b> (Windows)' : ' — select the text and press ⌘C / Ctrl+C'}.`, '');
+  return false;
 }
 
 /* this computer's runner gets the team key: it downloads uploads from GitHub signed in, and checks teammates' jobs with it */
@@ -7678,7 +7694,7 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-tr-unpick]'))){ trPicked.splice(+b.dataset.trUnpick, 1); renderTrForm(); }
   else if ((b = e.target.closest('[data-tr-fixes]'))){ const {f} = trPickFile(b.dataset.trFixes); if (f){ f.showFixes = !f.showFixes; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
-  else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) navigator.clipboard.writeText(res.text).then(() => toast('Transcript copied.', 'ok'), () => toast('Couldn’t copy — select the text instead.', 'err')); }
+  else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) copyText(res.text, b); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {job, f, res} = trPickFile(v[0] + ':' + v[1]);
     let p = null, edited = false; try{ edited = !!localStorage.getItem(`fsa_ced_${job.key}_${f.i}`); }catch(_){}
     if (edited){ try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); } }
