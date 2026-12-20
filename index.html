@@ -4905,9 +4905,9 @@ document.addEventListener('keydown', e => {
   if (/^[1-8]$/.test(e.key) && Date.now() - (window.__keyWordAt || 0) < 1500) return;   // a digit inside a typed word isn't a shortcut
   if (!ae || ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) || ae.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (!$('#adm').hidden || document.querySelector('#dbg:not([hidden]), #ced, #gate, #admAsk:not([hidden]), .ba-box')) return;   // panels on top keep their keys
-  // 1–8 = the sidebar's 01–08, same as clicking it (a tool that already has a tab is brought forward)
+  // 1–8 = the sidebar's 01–08, switched right here in this tab (no new tabs)
   const k = /^Digit([1-8])$/.test(e.code) ? e.code.slice(5) : /^Numpad([1-8])$/.test(e.code) ? e.code.slice(6) : /^[1-8]$/.test(e.key) ? e.key : '';
-  if (k){ e.preventDefault(); openTool(ORDER[+k - 1]); return; }
+  if (k){ go(ORDER[+k - 1]); return; }
   if (e.key === 'ArrowRight') step(1);
   if (e.key === 'ArrowLeft') step(-1);
 });
@@ -9396,9 +9396,9 @@ async function pbkdf2Bits(word, salt, iter, bits = 256){
   return crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: typeof salt === 'string' ? te.encode(salt) : salt, iterations: iter}, k, bits);
 }
 const wordHash = async (w, c = admCfg) => hex(await pbkdf2Bits(w.toLowerCase(), c.salt, c.iter));
-(async () => {  // the shared fingerprint lives in the repo; fall back to the last one seen, then the default
-  for (const url of [`https://raw.githubusercontent.com/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/main/config/admin.json`,
-                     `https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/contents/config/admin.json?ref=main`]){
+async function admCfgLoad(){  // the shared fingerprint lives in the repo; fall back to the last one seen, then the default
+  for (const url of [`https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/contents/config/admin.json?ref=main`,
+                     `https://raw.githubusercontent.com/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/main/config/admin.json?t=${Date.now()}`]){
     try{
       const r = await fetch(url, {cache: 'no-store', headers: url.includes('api.github') ? {Accept: 'application/vnd.github.raw'} : {}});
       if (!r.ok) continue;
@@ -9407,7 +9407,9 @@ const wordHash = async (w, c = admCfg) => hex(await pbkdf2Bits(w.toLowerCase(), 
       return;
     }catch(_){}
   }
-})();
+}
+admCfgLoad(); let admCfgAt = Date.now();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - admCfgAt > 5 * 60 * 1000){ admCfgAt = Date.now(); admCfgLoad(); } });   // a word changed elsewhere works here soon
 /* session: unlocked for this tab only, locks after 15 min idle */
 const ADM_IDLE = 15 * 60 * 1000;
 const admSession = () => { try{ const t = +sessionStorage.getItem('fsa_admin') || 0; return t && Date.now() - t < ADM_IDLE; }catch(_){ return false; } };
