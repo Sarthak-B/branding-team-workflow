@@ -365,3 +365,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   passes them to SB Ads / skill edits too. With 2+ skills `cli_ai.with_skills` tells the AI to read all and combine them.
   Each tool's run settings list the skills it reads. New skill `skills/presenter-ads` (BUILDER-style presenter ads,
   Editing Studio option "Presenter ads"; brand name taken out of its title/description, the folder path in it kept).
+- **Dec 20, full GitHub access for admins:** Admin → Security → *Full GitHub access for every admin*. The admin's
+  full fine-grained key is AES-GCM encrypted with the secret word (PBKDF2-SHA256 600k, own salt) in
+  `config/admin-key.json`; `admUnlock(word)` → `admKeyOpen` puts it in `ADMK.tok` (sessionStorage, dropped on Lock /
+  15 min idle). `ghTok()` = admin key during an admin session, else the team key; every GitHub call uses it. The team
+  access file and runners still only get the run-only `cfg.token`. Needs a secret word of 12+ characters (the repo is
+  public, the word is the only lock); changing the word re-encrypts the key.

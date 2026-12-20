@@ -4476,10 +4476,21 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
     </section>
     <section class="adm-sec" data-adm="security">
       <div class="adm-card" id="admWeak"></div>
+      <div class="adm-card" id="admKeyCard">
+        <h4>Full GitHub access for every admin</h4>
+        <p>Paste a GitHub key that can do everything on this repo once: a fine-grained key for <b>this repository only</b> with <b>Contents</b>, <b>Actions</b>, <b>Secrets</b> and <b>Workflows</b> set to <i>Read and write</i>. It is locked with the secret word and saved in the repo, so anyone who opens this panel with the word — on any computer — can save files, skills, the cloud and its secrets. Teammates on the passcode keep the run-only key. The repo is public: the secret word is the only lock, so make it long.</p>
+        <div class="adm-state" id="admKeyState">checking…</div>
+        <div class="field"><label>Full GitHub key</label><input class="input" id="admKeyIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+        <div class="row2" id="admKeyWordRow" style="display:none"><div class="field"><label>New secret word (at least 12 characters)</label><input class="input" id="admKeyW1" type="password" autocomplete="new-password" spellcheck="false"></div>
+          <div class="field"><label>Type it again</label><input class="input" id="admKeyW2" type="password" autocomplete="new-password" spellcheck="false"></div></div>
+        <div class="field" id="admKeyCurRow" style="display:none"><label>Current secret word</label><input class="input" id="admKeyCur" type="password" autocomplete="off" spellcheck="false"></div>
+        <div class="adm-row"><button class="small-btn" id="admKeyDel" type="button">Remove</button><button class="btn" id="admKeySave" type="button"><span class="lbl">Save for every admin</span></button></div>
+        <div class="test-out" id="admKeyOut"></div>
+      </div>
       <div class="adm-card">
         <h4>Change the secret word</h4>
         <p>Type the word anywhere on the dashboard (not inside a text box) to open this panel. On a phone, tap the pink “Studio / …” label at the top 5 times quickly, then type the word. Only a scrambled fingerprint of the word is saved — in the repository, so it works on every computer. Use a long word nobody would guess.</p>
-        <div class="row2"><div class="field"><label>New secret word</label><input class="input" id="admNew" type="password" autocomplete="new-password" spellcheck="false" placeholder="at least 8 characters"></div>
+        <div class="row2"><div class="field"><label>New secret word</label><input class="input" id="admNew" type="password" autocomplete="new-password" spellcheck="false" placeholder="at least 12 characters"></div>
           <div class="field"><label>Type it again</label><input class="input" id="admNew2" type="password" autocomplete="new-password" spellcheck="false"></div></div>
         <div class="adm-row"><button class="btn" id="admChangeWord" type="button"><span class="lbl">Save new word</span></button></div>
         <div class="test-out" id="admWordOut"></div>
@@ -5219,12 +5230,18 @@ document.addEventListener('click', e => {   // team-only tools: belt and braces 
    "slow down" this dashboard pauses ALL its calls until the limit resets (plus a random few seconds so dashboards
    don't retry in lock-step), then tries again; brief GitHub hiccups on reads are retried too. */
 let GH_COOL = 0;
+/* Which GitHub key a call uses: while an admin session is open (secret word typed) the admin's full key, unlocked
+   from config/admin-key.json with the word; otherwise the team's run-only key from the access code. */
+function admOn(){ try{ const t = +sessionStorage.getItem('fsa_admin') || 0; return !!t && Date.now() - t < 15 * 60 * 1000; }catch(_){ return false; } }
+const ADMK = {tok: (() => { try{ return sessionStorage.getItem('fsa_admtok') || ''; }catch(_){ return ''; } })(), exists: null};
+function admKeyDrop(){ ADMK.tok = ''; try{ sessionStorage.removeItem('fsa_admtok'); }catch(_){} }
+function ghTok(){ if (ADMK.tok && !admOn()) admKeyDrop(); return ADMK.tok || cfg.token; }
 const gh = async (path, opts = {}) => {
   const get = !opts.method || opts.method === 'GET';
   for (let k = 0; ; k++){
     const wait = GH_COOL - Date.now(); if (wait > 0) await sleep(Math.min(wait, 60000));
     const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
-      ...opts, headers: {'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {})}});
+      ...opts, headers: {'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${ghTok()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {})}});
     const limited = (r.status === 403 || r.status === 429) && (r.headers.get('x-ratelimit-remaining') === '0' || r.headers.get('retry-after'));
     if (limited && k < 2){
       const ra = +r.headers.get('retry-after') || 0, reset = +r.headers.get('x-ratelimit-reset') || 0;
@@ -6470,7 +6487,7 @@ async function admHgShare(out, what){
   $('#admKeepCode').value = code; out.textContent = 'Saving for the whole team…';
   await admMakeAccess();
   const ok = /✓ Live/.test($('#admCodeOut').textContent || $('#admCodeOut').innerHTML);
-  if (ok && typeof CLOUD !== 'undefined' && CLOUD.on === true && cfg.token){ try{ await cloudSecrets([['HEYGEN_API_KEY', cfg.heygen || ' ']]); }catch(_){} }   // the cloud too
+  if (ok && typeof CLOUD !== 'undefined' && CLOUD.on === true && ghTok()){ try{ await cloudSecrets([['HEYGEN_API_KEY', cfg.heygen || ' ']]); }catch(_){} }   // the cloud too
   out.innerHTML = ok ? `<span class="ok">✓ ${what} for the whole team.</span> Every dashboard gets it the next time it unlocks.` : $('#admCodeOut').innerHTML;
   return ok;
 }
@@ -6932,7 +6949,7 @@ async function ghUpload(job, file, redraw = renderCmpOut, done = [], onPiece = n
         x.open('POST', viaGw ? CMP_GATEWAY : `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs`);
         x.timeout = 15 * 60 * 1000;
         if (viaGw) x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   // a simple request: no CORS pre-check
-        else { x.setRequestHeader('Authorization', `Bearer ${cfg.token}`); x.setRequestHeader('Accept', 'application/vnd.github+json');
+        else { x.setRequestHeader('Authorization', `Bearer ${ghTok()}`); x.setRequestHeader('Accept', 'application/vnd.github+json');
           x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-GitHub-Api-Version', '2022-11-28'); }
         x.upload.onprogress = e => { if (!e.lengthComputable) return; const sent = done0 + len * e.loaded / e.total, sp = (sent - sent0) / Math.max(1, (Date.now() - t0) / 1000);
           job.upPct = sent / file.size * 100; job.upNote = `${fmtBytes(sent)} of ${fmtBytes(file.size)} · ${fmtBytes(sp)}/s · ${fmtDur((file.size - sent) / Math.max(1, sp))} left`; redraw(); };
@@ -6960,7 +6977,7 @@ async function ghDownload(btn, f){
   const label = btn.innerHTML, parts = [], total = f.out || 1; let got = 0;
   try{
     for (const sha of f.gh){
-      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {headers: {'Accept': 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28', ...(cfg.token ? {'Authorization': `Bearer ${cfg.token}`} : {})}});
+      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {headers: {'Accept': 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28', ...(ghTok() ? {'Authorization': `Bearer ${ghTok()}`} : {})}});
       if (!r.ok) throw new Error(r.status === 404 ? 'This result isn’t on GitHub any more — compress it again.' : `Download failed (${r.status}).`);
       const rd = r.body.getReader();
       for (;;){ const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; btn.textContent = `Downloading ${Math.min(99, Math.round(got / total * 100))}%`; }
@@ -9300,7 +9317,7 @@ document.addEventListener('keydown', async e => {
     while (admPending){
       admPending = false;
       if (admBuf.length < admCfg.len || !$('#adm').hidden) break;
-      if (await wordHash(admBuf.slice(-admCfg.len)) === admCfg.hash){ admBuf = ''; admUnlock(); break; }
+      const w = admBuf.slice(-admCfg.len); if (await wordHash(w) === admCfg.hash){ admBuf = ''; admUnlock(w); break; }
     }
   }finally{ admBusy = false; }
 });
@@ -9313,13 +9330,13 @@ admTapTargets.forEach(el => el.addEventListener('click', () => {
 }));
 async function admAskTry(){
   const w = $('#admAskIn').value.trim();
-  if (w && await wordHash(w) === admCfg.hash){ $('#admAsk').hidden = true; admUnlock(); }
+  if (w && await wordHash(w) === admCfg.hash){ $('#admAsk').hidden = true; admUnlock(w); }
   else { $('#admAskOut').textContent = 'Not the right word.'; $('#admAsk .adm-ask-card').classList.remove('shake'); void $('#admAsk').offsetWidth; $('#admAsk .adm-ask-card').classList.add('shake'); }
 }
 $('#admAskGo').onclick = admAskTry; $('#admAskIn').addEventListener('keydown', e => { if (e.key === 'Enter') admAskTry(); if (e.key === 'Escape') $('#admAsk').hidden = true; });
 $('#admAskNo').onclick = () => { $('#admAsk').hidden = true; };
 
-function admUnlock(){ try{ sessionStorage.setItem('fsa_admin', String(Date.now())); }catch(_){} admOpen(true); }
+function admUnlock(word){ try{ sessionStorage.setItem('fsa_admin', String(Date.now())); }catch(_){} admOpen(true); if (word) admKeyOpen(word); }
 function admOpen(fresh){
   if (!admSession()) return;
   fillDrawer(); admFill();
@@ -9335,7 +9352,7 @@ function admClose(){
   setTimeout(() => { a.hidden = true; a.classList.remove('out'); document.body.classList.remove('adm-open'); }, reduced ? 0 : 380);
 }
 $('#admX').onclick = admClose; $('#admVeil').onclick = admClose;
-$('#admLock').onclick = () => { try{ sessionStorage.removeItem('fsa_admin'); }catch(_){} admClose(); renderCloudState(); toast('Admin settings locked.', 'ok'); };
+$('#admLock').onclick = () => { try{ sessionStorage.removeItem('fsa_admin'); }catch(_){} admKeyDrop(); renderAdmKey(); admClose(); renderCloudState(); toast('Admin settings locked.', 'ok'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#adm').hidden) admClose(); });
 $$('.adm-tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.adm-tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -9384,7 +9401,7 @@ async function cloudWrite(on){
   throw new Error('Couldn’t save — try again.');
 }
 async function cloudAiSync(){   // AI accounts changed → the cloud gets the same logins
-  if (CLOUD.on !== true || !cfg.token) return;
+  if (CLOUD.on !== true || !ghTok()) return;
   try{ const fp = await cloudFp(); if (store.get('fsa_cloud_fp', '') === fp) return;
     await cloudSecrets([['STUDIO_AI', JSON.stringify(cloudAccts())]]); store.set('fsa_cloud_fp', fp); admCloudRender(); }
   catch(e){ toast('The cloud didn’t get the new AI accounts: ' + e.message, 'err'); }
@@ -9405,7 +9422,7 @@ async function admCloudBusy(btn, fn){
   finally{ btn.disabled = false; btn.classList.remove('busy'); }
 }
 $('#admCloudSetup').addEventListener('click', e => admCloudBusy(e.currentTarget, async out => {
-  if (!cfg.token) throw new Error('Save the GitHub connection below first.');
+  if (!ghTok()) throw new Error('Save the GitHub connection below first.');
   out.innerHTML = '<span>Reading the AI accounts…</span>';
   AI.loaded = false; await aiLoad(true); if (AI.err) throw new Error(AI.err);
   if (!AI.accts.length) throw new Error('Add at least one AI account first (AI accounts tab) — the cloud signs in with them.');
@@ -9423,7 +9440,7 @@ $('#admCloudOff').addEventListener('click', e => admCloudBusy(e.currentTarget, a
   await admCloudRender(); renderMode(); toast('The cloud is off. Teammates now use the Studio device.', 'ok');
 }));
 $('#admCloudTest').addEventListener('click', e => admCloudBusy(e.currentTarget, async out => {
-  if (!cfg.token) throw new Error('Save the GitHub connection below first.');
+  if (!ghTok()) throw new Error('Save the GitHub connection below first.');
   out.innerHTML = '<span>Checking…</span>';
   const need = ['STUDIO_CHANNEL', 'STUDIO_GH_KEY', 'STUDIO_AI', 'GDRIVE_OAUTH_JSON'];
   const r = await gh('/actions/secrets?per_page=100', {cache: 'no-store'});
@@ -9482,25 +9499,138 @@ function renderCloudState(){
 /* change the secret word: saved as config/admin.json in the repo (needs a key that can edit files) */
 $('#admChangeWord').onclick = async () => {
   const out = $('#admWordOut'), w = $('#admNew').value, w2 = $('#admNew2').value;
-  if (w.length < 8 || /\s/.test(w)) { out.innerHTML = '<span class="bad">Use at least 8 characters, no spaces.</span>'; return; }
+  if (w.length < ADMK_MIN || /\s/.test(w)) { out.innerHTML = `<span class="bad">Use at least ${ADMK_MIN} characters, no spaces.</span> It is the only lock on the admin's full GitHub key.`; return; }
   if (w !== w2) { out.innerHTML = '<span class="bad">The two words don’t match.</span>'; return; }
-  if (!cfg.token) { out.innerHTML = '<span class="bad">Save the GitHub connection first.</span>'; return; }
+  if (!ghTok()) { out.innerHTML = '<span class="bad">Save the GitHub connection first.</span>'; return; }
+  if (ADMK.exists && !ADMK.tok) { out.innerHTML = '<span class="bad">Open admin with the current word first</span> (lock, then type it again) — the full GitHub key has to move to the new word with it.'; return; }
   out.innerHTML = 'Saving…';
   const next = {v: 1, salt: rnd(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), iter: 150000, len: w.length};
   next.hash = await wordHash(w, next);
   const content = JSON.stringify(next, null, 2) + '\n';
-  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/admin.json`, h = {Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json'};
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/admin.json`, h = {Authorization: `Bearer ${ghTok()}`, Accept: 'application/vnd.github+json'};
   try{
     const cur = await fetch(api + '?ref=main', {headers: h, cache: 'no-store'});
     const sha = cur.ok ? (await cur.json()).sha : undefined;
     const r = await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'Update dashboard admin word fingerprint', content: btoa(content), branch: 'main', ...(sha ? {sha} : {})})});
     if (r.ok){
       admCfg = next; store.set('fsa_admcfg', next); $('#admNew').value = $('#admNew2').value = '';
-      out.innerHTML = '<span class="ok">✓ Saved. The new word works everywhere in a few minutes; this browser uses it now.</span>'; renderAdmWeak(); return;
+      let moved = '';
+      if (ADMK.tok){ try{ await admKeyWrite(ADMK.tok, w.toLowerCase(), 'Admin GitHub key: moved to the new secret word'); moved = ' The full GitHub key now opens with the new word.'; }
+        catch(err){ moved = ` <span class="bad">The full GitHub key couldn’t move to the new word (${esc(err.message)}) — paste it again below.</span>`; } }
+      out.innerHTML = `<span class="ok">✓ Saved. The new word works everywhere in a few minutes; this browser uses it now.</span>${moved}`; renderAdmWeak(); renderAdmKey(); return;
     }
     out.innerHTML = `<span class="bad">GitHub didn’t allow it (${r.status}).</span> Your key can only start runs, which is safest. Either give it <b>Contents: read and write</b> for a minute, or add this file to the repo as <code>config/admin.json</code> yourself:<pre class="adm-pre">${esc(content)}</pre><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file</button>`;
   }catch(_){ out.innerHTML = '<span class="bad">Couldn’t reach GitHub.</span>'; }
 };
+/* ---- full GitHub access for every admin ----
+   The admin's fine-grained GitHub key (this repo only, full permissions) is AES-GCM encrypted with a key derived from
+   the secret word (PBKDF2-SHA256, 600k rounds, its own salt) and saved as config/admin-key.json. Whoever opens admin
+   with the word gets it for that tab's admin session only (sessionStorage; dropped on Lock or 15 min idle). It is never
+   put into the team's access file and never sent to a runner. The repo is public, so the word is the only lock:
+   it must be long. */
+const ADMK_MIN = 12, ADMK_ITER = 600000;
+const admKeyUrl = () => `https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/contents/config/admin-key.json`;
+async function admKeyAes(word, salt){ const bits = await pbkdf2Bits(word, salt, ADMK_ITER); return crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function admKeyFile(){
+  for (const url of [`https://raw.githubusercontent.com/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/main/config/admin-key.json?t=${Date.now()}`, admKeyUrl() + '?ref=main']){
+    try{ const r = await fetch(url, {cache: 'no-store', headers: url.includes('api.github') ? {Accept: 'application/vnd.github.raw'} : {}});
+      if (r.status === 404){ ADMK.exists = false; return null; }
+      if (r.ok){ const j = await r.json(); if (j && j.ct && j.iv && j.salt){ ADMK.exists = true; return j; } } }catch(_){}
+  }
+  return null;
+}
+async function admKeyOpen(word){
+  const f = await admKeyFile(); if (!f) { renderAdmKey(); return false; }
+  try{
+    const aes = await admKeyAes(word.toLowerCase(), unb64u(f.salt));
+    const tok = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(f.iv)}, aes, unb64u(f.ct)));
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) throw new Error('bad');
+    ADMK.tok = tok; try{ sessionStorage.setItem('fsa_admtok', tok); }catch(_){}
+    if (!cfg.owner) cfg.owner = 'Sarthak-B'; if (!cfg.repo) cfg.repo = 'branding-team-workflow';
+    toast('Full GitHub access is on for this admin session.', 'ok');
+    try{ renderCloudState(); }catch(_){} try{ if (window.__skReady) skRender(); }catch(_){} renderAdmKey();
+    return true;
+  }catch(_){ renderAdmKey('The saved full GitHub key doesn’t open with this word — it was saved under an older word. Paste it again below.'); return false; }
+}
+async function admKeyWrite(tok, word, message){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await admKeyAes(word, salt), te.encode(tok)));
+  const body = JSON.stringify({v: 1, kdf: 'PBKDF2-SHA256', iter: ADMK_ITER, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: Date.now()}, null, 1) + '\n';
+  const h = {Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json'};
+  const cur = await fetch(admKeyUrl() + '?ref=main', {headers: h, cache: 'no-store'});
+  const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const r = await fetch(admKeyUrl(), {method: 'PUT', headers: h, body: JSON.stringify({message, content: btoa(body), branch: 'main', ...(sha ? {sha} : {})})});
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'the key needs Contents: Read and write' : `GitHub said ${r.status}`);
+  ADMK.exists = true;
+}
+/* what the key can do: repo contents, Actions, secrets, workflows */
+async function admKeyCheck(tok){
+  const h = {Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json'}, base = `https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}`;
+  const r = await fetch(base, {headers: h, cache: 'no-store'});
+  if (r.status === 401) throw new Error('GitHub didn’t accept this key.');
+  if (!r.ok) throw new Error('This key can’t see the repo — give it access to ' + (cfg.repo || 'branding-team-workflow') + '.');
+  const j = await r.json(), perm = j.permissions || {};
+  const sec = await fetch(base + '/actions/secrets/public-key', {headers: h, cache: 'no-store'}).then(x => x.ok).catch(() => false);
+  const act = await fetch(base + '/actions/workflows?per_page=1', {headers: h, cache: 'no-store'}).then(x => x.ok).catch(() => false);
+  const miss = [!perm.push && 'Contents: Read and write', !act && 'Actions: Read and write', !sec && 'Secrets: Read and write'].filter(Boolean);
+  return {miss, admin: !!perm.admin};
+}
+function renderAdmKey(note){
+  const st = $('#admKeyState'); if (!st) return;
+  const weak = admCfg.hash === ADM_DEFAULT.hash || (admCfg.len || 0) < ADMK_MIN;
+  st.innerHTML = ADMK.tok ? '<span class="ok">● On for this admin session</span> — every GitHub change from this browser uses the full key.'
+    : ADMK.exists ? '<span class="ok">● Saved</span> — it turns on when admin is opened with the secret word.' : ADMK.exists === false ? '<b>○ Not set up yet</b> — admins only have the team’s run-only key' : 'checking…';
+  $('#admKeyWordRow').style.display = weak ? '' : 'none';   // .row2 is a grid, so [hidden] alone doesn't hide it
+  $('#admKeyCurRow').style.display = weak ? 'none' : '';
+  if (note) $('#admKeyOut').innerHTML = `<span class="bad">${esc(note)}</span>`;
+}
+$('#admKeySave').onclick = async () => {
+  const out = $('#admKeyOut'), tok = $('#admKeyIn').value.trim();
+  const weak = admCfg.hash === ADM_DEFAULT.hash || (admCfg.len || 0) < ADMK_MIN;
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)){ out.innerHTML = '<span class="bad">That doesn’t look like a GitHub key</span> (it starts with github_pat_).'; return; }
+  let word = '';
+  if (weak){
+    const w = $('#admKeyW1').value, w2 = $('#admKeyW2').value;
+    if (w.length < ADMK_MIN || /\s/.test(w)){ out.innerHTML = `<span class="bad">Pick a new secret word of at least ${ADMK_MIN} characters, no spaces.</span> The repo is public, so it is the only lock on this key.`; return; }
+    if (w !== w2){ out.innerHTML = '<span class="bad">The two words don’t match.</span>'; return; }
+    word = w.toLowerCase();
+  } else {
+    word = $('#admKeyCur').value.trim().toLowerCase();
+    if (!word || await wordHash(word) !== admCfg.hash){ out.innerHTML = '<span class="bad">Type the current secret word — the key is locked with it.</span>'; return; }
+  }
+  out.textContent = 'Checking the key with GitHub…';
+  let chk; try{ chk = await admKeyCheck(tok); }catch(err){ out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; return; }
+  if (chk.miss.includes('Contents: Read and write')){ out.innerHTML = '<span class="bad">This key can’t save files.</span> Give it <b>Contents: Read and write</b> (plus Actions and Secrets) for this repo, then paste it again.'; return; }
+  out.textContent = 'Saving…';
+  try{
+    if (weak){   // the new word first, with the new key
+      const next = {v: 1, salt: rnd(24, 'abcdefghijklmnopqrstuvwxyz0123456789'), iter: 150000, len: word.length}; next.hash = await wordHash(word, next);
+      const api = `https://api.github.com/repos/${cfg.owner || 'Sarthak-B'}/${cfg.repo || 'branding-team-workflow'}/contents/config/admin.json`, h = {Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json'};
+      const cur = await fetch(api + '?ref=main', {headers: h, cache: 'no-store'}); const sha = cur.ok ? (await cur.json()).sha : undefined;
+      const r = await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'Update dashboard admin word fingerprint', content: btoa(JSON.stringify(next, null, 2) + '\n'), branch: 'main', ...(sha ? {sha} : {})})});
+      if (!r.ok) throw new Error(`GitHub said ${r.status} saving the word`);
+      admCfg = next; store.set('fsa_admcfg', next); renderAdmWeak();
+    }
+    await admKeyWrite(tok, word, 'Admin GitHub key (locked with the secret word)');
+    ADMK.tok = tok; try{ sessionStorage.setItem('fsa_admtok', tok); }catch(_){}
+    $('#admKeyIn').value = $('#admKeyW1').value = $('#admKeyW2').value = $('#admKeyCur').value = '';
+    out.innerHTML = `<span class="ok">✓ Saved.</span> Every admin who opens this panel with the secret word now has full GitHub access, on any computer.${weak ? ' <b>The secret word changed</b> to the one you just typed.' : ''}${chk.miss.length ? ` <span class="bad">Still missing on the key: ${chk.miss.join(', ')}</span> — add them on GitHub; no need to paste it again.` : ''}`;
+    renderAdmKey(); try{ renderCloudState(); }catch(_){}
+  }catch(err){ out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+$('#admKeyDel').onclick = async e => {
+  const b = e.currentTarget, out = $('#admKeyOut');
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Remove'; }, 2500); return; }
+  b.dataset.armed = ''; b.textContent = 'Remove';
+  const tok = ghTok(); if (!tok){ out.innerHTML = '<span class="bad">No GitHub key on this browser to remove it with.</span>'; return; }
+  try{ const h = {Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json'};
+    const cur = await fetch(admKeyUrl() + '?ref=main', {headers: h, cache: 'no-store'}); if (!cur.ok){ out.innerHTML = 'Nothing saved.'; return; }
+    const r = await fetch(admKeyUrl(), {method: 'DELETE', headers: h, body: JSON.stringify({message: 'Remove the admin GitHub key', sha: (await cur.json()).sha, branch: 'main'})});
+    if (!r.ok) throw new Error(`GitHub said ${r.status}`);
+    ADMK.exists = false; admKeyDrop(); out.innerHTML = '<span class="ok">✓ Removed.</span> Also delete the key on GitHub (Settings → Developer settings → Fine-grained tokens) if nobody needs it.'; renderAdmKey();
+  }catch(err){ out.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+admKeyFile().then(() => renderAdmKey());
 /* =========================================================
    ACCESS CODE — one short code unlocks every tool on this device; it locks again after 15 minutes
    without activity. The Compressor never needs it.
@@ -9658,7 +9788,7 @@ async function admMakeAccess(){
   const file = {v: 2, iter, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct), at: new Date().toISOString()};
   const content = JSON.stringify(file, null, 2) + '\n';
   out.innerHTML = '<div class="test-out">Saving…</div>';
-  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/access.json`, h = {Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json'};
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/access.json`, h = {Authorization: `Bearer ${ghTok()}`, Accept: 'application/vnd.github+json'};
   let saved = false;
   try{
     const cur = await fetch(api + '?ref=main', {headers: h, cache: 'no-store'});
@@ -10095,7 +10225,7 @@ async function blobFile(j, p){   // a result too big for the relay: the cloud sa
   if (!/^[a-f0-9]{40}$/.test(String(p.blob))) return;
   for (let k = 0; k < 4; k++){
     try{
-      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${p.blob}`, {headers: {Accept: 'application/vnd.github.raw', ...(cfg.token ? {Authorization: `Bearer ${cfg.token}`} : {})}});
+      const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${p.blob}`, {headers: {Accept: 'application/vnd.github.raw', ...(ghTok() ? {Authorization: `Bearer ${ghTok()}`} : {})}});
       if (r.ok){ const b = await r.blob(); const ext = String(p.name || '').split('.').pop().toLowerCase();
         const type = {mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', zip: 'application/zip', srt: 'text/plain', txt: 'text/plain'}[ext] || b.type;
         j.files[p.id] = URL.createObjectURL(type && type !== b.type ? new Blob([b], {type}) : b); sSave(); return; }
@@ -11470,7 +11600,7 @@ async function aiLoad(force){
   aiRenderAll(); aiPush();
 }
 async function aiSaveCfg(msg){
-  if (!cfg.token) throw new Error('Save the GitHub connection first.');
+  if (!ghTok()) throw new Error('Save the GitHub connection first.');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const body = JSON.stringify({accounts: AI.accts, limits: AI.limits});
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aiKey(), te.encode(body)));
@@ -11963,7 +12093,7 @@ async function grSave(msg){
     throw new Error(`Couldn’t save (${r.status}).`);
   }
 }
-const isAdminHere = () => !!(cfg.token && (cfg.managed === false || (typeof admSession === 'function' && admSession())));
+const isAdminHere = () => !!(ghTok() && (cfg.managed === false || (typeof admSession === 'function' && admSession())));
 async function grListen(){
   if (!isAdminHere() || GR.es) return;
   GR.es = new EventSource(`${NTFY}/${await reqTopic()}/sse?since=12h`);
@@ -12152,7 +12282,7 @@ async function skLoad(force){
   SK.loading = true;
   try{
     let idx = null;
-    if (cfg.token && cfg.mode !== 'demo'){
+    if (ghTok() && cfg.mode !== 'demo'){
       const r = await gh(`/contents/skills/index.json?ref=${cfg.ref || 'main'}`, {cache: 'no-store'});
       if (r.ok) idx = skDecode((await r.json()).content);
     }
@@ -12317,7 +12447,7 @@ function skInstallHTML(x){
 }
 function skRender(){
   const blk = $('#blkSkills'); if (!blk) return;
-  const box = $('#skList'), can = teamOK();
+  const box = $('#skList'), can = teamOK() || !!(ADMK.tok && admOn());
   const chip = (on, attr, label) => `<button type="button" class="gr-chip ${on ? 'on' : ''}" ${attr}>${on ? '✓ ' : ''}${esc(label)}</button>`;
   const h = (SK.err ? `<p class="aic-note">${esc(SK.err)}</p>` : '') + skList().map(x => {
     const link = `${SK_RAW()}${x.id}/SKILL.md`, nf = (x.files || []).length;
