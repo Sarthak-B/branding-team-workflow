@@ -4900,8 +4900,14 @@ $$('.nav-btn').forEach(b => { b.title = 'Opens in a new tab'; b.addEventListener
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; if (g.closest('#page-home .launch-grid')) openTool(g.dataset.go); else go(g.dataset.go); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); return; }
-  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-  const map = {'1':'home','2':'thumb','3':'broll','4':'script','5':'runs'}; if (map[e.key]) go(map[e.key]);
+  if (/^[a-z]$/i.test(e.key)) window.__keyWordAt = Date.now();   // letters: someone is typing (e.g. the admin word)
+  const ae = document.activeElement;
+  if (/^[1-8]$/.test(e.key) && Date.now() - (window.__keyWordAt || 0) < 1500) return;   // a digit inside a typed word isn't a shortcut
+  if (!ae || ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) || ae.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (!$('#adm').hidden || document.querySelector('#dbg:not([hidden]), #ced, #gate, #admAsk:not([hidden]), .ba-box')) return;   // panels on top keep their keys
+  // 1–8 = the sidebar's 01–08, same as clicking it (a tool that already has a tab is brought forward)
+  const k = /^Digit([1-8])$/.test(e.code) ? e.code.slice(5) : /^Numpad([1-8])$/.test(e.code) ? e.code.slice(6) : /^[1-8]$/.test(e.key) ? e.key : '';
+  if (k){ e.preventDefault(); openTool(ORDER[+k - 1]); return; }
   if (e.key === 'ArrowRight') step(1);
   if (e.key === 'ArrowLeft') step(-1);
 });
