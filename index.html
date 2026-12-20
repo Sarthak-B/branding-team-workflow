@@ -6539,7 +6539,12 @@ $('#bGo').addEventListener('click', async () => {
   delete P0.run.broll; pjTouch(P0);
   if (pid === PJ.active) busy(btn, false);
 });
-document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (b){ copyText(b.dataset.copy); copyFlash(b); return; }
+  const c = e.target.closest('[data-copy-el]');   // "copy this command" buttons anywhere (Admin, Settings, panels)
+  if (c){ const el = document.getElementById(c.dataset.copyEl); if (el){ e.preventDefault(); copyText(el.textContent.trim()); copyFlash(c); } }
+});
+function copyFlash(b){ if (b.dataset.flash) return; b.dataset.flash = b.innerHTML; b.textContent = 'Copied ✓'; setTimeout(() => { b.innerHTML = b.dataset.flash; delete b.dataset.flash; }, 1400); }
 function copyText(t){
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied to clipboard.', 'ok')).catch(() => {
     const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
@@ -12037,7 +12042,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-copy-el]');
   if (!t || !t.closest('#drawer')) return;
   const d = t.dataset, c = AIC.on;
-  if (d.copyEl){ const el = document.getElementById(d.copyEl); if (el) navigator.clipboard.writeText(el.textContent).then(() => toast('Copied.', 'ok')).catch(() => {}); return; }
+  if (d.copyEl) return;   // copied by the page-wide copy handler (with a fallback when the clipboard is blocked)
   if (d.aicNew) return aiStartConnect(d.aicNew);
   if (d.aiaNew) return aiStartConnect('', d.aiaNew);
   if (c && d.aicOs){ c.os = d.aicOs; return aiRenderConnect(); }
