@@ -5562,7 +5562,7 @@ async function resumeLive(){
   // nothing saved here (other browser/device): pick up a run that's already going
   if (cfg.mode === 'local' && (cfg.runnerToken || isRemote(cfg.via))){
     try{
-      const j = await (await runner('/jobs/active')).json();
+      const j = await (await runner('/jobs/active?kind=thumbnail')).json();
       if (j.job && j.job.kind === 'thumbnail'){
         const m = j.job.meta || {};
         L = {v:1, key: j.job.id, kind:'thumbnail', mode:'local', status: j.job.status, started: j.job.started * 1000, ended: null,
@@ -10435,7 +10435,7 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     return fakeResp(200, {ok: true, status: j.st.status});
   }
   if (u.pathname === '/jobs/active'){
-    const a = Object.values(STUDIO.jobs).filter(j => ['queued', 'running'].includes(j.st.status)).sort((x, y) => y.at - x.at)[0];
+    const kind = u.searchParams.get('kind'), a = Object.values(STUDIO.jobs).filter(j => ['queued', 'running'].includes(j.st.status) && (!kind || j.tool === kind)).sort((x, y) => y.at - x.at)[0];
     return fakeResp(200, {job: a ? {id: a.id, kind: a.tool, status: a.st.status, meta: a.st.meta, started: a.st.started} : null});
   }
   if (u.pathname === '/health'){ const w = studioWorker(); return fakeResp(200, w ? {ok: true, paired: true, ...w} : {ok: false, paired: false}); }

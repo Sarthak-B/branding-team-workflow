@@ -133,6 +133,50 @@ def _run(cmd, cwd, stdin=None, timeout=None):
 _SK = threading.local()
 
 
+# ---------------------------------------------------------------- this job's AI (jobs run side by side)
+# The provider, model and effort a job was started with live on the job's own thread (not in os.environ, which every
+# job shares). os.environ still holds a default someone set by hand.
+_JOB = threading.local()
+
+
+def set_job_ai(provider=None, model=None, effort=None):
+    _JOB.p, _JOB.m, _JOB.e = provider or None, model or None, effort or None
+
+
+def job_provider(default: str = "claude") -> str:
+    return getattr(_JOB, "p", None) or os.environ.get("AI_PROVIDER") or default
+
+
+def job_model(p: str):
+    m = getattr(_JOB, "m", None)
+    return m if m and getattr(_JOB, "p", None) == p else (os.environ.get(model_env(p)) or None)
+
+
+def job_effort(p: str):
+    e = getattr(_JOB, "e", None)
+    return e if e and getattr(_JOB, "p", None) == p else (os.environ.get(effort_env(p)) or None)
+
+
+def carry(fn):
+    """fn, run in a helper thread with this job's AI, account, stop switch, skills and call log."""
+    from . import ai_accounts, groq_ai, usage
+    snap = (getattr(_JOB, "p", None), getattr(_JOB, "m", None), getattr(_JOB, "e", None), ai_accounts.current(),
+            getattr(CANCEL._tl, "ev", None), list(getattr(_SK, "dirs", []) or []), getattr(groq_ai._TL, "hook", None),
+            dict(usage.CONTEXT.d))
+
+    def run(*a, **k):
+        p, m, e, acct, ev, sk, hook, ctx = snap
+        set_job_ai(p, m, e)
+        ai_accounts.bind(acct)
+        if ev is not None:
+            CANCEL.bind(ev)
+        _SK.dirs = sk
+        groq_ai.set_hook(hook)
+        usage.CONTEXT.update(**ctx)
+        return fn(*a, **k)
+    return run
+
+
 def set_skills(dirs):
     _SK.dirs = [Path(d) for d in (dirs or []) if (Path(d) / "SKILL.md").exists()]
 
@@ -335,12 +379,12 @@ def _agy(prompt: str, paths: list[Path], cwd: Path, model: str | None, effort: s
 
 
 def chat_json(prompt: str, images: list | None = None, provider: str | None = None, **_) -> dict:
-    provider = provider or os.environ.get("AI_PROVIDER", "claude")
+    provider = provider or job_provider()
     if not installed().get(provider):
         raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
     from .groq_ai import purpose_of, report_call
-    model = os.environ.get(model_env(provider)) or None
-    effort = os.environ.get(effort_env(provider)) or None
+    model = job_model(provider)
+    effort = job_effort(provider)
     t0 = __import__("time").time()
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose_of(prompt), "images": len(images or [])}
@@ -371,12 +415,12 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
                max_turns: int = 30, provider: str | None = None) -> str:
     """Let Claude Code / Codex work inside `cwd` like a designer: read the images there, write and edit files.
     Returns the final text reply. Same model/effort settings and call logging as chat_json."""
-    provider = provider or os.environ.get("AI_PROVIDER", "claude")
+    provider = provider or job_provider()
     if not installed().get(provider):
         raise LocalAIError(f"`{provider}` is not installed or not on PATH on this computer")
     from .groq_ai import report_call
-    model = os.environ.get(model_env(provider)) or None
-    effort = os.environ.get(effort_env(provider)) or None
+    model = job_model(provider)
+    effort = job_effort(provider)
     t0 = time.time()
     info = {"provider": provider, "model": model or "default", "effort": effort or "default",
             "purpose": purpose, "images": len(images or [])}
@@ -494,7 +538,7 @@ def _claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, tim
     if not installed().get("claude"):
         raise LocalAIError("Claude Code isn't installed on this computer")
     from .groq_ai import report_call
-    model = os.environ.get(model_env("claude")) or None
+    model = job_model("claude")
     t0, ok = time.time(), False
     try:
         cmd = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", allowed, "--max-turns", str(max_turns)]

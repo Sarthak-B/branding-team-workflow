@@ -222,7 +222,7 @@ def design_all(jobs: list[CoverJob], heads: list[dict], idea: str, kit: dict, ef
     rnd = render.Renderer()
     try:
         with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
-            list(ex.map(first, zip(jobs, heads)))
+            list(ex.map(cli_ai.carry(first), zip(jobs, heads)))   # helper threads keep the job's AI, account and stop switch
             for job in jobs:
                 job.metrics = _render(rnd, job, job.folder / "render.png")
                 iss = _issues(job.metrics)
@@ -231,7 +231,7 @@ def design_all(jobs: list[CoverJob], heads: list[dict], idea: str, kit: dict, ef
             step(7)
             for k in range(1, rounds + 1):
                 todo = jobs  # every cover gets a visual review against the reference, even when checks pass
-                list(ex.map(review, [(j, k) for j in todo]))
+                list(ex.map(cli_ai.carry(review), [(j, k) for j in todo]))
                 for job in todo:
                     job.metrics = _render(rnd, job, job.folder / "render.png")
                     iss = _issues(job.metrics)

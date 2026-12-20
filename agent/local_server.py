@@ -31,11 +31,21 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.41"
+VERSION = "1.42"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
-RUN_LOCK = threading.Lock()
+# Several runs at a time (STUDIO_PARALLEL, default 3): a run that finds every slot taken waits its turn as "queued".
+# Captions have their own slots (STUDIO_CAPTION_PARALLEL) and the debugger never waits.
+PARALLEL = max(1, min(8, int(os.environ.get("STUDIO_PARALLEL", "3") or 3)))
+RUN_SLOTS = threading.BoundedSemaphore(PARALLEL)
+RUNNING = {"n": 0}
+_RUNNING_LOCK = threading.Lock()
+
+
+def runner_busy() -> bool:
+    """Every run slot is taken (a teammate's job would have to wait here)."""
+    return RUNNING["n"] >= PARALLEL
 
 
 def token() -> str:
@@ -434,7 +444,7 @@ def probe_quota(provider: str, acct: str = ""):
                 QUOTA_PROBE["busy"][provider] = False
         threading.Thread(target=work_claude, daemon=True).start()
         return True
-    if RUN_LOCK.locked():
+    if RUNNING["n"]:
         return False
     cmd = {"antigravity": ["agy", "-p", "/usage", "--print-timeout", "40s"]}.get(provider)
     if not cmd or not cli_ai.installed().get(provider):
@@ -469,18 +479,14 @@ JOB_CANCEL: dict[str, threading.Event] = {}
 
 
 def _cap_enter():
-    """Caption jobs run side by side (up to STUDIO_CAPTION_PARALLEL, default 2); while any runs, other tools wait."""
+    """Caption jobs run side by side (up to STUDIO_CAPTION_PARALLEL, default 2), next to other runs."""
     with CAP_COND:
-        if CAP_GROUP["n"] == 0:
-            RUN_LOCK.acquire()
         CAP_GROUP["n"] += 1
 
 
 def _cap_exit():
     with CAP_COND:
         CAP_GROUP["n"] -= 1
-        if CAP_GROUP["n"] == 0:
-            RUN_LOCK.release()
 
 
 def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", account: str = "", skill_ids=None):
@@ -500,13 +506,8 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
         ACTIVE["id"] = job["id"]
         job["status"] = "running"
         job["started"] = time.time()
-        os.environ["AI_PROVIDER"] = provider
+        cli_ai.set_job_ai(provider, model, effort)   # on this job's thread: runs side by side never mix their AI settings
         usage.CONTEXT.update(tool=job["kind"], job=job["id"])
-        for key, val in ((cli_ai.model_env(provider), model), (cli_ai.effort_env(provider), effort)):
-            if val:
-                os.environ[key] = val
-            else:
-                os.environ.pop(key, None)
         groq_ai.set_hook(lambda info: logger(job)(groq_ai.format_call(info)))
         try:
             job["result"] = fn(job)
@@ -525,6 +526,7 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
         job["usage"] = usage.summary(job["id"])
         job["acct_use"] = {**usage.job_total(job["id"]), "acct": account}
         ai_accounts.bind("")
+        cli_ai.set_job_ai()
         cli_ai.set_skills([])
         usage.CONTEXT.update(tool="", job="")
         groq_ai.set_hook(None)
@@ -543,8 +545,14 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
                 finally:
                     _cap_exit()
         else:
-            with RUN_LOCK:  # one run at a time: the CLIs and the browser renderer are heavy
-                body()
+            with RUN_SLOTS:   # several at a time; past PARALLEL the run waits here, shown as "queued"
+                with _RUNNING_LOCK:
+                    RUNNING["n"] += 1
+                try:
+                    body()
+                finally:
+                    with _RUNNING_LOCK:
+                        RUNNING["n"] -= 1
     threading.Thread(target=work, daemon=True).start()
 
 
@@ -663,7 +671,7 @@ def script_fn(body):
             raise ValueError("Add a topic first.")
         set_step(job, 1)
         log(f"AI {groq_ai.describe()}")
-        out = script_style.write(body, lambda p: cli_ai.chat_json(p, provider=os.environ["AI_PROVIDER"]), log=log)
+        out = script_style.write(body, lambda p: cli_ai.chat_json(p, provider=cli_ai.job_provider()), log=log)
         set_step(job, 3)
         return out
     return fn
@@ -697,13 +705,7 @@ def stock_queries(body: dict) -> dict:
         'Return JSON: {"q": {"<moment id>": ["specific search", "second search", "broader search"], ...}, '
         '"concepts": {"<moment id>": ["thing", ...], ...}, "avoid": ["theme", ...]}'
     )
-    prev = os.environ.get("AI_PROVIDER")
-    os.environ.setdefault("AI_PROVIDER", "claude")
-    try:
-        res = cli_ai.chat_json(prompt, provider=os.environ.get("AI_PROVIDER") or "claude")
-    finally:
-        if prev is None:
-            os.environ.pop("AI_PROVIDER", None)
+    res = cli_ai.chat_json(prompt, provider=cli_ai.job_provider())   # the job's AI, or Claude when none
     clean = lambda v: re.sub(r"\s+", " ", re.sub(r"[^A-Za-z0-9 \-]", " ", str(v))).strip()[:60]
     q = {}
     for k, v in (res.get("q") or {}).items():
@@ -737,13 +739,7 @@ def stock_pick(body: dict) -> dict:
         + f"Moments with candidates: {json.dumps(rows, ensure_ascii=False)}\n"
         'Return JSON: {"pick": {"<moment id>": ["<candidate c>", ...], ...}}'
     )
-    prev = os.environ.get("AI_PROVIDER")
-    os.environ.setdefault("AI_PROVIDER", "claude")
-    try:
-        res = cli_ai.chat_json(prompt, provider=os.environ.get("AI_PROVIDER") or "claude")
-    finally:
-        if prev is None:
-            os.environ.pop("AI_PROVIDER", None)
+    res = cli_ai.chat_json(prompt, provider=cli_ai.job_provider())   # the job's AI, or Claude when none
     pick = {}
     for k, v in (res.get("pick") or {}).items():
         if isinstance(v, list):
@@ -826,7 +822,7 @@ def broll_fn(body):
             f"Lines: {json.dumps(timed, ensure_ascii=False)}\n"
             'Return JSON: {"shots":[{"i":0,"type":"Close-up","ai_prompt":"...","stock":"..."}]}'
         )
-        res = cli_ai.chat_json(prompt, provider=os.environ["AI_PROVIDER"])
+        res = cli_ai.chat_json(prompt, provider=cli_ai.job_provider())
         set_step(job, 4)
         by_i = {int(s.get("i", -1)): s for s in res.get("shots", []) if isinstance(s, dict)}
         shots = []
@@ -1005,7 +1001,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/health":
             info = {"ok": True, "app": "creator-studio-runner", "version": VERSION, "paired": self._authed(q)}
             if info["paired"]:
-                info.update(providers=cli_ai.installed(), busy=RUN_LOCK.locked(), platform=platform.system(), drive=drive_connected(),
+                info.update(providers=cli_ai.installed(), busy=runner_busy(), platform=platform.system(), drive=drive_connected(),
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
                             heygen=heygen_gen.status(),
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
@@ -1040,7 +1036,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"summary": usage.summary(q.get("job", [""])[0], jobs),
                                     "probing": [p for p, t in QUOTA_PROBE["busy"].items() if t], "now": time.time()})
         if u.path == "/jobs/active":
-            live = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
+            kind = (q.get("kind") or [""])[0] if isinstance(q, dict) else ""
+            live = [j for j in JOBS.values() if j["status"] in ("queued", "running") and (not kind or j["kind"] == kind)]   # several run at once
             j = live[-1] if live else None
             return self._send(200, {"job": j and {"id": j["id"], "kind": j["kind"], "status": j["status"], "meta": j["meta"], "started": j["started"]}})
         m = re.fullmatch(r"/jobs/([a-f0-9]{12})", u.path)
@@ -1286,7 +1283,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(202, {"ok": True})
         if u.path == "/credits/probe":
             started = probe_quota(str(body.get("provider", "")), str(body.get("account", "") or "")[:40])
-            return self._send(200, {"ok": True, "started": bool(started), "busy": RUN_LOCK.locked()})
+            return self._send(200, {"ok": True, "started": bool(started), "busy": runner_busy()})
         if u.path.startswith("/run/"):
             code, payload = start_tool(u.path, body)
             return self._send(code, payload)
@@ -1302,7 +1299,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def worker_health() -> dict:
-    return {"providers": cli_ai.installed(), "busy": RUN_LOCK.locked(), "drive": drive_connected(), "home": bool(team_home()), "version": VERSION,
+    return {"providers": cli_ai.installed(), "busy": runner_busy(), "drive": drive_connected(), "home": bool(team_home()), "version": VERSION,
             "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"], "asr": _asr_ok(),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "heygen": heygen_gen.status(),
@@ -1355,8 +1352,6 @@ def start_tool(path: str, body: dict):
         return 400, {"error": "Pick one of the AI accounts you were given."}
     if account and path != "/run/compress":
         body = {**body, "provider": ai_accounts.provider_of(account)}
-    if RUN_LOCK.locked():
-        return 409, {"error": "Another run is in progress on this computer. Try again when it finishes."}
     if path == "/run/compress":
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg · Windows: winget install Gyan.FFmpeg — then restart the runner."}
@@ -1620,7 +1615,7 @@ def main():
     TOKEN = token()
     load_drive_secret()
     usage.use_file(HOME / "usage.json")
-    worker.init(start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, review=lambda job, ans: review.answer(job["id"], ans), jobs=JOBS, health=worker_health,
+    worker.init(parallel=PARALLEL, start_tool=start_tool, job_view=job_view, cancel_job=cancel_job, review=lambda job, ans: review.answer(job["id"], ans), jobs=JOBS, health=worker_health,
                 files=lambda jid: (JOBS.get(jid) or {}).get("files", {}))
     keepawake.start(busy=lambda: any(j.get("status") in ("queued", "running") for j in list(JOBS.values())),
                     shared=lambda: bool(worker.public_state().get("enabled")))

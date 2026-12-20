@@ -58,7 +58,12 @@ def text_model() -> str:
 
 def provider() -> str:
     """groq (cloud run) or claude / codex (local run through the signed-in CLI)."""
-    return (os.environ.get("AI_PROVIDER") or "groq").lower()
+    try:
+        from . import cli_ai
+        p = getattr(cli_ai._JOB, "p", None)   # the provider of the job running on this thread (jobs run side by side)
+    except Exception:
+        p = None
+    return (p or os.environ.get("AI_PROVIDER") or "groq").lower()
 
 
 def available() -> bool:
@@ -83,9 +88,9 @@ def format_call(i: dict) -> str:
 def describe() -> str:
     p = provider()
     if p in ("claude", "codex", "antigravity"):
-        from .cli_ai import NAMES, model_env, effort_env
-        model = os.environ.get(model_env(p)) or "default model"
-        effort = os.environ.get(effort_env(p)) or "default"
+        from .cli_ai import NAMES, job_model, job_effort
+        model = job_model(p) or "default model"
+        effort = job_effort(p) or "default"
         return f"{NAMES[p]} · model {model} · effort {effort} (this computer)"
     return f"groq ({vision_model()})" if available() else "OFF — using measured fallbacks only"
 

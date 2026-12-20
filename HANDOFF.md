@@ -396,3 +396,10 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   with `capPaint`, and Render sends `caption_pack` (= `cedPack`, the Export pack). Runner: `review.take_caption_pack`
   turns the builder's own captions off (SB Ads `options.captions`, Reels `caption:false` / paroll text) and
   `review.burn_caption_pack` burns the pack onto the final video with `caption_export` (Playwright + FFmpeg).
+- **Dec 20, runs side by side (runner 1.42):** `RUN_LOCK` is gone. `RUN_SLOTS` (STUDIO_PARALLEL, default 3) lets
+  several runs work at once; more wait as "queued" instead of a 409. Captions keep CAP_SLOTS, the debugger never
+  waits. A job's AI provider / model / effort now live on its thread (`cli_ai.set_job_ai`, `job_provider/model/effort`),
+  not in os.environ; `cli_ai.carry(fn)` hands them (plus account, stop switch, skills, call log) to helper threads
+  (designer's ThreadPoolExecutor). `busy` = every slot taken (`runner_busy()`). The Studio worker runs up to PARALLEL
+  team jobs (`worker.RUNS`), routes review/cancel by request id, and claims the next job when a slot frees.
+  `/jobs/active?kind=` picks the right live job when several run.

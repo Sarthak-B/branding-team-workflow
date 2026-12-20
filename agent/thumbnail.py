@@ -231,7 +231,7 @@ def generate(opts: dict, log=print, step=lambda i: None) -> dict:
         dkit["board_files"] = [(f"board_{x + 1}{Path(p).suffix.lower()}", lbl) for x, (p, lbl) in enumerate(opts.get("board_extras") or [])]
         if dkit["board"]:
             say("Board: the AI designer gets your connections — " + dkit["board"].replace("\n", " · ")[:220])
-        eff = os.environ.get(cli_ai.effort_env(groq_ai.provider()), "medium")
+        eff = cli_ai.job_effort(groq_ai.provider()) or "medium"
         if opts.get("engine") in ("heygen", "flow"):   # 'flow' = a dashboard from before Google Flow was replaced
             results = _heygen_covers(jobs, heads, idea, say, step, opts.get("board_text") or "")
         else:

@@ -44,6 +44,7 @@ DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h 
 
 CFG = {"enabled": False, "channel": "", "name": "", "id": "", "primary": False, "primary_at": 0.0}
 STATE = {"connected": False, "running": None, "served": 0, "last_error": "", "seen": []}
+RUNS: dict = {}   # every team job running here now, by request id (several at a time); STATE["running"] shows the first
 API: dict = {}
 _seen_jobs: dict = {}     # job id -> job message (+ "_t" server time)
 _claims: dict = {}        # job id -> first claimer worker id
@@ -276,7 +277,7 @@ def _hello(gen):
         return            # a cloud machine runs one job and isn't a laptop teammates can pick
     h = API["health"]() if API.get("health") else {}
     _post(CFG["channel"], {"t": "worker", "id": CFG["id"], "name": CFG["name"], "at": time.time(), **h,
-                           "running": STATE["running"], "served": STATE["served"], "queue": _queue_len(),
+                           "running": STATE["running"], "running_n": len(RUNS), "slots": int(API.get("parallel") or 1), "served": STATE["served"], "queue": _queue_len(),
                            "primary": bool(CFG.get("primary")), "primary_at": CFG.get("primary_at") or 0}, tries=2)
 
 
@@ -430,16 +431,17 @@ def _handle(msg: dict, at: float):
     elif t == "review" and msg.get("id"):          # Editing Studio's "Your check" answer, from whoever sent the job
         if (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
             return
-        if STATE["running"] and STATE["running"].get("req") == msg["id"]:
-            job = (API.get("jobs") or {}).get(STATE["running"].get("job"))
+        run = RUNS.get(msg["id"])
+        if run:
+            job = (API.get("jobs") or {}).get(run.get("job"))
             if job and API.get("review"):
                 API["review"](job, msg.get("answer") if isinstance(msg.get("answer"), dict) else {"action": "render"})
     elif t == "cancel" and msg.get("id") and (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
         return                    # only whoever sent a job can stop it
-    elif t == "cancel" and msg.get("id") and not (STATE["running"] and STATE["running"].get("req") == msg["id"]):
+    elif t == "cancel" and msg.get("id") and msg["id"] not in RUNS:
         _cancelled.add(msg["id"])
     elif t == "cancel" and msg.get("id"):
-        jid = STATE["running"].get("job")
+        jid = RUNS[msg["id"]].get("job")
         job = (API.get("jobs") or {}).get(jid)
         if job:
             API["cancel_job"](job)
@@ -467,7 +469,7 @@ def _refuse(ch: str, why: str):
 def _maybe_claim():
     """Claim the oldest waiting job if this laptop is free."""
     h = API["health"]() if API.get("health") else {}
-    if STATE["running"] or h.get("busy"):
+    if len(RUNS) >= int(API.get("parallel") or 1) or h.get("busy"):
         return
     with _lock:
         if _pending["id"] and time.time() - _pending["t"] < 20:
@@ -536,7 +538,8 @@ def _can_do(j: dict, h: dict) -> bool:
 
 def _run(req: dict):
     ch, rid = req["ch"], req["id"]
-    STATE["running"] = {"req": rid, "job": None, "tool": req["tool"], "from": req.get("fromName", "")}
+    RUNS[rid] = {"req": rid, "job": None, "tool": req["tool"], "from": req.get("fromName", "")}
+    STATE["running"] = next(iter(RUNS.values()))
     _note(rid, "Running here", req)
     _hello_now()   # teammates see "busy" at once, not at the next 40-second hello
     print(f"  Studio job from {req.get('fromName') or 'a teammate'}: {req['tool']} ({rid})", flush=True)
@@ -562,7 +565,8 @@ def _run(req: dict):
             _post(ch, {"t": "end", "status": "error"})
             return
         jid = payload["job"]
-        STATE["running"]["job"] = jid
+        RUNS[rid]["job"] = jid
+        threading.Thread(target=_after, daemon=True).start()   # a free slot left: take the next waiting job too
         with _lock:
             for x in STATE["seen"]:
                 if x["id"] == rid:
@@ -607,7 +611,8 @@ def _run(req: dict):
         _post(ch, {"t": "st", "worker": CFG["name"], "st": {"status": "error", "error": str(ex)[:300], "log": [], "log_total": 0}})
         _post(ch, {"t": "end", "status": "error"})
     finally:
-        STATE["running"] = None
+        RUNS.pop(rid, None)
+        STATE["running"] = next(iter(RUNS.values()), None)
         _hello_now()
         threading.Thread(target=_after, daemon=True).start()
 
