@@ -9979,7 +9979,10 @@ const workersOnline = () => Object.values(STUDIO.workers).filter(w => Date.now()
 /* the team's Studio device (the office Mac): the shared laptop whose runner says "primary"; the newest one to take the role wins */
 const SD_WAIT = 3 * 3600 * 1000;           // a job sent to one device by name waits this long for it (matches the runner)
 const wOnline = w => !!w && Date.now() - w.seen < W_ONLINE;
-const studioPick = () => cfg.worker || 'studio';
+/* the saved pick, made sense of: picking the Studio device by name (before it became the Studio device) means 'studio';
+   a laptop that is no longer known at all falls back to 'studio' too, so one option is always selected */
+const studioPick = () => { const k = cfg.worker || 'studio'; if (k === 'studio' || k === 'any') return k;
+  const p = primaryWorker(); if (p && p.id === k) return 'studio'; return STUDIO.workers[k] ? k : 'studio'; };
 function primaryWorker(){
   return Object.values(STUDIO.workers).filter(w => w.primary && Date.now() - w.seen < 12 * 3600 * 1000)
     .sort((a, b) => (b.primary_at || 0) - (a.primary_at || 0))[0] || null;
@@ -10233,7 +10236,9 @@ function renderStudioBlock(){
   box.innerHTML = !TEAM.ch ? '<div class="cloud-state"><span class="bad">● Not connected to the team.</span> Enter the access code first.</div>'
     : card + opt('studio', p ? `Studio device — ${p.name}` : 'Studio device', p ? 'Recommended · every run goes to the office Mac and waits in line if it’s busy' : 'Recommended · uses the office Mac as soon as it’s set up')
       + opt('any', 'Any free laptop', on.length ? `${on.length} online now — the first free one takes the job` : 'none online right now')
-      + others.map(w => opt(w.id, w.name, sub(w))).join('');
+      + others.map(w => opt(w.id, w.name, sub(w))).join('')
+      + (() => { const k = studioPick(), w = STUDIO.workers[k];   // a laptop picked by name that is offline now stays listed (and selected)
+          return k !== 'studio' && k !== 'any' && w && !others.some(x => x.id === k) ? opt(k, w.name, '<span class="bad">offline</span> · jobs sent now wait in its queue', false) : ''; })();
 }
 document.addEventListener('change', e => { const r = e.target.closest('input[name="slw"]'); if (r){ cfg.worker = r.value; store.set('fsa_cfg', cfg); renderMode(); } });
 /* "Share this laptop" + "Team Studio device" always show under This computer. When they can't be used yet,
