@@ -5002,6 +5002,11 @@ function renderRunSettings(){
       if (cfg.via === 'cloud'){ } else if (cfg.via === 'studio'){ h += `<div class="rs-note">${window.__studioReady ? studioNote() : 'Connecting to the team…'} · <button type="button" class="linkish" data-open-settings>change</button></div>`; } else
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? `<span class="bad">offline — start ${esc(startFileName())}</span>` : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
     }
+    if (cfg.mode === 'local' && window.__skReady){   // the skills this tool's AI reads first (ticked in Admin → Skills)
+      const id = window.__aiReady ? aiCurrentId() : '', k = tool === 'edit' || tool === 'captions' ? 'claude' : id ? aiAcct(id).kind : cfg.provider === 'codex' ? 'gpt' : 'claude';
+      const names = skFor(tool, k).map(x => (skList().find(y => y.id === x) || {}).name || x);
+      if (names.length) h += `<div class="rs-row"><span class="rs-l">Skills</span><span class="rs-v">${names.length > 1 ? names.length + ' skills' : '1 skill'}</span></div><div class="rs-note">${names.map(esc).join(' · ')}${names.length > 1 ? ' — the AI reads all of them first and combines them' : ' — the AI reads it first'}.</div>`;
+    }
     return h;
   };
   $$('.runset').forEach(box => {
@@ -11498,7 +11503,10 @@ function aiStamp(path, bodyStr){
     const b = JSON.parse(bodyStr), id = aiCurrentId();
     if (b.effort === 'default') b.effort = '';
     const tool = (path.match(/^\/run\/(\w+)/) || [])[1];
-    if (window.__skReady && tool){ const k = path === '/run/captions' || ['edit', 'sbads', 'skill'].includes(b.engine) ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude'); b.skills = ['sbads', 'skill'].includes(b.engine) ? [] : skFor(tool, k); }
+    if (window.__skReady && tool){   // every skill ticked for this feature goes along; the AI reads all of them first
+      const ed = ['edit', 'sbads', 'skill'].includes(b.engine), k = path === '/run/captions' || ed ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude');
+      const own = b.engine === 'sbads' ? (b.skill || 'sb-ads') : b.engine === 'skill' ? b.skill : '';   // the edit option's own skill is already used
+      b.skills = skFor(ed ? 'edit' : tool, k).filter(x => x !== own); }
     if (!id){ if ((b.provider || cfg.provider) !== 'claude') b.model = cfg.aiModelKind === (cfg.provider === 'codex' ? 'gpt' : cfg.provider) ? cfg.aiModel || '' : ''; return JSON.stringify(b); }
     const a = aiAcct(id);
     if (path === '/run/captions' && a.kind !== 'claude') return JSON.stringify(b);   // the transcriber checks with the AI
@@ -12125,7 +12133,7 @@ const SK_DEFAULT = [
   {id: 'saas-video-director', name: 'Video director — B-roll from context (GPT)', desc: 'Reads the creator’s prompt, script and captions, then plans B-roll, motion graphics and shot prompts from all of it.', on: true, tools: ['broll'], clis: ['gpt'], builtin: true},
   {id: 'viral-video-editor', name: 'Viral video editor', desc: 'The editing playbook for video edits (Kallaway, premium talking-head, podcast clips).', on: true, tools: [], clis: ['claude'], builtin: true}];
 const SK = {idx: null, loaded: false, loading: false, err: '', busy: '', adding: null, pend: {}, open: ''};
-const SK_TOOLS = [['thumbnail', 'Thumbnails'], ['broll', 'B-roll'], ['script', 'Script'], ['captions', 'Captions']];
+const SK_TOOLS = [['thumbnail', 'Thumbnails'], ['broll', 'B-roll'], ['edit', 'Editing Studio'], ['script', 'Script'], ['captions', 'Captions']];
 const SK_FILE_MAX = 25 * 1024 * 1024, SK_SKILL_MAX = 60 * 1024 * 1024;
 const skList = () => (SK.idx && Array.isArray(SK.idx.skills) ? SK.idx.skills : SK_DEFAULT);
 function skFor(tool, kind){ return skList().filter(x => x.on !== false && (x.tools || []).includes(tool) && (x.clis || []).includes(kind)).map(x => x.id).slice(0, 8); }
@@ -12156,7 +12164,7 @@ async function skLoad(force){
     SK.loaded = true;
   }catch(_){ SK.loaded = true; if (!SK.idx) SK.err = 'Couldn’t read the skills list from GitHub — showing the built-in ones.'; }
   SK.loading = false;
-  skRender(); if (window.__brReady) brModes();
+  skRender(); if (window.__brReady) brModes(); try{ renderRunSettings(); }catch(_){}
 }
 
 /* ---- one commit on main through the Git Data API ---- */
@@ -12367,7 +12375,7 @@ async function skImport(list){
     SK.adding = null; SK.busy = '';
     toast(`${esc(list.map(s => s.name).join(', '))} ${list.length === 1 ? 'is' : 'are'} in. Runners fetch ${list.length === 1 ? 'it' : 'them'} the next time a job needs ${list.length === 1 ? 'it' : 'them'}.`, 'ok');
   }catch(err){ SK.busy = ''; toast(esc(err.message), 'err'); }
-  skRender(); if (window.__brReady) brModes();
+  skRender(); if (window.__brReady) brModes(); try{ renderRunSettings(); }catch(_){}
 }
 async function skRemove(id){
   const x = skList().find(s => s.id === id); if (!x || x.builtin) return;
@@ -12376,14 +12384,14 @@ async function skRemove(id){
     await skCommit(`Skills: remove ${x.name}`, (idx, have) => { idx.skills = idx.skills.filter(s => s.id !== id); return {files: {}, del: [...have.keys()].filter(p => p.startsWith(`skills/${id}/`))}; }, skSay);
     SK.busy = ''; delete SK.pend[id]; toast(`Removed “${esc(x.name)}”.`, 'ok');
   }catch(err){ SK.busy = ''; toast(esc(err.message), 'err'); }
-  skRender(); if (window.__brReady) brModes();
+  skRender(); if (window.__brReady) brModes(); try{ renderRunSettings(); }catch(_){}
 }
 function skEdit(id, fn){
   if (!SK.idx) SK.idx = skFreshIndex();
   const y = SK.idx.skills.find(s => s.id === id); if (!y) return;
   fn(y);
   SK.pend[id] = {on: y.on !== false, tools: (y.tools || []).slice(), clis: (y.clis || []).slice(), broll: y.broll || '', engine: y.engine || ''};
-  skRender(); if (window.__brReady) brModes();
+  skRender(); if (window.__brReady) brModes(); try{ renderRunSettings(); }catch(_){}
   clearTimeout(skEdit.t); skEdit.t = setTimeout(skFlush, 900);
 }
 async function skFlush(){
@@ -12400,7 +12408,7 @@ async function skFlush(){
     for (const id of Object.keys(pend)) if (SK.pend[id] === pend[id]) delete SK.pend[id];
     toast('Skills saved.', 'ok');
   }catch(err){ toast(esc(err.message), 'err'); }
-  skRender(); if (window.__brReady) brModes();
+  skRender(); if (window.__brReady) brModes(); try{ renderRunSettings(); }catch(_){}
 }
 document.addEventListener('change', async e => {
   if (e.target.id === 'skFiles' || e.target.id === 'skFolder'){ await skReadInput(e.target.files); e.target.value = ''; return; }

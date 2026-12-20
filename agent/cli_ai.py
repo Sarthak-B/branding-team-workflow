@@ -152,9 +152,14 @@ def with_skills(prompt: str, cwd: Path) -> str:
         if not tgt.exists():
             shutil.copytree(d, tgt, ignore=shutil.ignore_patterns("*.mp4", "*.mov", "*.zip", "__pycache__"))
         listing.append(f"- .skills/{d.name}/SKILL.md")
-    return ("BEFORE YOU START — these skills apply to this job. Open and read each SKILL.md below completely (and any file inside "
-            "its folder that it tells you to read), then follow them while you do the task. Where a skill and the task below "
-            "disagree, the task's exact output format wins.\n" + "\n".join(listing) + "\n\n" + prompt)
+    many = len(listing) > 1
+    return ("BEFORE YOU START — " + ("these skills apply" if many else "this skill applies") + " to this job. Open and read "
+            + ("every SKILL.md below completely" if many else "the SKILL.md below completely")
+            + " (and any file inside its folder that it tells you to read) before you plan anything, then follow "
+            + ("all of them together: combine their rules and use the best of each for the best possible result; where two "
+               "skills disagree, follow the one that fits this exact task more closely" if many else "it")
+            + ". Where a skill and the task below disagree, the task's exact output format wins.\n"
+            + "\n".join(listing) + "\n\n" + prompt)
 
 
 LOCAL_PROVIDERS = ("claude", "codex", "antigravity")

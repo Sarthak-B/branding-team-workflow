@@ -360,3 +360,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   `openTool` calls `window.open('', name)` first, so a tool that already has a tab is brought forward without a
   reload, and only a fresh `about:blank` gets navigated. Works for tabs opened from the dashboard (same browsing
   group); a tab the user opened by hand from the address bar can't be found that way.
+- **Dec 20, skills per feature:** `SK_TOOLS` now has `edit` (Editing Studio). `aiStamp` sends `skFor('edit')` for every
+  Editing Studio run (Reels, SB Ads, skill options; the option's own skill is left out of the list), and the runner
+  passes them to SB Ads / skill edits too. With 2+ skills `cli_ai.with_skills` tells the AI to read all and combine them.
+  Each tool's run settings list the skills it reads. New skill `skills/presenter-ads` (BUILDER-style presenter ads,
+  Editing Studio option "Presenter ads"; brand name taken out of its title/description, the folder path in it kept).

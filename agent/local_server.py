@@ -1396,7 +1396,8 @@ def start_tool(path: str, body: dict):
         job = new_job("broll", sbads.STEPS if sid == sbads.SKILL_ID else sbads.SKILL_STEPS,
                       {"brief": {"title": str(body.get("title") or "SB Ad")[:80], "source": "skill:" + sid},
                        "provider": "claude", "model": model, "effort": ""})
-        run_job(job, "claude", ads_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "", [])
+        run_job(job, "claude", ads_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "",
+                [x for x in skill_ids if x != sid])   # the other skills ticked for Editing Studio are read too
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") == "edit":
         _EDIT_READY["t"] = 0
