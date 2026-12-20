@@ -6473,11 +6473,26 @@ $('#admHgTest').addEventListener('click', async () => {
   const out = $('#admHgOut'), key = $('#admHgKey').value.trim() || cfg.heygen || '';
   if (!key){ out.innerHTML = '<span class="bad">Paste the key first.</span>'; return; }
   out.textContent = 'Asking HeyGen…';
+  const show = (ok, quota, why) => { out.innerHTML = ok ? `<span class="ok">✓ HeyGen accepted the key.</span>${quota != null ? ` Credits left: <b>${esc(String(quota))}</b>.` : ''} Now press <b>Save for the whole team</b>.` : `<span class="bad">${esc(why || 'HeyGen didn’t accept this key.')}</span>`; };
+  // straight from this browser (HeyGen allows it); this computer's runner is only a fallback, so no pairing is needed
+  let r = null;
+  try{ r = await fetch('https://api.heygen.com/v3/users/me', {headers: {'X-Api-Key': key, 'Accept': 'application/json'}, cache: 'no-store'}); }catch(_){ r = null; }
+  if (r){
+    if (r.status === 401 || r.status === 403) return show(false, null, 'HeyGen didn’t accept this key — copy it again from app.heygen.com → Settings → API.');
+    if (r.ok){ let j = {}; try{ j = await r.json(); }catch(_){} return show(true, hgCredits(j)); }
+    if (r.status === 429) return show(false, null, 'HeyGen is busy right now — try again in a minute.');
+  }
   try{
-    const r = await runnerRaw('/heygen/check', {method: 'POST', body: JSON.stringify({key})}, 'this'), j = await r.json();
-    out.innerHTML = j.ok ? `<span class="ok">✓ HeyGen accepted the key.</span>${j.quota != null ? ` Remaining API quota: <b>${esc(String(j.quota))}</b>.` : ''}` : `<span class="bad">${esc(j.error || 'HeyGen refused it.')}</span>`;
-  }catch(_){ out.innerHTML = '<span class="bad">Testing needs this computer’s runner</span> (Settings → This computer). You can still save the key.'; }
+    const rr = await runnerRaw('/heygen/check', {method: 'POST', body: JSON.stringify({key})}, 'this');
+    if (!rr.ok && rr.status === 401) throw new Error('not paired');
+    const j = await rr.json(); show(!!j.ok, j.quota, j.error);
+  }catch(_){ out.innerHTML = `<span class="bad">Couldn’t reach HeyGen from this browser${r ? ` (it answered ${r.status})` : ''}.</span> You can still save the key — the first HeyGen run checks it.`; }
 });
+function hgCredits(j){   // the first number under a key that names credits / quota / balance, wherever HeyGen puts it
+  const q = [j]; while (q.length){ const x = q.shift(); if (!x || typeof x !== 'object') continue;
+    for (const [k, v] of Object.entries(x)){ if (typeof v === 'number' && /credit|quota|balance/i.test(k)) return v; if (v && typeof v === 'object') q.push(v); } }
+  return null;
+}
 $('#admHgSave').addEventListener('click', async () => {
   const out = $('#admHgOut'), key = $('#admHgKey').value.trim();
   if (!/^[A-Za-z0-9_\-=.]{16,200}$/.test(key)){ out.innerHTML = '<span class="bad">That doesn’t look like a HeyGen API key — copy it again from app.heygen.com → Settings → API.</span>'; return; }

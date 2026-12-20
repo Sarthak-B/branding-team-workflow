@@ -139,8 +139,10 @@ def check_key(key: str | None = None, timeout: int = 15) -> dict:
     key = (key or edit.heygen_key() or "").strip()
     if not key:
         return {"ok": False, "error": "No HeyGen key to test."}
-    try:
-        r = requests.get("https://api.heygen.com/v2/user/remaining_quota", headers={"X-Api-Key": key, "Accept": "application/json"}, timeout=timeout)
+    try:   # v3 is current; v2 (remaining_quota) is HeyGen's legacy API and only a fallback
+        r = requests.get("https://api.heygen.com/v3/users/me", headers={"X-Api-Key": key, "Accept": "application/json"}, timeout=timeout)
+        if r.status_code == 404:
+            r = requests.get("https://api.heygen.com/v2/user/remaining_quota", headers={"X-Api-Key": key, "Accept": "application/json"}, timeout=timeout)
     except Exception as e:
         return {"ok": False, "error": f"Couldn't reach HeyGen ({type(e).__name__})."}
     if r.status_code in (401, 403):
@@ -148,7 +150,23 @@ def check_key(key: str | None = None, timeout: int = 15) -> dict:
     if not r.ok:
         return {"ok": False, "error": f"HeyGen answered {r.status_code}."}
     try:
-        d = (r.json() or {}).get("data") or {}
+        j = r.json() or {}
     except Exception:
-        d = {}
-    return {"ok": True, "quota": d.get("remaining_quota"), "details": d.get("details") or {}}
+        j = {}
+    return {"ok": True, "quota": _credits(j)}
+
+
+def _credits(j):
+    """The first number under a key that names credits / quota / balance, wherever HeyGen puts it."""
+    stack = [j]
+    while stack:
+        x = stack.pop(0)
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and any(w in k.lower() for w in ("credit", "quota", "balance")):
+                    return v
+                if isinstance(v, (dict, list)):
+                    stack.append(v)
+        elif isinstance(x, list):
+            stack.extend(x)
+    return None

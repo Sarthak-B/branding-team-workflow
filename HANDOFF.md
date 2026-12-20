@@ -342,6 +342,7 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
 (guest access), `fsa_admcfg`/`fsa_admin` (admin), `fsa_dev`/`fsa_who` (device id/name), `fsa_errlog`, `fsa_fx`, `fsa_booted`.
 
 ## Dec 19: HeyGen replaces Google Flow (runner 1.41)
+- Admin **Test key** calls HeyGen straight from the browser (`GET api.heygen.com/v3/users/me`, CORS allowed for the site; `hgCredits()` picks the credit number), the runner's `/heygen/check` is only a fallback.
 - `agent/heygen_gen.py`: `generate(kind, prompt, out_dir, refs, aspect, seconds)` runs `npx hyperframes@0.10.49 media-use
   generate` with `HEYGEN_API_KEY` (+ `NODE_USE_ENV_PROXY=1`); `status()`, `check_key()` (GET api.heygen.com
   `/v2/user/remaining_quota`). Errors mapped: 401 key, 402 credits, 429 busy. Key from env or `~/.creator-studio/heygen.key`.
