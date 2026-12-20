@@ -4669,6 +4669,8 @@ var ERR_RULES = [
   ['MIC-07', /voice typing couldn.t start|voice typing stopped/i, 'The browser refused to start listening — usually another tab or app is using the mic.', 'Close other tabs using the mic, then tap the mic again.'],
   ['CAN-01', /stopped by you|cancel(l)?ed|^stopped\.?$|upload stopped|no more covers will be made/i, 'You (or someone on the team) stopped this run before it finished.', 'Start it again when you’re ready.'],
   ['AUTH-01', /access code|enter the (6-character )?code|locked|team access/i, 'This tool needs the team’s access code and this device is locked (no code yet, or 15 minutes without activity).', 'Enter the 6-character access code.'],
+  ['AI-GPT', /codex[\s\S]*(token_revoked|refresh token|\b401\b|unauthori[sz]ed|not (logged|signed) in|login)|codex_login|chatgpt (login|sign)/i, 'The GPT (Codex) account this run used is signed out on this computer — its sign-in was revoked or expired (e.g. it signed in somewhere else, or the password changed).', 'Admin → AI accounts → reconnect that GPT account (sign in again), or pick another AI in Build with and run again.'],
+  ['AI-CLD', /(claude|anthropic)[\s\S]*(oauth token (has )?expired|invalid (api key|x-api-key|bearer)|authentication_error|\b401\b|not (logged|signed) in|please run \/login)/i, 'The Claude account this run used is signed out — its token expired or was revoked.', 'Admin → AI accounts → reconnect that Claude account (a new token from `claude setup-token`), or pick another AI in Build with and run again.'],
   ['GH-401', /bad credentials|\b401\b|unauthori[sz]ed|token.*(invalid|expired|revoked)/i, 'GitHub refused the key saved in this dashboard — it is wrong, expired or was revoked.', 'Admin → set a new GitHub key, then make a new access file.'],
   ['GH-429', /rate limit|\b429\b|secondary rate|abuse detection/i, 'Too many requests to GitHub in a short time, so GitHub is pausing this key.', 'Wait a few minutes, then try again.'],
   ['GH-403', /\b403\b|resource not accessible|forbidden|not allowed|permission(s)? (denied|missing)/i, 'The service understood the request but this key or account isn’t allowed to do it.', 'Check the key’s permissions (Actions + Contents: write) or ask the admin.'],
@@ -14066,7 +14068,7 @@ async function dbgOpen(id, mode){
   box.hidden = false;
   const a = dbgAcct(), fix = mode === 'fix';
   const where = fix ? 'this' : (cfg.runnerToken && localOnline !== false ? 'this' : window.__studioReady && studioWorker() ? 'studio' : 'this');
-  box.innerHTML = `<div class="dbg-card" role="dialog" aria-label="AI debugger"><div class="dbg-h"><div><small>${fix ? 'Debug &amp; fix' : 'Analyze'} · ${esc(a ? a.name : 'the run’s AI')} · ${where === 'this' ? 'this computer' : 'Studio device'}</small><b>${esc(e.code)}</b></div><button type="button" class="tx-x" data-dbg-x aria-label="Close">×</button></div>
+  box.innerHTML = `<div class="dbg-card" role="dialog" aria-label="AI debugger"><div class="dbg-h"><div><small>${fix ? 'Debug &amp; fix' : 'Analyze'} · ${esc(a ? a.name : 'the run’s AI (no debugger picked in Admin → Security)')} · ${where === 'this' ? 'this computer' : 'Studio device'}</small><b>${esc(e.code)}</b></div><button type="button" class="tx-x" data-dbg-x aria-label="Close">×</button></div>
     <div class="dbg-err">${esc(e.msg)}</div><div class="pipe dbg-pipe" id="dbgPipe"></div><div class="dbg-st" id="dbgSt">Starting…</div><div class="dbg-out" id="dbgOut"></div><div class="dbg-acts" id="dbgActs"></div></div>`;
   const pipe = $('#dbgPipe'); buildPipe(pipe, fix ? ['Read the error', 'Find the cause', 'Fix it', 'Answer'] : ['Read the error', 'Look into it', 'Answer']);
   if (fix && !cfg.runnerToken){ $('#dbgSt').innerHTML = '<span class="bad nocode">Debug &amp; fix changes the computer you’re on, so it needs this computer’s runner</span> — Settings → This computer. <b>Analyze</b> also works through the Studio device.'; return; }
@@ -14084,8 +14086,32 @@ async function dbgOpen(id, mode){
     $('#dbgActs').innerHTML = `<button type="button" class="small-btn" data-err-copy="${esc(dbgScrub(r.answer || ''))}">Copy</button>${fix ? '' : `<button type="button" class="btn sm" data-dbg="${id}:fix"><span class="lbl">Debug &amp; fix</span></button>`}`;
   }catch(err){
     jEnd(jr, 'error', null, err.message);
+    if (where === 'this' && /^not found$|no such|unknown (path|endpoint)|\b404\b/i.test(err.message || '')){   // a runner from before the debugger
+      $('#dbgSt').innerHTML = '<b>This computer’s runner is older than the debugger.</b> Update it — it restarts on the newest version (about a minute), then the debugger runs by itself.';
+      $('#dbgActs').innerHTML = `<button type="button" class="btn sm" id="dbgUpd"><span class="lbl">Update the runner now</span></button>`;
+      $('#dbgUpd').onclick = () => dbgUpdateRunner(id, mode);
+      return;
+    }
     $('#dbgSt').innerHTML = `<span class="bad nocode">The debugger couldn’t finish: ${esc(err.message)}</span>`;
   }
+}
+/* restart this computer's runner (its background service starts it again with the newest code), wait for it, retry */
+async function dbgUpdateRunner(id, mode){
+  const st = $('#dbgSt'), acts = $('#dbgActs'), before = window.__runnerVer || '';
+  acts.innerHTML = ''; st.innerHTML = '<span class="spin"></span> Restarting the runner on the newest version…';
+  const r = await fetch(runnerBase() + '/restart', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => null);
+  if (r && r.status === 409){ const j = await r.json().catch(() => ({})); st.innerHTML = `<span class="bad nocode">${esc(j.error || 'A run is still going on this computer.')}</span> Try again when it finishes.`; return; }
+  if (!r || !r.ok){ st.innerHTML = '<span class="bad nocode">This runner can’t restart itself.</span> Settings → This computer → <b>Start setup</b> and paste the command once — that updates it.'; return; }
+  const t0 = Date.now(); let ver = '';
+  await sleep(4000);
+  while (Date.now() - t0 < 150000){
+    try{ const h = await (await fetch(runnerBase() + '/health', {cache: 'no-store'})).json(); if (h && h.version){ ver = h.version; window.__runnerVer = ver; if (!before || ver !== before || Date.now() - t0 > 20000) break; } }catch(_){}
+    st.innerHTML = `<span class="spin"></span> Waiting for the runner to come back… ${Math.round((Date.now() - t0) / 1000)} s`;
+    await sleep(3000);
+  }
+  if (!ver){ st.innerHTML = '<span class="bad nocode">The runner didn’t come back.</span> Start it again (Settings → This computer), then press the button on the error once more.'; return; }
+  st.innerHTML = `<span class="ok">✓ Runner ${esc(ver)} is running.</span> Starting the debugger…`;
+  await sleep(800); dbgOpen(id, mode);
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-dbg]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const [id, mode] = b.dataset.dbg.split(':');
