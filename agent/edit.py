@@ -503,7 +503,9 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         log("Making small previews of the video and every asset for your check…")
         ans = review.wait(job, review.reel_payload(work, remember, log), log,
                           draft=lambda pl: review.start_draft(job, work / "project", work / "review", pl, remember, log))
-        if review.reel_apply(work, ans, log):
+        changed = review.reel_apply(work, ans, log)
+        changed = review.take_caption_pack(work, ans, log, "reel") or changed
+        if changed:
             r = _run([py, str(SKILL / "scripts" / "plan_to_hf.py"), "plan.json", "-o", "project", "--check"], work, timeout=900)
             if r.returncode != 0:
                 log("Fixing what your changes broke…")
@@ -535,6 +537,9 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         raise EditError("Render failed: " + " ".join(tail)[:300] + hint)
     mb = final.stat().st_size / 1e6
     log(f"✓ rendered {final.name} · {mb:.1f} MB")
+    if body.get("review"):
+        from . import review
+        final = review.burn_caption_pack(work, final, log)   # captions styled in the caption editor, when you made them there
 
     set_step(7)
     prev = work / "preview.mp4"

@@ -389,3 +389,10 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   Runner: `agent/debug.py` (analyze = Read/Grep/Glob only; fix = + Edit/Write/Bash, never secrets/push/media),
   `start_debug` in local_server (skips RUN_LOCK, Claude models only, falls back to the computer's own login with a
   note). Fix runs only on this computer's runner; a Studio device only analyzes teammates' errors; guests can't use it.
+- **Dec 20, Your check editor size + caption look:** the review header has Normal / Wide (the clip column folds away)
+  / Full screen (`.erv-full` fixed over the window, real fullscreen where the browser allows; Esc leaves) and a
+  Preview width slider (`--erv-pw`), remembered in `fsa_erv_size` / `fsa_erv_pw`. "Finalize · back to the edit" in
+  the caption editor now keeps the style and word times (`RV.capStyle`, `RV.capCues`); the review preview paints them
+  with `capPaint`, and Render sends `caption_pack` (= `cedPack`, the Export pack). Runner: `review.take_caption_pack`
+  turns the builder's own captions off (SB Ads `options.captions`, Reels `caption:false` / paroll text) and
+  `review.burn_caption_pack` burns the pack onto the final video with `caption_export` (Playwright + FFmpeg).

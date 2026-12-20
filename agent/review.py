@@ -24,6 +24,7 @@ import re
 import subprocess
 import threading
 import time
+import shutil
 import uuid
 from pathlib import Path
 
@@ -632,3 +633,61 @@ def reel_apply2(work: Path, ans: dict, log) -> bool:
         p.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
         log(f"✓ your timeline is in the plan · {len(out)} scenes" + (f" · {len(new)} new asset{'s' if len(new) != 1 else ''}" if new else ""))
     return changed
+
+
+# ------------------------------------------------------------------ captions styled in the caption editor
+# "Open in the caption editor" → style the captions → "Finalize · back to the edit" → Render: the answer then carries a
+# caption pack (cues with word times, the editor's style and its own painter code — the same pack the caption editor's
+# Export uses). The builder's own captions are switched off and the pack is burned onto the final video with
+# agent/caption_export.py, so the result looks exactly like the editor.
+def take_caption_pack(work: Path, ans: dict, log, engine: str) -> bool:
+    pk = ans.get("caption_pack") if isinstance(ans, dict) else None
+    if not (isinstance(pk, dict) and isinstance(pk.get("cues"), list) and pk["cues"] and isinstance(pk.get("code"), str)
+            and isinstance(pk.get("style"), dict) and len(json.dumps(pk)) < 4_000_000):
+        return False
+    (work / "work").mkdir(exist_ok=True)
+    (work / "work" / "caption_pack.json").write_text(json.dumps(pk, ensure_ascii=False), encoding="utf-8")
+    p = work / "plan.json"
+    plan = json.loads(p.read_text(encoding="utf-8"))
+    if engine == "sbads":
+        plan.setdefault("options", {})["captions"] = False
+    else:   # reels: the one-word captions and the premium caption trio make way for the editor's captions
+        for s in plan.get("scenes", []):
+            if s.get("type") in ("kstack", "kfull", "kend"):
+                s["caption"] = False
+            if s.get("type") == "paroll":
+                s["text"] = ""
+    p.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"✓ your captions keep the look you made in the caption editor ({len(pk['cues'])} captions · {pk['style'].get('font', '')})")
+    return True
+
+
+def burn_caption_pack(work: Path, video: Path, log) -> Path:
+    """The final video with the caption editor's captions on it (or the video as it is when there is no pack)."""
+    f = work / "work" / "caption_pack.json"
+    if not f.exists():
+        return video
+    from . import caption_export as CE, compress as C
+    pack = json.loads(f.read_text(encoding="utf-8"))
+    tmp = work / "work" / "caption_burn"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    log("Putting your captions on the video with the caption editor's look…")
+    info = C.probe(video)
+    last = {"t": 0.0}
+
+    def tick(stage):
+        def on(x):
+            if time.time() - last["t"] > 8:
+                last["t"] = time.time()
+                log(f"  captions · {stage} {round(x * 100)}%")
+        return on
+    lst = CE.render_frames(pack, info, tmp, tick("drawing"), log)
+    out = video.with_name(video.stem + " · captions" + video.suffix)
+    CE.encode(video, lst, info, out, "max", tick("encoding"))
+    shutil.rmtree(tmp, ignore_errors=True)
+    final = video.with_name(video.name)
+    video.unlink(missing_ok=True)
+    out.replace(final)
+    log(f"✓ captions on · {final.stat().st_size / 1e6:.1f} MB")
+    return final

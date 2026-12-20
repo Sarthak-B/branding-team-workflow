@@ -3495,7 +3495,19 @@ body.light .erv-tag{color:var(--s1)!important}
 @keyframes ervPulse{50%{opacity:.55}}
 .erv-intro{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px}
 .erv-on{margin:4px 0 12px}
-.erv-grid{display:grid;grid-template-columns:minmax(220px,290px) 1fr;gap:18px;align-items:start}
+.erv-grid{display:grid;grid-template-columns:minmax(200px,var(--erv-pw,290px)) 1fr;gap:18px;align-items:start}
+.erv-sizebar{display:flex;justify-content:flex-end;margin:-4px 0 10px}.erv-sizer{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
+.erv-pw{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);letter-spacing:.04em}.erv-pw input{width:92px;accent-color:#a9b0ff}
+.erv-sz button{font-size:12px!important;padding:6px 10px!important}
+#page-edit .split.erv-wide{grid-template-columns:minmax(0,1fr)!important}#page-edit .split.erv-wide > :first-child{display:none!important}
+.erv-full{position:fixed!important;inset:10px!important;z-index:7000!important;margin:0!important;max-width:none!important;width:auto!important;overflow:auto!important;
+  background:#0d0e13!important;border-radius:22px!important;box-shadow:0 30px 120px rgba(0,0,0,.6)!important}
+body.light .erv-full{background:#f4f5f9!important}
+.erv-full:fullscreen{inset:0!important;border-radius:0!important}
+body.erv-fs{overflow:hidden}
+.erv-full .erv-grid{grid-template-columns:minmax(220px,var(--erv-pw,420px)) 1fr}
+.erv-capx{z-index:6}
+@media (max-width:860px){.erv-pw{display:none}.erv-sz button[data-v="wide"]{display:none}}
 /* the player */
 .erv-stage{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;border:.5px solid var(--line-2);isolation:isolate}
 .erv-scene{position:absolute;inset:0;overflow:hidden}
@@ -4045,7 +4057,7 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
           <div class="pipeline" style="--n:7" id="ePipe"></div>
           <div id="eOut"></div>
         <div class="erv" id="eReview" hidden>
-          <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><button class="small-btn jr-cancel" type="button" id="ervCancel" title="Stop this edit">■ Cancel edit</button><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div>
+          <div class="panel-h"><h3>Your check <em class="erv-sub">edit before the final render</em></h3><span class="ph-r"><button class="small-btn jr-cancel" type="button" id="ervCancel" title="Stop this edit">■ Cancel edit</button><span class="tag erv-tag" id="ervTag">WAITING FOR YOU</span></span></div><div class="erv-sizebar"><span class="erv-sizer" id="ervSizer"><label class="erv-pw" title="Preview size"><span>Preview</span><input type="range" id="ervPw" min="200" max="560" step="10"></label><span class="seg erv-sz" id="ervSz"><span class="seg-pill"></span><button type="button" data-v="normal">Normal</button><button type="button" data-v="wide">Wide</button><button type="button" data-v="full">Full screen</button></span></span></div>
           <p class="erv-intro">A quick preview of the plan: the speaker, each B-roll at its time and the captions. Drag assets onto the timeline, move or stretch clips (a clip stretched past its footage plays in slow motion), pick transitions and movement, fix captions. Nothing is rendered until you press Render.</p>
           <div class="erv-grid">
             <div class="erv-left">
@@ -8039,7 +8051,7 @@ function openCaptionEditor(job, f){
   el = document.createElement('div'); el.id = 'ced'; el.className = 'ced'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Caption editor');
   el.innerHTML = `<div class="ced-bar"><b class="ced-title">${esc(p.name || f.name)}</b><span class="ced-sub">Caption editor · saves as you go</span>
       <span class="ced-sp"></span>
-      ${job.rv ? '<span class="ced-rvnote">Text and timing go back to your edit</span><button class="ced-expbtn rvdone" type="button" data-ced="rvdone" title="Send these captions back to Editing Studio">✓ Finalize · back to the edit</button>'
+      ${job.rv ? '<span class="ced-rvnote">Text, timing and this look go back to your edit</span><button class="ced-expbtn rvdone" type="button" data-ced="rvdone" title="Send these captions back to Editing Studio">✓ Finalize · back to the edit</button>'
         : `<button class="ced-expbtn" type="button" data-ced="export" title="Burn the captions into the video, with their look and animation">${IC.export}Export video</button>`}
       <button class="ced-ib" type="button" data-ced="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${IC.undo}</button><button class="ced-ib" type="button" data-ced="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${IC.redo}</button>
       <div class="ced-dl"><span>Download</span>${['srt', 'vtt', 'txt', 'ass'].map(x => `<button type="button" data-ced-dl="${x}" title="${x === 'ass' ? 'Keeps fonts, colours, outline, shadow, background, highlight and position' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
@@ -13260,12 +13272,33 @@ function rvFromPlan(d){
             asset: s.asset || '', in: +s.in || 0, speed: +s.speed || 1, trans: s.trans || 'cut', motion: s.motion || 'auto', layout: s.layout || '', anim: !!s.anim}))),
           caps: rvCapNorm((d.captions || []).map(c => ({id: rvId(), start: +c.start || 0, end: +c.end || 0, text: String(c.text || '')})))};
 }
+/* the editor's size: Normal, Wide (the clip column folds away) or Full screen (fills the window, or the screen where
+   the browser allows it); the preview's width has its own slider. Remembered on this browser. */
+function rvSize(v, save = true){
+  v = ['normal', 'wide', 'full'].includes(v) ? v : 'normal';
+  const el = $('#eReview'), panel = el && (el.closest('.panel') || el), sp = el && el.closest('.split');
+  if (sp) sp.classList.toggle('erv-wide', v === 'wide');
+  const was = panel.classList.contains('erv-full');
+  panel.classList.toggle('erv-full', v === 'full'); document.body.classList.toggle('erv-fs', v === 'full');
+  if (v === 'full' && !was && document.fullscreenEnabled && !document.fullscreenElement) panel.requestFullscreen().catch(() => {});
+  if (v !== 'full' && document.fullscreenElement === panel) document.exitFullscreen().catch(() => {});
+  $$('#ervSz button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); requestAnimationFrame(() => { placeSeg($('#ervSz')); try{ rvRender(); }catch(_){} });
+  if (save && v !== 'full') store.set('fsa_erv_size', v);   // full screen isn't kept: Esc goes back to the size you had
+  RV.size = v;
+}
+function rvPw(px){ px = Math.max(200, Math.min(560, +px || 290)); $('#eReview').style.setProperty('--erv-pw', px + 'px'); $('#ervPw').value = px; store.set('fsa_erv_pw', px); try{ rvRender(); }catch(_){} }
+$('#ervSz').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) rvSize(b.dataset.v); });
+$('#ervPw').addEventListener('input', e => rvPw(e.target.value));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && RV.size === 'full' && !$('#ced') ) rvSize(store.get('fsa_erv_size', 'normal')); }, true);
+document.addEventListener('fullscreenchange', () => { const el = $('#eReview'); if (!document.fullscreenElement && el && el.closest('.panel') && el.closest('.panel').classList.contains('erv-full') && RV.size === 'full' && RV._fsSeen) rvSize(store.get('fsa_erv_size', 'normal')); RV._fsSeen = !!document.fullscreenElement; });
 function rvOpen(job, d, via){
   RV.job = job; RV.via = via; RV.seq = d.seq; RV.d = d; RV.sent = false; RV.sel = null; RV.hist = []; RV.fut = []; RV.fit = true; RV.drag = null; RV.view = 'edit'; RV.dthumb = {}; RV.dthumbFor = '';
   RV.assets = (d.assets || []).map(a => ({...a}));
   const p = rvFromPlan(d); RV.sc = p.sc; RV.caps = p.caps;
   RV.base = rvSig(); RV.baseCaps = rvCapSig();
+  RV.capStyle = null; RV.capCues = null; RV.capSt = {};
   const el = $('#eReview'); el.hidden = false; const sp = el.closest('.split'); if (sp){ sp.classList.add('erv-open'); requestAnimationFrame(() => $$('#page-edit .seg').forEach(placeSeg)); }
+  rvPw(store.get('fsa_erv_pw', 290)); rvSize(store.get('fsa_erv_size', 'normal'), false);
   if (current !== 'edit') toast('Editing Studio: your check is ready — edit the timeline, then press Render.', 'ok');
   $$('[data-seg="ervView"] button').forEach(b => b.classList.toggle('on', b.dataset.v === 'edit'));
   rvSegTab(); rvRender(); rvLoad();
@@ -13797,7 +13830,13 @@ function rvFrame(){
     : RV.d.draft_state === 'failed' ? 'Couldn’t render a preview of the AI plan.<small>Your edit view still works, and the final video renders as usual.</small>' : 'This runner doesn’t make a preview of the AI plan yet.<small>Update the runner (1.37 or newer).</small>') : '';
   if (w.dataset.h !== wh){ w.dataset.h = wh; w.innerHTML = wh; } w.hidden = !wh;
   const c = RV.caps.find(c => t >= c.start && t < c.end);
-  $('#ervCap').textContent = c && !plan ? c.text : '';
+  let cx = $('#ervCapX');
+  if (RV.capStyle && !plan){
+    if (!cx){ cx = document.createElement('div'); cx.id = 'ervCapX'; cx.className = 'ced-cap erv-capx'; $('#ervStage').appendChild(cx); }
+    const sig = JSON.stringify(RV.caps); if (RV.capSig !== sig){ RV.capSig = sig; RV.capLive = rvCapCues(); }
+    $('#ervCap').textContent = ''; cx.hidden = false;
+    try{ capPaint(cx, RV.capSt || (RV.capSt = {}), {style: RV.capStyle, cues: RV.capLive}, t, ($('#ervStage').clientWidth || 300) / 1080); }catch(_){ cx.hidden = true; $('#ervCap').textContent = c ? c.text : ''; }
+  } else { if (cx) cx.hidden = true; $('#ervCap').textContent = c && !plan ? c.text : ''; }
   $('#ervBadge').textContent = plan ? `AI plan · ${rvT(t)}` : s ? `${rvT(s.start)} · ${a ? a.name + (Math.abs(rvEff(s) - 1) > .01 ? ' · ' + rvEff(s).toFixed(2) + '×' : '') : s.anim ? 'The AI’s graphic · ' + (s.label || s.type) : 'Speaker'}` : '';
   $('#ervT').textContent = `${rvT(t)} / ${rvT(D)}`;
   if (document.activeElement !== $('#ervScrub')) $('#ervScrub').value = Math.round(t / D * 1000);
@@ -13887,6 +13926,15 @@ document.addEventListener('keydown', e => {
 
 /* ---------- captions → the caption editor → back ---------- */
 function rvCedJob(){ return {key: 'rv' + RV.job, title: 'Your edit', rv: true, settings: {}, files: [{i: 0, name: 'Your edit — captions'}]}; }
+/* the captions as the caption editor's cues: a line you didn't change keeps the editor's word times, an edited one is
+   spread evenly; the look comes from the editor */
+function rvCapCues(){
+  const old = RV.capCues || [], key = c => `${(+c.a).toFixed(2)}|${(+c.b).toFixed(2)}|${c.words.map(w => w.t).join(' ')}`, have = new Map(old.map(c => [key(c), c]));
+  return RV.caps.map(c => { const ws = c.text.split(' ').filter(Boolean), d = (c.end - c.start) / Math.max(1, ws.length);
+    const same = have.get(`${(+c.start).toFixed(2)}|${(+c.end).toFixed(2)}|${ws.join(' ')}`);
+    return same ? {...same, a: c.start, b: c.end} : {a: c.start, b: c.end, words: ws.map((t, i) => ({t, a: c.start + i * d, b: c.start + (i + 1) * d}))}; }).filter(c => c.words.length);
+}
+function rvCapPack(){ return RV.capStyle ? cedPack({name: 'Your edit — captions', style: RV.capStyle, cues: rvCapCues()}) : null; }
 function rvToCed(){
   if (!RV.d || RV.sent) return;
   if (typeof openCaptionEditor !== 'function'){ toast('The caption editor isn’t available here.', 'err'); return; }
@@ -13895,7 +13943,7 @@ function rvToCed(){
   const cues = RV.caps.map(c => { const ws = c.text.split(' ').filter(Boolean), d = (c.end - c.start) / Math.max(1, ws.length);
     return {a: c.start, b: c.end, words: ws.map((t, i) => ({t, a: c.start + i * d, b: c.start + (i + 1) * d}))}; });
   const avg = cues.length ? cues.reduce((n, c) => n + c.words.length, 0) / cues.length : 3;
-  CED_CACHE[k] = {cues, style: cedClean({maxWords: Math.max(1, Math.min(8, Math.round(avg)))}), tpl: '', name: 'Your edit — captions', vw: 1080, vh: 1920};
+  CED_CACHE[k] = {cues: RV.capStyle ? rvCapCues() : cues, style: RV.capStyle || cedClean({maxWords: Math.max(1, Math.min(8, Math.round(avg)))}), tpl: '', name: 'Your edit — captions', vw: 1080, vh: 1920};
   try{ localStorage.removeItem(k); }catch(_){}
   TR_VIDEO[`${job.key}:0`] = RV.d.speaker ? fileUrl(RV.job, RV.d.speaker) : '';
   openCaptionEditor(job, f);
@@ -13905,13 +13953,14 @@ function rvFromCed(){
   const C = CED; if (!C || !C.job.rv) return;
   if (!RV.d || C.rvJob !== RV.job || RV.sent){ toast('That check has finished — the captions couldn’t go back.', 'err'); cedClose(); return; }
   const caps = C.p.cues.filter(c => c.words && c.words.length).map(c => ({id: rvId(), start: c.a, end: c.b, text: c.words.map(w => w.t).join(' ')}));
+  RV.capStyle = cedClean(C.p.style); RV.capCues = JSON.parse(JSON.stringify(C.p.cues.filter(c => c.words && c.words.length))); RV.capSt = {};   // the look you made, and every word's timing
   const k = cedKey(C.job, C.job.files[0]);
   cedClose();
   try{ localStorage.removeItem(k); }catch(_){} delete CED_CACHE[k];
   rvEdit(() => { RV.caps = caps; RV.sel = null; });
   go('edit'); RV.tab = 'caps'; rvSegTab(); rvSide();
   setTimeout(() => $('#eReview').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}), 80);
-  toast(`${caps.length} caption${caps.length === 1 ? '' : 's'} back in your edit — check the preview, then press Render.`, 'ok');
+  toast(`${caps.length} caption${caps.length === 1 ? '' : 's'} back in your edit with your caption look — check the preview, then press Render.`, 'ok');
 }
 
 /* ---------- Render ---------- */
@@ -13920,13 +13969,15 @@ $('#ervGo').addEventListener('click', async () => {
   const ch = rvChanged(), btn = $('#ervGo'); busy(btn, true);
   try{
     let ans = {action: 'render'};
-    if (ch.any && RV.d.v === 2){
+    const styled = !!RV.capStyle && RV.d.v === 2;
+    if ((ch.any || styled) && RV.d.v === 2){
       const used = new Set(RV.sc.map(s => s.asset).filter(Boolean)), adds = RV.assets.filter(a => a.added && used.has(a.key));
       let sent = [];
       if (adds.length) sent = await brSend(adds.map(a => a.file), RV.via, h => { $('#ervChg').innerHTML = h; });
       ans = {action: 'render', v: 2, timeline: RV.sc.map(s => ({orig: s.orig, start: rvR(s.start), end: rvR(s.end), asset: s.asset, in: rvR(s.in), speed: +s.speed || 1, trans: s.trans || 'cut', motion: s.motion || 'auto', layout: s.layout || ''})),
         add: adds.map((a, k) => ({key: a.key, file: sent[k]}))};
-      if (ch.caps) ans.captions = RV.caps.map(c => ({start: rvR(c.start), end: rvR(c.end), text: c.text}));
+      if (ch.caps || styled) ans.captions = RV.caps.map(c => ({start: rvR(c.start), end: rvR(c.end), text: c.text}));
+      if (styled) ans.caption_pack = rvCapPack();   // the runner burns these on with the caption editor's look
     } else if (ch.any){   // a job from a runner older than 1.36: only changes to the planned scenes can go back
       const seen = new Set();
       ans.scenes = RV.sc.filter(s => s.orig >= 0 && !seen.has(s.orig) && seen.add(s.orig) && !String(s.asset).startsWith('new:')).map(s => ({i: s.orig, start: s.start, end: s.end, asset: s.asset, in: s.in || 0}));
@@ -13937,7 +13988,7 @@ $('#ervGo').addEventListener('click', async () => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `The runner said ${r.status}`);
     RV.sent = true; $('#ervSpk').pause(); RV.sel = null; rvRender();
-    toast(ch.any ? 'Sent your edit — rendering now.' : 'Rendering as planned.', 'ok');
+    toast(ch.any || styled ? 'Sent your edit — rendering now.' + (styled ? ' Your captions keep the caption editor’s look.' : '') : 'Rendering as planned.', 'ok');
     $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   }catch(err){ toast(esc(err.message || 'Couldn’t send'), 'err'); rvStatus(); }
   busy(btn, false); if (RV.sent) $('#ervGo').disabled = true;

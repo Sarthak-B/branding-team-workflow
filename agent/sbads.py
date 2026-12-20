@@ -554,7 +554,9 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         ans = review.wait(job, review.sbads_payload(job_dir, remember, log), log,
                           draft=lambda pl: review.start_draft(job, job_dir / "project", job_dir / "review", pl, remember, log))
         team_checked = True
-        if review.sbads_apply(job_dir, ans, log):
+        changed = review.sbads_apply(job_dir, ans, log)
+        changed = review.take_caption_pack(job_dir, ans, log, "sbads") or changed
+        if changed:
             build_and_check(1)
             plan = json.loads((job_dir / "plan.json").read_text(encoding="utf-8"))
         else:
@@ -590,6 +592,7 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
         else:
             log("✓ Claude checked the finished ad: nothing to fix")
 
+    final = review.burn_caption_pack(job_dir, final, log)   # captions styled in the caption editor, when you made them there
     set_step(7)
     return _deliver(final, job_dir, remember, log, {"skill": SKILL_ID, "scenes": len(plan.get("scenes", [])), "notes": notes,
                                                      "plan": scenes_txt, "assets": n_assets, "link": link.get("kind", ""), "title": title})
