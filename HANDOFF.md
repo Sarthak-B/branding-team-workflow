@@ -403,3 +403,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (designer's ThreadPoolExecutor). `busy` = every slot taken (`runner_busy()`). The Studio worker runs up to PARALLEL
   team jobs (`worker.RUNS`), routes review/cancel by request id, and claims the next job when a slot frees.
   `/jobs/active?kind=` picks the right live job when several run.
+- **Dec 20, Share project:** a "Share project" button (project bar + next to an edit's result) makes a read-only link:
+  the script, shot list, covers and edits (preview video, "Check before posting", scene list, contact sheet), encrypted
+  in the browser with a fresh AES-GCM key and stored as git blobs (`ghUpload`: team key or gateway); anchored on the
+  `shares` branch when the key may write. Link `<site>#share=<manifest sha>.<key>` — the key never leaves the link.
+  `SHARE0` is read at load; `shareView()` hides the app and renders the view (no passcode).

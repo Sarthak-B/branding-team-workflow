@@ -3216,6 +3216,23 @@ body.light .dbg-card{background:#fcfcfe}
 .aic-cmd code{-webkit-user-select:all;user-select:all}
 .dbg-tok{margin-top:12px;border-top:.5px solid var(--line-2);padding-top:12px}.dbg-tok summary{cursor:pointer;font-weight:600;font-size:13px}
 .dbg-tok p{font-size:13px;color:var(--muted);margin:10px 0 6px}.dbg-tok p b{color:var(--text)}
+.shr-in p{font-size:13px;color:var(--muted);margin:8px 0}.shr-in .aic-cmd code{font-size:11.5px;word-break:break-all}.shr-skip{color:#ffb35c!important}
+html.share-view-pending .app,html.share-view-pending #boot,html.share-view-pending .tour,body.share-view .tour,body.share-view .app,body.share-view #boot,body.share-view #gate,body.share-view .gate,body.share-view .live-dock,body.share-view .team-dock,body.share-view .ab-float,body.share-view #liveDock{display:none!important}
+body.share-view{overflow:auto!important}
+.share-v{position:relative;z-index:5;max-width:1100px;margin:0 auto;padding:28px 18px 60px;display:grid;gap:18px}
+.shv-load{padding:80px 20px;text-align:center;color:var(--muted)}
+.shv-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.shv-h small{color:var(--muted)}.shv-h h1{font-size:clamp(28px,5vw,48px);margin:6px 0}.shv-h p{color:var(--muted);margin:0}
+.shv-sec{padding:20px}.shv-edit{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:20px;align-items:start}
+@media (max-width:760px){.shv-edit{grid-template-columns:1fr}}
+.shv-vid video,.shv-vid{width:100%;border-radius:16px;background:#000;min-height:120px;display:grid;place-items:center}.shv-vid video{aspect-ratio:9/16;display:block}
+.shv-mut{color:var(--muted);font-size:13px;padding:20px}
+.shv-covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.shv-cov{min-height:120px;display:grid;place-items:center}.shv-cov img{width:100%;border-radius:12px;display:block}
+.shv-shots{display:grid;gap:8px}.shv-shot{padding:10px 12px;border-radius:12px;border:.5px solid var(--line-2)}.shv-shot p{margin:4px 0 0;font-size:13px;color:var(--muted)}.shv-shot .shv-line{color:var(--text);font-style:italic}
+.shv-t{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:8px}.shv-ty{font-size:11px;padding:2px 8px;border-radius:999px;border:.5px solid var(--rim)}
+.shv-script{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.6;margin:0}
+.ad-more img{max-width:100%;border-radius:12px}
+.share-v .ad-notes p{white-space:pre-wrap}
+.shv-f{text-align:center;color:var(--muted);font-size:12px}
 .dbg-st{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.dbg-out:empty{display:none}
 .dbg-ans{white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.dbg-ans .dbg-k{display:inline-block;margin-top:6px;font-size:12px;letter-spacing:.06em;color:#a9b0ff}
 body.light .dbg-ans .dbg-k{color:#4b55c9}.dbg-ans code{font-family:var(--mono);font-size:12.5px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.07)}
@@ -4850,6 +4867,8 @@ let current = 'home';
 const HOSTWIN = (() => { try{ if (window.parent !== window && window.parent.location.href) return window.parent; }catch(_){} return window; })();
 const hostBase = () => { try{ return HOSTWIN.location.href.split('#')[0]; }catch(_){ return location.href.split('#')[0]; } };
 const hostHash = () => { try{ return (HOSTWIN.location.hash || location.hash || ''); }catch(_){ return location.hash || ''; } };
+const SHARE0 = decodeURIComponent((hostHash().match(/(?:^#|&)share=([^&]+)/) || [])[1] || '');   // a shared project link: read before anything changes the address
+if (SHARE0) document.documentElement.classList.add('share-view-pending');
 function hostMark(slug){ if (HOSTWIN === window) return; try{ HOSTWIN.history.replaceState(HOSTWIN.history.state, '', '#' + slug); }catch(_){} }
 const toolLink = page => hostBase() + '#' + SLUG[page];
 /* Sidebar and Home cards: every tool opens in its own browser tab (falls back to this tab if pop-ups are blocked).
@@ -10923,6 +10942,7 @@ function pjBarHTML(page){
   const [hint, acts] = pjHint(p, page);
   return `<div class="pj-top"><span class="pj-lbl">PROJECT</span><div class="pj-chips">${chips}</div>
       <button class="small-btn pj-add" type="button" data-pj-new title="New project" aria-label="New project">${pjSvg('<path d="M12 5v14M5 12h14"/>')}<span class="pj-add-t">New project</span></button>
+      <button class="small-btn pj-add" type="button" data-share-project title="Share a read-only link to this project: its script, shot list, covers, the edit and its notes" aria-label="Share this project">${pjSvg('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>')}<span class="pj-add-t">Share project</span></button>
       <button class="small-btn pj-add pj-rm" type="button" data-pj-del title="Remove this project: stops everything it has running and clears what it made" aria-label="Remove this project">${pjSvg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}<span class="pj-add-t">Remove project</span></button></div>
     <div class="pj-steps">${steps}</div>
     ${hint ? `<div class="pj-hint"><span>${hint}</span><span class="pj-acts">${acts}</span></div>` : ''}`;
@@ -12972,12 +12992,146 @@ function adShowResult(ad){
         ${o.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(o.notes)}</p></div>` : ''}
         <div class="be-acts">${full ? `<a class="small-btn" href="${esc(full)}" download="${esc(o.video.name)}" target="_blank" rel="noopener">${ICON_DOWN}Download full quality</a>` : ''}
           ${prev && !full ? `<a class="small-btn" href="${esc(prev)}" download="preview.mp4" target="_blank" rel="noopener">${ICON_DOWN}Download preview</a>` : ''}
-          ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}</div>
+          ${/^[a-f0-9]{12}$/.test(String(jid)) ? `<button class="small-btn" type="button" data-live-reveal-job="${esc(jid)}">Open folder</button>` : ''}
+          <button class="small-btn" type="button" data-share-project>Share project</button></div>
         ${sheet ? `<details class="ad-more"><summary>Every scene at a glance</summary><img src="${esc(sheet)}" alt="Stills of every scene of the ad" loading="lazy"></details>` : ''}
         ${o.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(o.plan)}</pre></details>` : ''}</div></div>`;
 }
 BRA.mode = store.get('fsa_ed_mode', 'reels') || 'reels';
 window.__brReady = true;
+
+/* =========================================================
+   SHARE A PROJECT — a read-only link anyone can open (no passcode): the project's script, B-roll shot list, covers
+   and its edits (the video, "Check before posting", the scene list, every scene at a glance).
+   Everything is encrypted in this browser with a fresh AES-GCM key and stored as GitHub blobs of the repo (through the
+   team key, or the public gateway). The key is only in the link, after the # — that part never reaches any server —
+   so the public repo holds nothing readable. Pieces are anchored on the `shares` branch when the key may write, so
+   GitHub keeps them.  Link: <site>#share=<manifest blob sha>.<key>
+   ========================================================= */
+const SHR_REPO = () => [cfg.owner || 'Sarthak-B', cfg.repo || 'branding-team-workflow'];
+async function shrEnc(key, u8){ const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, u8)); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o; }
+async function shrDec(key, u8){ return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: u8.slice(0, 12)}, key, u8.slice(12))); }
+async function shrPut(u8, say){ const job = {status: 'up'}; return ghUpload(job, new Blob([u8]), () => say && say(job.upPct || 0)); }
+async function shrGet(sha, owner, repo){
+  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${sha}`, {headers: {Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28'}, cache: 'force-cache'});
+  if (!r.ok) throw new Error(r.status === 404 ? 'This shared link isn’t available any more.' : r.status === 403 ? 'GitHub is busy for this network — try again in a few minutes.' : `Couldn’t load it (${r.status}).`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+/* what the project made, ready to share */
+function shrCovers(p){
+  if (!p.thumb) return [];
+  const rec = (typeof L !== 'undefined' && L && L.key === p.thumb.key) ? thumbRecord() : journal.find(r => r.id === p.thumb.key);
+  return rec ? (rec.assets || []).filter(a => a.kind === 'image' && a.url && !a.demo).slice(0, 4).map(a => ({url: a.url, name: (a.headline || a.label || 'cover') + '.jpg'})) : [];
+}
+async function shrFetch(url){ const r = await fetch(url); if (!r.ok) throw new Error('missing'); return {type: r.headers.get('content-type') || '', u8: new Uint8Array(await r.arrayBuffer())}; }
+async function shareProject(){
+  const p = pjA(); if (!p) return;
+  if (!hasKey() && !CMP_GATEWAY){ toast('Enter the passcode first — sharing stores the project with the team’s GitHub.', 'err'); return; }
+  const box = shrDialog(`<b>Sharing ${esc(p.name)}…</b><p class="shr-st" id="shrSt">Getting everything ready…</p>`);
+  const say = t => { const el = $('#shrSt'); if (el) el.innerHTML = t; };
+  try{
+    const key = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+    const media = {}, skipped = []; let n = 0;
+    const add = async (id, url, name, maxMB) => {
+      try{
+        say(`Packing ${esc(name)}…`);
+        const f = await shrFetch(url);
+        if (f.u8.length > maxMB * 1e6){ skipped.push(`${name} (${Math.round(f.u8.length / 1e6)} MB is too big to share)`); return null; }
+        const enc = await shrEnc(key, f.u8);
+        const shas = await shrPut(enc, pct => say(`Uploading ${esc(name)} · ${Math.round(pct)}%`));
+        media[id] = {name, type: f.type, size: f.u8.length, shas}; n++; return id;
+      }catch(_){ skipped.push(`${name} (not reachable from this browser right now)`); return null; }
+    };
+    const edits = [];
+    for (const [kind, r] of [['ad', p.ad], ['reel', p.reel]]){
+      if (!r || !r.out) continue;
+      const o = r.out, sk = skList().find(x => x.id === r.skill), e = {kind, title: o.title || (sk && (sk.broll || sk.name)) || (kind === 'reel' ? 'Reel' : 'Ad'), skill: sk ? sk.name : r.skill || '',
+        duration: o.duration || 0, scenes: o.scenes || 0, notes: o.notes || '', plan: o.plan || '', at: r.at || 0};
+      if (o.preview) e.video = await add(kind + '-video', fileUrl(r.job, o.preview.id), (o.title || kind) + ' · preview.mp4', 60);
+      else if (o.video) e.video = await add(kind + '-video', fileUrl(r.job, o.video.id), o.video.name || (kind + '.mp4'), 60);
+      if (o.sheet) e.sheet = await add(kind + '-sheet', fileUrl(r.job, o.sheet.id), 'every scene.jpg', 15);
+      edits.push(e);
+    }
+    const covers = [];
+    for (const [i, c] of shrCovers(p).entries()){ const id = await add('cover' + i, c.url, c.name, 15); if (id) covers.push(id); }
+    const man = {v: 1, at: Date.now(), by: (TEAM && TEAM.name) || '', project: {name: p.name, topic: p.topic || ''},
+      script: p.script ? {title: p.script.title_text || '', text: (() => { try{ return scriptText(p.script); }catch(_){ return (p.script.sections || []).map(x => [String(x.title || x.label || '').toUpperCase(), x.body].filter(Boolean).join('\n')).join('\n\n'); } })()} : null,
+      shots: Array.isArray(p.shots) ? p.shots.slice(0, 200).map(x => ({start: x.start, end: x.end, line: x.line, type: x.type, prompt: x.ai || x.prompt || ''})) : [],
+      edits, covers, media};
+    if (!man.script && !man.shots.length && !edits.length && !covers.length){ box.remove(); toast('This project has nothing to share yet — make its script, shots, covers or edit first.', 'err'); return; }
+    say('Locking it with a key only the link has…');
+    const encMan = await shrEnc(key, te.encode(JSON.stringify(man)));
+    const mshas = await shrPut(encMan);
+    if (mshas.length !== 1) throw new Error('The project is too big to share in one link.');
+    const k = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', key)));
+    const [o, rp] = SHR_REPO(), extra = o !== 'Sarthak-B' || rp !== 'branding-team-workflow' ? `.${o}~${rp}` : '';
+    const link = `${hostBase()}#share=${mshas[0]}.${k}${extra}`;
+    shrAnchor([mshas[0], ...Object.values(media).flatMap(m => m.shas)], p.name).catch(() => {});
+    box.querySelector('.shr-in').innerHTML = `<b>${esc(p.name)} is ready to share</b>
+      <p>Anyone with this link sees it read-only, without a passcode: ${[man.script && 'the script', man.shots.length && `${man.shots.length} shots`, covers.length && `${covers.length} cover${covers.length === 1 ? '' : 's'}`, edits.length && `the edit${edits.length > 1 ? 's' : ''} with ${edits.some(e => e.notes) ? 'its notes' : 'its details'}`].filter(Boolean).join(', ')}.</p>
+      <div class="aic-cmd"><code id="shrLink">${esc(link)}</code><button type="button" class="aic-copy" data-copy-el="shrLink" aria-label="Copy">Copy</button></div>
+      ${skipped.length ? `<p class="shr-skip">Left out: ${esc(skipped.join(' · '))}</p>` : ''}
+      <p class="shr-note">It is encrypted; the key is only in the link, so keep it to the people you send it to. It shows the project as it is now — share again after changes.</p>
+      <div class="adm-row"><a class="small-btn" href="${esc(link)}" target="_blank" rel="noopener">Open it</a><button type="button" class="btn sm" data-shr-x><span class="lbl">Done</span></button></div>`;
+  }catch(err){ say(`<span class="bad nocode">Couldn’t share it: ${esc(err.message)}</span>`); }
+}
+/* keep the pieces: a commit on the `shares` branch that holds them (only when this key may write; best effort) */
+async function shrAnchor(shas, name){
+  if (!hasKey()) return;
+  const ref = await gh('/git/ref/heads/shares'); let parent = null, baseTree = null;
+  if (ref.ok){ parent = (await ref.json()).object.sha; const c = await gh(`/git/commits/${parent}`); if (c.ok) baseTree = (await c.json()).tree.sha; }
+  const id = shas[0].slice(0, 12);
+  const t = await gh('/git/trees', {method: 'POST', body: JSON.stringify({...(baseTree ? {base_tree: baseTree} : {}), tree: shas.map((sha, i) => ({path: `shares/${id}/${String(i).padStart(3, '0')}`, mode: '100644', type: 'blob', sha}))})});
+  if (!t.ok) return;
+  const c = await gh('/git/commits', {method: 'POST', body: JSON.stringify({message: `Share: ${name} (encrypted)`, tree: (await t.json()).sha, parents: parent ? [parent] : []})});
+  if (!c.ok) return;
+  const sha = (await c.json()).sha;
+  await (ref.ok ? gh('/git/refs/heads/shares', {method: 'PATCH', body: JSON.stringify({sha, force: false})}) : gh('/git/refs', {method: 'POST', body: JSON.stringify({ref: 'refs/heads/shares', sha})}));
+}
+function shrDialog(inner){
+  $('#shrBox') && $('#shrBox').remove();
+  const d = document.createElement('div'); d.id = 'shrBox'; d.className = 'dbg';
+  d.innerHTML = `<div class="dbg-card shr-in" role="dialog" aria-label="Share project">${inner}</div>`;
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shr-x]')) d.remove(); });
+  document.body.appendChild(d); return d;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-share-project]')){ e.preventDefault(); shareProject(); } });
+
+/* the read-only view a shared link opens */
+async function shareView(spec){
+  const [sha, k, repo] = spec.split('.'), [owner, rp] = repo ? repo.split('~') : SHR_REPO();
+  document.body.classList.add('share-view');
+  const v = document.createElement('div'); v.id = 'shareView'; v.className = 'share-v'; document.body.appendChild(v);
+  v.innerHTML = '<div class="shv-load"><span class="spin"></span> Opening the shared project…</div>';
+  try{
+    if (!/^[0-9a-f]{40}$/.test(sha || '') || !k) throw new Error('This link is incomplete — ask for it again.');
+    const key = await crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, ['decrypt']);
+    let man; try{ man = JSON.parse(new TextDecoder().decode(await shrDec(key, await shrGet(sha, owner, rp)))); }
+    catch(err){ throw err.name === 'OperationError' ? new Error('This link’s key doesn’t fit — copy the whole link again.') : err; }
+    const urls = {};
+    const mediaUrl = async id => { if (!id || !man.media[id]) return ''; if (urls[id]) return urls[id];
+      const m = man.media[id], parts = []; for (const s of m.shas) parts.push(await shrGet(s, owner, rp));
+      const all = new Uint8Array(parts.reduce((t, x) => t + x.length, 0)); let o = 0; for (const x of parts){ all.set(x, o); o += x.length; }
+      return urls[id] = URL.createObjectURL(new Blob([await shrDec(key, all)], {type: m.type || ''})); };
+    const when = t => t ? new Date(t).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) : '';
+    v.innerHTML = `<header class="shv-h"><div><small>Creator Studio · shared project${man.by ? ' · from ' + esc(man.by) : ''}</small><h1>${esc(man.project.name)}</h1>${man.project.topic ? `<p>${esc(man.project.topic)}</p>` : ''}</div><span class="tag">READ-ONLY · ${esc(when(man.at))}</span></header>
+      ${man.edits.map((e, i) => `<section class="panel shv-sec"><div class="panel-h"><h3>${esc(e.title)}</h3><span class="ph-r"><small>${esc([e.skill && 'made with ' + e.skill, e.duration && fmt(e.duration), e.scenes && e.scenes + ' scenes'].filter(Boolean).join(' · '))}</small></span></div>
+          <div class="shv-edit"><div class="shv-vid" id="shvV${i}">${e.video ? '<span class="spin"></span>' : '<p class="shv-mut">The video wasn’t shared.</p>'}</div>
+          <div>${e.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(e.notes)}</p></div>` : ''}
+            ${e.sheet ? `<details class="ad-more" open><summary>Every scene at a glance</summary><div id="shvS${i}"><span class="spin"></span></div></details>` : ''}
+            ${e.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(e.plan)}</pre></details>` : ''}</div></div></section>`).join('')}
+      ${man.covers.length ? `<section class="panel shv-sec"><div class="panel-h"><h3>Covers</h3></div><div class="shv-covers">${man.covers.map((id, i) => `<div class="shv-cov" id="shvC${i}"><span class="spin"></span></div>`).join('')}</div></section>` : ''}
+      ${man.shots.length ? `<section class="panel shv-sec"><div class="panel-h"><h3>B-roll shot list</h3><span class="ph-r"><small>${man.shots.length} shots</small></span></div><div class="shv-shots">${man.shots.map(x => `<div class="shv-shot"><span class="shv-t">${esc(fmt(+x.start || 0))}–${esc(fmt(+x.end || 0))}</span>${x.type ? `<span class="shv-ty">${esc(x.type)}</span>` : ''}<p class="shv-line">“${esc(x.line || '')}”</p>${x.prompt ? `<p>${esc(x.prompt)}</p>` : ''}</div>`).join('')}</div></section>` : ''}
+      ${man.script ? `<section class="panel shv-sec"><div class="panel-h"><h3>Script</h3></div><pre class="shv-script">${esc(man.script.text || '')}</pre></section>` : ''}
+      <footer class="shv-f">Shared from Creator Studio. Encrypted — only people with this link can open it.</footer>`;
+    man.edits.forEach(async (e, i) => {
+      if (e.video){ const el = $('#shvV' + i); try{ el.innerHTML = `<video src="${await mediaUrl(e.video)}" controls playsinline preload="metadata"></video>`; }catch(_){ el.innerHTML = '<p class="shv-mut">The video couldn’t be loaded.</p>'; } }
+      if (e.sheet){ const el = $('#shvS' + i); try{ el.innerHTML = `<img src="${await mediaUrl(e.sheet)}" alt="Stills of every scene">`; }catch(_){ el.textContent = 'Couldn’t load the stills.'; } }
+    });
+    man.covers.forEach(async (id, i) => { const el = $('#shvC' + i); try{ el.innerHTML = `<img src="${await mediaUrl(id)}" alt="Cover ${i + 1}">`; }catch(_){ el.textContent = 'Couldn’t load it.'; } });
+  }catch(err){ v.innerHTML = `<div class="shv-load"><span class="bad nocode">${esc(err.message)}</span></div>`; }
+}
+if (SHARE0) shareView(SHARE0);
 brModes();
 
 /* =========================================================
