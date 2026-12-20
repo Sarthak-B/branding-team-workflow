@@ -377,3 +377,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   every `jSave()`; a tab keeps its own running records (`JMINE`), deletions are remembered (`JGONE`). Projects sync
   the same way (each tab keeps its own `run` flags and active project). So a run started in one tab shows in every
   tab's ball, running list, live dock and Runs page within a second.
+- **Dec 20, SB Ads "Invalid HyperFrames plugin release":** `sb_ads.py` picked the newest `plugin-cli.mjs` under
+  ~/.claude/plugins, which on the Mac was Claude Code's *synced* copy whose manifest HyperFrames' launcher rejects.
+  Now each copy's manifest is checked like the launcher does (`_hf_launcher_ok`); a launcher that still refuses is
+  remembered (`BAD_HF`) and the call is retried once with the regular HyperFrames (HYPERFRAMES_BIN / npx).
+  Worker relay errors are explained in plain words (`worker.relay_why`: certificate / DNS / timeout / refused / proxy).

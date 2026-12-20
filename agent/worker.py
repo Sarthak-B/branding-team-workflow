@@ -318,8 +318,34 @@ def _listen(gen):
                         _handle(msg, float(m.get("time") or time.time()))
         except Exception as e:
             STATE["connected"] = False
-            STATE["last_error"] = str(e)[:120]
+            STATE["last_error"] = relay_why(e)
             time.sleep(5)
+
+
+def relay_why(e: Exception) -> str:
+    """Why the team relay can't be reached, in plain words (requests hides the real cause deep inside its error)."""
+    chain, x = [], e
+    while x is not None and len(chain) < 8:
+        chain.append(x)
+        x = x.__cause__ or x.__context__ or next((a for a in getattr(x, "args", ()) if isinstance(a, BaseException)), None)
+        r = getattr(chain[-1], "reason", None)
+        if isinstance(r, BaseException) and r not in chain:
+            x = r
+    names = " ".join(type(c).__name__ for c in chain)
+    text = " ".join(str(c) for c in chain)
+    host = RELAY.split("//")[-1].split("/")[0]
+    if "SSL" in names or "CERTIFICATE" in text.upper():
+        return (f"{host}: the secure connection was refused (certificate check failed). A VPN, antivirus or company proxy "
+                "is intercepting HTTPS on this computer — allow " + host + " in it, or turn it off and press Fix now.")
+    if "NameResolution" in names or "gaierror" in names or "nodename nor servname" in text or "Name or service not known" in text:
+        return f"{host}: can't look the name up — this computer has no internet right now, or its DNS / network blocks it."
+    if "ConnectTimeout" in names or "timed out" in text.lower():
+        return f"{host}: no answer — a firewall, VPN or the office network is blocking it, or it is down for a moment."
+    if "Refused" in names or "refused" in text.lower():
+        return f"{host}: the connection was refused — a firewall or VPN on this computer is blocking it."
+    if "ProxyError" in names:
+        return f"{host}: this computer's proxy setting won't pass it through — check System Settings → Network → Proxies."
+    return f"{host}: " + (str(chain[-1]) or type(chain[-1]).__name__)[:200]
 
 
 def _window(j: dict) -> float:

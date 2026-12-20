@@ -31,25 +31,53 @@ def die(m): sys.exit("SB_ADS ERROR: " + m)
 
 
 # ---------------------------------------------------------------- where the tools are on this computer
-def _skill_file(rel):
+def _skill_file(rel, ok=lambda p: True):
     """A file of another installed skill (e.g. hyperframes/scripts/plugin-cli.mjs): ~/.claude/skills, ~/.agents/skills,
-    ~/.codex/skills, then the plugin caches of Claude Code and Codex (<cache>/<market>/<plugin>/<version>/skills/…)."""
+    ~/.codex/skills, then the plugin caches of Claude Code and Codex (<cache>/<market>/<plugin>/<version>/skills/…).
+    The newest copy that passes ok() wins."""
     for base in (SKILLS, HOME / ".claude" / "skills", HOME / ".agents" / "skills", HOME / ".codex" / "skills"):
-        if (base / rel).exists():
+        if (base / rel).exists() and ok(base / rel):
             return base / rel
     for base in (HOME / ".claude" / "plugins", HOME / ".codex" / "plugins"):
         if base.is_dir():
             for depth in range(5):
                 hits = sorted(base.glob("*/" * depth + "skills/" + rel), key=lambda p: p.stat().st_mtime, reverse=True)
-                if hits:
-                    return hits[0]
+                for h in hits:
+                    if ok(h):
+                        return h
     return None
 
 
-def hf_cmd():
+_MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json")
+_RELEASE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$")
+BAD_HF = set()   # launchers that refused to start on this computer
+
+
+def _hf_launcher_ok(cli):
+    """HyperFrames' plugin-cli.mjs refuses to start when its plugin's manifest isn't name "hyperframes" with an exact
+    release (Claude Code's synced plugin copies can carry such a manifest). Check that the same way, so a broken copy
+    is skipped instead of failing every check and render."""
+    if str(cli) in BAD_HF:
+        return False
+    for up in (3, 2):   # <plugin>/skills/hyperframes/scripts, or one level shallower
+        root = cli.parents[up] if len(cli.parents) > up else None
+        if not root:
+            continue
+        for m in _MANIFESTS:
+            f = root / m
+            if f.exists():
+                try:
+                    j = json.loads(f.read_text("utf-8"))
+                except Exception:
+                    return False
+                return j.get("name") == "hyperframes" and bool(_RELEASE.match(str(j.get("version") or "")))
+    return True
+
+
+def hf_cmd(skip_skill=False):
     if os.environ.get("SB_ADS_HF"):
         return os.environ["SB_ADS_HF"].split()
-    cli = _skill_file("hyperframes/scripts/plugin-cli.mjs")
+    cli = None if skip_skill else _skill_file("hyperframes/scripts/plugin-cli.mjs", _hf_launcher_ok)
     if cli and shutil.which("node"):
         return [shutil.which("node"), str(cli)]
     if os.environ.get("HYPERFRAMES_BIN"):
@@ -124,7 +152,7 @@ def doctor(job=None, a=None):
             line(False, f"python: {pkg}", f"pip install {pkg}"); ok = False
     node = shutil.which("node")
     line(bool(node), "Node.js (22 or newer)", "https://nodejs.org or brew install node"); ok = ok and bool(node)
-    cli = _skill_file("hyperframes/scripts/plugin-cli.mjs")
+    cli = _skill_file("hyperframes/scripts/plugin-cli.mjs", _hf_launcher_ok)
     route = "SB_ADS_HF" if os.environ.get("SB_ADS_HF") else f"skill {cli}" if cli else "HYPERFRAMES_BIN" if os.environ.get("HYPERFRAMES_BIN") \
         else "hyperframes on PATH" if shutil.which("hyperframes") else f"npx hyperframes@{HF_VERSION}" if shutil.which("npx") else ""
     line(bool(route), f"HyperFrames: {route or 'missing'}", "claude plugin install hyperframes@hyperframes, or install Node.js so npx can fetch it")
@@ -308,8 +336,15 @@ def gradient(job, a):
 
 # ---------------------------------------------------------------- render
 def hf(args, cwd):
-    r = subprocess.run([*hf_cmd(), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return r.returncode, r.stdout + r.stderr
+    cmd = hf_cmd()
+    r = subprocess.run([*cmd, *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    o = r.stdout + r.stderr
+    if r.returncode and re.search(r"Invalid HyperFrames plugin release|pins HyperFrames .* launcher runs", o) and len(cmd) > 1:
+        BAD_HF.add(cmd[-1])   # that launcher won't start here: use the next way to HyperFrames from now on
+        print("HyperFrames: an installed plugin copy refused to start (" + o.strip().splitlines()[-1][:160] + ") — using the regular HyperFrames instead", flush=True)
+        r = subprocess.run([*hf_cmd(skip_skill=True), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        o = r.stdout + r.stderr
+    return r.returncode, o
 
 
 def check(job, a):

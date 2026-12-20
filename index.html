@@ -10088,7 +10088,7 @@ function renderTeamDock(){
     dot = 'warn'; head = 'Team sharing: not listening'; sub = chOff ? 'old team channel' : 'can’t reach the team';
     body = `<h4>This computer isn’t picking up team jobs</h4>
       <div class="td-note">${chOff ? 'It’s still listening on an old team channel, so jobs sent to it wait forever. Press <b>Fix now</b>.'
-        : `It can’t reach the team relay right now${w.error ? ` (<i>${esc(String(w.error).slice(0, 140))}</i>)` : ''}. It retries by itself; if this stays, press <b>Fix now</b> or restart the runner.`}</div>
+        : `It can’t reach the team relay right now${w.error ? ` (<i>${esc(String(w.error).slice(0, 260))}</i>)` : ''}. It retries by itself; if this stays, press <b>Fix now</b> or restart the runner.`}</div>
       <div class="td-row"><span>Jobs waiting for it</span><b>${w.queue || 0}</b></div>
       <button class="btn sm" type="button" data-td-fix>Fix now</button>`;
   } else {
