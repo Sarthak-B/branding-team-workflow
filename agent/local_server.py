@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.49"
+VERSION = "1.50"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1337,7 +1337,7 @@ def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
     if path == "/run/debug":
         return start_debug(body)
-    skill_ids = [str(x) for x in (body.get("skills") or []) if isinstance(x, str)][:8]
+    skill_ids = list(dict.fromkeys(str(x) for x in [*(body.get("skills") or []), *(body.get("also_skills") or [])] if isinstance(x, str)))[:8]   # every skill picked: the AI reads all of them
     account = str(body.get("account") or "").strip()
     if account and not ai_accounts.get(account):
         # HARD RULE: never another AI or this computer's own login instead of the picked account

@@ -465,3 +465,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (`/r/<topic>.json?orderBy="$key"&startAt=<last>&limitToFirst=200`, 1.5 s visible / 6 s hidden) instead of streaming.
   A run isn't declared offline while its device's hello still says it's running. End-to-end test (dashboard with 4 tabs
   → fake Firebase → real worker → progress back → done) passes.
+- **Dec 21, Editing Studio: several skills at once (runner 1.50):** the mode row is now chips (`.ed-picks`): Reels on
+  its own, or any number of skills. `BRA.picks` holds them; the lead (`BRA.mode = 'sk:<id>'`) is SB Ads when picked (its
+  own pipeline), else the first. The others go as `also_skills`; `aiStamp` merges them into `skills` with the ones ticked
+  in Admin → Skills (max 8), and the runner also reads `also_skills`. `with_skills` makes the AI read every SKILL.md
+  and combine them. Run settings list the picked skills for the AI that's actually picked (not always Claude).

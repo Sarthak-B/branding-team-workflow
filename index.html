@@ -2615,6 +2615,16 @@ body.light .mic-bar{background:#fff}
 .aic-tabs button.on{color:var(--text);border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,transparent)}
 .aic-step{display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px}.aic-step p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
 .aic-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 inherit;color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.ed-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ed-picks button{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass,rgba(255,255,255,.04));color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.ed-picks button:hover{color:var(--text);border-color:color-mix(in srgb,var(--neon) 45%,var(--line-2))}
+.ed-picks button.on{color:var(--text);background:color-mix(in srgb,var(--neon) 18%,transparent);border-color:color-mix(in srgb,var(--neon) 65%,transparent)}
+.ed-picks button .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;flex:none;opacity:.55}
+.ed-picks button.on .ck{background:var(--neon);border-color:var(--neon);color:var(--bg,#0b0b10);opacity:1}
+.ed-picks button .ck svg{width:10px;height:10px;opacity:0}.ed-picks button.on .ck svg{opacity:1}
+.ed-picks button:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.ed-picks-hint{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+body.light .ed-picks button{background:rgba(255,255,255,.7)}
 .relay-steps{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .relay-steps summary{cursor:pointer;font-weight:600;color:var(--text);margin-bottom:6px}
 .relay-steps ol{margin:6px 0 10px;padding-left:20px;line-height:1.6}
@@ -4044,7 +4054,8 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
       <div class="split">
         <div class="panel rise">
           <div class="panel-h"><h3 id="bLeftH">Your clip</h3></div>
-          <div class="seg br-mode" data-seg="eMode" id="bModeSeg"><div class="seg-pill"></div><button type="button" data-v="reels" class="on">Reels</button></div>
+          <div class="ed-picks br-mode" id="bModeSeg" role="group" aria-label="What to make"><button type="button" data-v="reels" class="on" aria-pressed="true">Reels</button></div>
+          <div class="ed-picks-hint" id="bModeHint">Reels, or pick one or more skills — the AI reads every skill you pick and uses them together.</div>
           <div class="runset" data-tool="edit"></div>
           <div class="form-sep"></div>
           <div id="bAdBox">
@@ -5252,8 +5263,9 @@ function renderRunSettings(){
       h += `<div class="rs-note">Runner ${localOnline === true ? '<b>online</b>' : localOnline === false ? `<span class="bad">offline — start ${esc(startFileName())}</span>` : 'checking…'}${localOnline ? ` · Drive ${localDrive ? '<b>connected</b>' : cfg.teamDrive ? '<span class="bad">connecting…</span> <button type="button" class="linkish" data-drive-auto>retry</button>' : '<span class="bad">not in the access code yet</span>'}` : ''}</div>`;
     }
     if (cfg.mode === 'local' && window.__skReady){   // the skills this tool's AI reads first (ticked in Admin → Skills)
-      const id = window.__aiReady ? aiCurrentId() : '', k = tool === 'edit' || tool === 'captions' ? 'claude' : id ? aiAcct(id).kind : cfg.provider === 'codex' ? 'gpt' : 'claude';
-      const names = skFor(tool, k).map(x => (skList().find(y => y.id === x) || {}).name || x);
+      const id = window.__aiReady ? aiCurrentId() : '', k = id && aiAcct(id) ? aiAcct(id).kind : cfg.provider === 'codex' ? 'gpt' : 'claude';
+      const picked = tool === 'edit' && window.__brReady && BRA.mode !== 'reels' ? (BRA.picks || []) : [];
+      const names = [...new Set([...picked, ...skFor(tool, k)])].map(x => (skList().find(y => y.id === x) || {}).name || x);
       if (names.length) h += `<div class="rs-row"><span class="rs-l">Skills</span><span class="rs-v">${names.length > 1 ? names.length + ' skills' : '1 skill'}</span></div><div class="rs-note">${names.map(esc).join(' · ')}${names.length > 1 ? ' — the AI reads all of them first and combines them' : ' — the AI reads it first'}.</div>`;
     }
     return h;
@@ -11980,7 +11992,7 @@ function aiStamp(path, bodyStr){
     if (window.__skReady && tool){   // every skill ticked for this feature goes along; the AI reads all of them first
       const ed = ['edit', 'sbads', 'skill'].includes(b.engine), k = id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude';   // the skills for the AI that was picked
       const own = b.engine === 'sbads' ? (b.skill || 'sb-ads') : b.engine === 'skill' ? b.skill : '';   // the edit option's own skill is already used
-      b.skills = skFor(ed ? 'edit' : tool, k).filter(x => x !== own); }
+      b.skills = [...new Set([...(Array.isArray(b.also_skills) ? b.also_skills : []), ...skFor(ed ? 'edit' : tool, k)])].filter(x => x !== own).slice(0, 8); delete b.also_skills; }
     if (!id){ if ((b.provider || cfg.provider) !== 'claude') b.model = cfg.aiModelKind === (cfg.provider === 'codex' ? 'gpt' : cfg.provider) ? cfg.aiModel || '' : ''; return JSON.stringify(b); }
     const a = aiAcct(id);
     b.account = id; b.provider = aiProv(a.kind);   // HARD RULE: the run uses this account's AI and nothing else
@@ -12992,6 +13004,17 @@ const SKILL_STEPS = ['Get the clip', 'Assets', 'AI + skill', 'Deliver'];
 const REEL_STEPS = ['Get the video', 'Words & faces', 'Context & assets', 'Plan (AI + skill)', 'Check', 'Your check', 'Render', 'Deliver'];
 PJ_BOX.edit = '#eOut'; PJ_STASH.edit = {};
 const brSkill = () => BRA.mode.startsWith('sk:') ? skList().find(x => x.id === BRA.mode.slice(3) && x.broll && x.on !== false) || null : null;
+/* several edit skills at once: BRA.picks holds every skill picked (in the order picked); the lead one (SB Ads when it's
+   picked — it has its own pipeline — else the first) runs the job, and the AI reads all the others too */
+const brPickable = () => skBrollOpts().map(x => x.id);
+function brSetPicks(ids){
+  const ok = brPickable(); ids = [...new Set(ids)].filter(x => ok.includes(x));
+  const lead = ids.find(x => brIsSB(skList().find(s => s.id === x))) || ids[0];
+  BRA.picks = ids; BRA.mode = lead ? 'sk:' + lead : 'reels';
+  store.set('fsa_ed_picks', ids); store.set('fsa_ed_mode', BRA.mode);
+}
+const brMore = () => BRA.mode === 'reels' ? [] : (BRA.picks || []).filter(x => 'sk:' + x !== BRA.mode);
+const brPickNames = () => (BRA.picks || []).map(x => { const k = skList().find(s => s.id === x); return k ? k.broll || k.name : x; });
 const brIsSB = sk => !!sk && (sk.engine === 'sbads' || sk.id === 'sb-ads');
 const ED_ORB = '<div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></div>';
 const edEmpty = () => brSkill() ? `<div class="empty">${ED_ORB}<h4>Your ${brIsSB(brSkill()) ? 'ad' : 'video'} shows here</h4>Add the talking clip${brIsSB(brSkill()) ? ' and your assets' : ''}, then press the button. It takes 20–40 minutes; you can leave this page.</div>`
@@ -12999,11 +13022,15 @@ const edEmpty = () => brSkill() ? `<div class="empty">${ED_ORB}<h4>Your ${brIsSB
 function brModes(){
   const seg = $('#bModeSeg'); if (!seg) return;
   const opts = skBrollOpts();
-  if (BRA.mode !== 'reels' && !brSkill()) BRA.mode = 'reels';
-  const h = `<div class="seg-pill"></div><button type="button" data-v="reels" class="${BRA.mode === 'reels' ? 'on' : ''}">Reels</button>`
-    + opts.map(x => `<button type="button" data-v="sk:${esc(x.id)}" class="${BRA.mode === 'sk:' + x.id ? 'on' : ''}">${esc(x.broll)}</button>`).join('');
+  if (!Array.isArray(BRA.picks)) BRA.picks = BRA.mode.startsWith('sk:') ? [BRA.mode.slice(3)] : [];
+  const okIds = opts.map(x => x.id);
+  if (BRA.picks.some(x => !okIds.includes(x)) || (BRA.mode !== 'reels' && !brSkill())) brSetPicks(BRA.picks);
+  const CK = '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  const h = `<button type="button" data-v="reels" class="${BRA.mode === 'reels' ? 'on' : ''}" aria-pressed="${BRA.mode === 'reels'}">Reels</button>`
+    + opts.map(x => { const on = BRA.mode !== 'reels' && BRA.picks.includes(x.id); return `<button type="button" data-v="sk:${esc(x.id)}" class="${on ? 'on' : ''}" aria-pressed="${on}" title="${on ? 'Picked — tap to leave it out' : 'Tap to add this skill'}">${CK}${esc(x.broll)}</button>`; }).join('');
   if (seg.dataset.h !== h){ seg.dataset.h = h; seg.innerHTML = h; }
-  requestAnimationFrame(() => placeSeg(seg));
+  const hint = $('#bModeHint'); if (hint) hint.textContent = !opts.length ? '' : BRA.mode === 'reels' ? 'Reels, or pick one or more skills — the AI reads every skill you pick and uses them together.'
+    : BRA.picks.length > 1 ? `${BRA.picks.length} skills picked — the AI reads all of them and combines them in one video. Tap a skill again to leave it out.` : 'Tap more skills to combine them — the AI reads every skill you pick.';
   brApplyMode();
 }
 function brApplyMode(){
@@ -13013,6 +13040,7 @@ function brApplyMode(){
   $('#bAdIntro').innerHTML = reels
     ? 'Edits a talking clip into a finished <b>9:16 reel</b>: the runner writes down every word and frames the face, the AI plans the cuts, captions, B-roll and motion graphics with the video-editor skill, and HyperFrames renders it.'
     : sb ? 'Makes a finished <b>9:16 ad</b> from a talking clip with the <b>SB Ads</b> skill: split-screen hook, the speaker over the demo, word-timed tags, real proof, a live-workshop scene, captions and a REGISTER NOW ending. Real assets come first; the AI animates only what’s missing.'
+    : brMore().length ? `Makes a finished <b>9:16 video</b> from a talking clip with <b>${brPickNames().map(esc).join('</b> + <b>')}</b> together: the AI reads every one of these skills first and combines them.`
     : `Makes a finished <b>9:16 video</b> from a talking clip with the <b>${esc(sk.name)}</b> skill. ${esc(sk.desc || '')}`;
   $('#eLinkNote').textContent = reels ? 'optional · a page to read for context and images (your site, the offer)' : 'optional · a web page, a Drive folder or a file. It is read for context, and its images become assets when you add none';
   $('#eCtxLabel').firstChild.textContent = reels ? 'What the video is about ' : 'What the ad is for ';
@@ -13035,8 +13063,11 @@ function brShowOut(){
 }
 $('#bModeSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
-  if (BRA.mode === b.dataset.v) return;
-  BRA.mode = b.dataset.v; store.set('fsa_ed_mode', BRA.mode); brApplyMode();
+  const v = b.dataset.v;
+  if (pjA() && pjA().run.edit){ toast('An edit is running for this project — change the skills when it’s done.', 'err'); return; }
+  if (v === 'reels'){ if (BRA.mode === 'reels') return; brSetPicks([]); }
+  else { const id = v.slice(3), cur = BRA.mode === 'reels' ? [] : (BRA.picks || []); brSetPicks(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]); }
+  brModes(); renderMode();
 });
 function brRenderPicked(){
   const row = (f, attr) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" ${attr} aria-label="Remove ${esc(f.name)}">✕</button></div>`;
@@ -13134,7 +13165,8 @@ $('#bAdGo').addEventListener('click', async () => {
   const title = (ctx.split(/[.!?\n]/)[0] || BRA.clip.name.replace(/\.[^.]+$/, '')).slice(0, 60) || (sk ? sk.name : 'Reel');
   busy(btn, true); P0.run.edit = true; pjRender(); $('#eStatus').textContent = 'STARTING';
   const pipe = $('#ePipe'), want = reels ? REEL_STEPS : sb ? SB_STEPS : SKILL_STEPS; pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length);
-  const jr = jStart('broll', `${reels ? 'Reel edit' : sk.broll || sk.name} · ${title}`);
+  const more = reels ? [] : brMore(), label = reels ? 'Reel edit' : [sk.broll || sk.name, ...more.map(x => { const k = skList().find(s => s.id === x); return k ? k.broll || k.name : x; })].join(' + ');
+  const jr = jStart('broll', `${label} · ${title}`);
   if (jr){ jr.toolName = 'Editing Studio'; jSave(); }
   const box = pjBox('edit', pid);
   box.innerHTML = working(`Getting the ${what} started…`, 'Checking the computer that makes it.');
@@ -13152,16 +13184,16 @@ $('#bAdGo').addEventListener('click', async () => {
       : {engine: sb ? 'sbads' : 'skill', skill: sk.id, title, video: sent[0], assets: sent.slice(1, 1 + assets.length), ...(music ? {music: sent[sent.length - 1]} : {}),
          link, context: ctx.slice(0, 3000), lang, captions: $('#bAdCaps').value, topic: P0.topic || '',
          ...(sb ? {banner: ($('#bAdBanner').value || '').trim(), cta: {button: ($('#bAdBtn').value || '').trim(), sub: ($('#bAdSub').value || '').trim()}} : {}),
-         review: wantCheck, _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
+         review: wantCheck, also_skills: more, _rz: {id: rzId(), kind: 'ad', pid, title, skill: sk.id}};
     const res = await runLocalJob('broll', body, pipe, liveFeed(box), $('#eStatus'), jr);
-    const r = {job: res.job, via, skill: reels ? 'reels' : sk.id, out: {title, ...(res.result || {})}, at: Date.now()};
+    const r = {job: res.job, via, skill: reels ? 'reels' : sk.id, skills: reels ? [] : [sk.id, ...more], out: {title, ...(res.result || {})}, at: Date.now()};
     if (reels) P0.reel = r; else P0.ad = r;
     BRA.clip = null; BRA.assets = []; BRA.music = null; brRenderPicked();
     if (pid === PJ.active && BRA.mode === (reels ? 'reels' : 'sk:' + sk.id)) adShowResult(r); else pjDropStash('edit', pid);
     jEnd(jr, 'done', []);
     $('#eStatus').textContent = 'DONE';
     record('broll', title, 'success', 1, reels ? 'Reel edited' : sb ? 'Ad ready' : 'Video ready');
-    toast(`${reels ? 'Your edited reel' : esc(sk.broll || sk.name) + ': your ' + what} is ready.`, 'ok');
+    toast(`${reels ? 'Your edited reel' : esc(label) + ': your ' + what} is ready.`, 'ok');
     $('#eOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
   }catch(err){
     if (isStopped(err.message)){ $('#eStatus').textContent = 'STOPPED'; box.innerHTML = '<div class="empty"><h4>Stopped</h4>You stopped this edit. Start it again whenever you’re ready.</div>'; jEnd(jr, 'cancelled', null, 'Stopped by you'); record('broll', title, 'cancelled', 0); }
@@ -13180,7 +13212,7 @@ function adShowResult(ad){
   $('#eOut').innerHTML = `<div class="be-out ad-out">
       ${src ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : `<div class="empty"><h4>Finished</h4>The video is too big to send back through the team channel — it’s saved on the Studio device${o.saved_to ? ` in <code>${esc(o.saved_to)}</code>` : ''}.</div>`}
       <div><div class="g-top"><span><b>${esc(o.title || (sk && sk.broll) || 'Edit')}</b>${o.duration ? ` · ${fmt(o.duration)}` : ''}${o.scenes ? ` · ${o.scenes} scenes` : ''}</span></div>
-        <ul><li>${ad.skill === 'reels' ? 'Edited with the video-editor skill' : `Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill`}${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
+        <ul><li>${ad.skill === 'reels' ? 'Edited with the video-editor skill' : (ad.skills || []).length > 1 ? `Made with ${ad.skills.map(x => { const k = skList().find(s => s.id === x); return esc(k ? k.name : x); }).join(' + ')} together` : `Made with the ${esc(sk ? sk.name : o.skill || 'skill')} skill`}${o.video ? ` · ${o.video.mb} MB · 1080×1920` : ''}</li>
           <li>${n} asset${n === 1 ? '' : 's'} used${o.link === 'page' ? ' · the link was read for context and images' : o.link === 'drive' ? ' · files from the Drive link' : o.link === 'file' ? ' · the linked file' : ''}</li>
           ${o.saved_to && ad.via !== 'cloud' ? `<li>Saved on ${ad.via === 'studio' ? 'the Studio device' : 'this computer'}: <code>${esc(o.saved_to)}</code></li>` : ''}</ul>
         ${o.notes ? `<div class="ad-notes"><b>Check before posting</b><p>${esc(o.notes)}</p></div>` : ''}
@@ -13192,6 +13224,7 @@ function adShowResult(ad){
         ${o.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(o.plan)}</pre></details>` : ''}</div></div>`;
 }
 BRA.mode = store.get('fsa_ed_mode', 'reels') || 'reels';
+BRA.picks = BRA.mode === 'reels' ? [] : (store.get('fsa_ed_picks', null) || [BRA.mode.slice(3)]);
 window.__brReady = true;
 
 /* =========================================================
