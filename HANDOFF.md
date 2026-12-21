@@ -481,3 +481,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (writes review.json + RENDER.md, no final render) → `review.skill_payload` / `review.wait` → `review.skill_apply`
   writes review_answer.json (the person's timeline + captions, FINAL) → the AI applies it and renders. Steps:
   `SKILL_RV_STEPS`; the dashboard's `skSteps()` follows the check box. Caption-editor captions are burnt on after.
+- **Dec 21, runs stuck "running" all day:** a dashboard reads 12 h of team messages on every load and `teamApply` marked
+  each replayed run as seen *now*, so a run whose last message said "running" (phone tab closed / frozen before its
+  last update) came back to life on every load. Now `seen` = the message's relay time; `remoteLive` also needs news
+  in the last 2 h (`RUN_QUIET`), else Runs shows "No updates". `jSweep` (every minute) closes this device's own runs
+  whose Studio/cloud job is over (after a minute's grace if a tab follows it) or, untracked, quiet for 6 h.

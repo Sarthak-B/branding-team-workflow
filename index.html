@@ -6381,7 +6381,7 @@ function cardHTML(r){
 function renderJournal(){
   const box = $('#jList'); if (!box || !window.__jReady) return;
   const tr = thumbRecord(), filt = (document.querySelector('.chips[data-chips="jFilter"] .ch.on') || {}).dataset?.v || 'all';
-  let list = journal.slice().concat(window.__teamReady ? Object.values(TEAM.runs).map(r => ACTIVE_ST.includes(r.status) && Date.now() - (r.seen || 0) > REMOTE_STALE ? {...r, status: 'stale'} : r) : []);
+  let list = journal.slice().concat(window.__teamReady ? Object.values(TEAM.runs).map(r => ACTIVE_ST.includes(r.status) && !remoteLive(r) ? {...r, status: 'stale'} : r) : []);
   if (tr){ const i = list.findIndex(x => x.id === tr.id); if (i >= 0) list[i] = tr; else list.unshift(tr); if (ACTIVE_ST.includes(tr.status) && !jOpen.has(tr.id)){ [...jOpen].forEach(k => { if (!k.includes(':')) jOpen.delete(k); }); jOpen.add(tr.id); } }
   list.sort((a, b) => b.started - a.started);
   if (filt !== 'all') list = list.filter(x => x.tool === filt);
@@ -10157,12 +10157,12 @@ async function teamTick(){
     if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, at: Date.now()};
   }catch(_){}
 }
-function teamApply(m){
+function teamApply(m, at){
   if (!cfg.token) return;   // a guest sees only their own runs
   if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
   const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
   Object.assign(r, {tool: m.tool, toolName: m.toolName || r.toolName || '', title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
-                    dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
+                    dev: m.dev.name, devId: m.dev.id, seen: Math.max(r.seen || 0, Math.min(Date.now(), at || Date.now())), assets: m.assets || r.assets});
   if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
   // only the run log is shared: another person's work never appears inside my own tool pages
   teamSave(); renderJournal(); renderLiveDock();
@@ -10174,7 +10174,7 @@ async function teamConnect(){
   TEAM.ch = ch; if (!ch) { renderLiveDock(); return; }
   try{
     TEAM.es = relaySource(ch, `12h`);
-    TEAM.es.onmessage = async e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}'); if (!p) return; if (p.t === 'run') teamApply(p); else if (window.__studioReady) studioTeamMessage(p, (m.time || Date.now() / 1000) * 1000); }catch(_){} };
+    TEAM.es.onmessage = async e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}'); if (!p) return; if (p.t === 'run') teamApply(p, (m.time || Date.now() / 1000) * 1000); else if (window.__studioReady) studioTeamMessage(p, (m.time || Date.now() / 1000) * 1000); }catch(_){} };
   }catch(_){}
 }
 setInterval(teamTick, 12000);
@@ -10255,14 +10255,32 @@ setInterval(() => { teamConnect(); renderLiveDock(); }, 30000);
 teamConnect();
 
 /* everything running anywhere — a small live dock on every page */
-const REMOTE_STALE = 12 * 60 * 1000;
+const REMOTE_STALE = 12 * 60 * 1000, RUN_QUIET = 2 * 3600 * 1000;
+/* a teammate's run is live while its device keeps reporting it AND it shows signs of life: a run with no new step for
+   2 hours (a closed tab, a phone asleep, a cancel that never got its last message out) is no longer shown as running */
+const runLastNews = r => Math.max(r.started || 0, ...((r.events || []).slice(-3).map(e => +e.t || 0)));
+const remoteLive = r => ACTIVE_ST.includes(r.status) && Date.now() - (r.seen || 0) < REMOTE_STALE && Date.now() - runLastNews(r) < RUN_QUIET;
 function allActive(){
   const tr = thumbRecord();
   const mine = journal.filter(r => !r.remote && ACTIVE_ST.includes(r.status)).map(r => ({...r, dev: 'This device'}));
   if (tr && ACTIVE_ST.includes(tr.status) && !mine.some(x => x.id === tr.id)) mine.unshift({...tr, dev: 'This device'});
-  const remote = Object.values(TEAM.runs).filter(r => ACTIVE_ST.includes(r.status) && Date.now() - (r.seen || 0) < REMOTE_STALE);
+  const remote = Object.values(TEAM.runs).filter(remoteLive);
   return mine.concat(remote).sort((a, b) => b.started - a.started);
 }
+/* this device's own runs that nothing follows any more (the tab that ran it was closed, a phone tab was frozen, the job was
+   stopped somewhere else): close them with what really happened, so they stop showing as running here and for the team */
+function jSweep(){
+  if (!window.__jReady) return;
+  let changed = false;
+  journal.filter(r => !r.remote && ACTIVE_ST.includes(r.status)).forEach(r => {
+    const sj = r.rjob && typeof STUDIO !== 'undefined' ? STUDIO.jobs[r.rjob] : null, st = sj && sj.st, mine = JMINE.has(r.id);
+    if (st && ['done', 'error', 'cancelled'].includes(st.status) && sj.ended && (!mine || Date.now() - sj.ended > 60000)){   /* its job is over (a tab following it gets a minute to finish it itself) */ jEnd(r, st.status === 'done' ? 'done' : st.status, null, st.error || (st.status === 'cancelled' ? 'Stopped' : '')); changed = true; return; }
+    if (!mine && Date.now() - runLastNews(r) > 6 * 3600 * 1000 && !(st && st.review && st.review.state === 'waiting')){
+      jEnd(r, 'error', null, 'No updates for 6 hours — this run was lost (its tab was closed or the machine stopped). Run it again if it didn’t finish.'); changed = true; }
+  });
+  if (changed){ renderJournal(); renderLiveDock(); }
+}
+setTimeout(jSweep, 8000); setInterval(jSweep, 60000);
 function renderLiveDock(){
   let d = $('#liveDock');
   const list = allActive();
