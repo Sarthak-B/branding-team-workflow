@@ -71,10 +71,10 @@ def ready() -> dict:
     nv = edit.node_version()
     node_ok = nv >= (22, 19, 0)
     ff = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
-    claude = bool(cli_ai.installed().get("claude"))
+    claude = any(cli_ai.installed().get(p) for p in ("claude", "codex"))   # the run uses the AI picked for it: Claude Code or Codex
     asr = importlib.util.find_spec("faster_whisper") is not None or bool(shutil.which("whisper-cli"))
     why = ("" if node_ok and ff and claude and asr else
-           "Claude Code isn't installed on this computer — Settings → AI CLIs shows the one-line install" if not claude else
+           "Neither Claude Code nor Codex is installed on this computer — Settings → AI CLIs shows the one-line install" if not claude else
            "Node.js 22.19 or newer is missing — restart the runner once (it installs it), or `brew install node`" if not node_ok else
            "FFmpeg is missing — Mac: brew install ffmpeg · Windows: winget install Gyan.FFmpeg" if not ff else
            "The speech model isn't installed yet — restart the runner once so it updates")
@@ -600,8 +600,8 @@ def run(body: dict, job: dict, log, set_step, remember) -> dict:
 
 # ------------------------------------------------------------------ any other skill shown as a B-roll option
 def run_skill(body: dict, job: dict, log, set_step, remember, sid: str) -> dict:
-    if not cli_ai.installed().get("claude"):
-        raise AdError("Claude Code isn't installed on this computer — Settings → AI CLIs shows the one-line install.")
+    if not cli_ai.installed().get(cli_ai.job_provider()):
+        raise AdError(f"{cli_ai.NAMES.get(cli_ai.job_provider(), 'The picked AI')} isn't installed on this computer — Settings → AI CLIs shows the one-line install.")
     job_dir, title = _job_dir(body, "Creator Studio Skill Edits")
     job["out_dir"] = str(job_dir)
     os.environ["HYPERFRAMES_BIN"] = json.dumps(edit.hf_cmd())

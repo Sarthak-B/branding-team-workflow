@@ -522,12 +522,65 @@ def captic_remote() -> bool:
     return any(s["tool"] == tool and (s.get("remote") or s["name"].lower().startswith("claude.ai")) for s in mcp_servers())
 
 
-def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
-    """Claude Code with specific tools allowed (e.g. an MCP connector) and a longer time limit. Returns its reply.
-    Runs on this computer's own Claude login: connectors like Captik are set up there, not on other accounts."""
+def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "",
+                 own_login: bool = False) -> str:
+    """The run's AI works in `cwd` with tools (read, write, run commands) and a longer time limit. Returns its reply.
+    HARD RULE: only the AI picked for this run — its Claude account, GPT (Codex) or Antigravity. Never another AI and
+    never this computer's own Claude login instead (`own_login` only for the Captik connector, which lives there, and
+    only when Claude is the picked AI)."""
     from . import ai_accounts
-    with ai_accounts.own_login():
+    p = job_provider()
+    if p == "claude":
+        if own_login:
+            with ai_accounts.own_login():
+                return _claude_tools(prompt, cwd, allowed, max_turns, timeout, purpose)
         return _claude_tools(prompt, cwd, allowed, max_turns, timeout, purpose)
+    if own_login:
+        raise LocalAIError("Captik listens through Claude Code — pick Claude for this run, or switch Captions to the on-device speech model.")
+    if not installed().get(p):
+        raise LocalAIError(f"{NAMES.get(p, p)} isn't installed on this computer — this run uses only the AI you picked ({NAMES.get(p, p)}).")
+    return _cli_tools(p, prompt, Path(cwd), timeout, purpose)
+
+
+ai_tools = claude_tools
+
+
+def _cli_tools(provider: str, prompt: str, cwd: Path, timeout: int, purpose: str) -> str:
+    """GPT (Codex) or Antigravity doing the same agent work Claude Code does in claude_tools."""
+    from .groq_ai import report_call
+    model, effort = job_model(provider), job_effort(provider)
+    t0, ok = time.time(), False
+    if skills_now():
+        prompt = with_skills(prompt, cwd)
+    prompt += ("\n\nYou work in this folder; you may read and write files and run commands (python, node, npx, ffmpeg). "
+               "Files under .claude/skills/<name>/ are skills: open their SKILL.md and follow it.")
+    try:
+        if provider == "antigravity":
+            text = _agy(prompt, [], cwd, model, effort, want_json=False)
+        else:
+            last = cwd / ".codex_last_message.txt"
+            last.unlink(missing_ok=True)
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "danger-full-access", "--ephemeral", "--json",
+                   "-C", str(cwd), "-o", str(last)]
+            if model:
+                cmd += ["-m", model]
+            if effort:
+                cmd += ["-c", f"model_reasoning_effort={CODEX_EFFORT.get(effort, effort)}"]
+            cmd.append(prompt)
+            LAST_MODEL["name"] = model or "codex default"
+            try:
+                r = _run(cmd, cwd, stdin=subprocess.DEVNULL, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                raise LocalAIError(f"Codex took longer than {timeout // 60} minutes")
+            _record_codex(r.stdout, model)
+            text = last.read_text() if last.exists() else ""
+            if r.returncode != 0 and not text:
+                raise LocalAIError(f"codex exec failed (exit {r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+        ok = True
+        return text
+    finally:
+        report_call({"provider": provider, "model": model or "default", "effort": effort or "default", "purpose": purpose or "working",
+                     "images": 0, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})
 
 
 def _claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:

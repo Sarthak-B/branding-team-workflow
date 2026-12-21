@@ -408,3 +408,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   in the browser with a fresh AES-GCM key and stored as git blobs (`ghUpload`: team key or gateway); anchored on the
   `shares` branch when the key may write. Link `<site>#share=<manifest sha>.<key>` — the key never leaves the link.
   `SHARE0` is read at load; `shareView()` hides the app and renders the view (no passcode).
+- **Dec 21, only the picked AI (runner 1.43):** HARD RULE — a run uses only the AI picked in Build with. `picked_ai()`
+  (account's AI, else the sent provider) and `need_ai()` in local_server; Captions, SB Ads, skill edits and Reels now run
+  on that provider/account (they were hard-wired to Claude on the computer's own login). `cli_ai.claude_tools` follows
+  the job's provider: Claude on the bound account, or `_cli_tools` (Codex `exec --sandbox danger-full-access` /
+  Antigravity); `own_login=True` only for Captik, and Captik refuses a non-Claude pick. Ready checks accept Claude Code
+  or Codex; the Studio worker skips jobs whose picked AI it lacks. No fallback to any other AI anywhere.

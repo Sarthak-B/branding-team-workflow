@@ -5091,12 +5091,11 @@ function renderRunSettings(){
     let h = `<div class="rs-title">AI &amp; run settings</div><div class="rs-row"><span class="rs-l">Run on</span>${segHTML('mode', runPlaces().map(v => [v, PLACE_SHORT[v]]), runOn())}</div>`;
     if (cfg.via === 'cloud'){ h += `<div class="rs-note">A cloud machine starts for this run (about 2–4 minutes), then works by itself — nothing needs to stay on.</div>`; }
     if (cfg.mode === 'local' && window.__aiReady && aiList().length){
-      h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
+      h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">${esc(aiName())}</span></div><div class="rs-note">Only this AI does the run — never another one. Pick the account, model and effort in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['heygen','HeyGen']], cfg.engine === 'heygen' ? 'heygen' : 'designer')}</div>`;
     } else if (cfg.mode === 'local'){
-      if (tool === 'edit') h += `<div class="rs-row"><span class="rs-l">AI</span><span class="rs-v">Main AI</span></div><div class="rs-note">Edits always use the main AI, wherever the work runs.</div>`;
-      else { h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Main'],['codex','Second'],['antigravity','Third']], cfg.provider)}</div>`;
-      h += `<div class="rs-note">Model and effort: in <b>Build with</b>, just above the run button.</div>`; }
+      h += `<div class="rs-row"><span class="rs-l">AI</span>${segHTML('provider', [['claude','Main'],['codex','Second'],['antigravity','Third']], cfg.provider)}</div>`;
+      h += `<div class="rs-note">Only this AI does the run${tool === 'edit' ? ' (edits too)' : ''} — model and effort: in <b>Build with</b>, just above the run button.</div>`;
       if (tool === 'thumbnail') h += `<div class="rs-row"><span class="rs-l">Images</span>${segHTML('engine', [['designer','AI designer'],['heygen','HeyGen']], cfg.engine === 'heygen' ? 'heygen' : 'designer')}</div>`;
       if (tool === 'thumbnail' && cfg.engine === 'heygen'){ const why = hgWhy(); h += `<div class="rs-note">${why ? `<span class="bad">${esc(why)}</span>` : 'HeyGen makes each cover from the reference and SB’s photo · uses the team’s HeyGen credits'}</div>`; }
       if (runnerOld) h += `<div class="rs-note"><span class="bad">New runner ready</span> — run <button type="button" class="linkish" data-open-settings>setup</button> again once: it installs everything and keeps the runner in the background from then on.</div>`;
@@ -7792,7 +7791,7 @@ $('#trGo').addEventListener('click', async () => {
   const sendOne = async n => {
       const x = items[n], f = job.files[n];
       if (f.status === 'cancelled') return;
-      const body = {name: x.name, settings, provider: 'claude', model: cfg.model || ''};
+      const body = {name: x.name, settings, provider: cfg.provider || 'claude', model: cfg.model || ''};
       if (x.file){
         job.status = 'uploading'; job.upPct = 0; f.status = 'uploading'; renderTrOut();
         TR_VIDEO[`${job.key}:${n}`] = URL.createObjectURL(x.file); TR_ORIG[`${job.key}:${n}`] = x.file;
@@ -11636,7 +11635,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tr-m
 /* ---- Captions: retry one failed or stopped video (no re-upload when its pieces are already on GitHub) ---- */
 async function trRetry(job, f, file){
   if (!toolOK('captions')){ gateOpen(); return; }
-  const k = `${job.key}:${f.i}`, body = {name: f.name, settings: job.settings || {}, provider: 'claude', model: cfg.model || ''};
+  const k = `${job.key}:${f.i}`, body = {name: f.name, settings: job.settings || {}, provider: cfg.provider || 'claude', model: cfg.model || ''};
   if (f.blobs && f.blobs.length){ body.blobs = f.blobs; body.repo = f.repo || `${cfg.owner}/${cfg.repo}`; }
   else if (f.did || f.drive) body.drive = f.drive || `https://drive.google.com/file/d/${f.did}/view`;
   else {
@@ -11784,13 +11783,12 @@ function aiStamp(path, bodyStr){
     if (b.effort === 'default') b.effort = '';
     const tool = (path.match(/^\/run\/(\w+)/) || [])[1];
     if (window.__skReady && tool){   // every skill ticked for this feature goes along; the AI reads all of them first
-      const ed = ['edit', 'sbads', 'skill'].includes(b.engine), k = path === '/run/captions' || ed ? 'claude' : (id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude');
+      const ed = ['edit', 'sbads', 'skill'].includes(b.engine), k = id ? aiAcct(id).kind : (b.provider || cfg.provider) === 'codex' ? 'gpt' : 'claude';   // the skills for the AI that was picked
       const own = b.engine === 'sbads' ? (b.skill || 'sb-ads') : b.engine === 'skill' ? b.skill : '';   // the edit option's own skill is already used
       b.skills = skFor(ed ? 'edit' : tool, k).filter(x => x !== own); }
     if (!id){ if ((b.provider || cfg.provider) !== 'claude') b.model = cfg.aiModelKind === (cfg.provider === 'codex' ? 'gpt' : cfg.provider) ? cfg.aiModel || '' : ''; return JSON.stringify(b); }
     const a = aiAcct(id);
-    if (path === '/run/captions' && a.kind !== 'claude') return JSON.stringify(b);   // the transcriber checks with the AI
-    b.account = id; b.provider = aiProv(a.kind);
+    b.account = id; b.provider = aiProv(a.kind);   // HARD RULE: the run uses this account's AI and nothing else
     if (a.kind === 'gpt') b.model = cfg.aiModel && cfg.aiModelKind === 'gpt' ? cfg.aiModel : '';
     return JSON.stringify(b);
   }catch(_){ return bodyStr; }

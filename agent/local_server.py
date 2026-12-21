@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.42"
+VERSION = "1.43"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1338,6 +1338,27 @@ def cancel_job(job: dict):
         print(f"[{job['kind']} {job['id']}] cancel requested", flush=True)
 
 
+def picked_ai(body: dict, account: str) -> tuple[str, str]:
+    """HARD RULE: the AI picked for the run, and only that — the account's AI when an account was picked, else the
+    provider the dashboard sent. Returns (provider, model) with the model kept only when it belongs to that AI."""
+    prov = (ai_accounts.provider_of(account) if account else "") or str(body.get("provider") or "claude").lower()
+    if prov not in cli_ai.LOCAL_PROVIDERS:
+        prov = "claude"
+    model = str(body.get("model") or "").strip()
+    if prov == "claude" and model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
+        model = ""
+    if prov != "claude" and (model.startswith("claude") or not re.fullmatch(r"[A-Za-z0-9.\-_/]*", model)):
+        model = ""
+    return prov, model
+
+
+def need_ai(prov: str):
+    """None when the picked AI can run here, else the error to send back."""
+    if not cli_ai.installed().get(prov):
+        return 400, {"error": f"{cli_ai.NAMES.get(prov, prov)} isn't installed on this computer — this run uses only the AI you picked. Install it (Settings → AI CLIs) or pick another AI in Build with."}
+    return None
+
+
 def start_tool(path: str, body: dict):
     """Check a run request and start it. Used by the HTTP API and by Studio-laptop sharing. Returns (http code, payload)."""
     if path == "/run/debug":
@@ -1359,9 +1380,13 @@ def start_tool(path: str, body: dict):
         run_job(job, "none", compress_fn(body))
         return 202, {"job": job["id"]}
     if path == "/run/captions":
-        if not cli_ai.installed().get("claude"):
-            return 400, {"error": "Claude Code isn't installed on this computer."}
+        prov, cmodel = picked_ai(body, account)
+        bad = need_ai(prov)
+        if bad:
+            return bad
         engine = ((body.get("settings") or {}) if isinstance(body.get("settings"), dict) else {}).get("engine", "captik")
+        if engine != "claude" and prov != "claude":
+            return 400, {"error": f"Captik listens through Claude Code, but this run's AI is {cli_ai.NAMES.get(prov, prov)}. Pick Claude in Build with, or switch Captions to the on-device speech model."}
         if engine == "claude":
             if not _asr_ok():
                 return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
@@ -1372,9 +1397,8 @@ def start_tool(path: str, body: dict):
                 return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
-        job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": "claude"})
-        run_job(job, "claude", captions_fn(body), str(body.get("model") or ""), "",
-                account if ai_accounts.provider_of(account) == "claude" else "", skill_ids)
+        job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": prov})
+        run_job(job, prov, captions_fn(body), cmodel, "", account, skill_ids)
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") in ("sbads", "skill"):
         sid = str(body.get("skill") or sbads.SKILL_ID)
@@ -1385,18 +1409,17 @@ def start_tool(path: str, body: dict):
             st = ads_ready()
             if not st.get("ok"):
                 return 400, {"error": "This computer can't make SB Ads yet: " + (st.get("why") or "update the runner")}
-        elif not cli_ai.installed().get("claude"):
-            return 400, {"error": "Claude Code isn't installed on this computer."}
+        prov, model = picked_ai(body, account)
+        bad = need_ai(prov)
+        if bad:
+            return bad
         v = body.get("video") if isinstance(body.get("video"), dict) else {}
         if not any(v.get(k) for k in ("local_id", "blobs", "drive", "url")):
             return 400, {"error": "Add the talking clip first."}
-        model = str(body.get("model") or "").strip() if (body.get("provider") or "claude") == "claude" else ""
-        if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
-            model = ""
         job = new_job("broll", sbads.STEPS if sid == sbads.SKILL_ID else sbads.SKILL_STEPS,
                       {"brief": {"title": str(body.get("title") or "SB Ad")[:80], "source": "skill:" + sid},
-                       "provider": "claude", "model": model, "effort": ""})
-        run_job(job, "claude", ads_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "",
+                       "provider": prov, "model": model, "effort": str(body.get("effort") or "")})
+        run_job(job, prov, ads_fn(body), model, str(body.get("effort") or ""), account,
                 [x for x in skill_ids if x != sid])   # the other skills ticked for Editing Studio are read too
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") == "edit":
@@ -1404,12 +1427,13 @@ def start_tool(path: str, body: dict):
         st = edit_ready()
         if not st.get("ok"):
             return 400, {"error": "This computer can't edit videos yet: " + (st.get("why") or "update the runner")}
-        model = str(body.get("model") or "").strip() if (body.get("provider") or "claude") == "claude" else ""
-        if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):
-            model = ""
+        prov, model = picked_ai(body, account)
+        bad = need_ai(prov)
+        if bad:
+            return bad
         job = new_job("broll", edit.STEPS, {"brief": {"title": str(body.get("title") or "Video edit")[:80], "source": "edit"},
-                                            "provider": "claude", "model": model, "effort": ""})
-        run_job(job, "claude", edit_fn(body), model, "", account if ai_accounts.provider_of(account) == "claude" else "",
+                                            "provider": prov, "model": model, "effort": str(body.get("effort") or "")})
+        run_job(job, prov, edit_fn(body), model, str(body.get("effort") or ""), account,
                 [x for x in skill_ids if x != "viral-video-editor"])   # the video editor already works from that skill
         return 202, {"job": job["id"]}
     provider = (body.get("provider") or "claude").lower()

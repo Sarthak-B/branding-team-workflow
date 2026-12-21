@@ -498,6 +498,8 @@ def _wants_heygen(j: dict) -> bool:
 
 
 def _cant_why(j: dict, h: dict) -> str:
+    if _picked(j) and not (h.get("providers") or {}).get(_picked(j)):
+        return {"codex": "GPT (Codex)", "claude": "Claude Code", "antigravity": "Antigravity"}.get(_picked(j), _picked(j)) + " — the AI picked for this run — isn't set up on it." 
     if _wants_heygen(j) and not (h.get("heygen") or {}).get("ok"):
         return (h.get("heygen") or {}).get("why") or "HeyGen isn't set up on it (the team's HeyGen key, Node.js)."
     if j["tool"] == "compress":
@@ -517,7 +519,15 @@ def _cant_why(j: dict, h: dict) -> str:
     return f"{(j.get('body') or {}).get('provider') or 'claude'} isn't signed in on it."
 
 
+def _picked(j: dict) -> str:
+    """The AI the sender picked for this run (only that one may do it)."""
+    b = j.get("body") or {}
+    return str(b.get("provider") or "claude") if j["tool"] not in ("compress",) else ""
+
+
 def _can_do(j: dict, h: dict) -> bool:
+    if _picked(j) and not (h.get("providers") or {}).get(_picked(j)):   # this laptop doesn't have the picked AI: never another
+        return False
     if _wants_heygen(j) and not (h.get("heygen") or {}).get("ok"):   # HeyGen pictures / clips: the team key must be here
         return False
     if j["tool"] == "compress":

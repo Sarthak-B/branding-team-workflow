@@ -324,7 +324,7 @@ Save the result in this folder ({work}):
 Then reply with one line: DONE, or the error Captik gave."""
     t0 = time.time()
     reply = cli_ai.claude_tools(prompt, work, allowed=f"mcp__{server},Read,Write", max_turns=40, timeout=CAPTIC_TIMEOUT,
-                                purpose="transcribing with Captik")
+                                purpose="transcribing with Captik", own_login=True)   # Captik is connected in this computer's Claude Code
     for name in ("captic.json", "captic.srt", "captic.vtt"):
         f = work / name
         if f.exists() and f.stat().st_size:
@@ -473,7 +473,7 @@ Reply with JSON only: {{"lines": {{"<number>": "<line>", ... every number below,
 
 {json.dumps(part, ensure_ascii=False)}"""
         try:
-            got = cli_ai.chat_json(prompt, provider="claude")
+            got = cli_ai.chat_json(prompt)   # the run's own AI (only the one picked)
             fixed = got.get("lines") if isinstance(got, dict) else None
             if not isinstance(fixed, dict) or set(fixed) != set(part):
                 raise ValueError("lines didn't come back one for one")
@@ -550,7 +550,7 @@ Reply with JSON only: {{"fixes": [{{"n": "<line number>", "line": "<the correcte
 
 {json.dumps(part, ensure_ascii=False)}"""
         try:
-            got = cli_ai.chat_json(prompt, provider="claude")
+            got = cli_ai.chat_json(prompt)   # the run's own AI (only the one picked)
             for fx in (got.get("fixes") if isinstance(got, dict) else None) or []:
                 k, v = str(fx.get("n", "")).strip(), " ".join(str(fx.get("line") or "").split())
                 if k not in part or not v or v == part[k]:

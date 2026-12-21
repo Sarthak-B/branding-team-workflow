@@ -61,10 +61,10 @@ def ready() -> dict:
     nv = node_version()
     node_ok = nv >= (22, 19, 0)
     ff = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
-    claude = bool(cli_ai.installed().get("claude"))
+    claude = any(cli_ai.installed().get(p) for p in ("claude", "codex"))   # the run uses the AI picked for it: Claude Code or Codex
     why = ("" if node_ok and ff and claude else
            "Node.js 22.19 or newer is missing — restart the runner once (it installs it), or `brew install node`" if not node_ok else
-           "FFmpeg is missing — Mac: brew install ffmpeg" if not ff else "Claude Code isn't installed on this computer")
+           "FFmpeg is missing — Mac: brew install ffmpeg" if not ff else "Neither Claude Code nor Codex is installed on this computer")
     return {"ok": node_ok and ff and claude and SKILL.exists(), "why": why, "node": ".".join(map(str, nv)), "hyperframes": HF_VERSION,
             "pixabay": bool(pixabay_key()), "heygen": bool(heygen_key() or (Path.home() / ".hyperframes").exists())}
 
