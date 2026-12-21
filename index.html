@@ -6375,7 +6375,7 @@ function cardHTML(r){
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
       <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${r.toolName || TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
-      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote ? `<span class="small-btn lv-cancel jr-cancel" data-jr-cancel="${r.id}" role="button" tabindex="0" title="Stop this run">■ Cancel</span>` : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
+      <span class="jr-st">${r.remote && r.rvw && live ? 'Waiting for a check' : JST[r.status] || r.status}</span>${r.remote && r.rvw && live && window.__rvReady ? `<span class="small-btn jr-rv" data-rv-adopt="${esc(r.id)}" role="button" tabindex="0" title="Check the timeline and render it from this device">Open the check</span>` : ''}${live && !r.remote ? `<span class="small-btn lv-cancel jr-cancel" data-jr-cancel="${r.id}" role="button" tabindex="0" title="Stop this run">■ Cancel</span>` : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
 function renderJournal(){
@@ -6391,7 +6391,7 @@ function renderJournal(){
   if (box.dataset.ids !== ids){ box.dataset.ids = ids; box.innerHTML = list.map(r => `<div class="jr-slot" data-id="${r.id}"></div>`).join(''); }
   list.forEach(r => {
     const slot = box.querySelector(`.jr-slot[data-id="${r.id}"]`); if (!slot) return;
-    const sig = [r.status, r.events.length, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(',')].join('#');
+    const sig = [r.status, r.events.length, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(','), r.rvw ? r.rvw.job + ':' + r.rvw.seq : ''].join('#');
     if (slot.dataset.sig !== sig){ slot.dataset.sig = sig; morph(slot, cardHTML(r)); }
   });
 }
@@ -10128,9 +10128,13 @@ async function teamChannel(){
   return 'ffst' + h.slice(0, 28);
 }
 const shareable = a => a && a.url && /^https:\/\//.test(a.url) && !/127\.0\.0\.1|localhost/.test(a.url);
+function teamRvw(r){   // a Studio / cloud edit waiting for "Your check": any teammate's dashboard can open it
+  const sj = r && r.rjob && STUDIO.jobs[r.rjob], rv = sj && sj.st && sj.st.review;
+  return rv && rv.state === 'waiting' && ACTIVE_ST.includes(r.status) ? {job: sj.id, ch: sj.ch, tool: sj.tool, seq: rv.seq || 0, cloud: !!sj.cloud, to: sj.to || '', target: sj.target || ''} : null;
+}
 function teamRecord(r){
   const cj = r.tool === 'compress' ? cmpJobs.find(j => j.jr === r.id) : null;
-  return {t: 'run', id: r.id, tool: r.tool, toolName: r.toolName || '', title: r.title, ai: r.ai, acct: r.acct || '', use: r.use || null, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
+  return {t: 'run', id: r.id, tool: r.tool, toolName: r.toolName || '', rvw: teamRvw(r), title: r.title, ai: r.ai, acct: r.acct || '', use: r.use || null, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
           error: r.error || '', dev: {id: TEAM.me, name: TEAM.name}, assets: (r.assets || []).filter(shareable).slice(0, 8).map(a => ({kind: a.kind, label: a.label, url: a.url, name: a.name})),
           cmp: cj ? {key: cj.key, ch: cj.ch, started: cj.started, label: cj.label, title: cj.title, settings: cj.settings, runId: cj.runId || 0, runUrl: cj.runUrl || ''} : null};
 }
@@ -10143,7 +10147,8 @@ async function teamTick(){
     const p = TEAM.pub[r.id];
     const active = ACTIVE_ST.includes(r.status);
     if (!p) return active || (r.ended && Date.now() - r.ended < 120000);
-    return p.n !== r.events.length || p.status !== r.status || p.assets !== (r.assets || []).length || (active && Date.now() - p.at > 60000);
+    const rv = teamRvw(r);
+    return p.n !== r.events.length || p.status !== r.status || p.assets !== (r.assets || []).length || p.rv !== (rv ? rv.seq + 1 : 0) || (active && Date.now() - p.at > 60000);
   });
   if (!due.length) return;
   const r = due[TEAM.rr++ % due.length];
@@ -10154,14 +10159,14 @@ async function teamTick(){
   while (body.length > 3800 && msg.ev.length){ msg.ev.pop(); body = JSON.stringify(msg); }
   try{
     const res = await relayPost(TEAM.ch, body);
-    if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, at: Date.now()};
+    if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, rv: msg.rvw ? msg.rvw.seq + 1 : 0, at: Date.now()};
   }catch(_){}
 }
 function teamApply(m){
   if (!cfg.token) return;   // a guest sees only their own runs
   if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
   const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
-  Object.assign(r, {tool: m.tool, toolName: m.toolName || r.toolName || '', title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+  Object.assign(r, {tool: m.tool, toolName: m.toolName || r.toolName || '', rvw: m.rvw || null, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
                     dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
   if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
   // only the run log is shared: another person's work never appears inside my own tool pages
@@ -10240,7 +10245,7 @@ async function rlLoad(force){
         const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, key, unb64u(e.ct))));
         if (!m || m.t !== 'run' || !m.dev || m.dev.id === TEAM.me) continue;
         const cur = TEAM.runs[m.id] || {};
-        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, toolName: m.toolName || cur.toolName || '', title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || cur.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, toolName: m.toolName || cur.toolName || '', rvw: m.rvw || null, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || cur.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
           dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || [], events: m.ev && m.ev.length >= (cur.events || []).length ? m.ev : (cur.events || []), remote: true, full: true, file});
         n++;
       }catch(_){}
@@ -10693,12 +10698,12 @@ async function studioFetch(path, opts = {}, via = cfg.via){
   if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/review$/))){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
     let answer = {}; try{ answer = JSON.parse(opts.body || '{}'); }catch(_){}
-    await teamPost(TEAM.ch, {t: 'review', id: j.id, from: TEAM.me, answer});
+    await teamPost(TEAM.ch, {t: 'review', id: j.id, from: TEAM.me, answer, ...(cfg.token ? {auth: await teamMac('review:' + j.id)} : {})});
     return fakeResp(200, {ok: true});
   }
   if (method === 'POST' && (m = u.pathname.match(/^\/jobs\/(w[a-f0-9]{11})\/cancel$/))){
     const j = STUDIO.jobs[m[1]]; if (!j) return fakeResp(404, {error: 'No such job'});
-    teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me}).catch(() => {});
+    (async () => teamPost(TEAM.ch, {t: 'cancel', id: j.id, from: TEAM.me, ...(cfg.token ? {auth: await teamMac('cancel:' + j.id)} : {})}))().catch(() => {});
     if (j.cloud && cfg.token) ghCancelRun('cloud-run.yml', j.id, 6).catch(() => {});   // stop the GitHub machine too
     if (!j.worker){ j.st.status = 'cancelled'; j.st.error = 'Stopped by you'; j.st.ended = Date.now() / 1000; j.ended = Date.now(); }
     sSave();
@@ -13754,6 +13759,27 @@ function rvDraftThumbs(){   // one still of each planned graphic, for the timeli
 const rvSegThumb = s => { const a = rvAsset(s.asset); return a ? rvThumb(a) : s.anim ? (RV.dthumb[s.orig] || '') : ''; };
 
 /* ---------- opening and closing ---------- */
+async function rvAdopt(runId){
+  const r = TEAM.runs[runId], w = r && r.rvw; if (!w){ toast('That check isn’t waiting any more.', 'err'); return; }
+  if (!cfg.token){ toast('Enter the passcode first — checks are for the team.', 'err'); return; }
+  if (!STUDIO.jobs[w.job]){
+    const now = Date.now() / 1000;
+    STUDIO.jobs[w.job] = {id: w.job, ch: w.ch, tool: w.tool || 'broll', at: Date.now(), sentAt: Date.now(), lastSt: Date.now(), worker: w.target || r.dev || 'the Studio device', cloud: !!w.cloud, to: w.to || 'any', target: w.target || '', adopted: true, files: {}, notes: [[`Following ${r.dev || 'a teammate'}’s edit — waiting for your check`, now]],
+      st: {id: w.job, kind: w.tool || 'broll', status: 'running', step: -1, steps: r.steps || [], log: [], log_t: [], log_step: [], covers: [], events: [], result: null, error: null, started: now, ended: null, step_times: [], meta: {}, usage: {}}};
+    sSave();
+  }
+  studioListen(w.job);
+  go('edit'); toast('Opening the check — it shows in a few seconds.', 'ok');
+  const via = w.cloud ? 'cloud' : 'studio';
+  for (let k = 0; k < 900; k++){   // like the sender's own page: follow it until the check is answered or the job ends
+    await sleep(2000);
+    let st; try{ st = await (await runner(`/jobs/${w.job}?since=999999`, {}, via)).json(); }catch(_){ continue; }
+    if (window.__rvReady) rvSeen(w.job, st, via);
+    if (['done', 'error', 'cancelled'].includes(st.status) || (STUDIO.jobs[w.job] && STUDIO.jobs[w.job].ended)) return;
+    if (RV.sent && RV.job !== w.job) return;
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rv-adopt]'); if (b){ e.preventDefault(); e.stopPropagation(); rvAdopt(b.dataset.rvAdopt); } }, true);
 function rvSeen(job, st, via){
   const r = st && st.review;
   if (r && r.state === 'waiting' && (RV.job !== job || RV.seq !== r.seq)){ rvOpen(job, r, via); return; }

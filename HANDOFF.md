@@ -474,3 +474,10 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (`AIC.on.apiOnly`, `aiApiHTML`): only sk-ant-api… / sk-… are accepted. They are ordinary AI accounts (runner already
   maps them to ANTHROPIC_API_KEY / OPENAI_API_KEY + CODEX_API_KEY), listed in every picker, and go to the cloud with
   `cloudAccts` — so with Cloud as the run place no computer has to stay awake.
+- **Dec 21, "Your check" from any teammate's device (runner 1.51):** a Studio / cloud edit waiting for its check is
+  published with the run (`teamRvw` → `rvw: {job, ch, tool, seq, cloud, to, target}`); other dashboards show
+  "Open the check" on that run in Runs (`data-rv-adopt` → `rvAdopt`: adopts the job into STUDIO.jobs, follows its channel,
+  `rvSeen` opens the same panel). Answers / cancels carry `auth = HMAC(team key, "review:<id>" | "cancel:<id>")`;
+  the worker accepts them from the sender or when signed (`_team_signed`). Runs cards redraw when `rvw` changes.
+  Two-device end-to-end test (A starts, B checks and renders, A finishes) passes. Checks of runs on "This computer"
+  stay on that computer (its runner is only reachable there).
