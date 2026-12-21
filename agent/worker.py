@@ -30,6 +30,8 @@ from pathlib import Path
 
 import requests
 
+from . import relay as _relay
+
 RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 ST_GAP = 12      # seconds between progress messages while a job runs (keeps the office under ntfy.sh's limit)
 ST_BEAT = 30     # heartbeat even when nothing changed (the dashboard calls a laptop offline after 90 s of silence)
@@ -117,7 +119,7 @@ def check_job(msg: dict, count: bool = False) -> str:
     return ""
 
 
-RELAY_RE = re.compile(r"^https://[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?$")
+RELAY_RE = re.compile(r"^https://[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?/?$")
 
 
 def _use_relay(url):
@@ -202,10 +204,9 @@ def _post(ch: str, obj: dict, tries: int = 8) -> bool:
     for k in range(tries):
         try:
             if len(body) > 3800:   # long states go as a small attachment; the dashboard fetches it
-                r = requests.put(f"{RELAY}/{ch}", data=body, timeout=20,
-                                 headers={"Filename": "state.json", "Message": json.dumps({"t": "big"}), "Firebase": "no"})
+                r = _relay.put(ch, body, "state.json", json.dumps({"t": "big"}), timeout=20)
             else:
-                r = requests.post(f"{RELAY}/{ch}", data=body, timeout=10, headers={"Firebase": "no"})
+                r = _relay.post(ch, body, timeout=10)
             if r.status_code < 300:
                 return True
             if r.status_code not in (429,) and r.status_code < 500:
@@ -225,8 +226,7 @@ def _put_file(ch: str, path: str, meta: dict) -> str:
     p = Path(path)
     for k in range(5):
         try:
-            r = requests.put(f"{RELAY}/{ch}", data=p.read_bytes(), timeout=60,
-                             headers={"Filename": p.name, "Message": json.dumps(meta), "Firebase": "no"})
+            r = _relay.put(ch, p.read_bytes(), p.name, json.dumps(meta), timeout=60)
             if r.status_code < 300:
                 return ((r.json() or {}).get("attachment") or {}).get("url", "")
         except Exception:
@@ -250,10 +250,9 @@ def _payload(m: dict):
 def _fetch_big(url: str, tries: int):
     for k in range(tries):
         try:
-            r = requests.get(url, timeout=30)
-            if r.ok:
-                return r.json()
-            if r.status_code == 404:
+            return json.loads(_relay.fetch(url, timeout=30))
+        except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code == 404:
                 return None          # expired on the relay: nothing to retry
         except Exception:
             pass
@@ -318,14 +317,11 @@ def _listen(gen):
     since = "3h" if CFG.get("primary") else "30m" if API.get("only") else "10m"
     while _alive(gen):
         try:
-            with requests.get(f"{RELAY}/{CFG['channel']}/json?since={since}", stream=True, timeout=(10, 120)) as r:
-                STATE["connected"] = r.ok
-                for line in r.iter_lines(chunk_size=None):
-                    if not _alive(gen):
-                        return
-                    if not line:
-                        continue
-                    m = json.loads(line)
+            STATE["connected"] = True
+            for m in _relay.listen(CFG["channel"], since, timeout=(10, 120)):   # Firebase (or an old ntfy) — same messages
+                if not _alive(gen):
+                    return
+                if True:
                     if m.get("event") != "message":
                         continue
                     since = m.get("id") or since

@@ -425,3 +425,14 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   `config/relay.json`; every dashboard reads it (`NTFY`, reloads once on change) and passes `relay` to its worker
   (`worker._use_relay`, also sets STUDIO_RELAY). Cloud workflows still use ntfy.sh. Phones (`AIB_LITE`): ~38%
   particles, dpr ≤1.5, ≤30 fps (≈12 when calm). Debug & fix is hidden where there's no runner (phones).
+- **Dec 21, Firebase relay replaces ntfy (runner 1.46):** the team relay can now be the team's own Firebase Realtime
+  Database (Admin → Run places → Team relay: setup steps, rules to paste, Test, Save → `config/relay.json`).
+  Messages are children of `/r/<topic>` (server-timestamp push ids, time-ordered); files and messages over 60 KB are base64
+  chunks under `/a/<topic>/<id>/<n>`. Dashboard: `relaySource()` (an EventSource stand-in that hands out the old ntfy-shaped
+  `{id,time,event,message,attachment}`, attachments as blob: links), `relayPost`, `relayPut`, `relayTag` (cloud channels
+  carry the relay as `fb~<host>~<topic>`: workflow `progress_channel` inputs and the `STUDIO_CHANNEL` secret). Runner:
+  `agent/relay.py` (`post`/`put`/`fetch`/`listen`, `fbatt:` attachment links), used by worker, progress, script_style,
+  drive_share, cloud; cloud-run.yml's failure step posts to Firebase too. The AI-connect commands post `{"m": …}` JSON.
+  Old ntfy addresses still work until the admin saves a Firebase URL. Captik's online audio link is skipped on Firebase.
+  Tests: fake Firebase REST + streaming server (TLS, chunked SSE) for Python and Playwright (Chromium with
+  `--host-resolver-rules`, proxy env removed).

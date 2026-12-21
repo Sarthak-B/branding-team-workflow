@@ -295,6 +295,10 @@ def public_audio_link(audio: Path, total: float, work: Path, log) -> str:
         if r.returncode != 0:
             return ""
     relay = os.environ.get("STUDIO_RELAY", "https://ntfy.sh").rstrip("/")
+    from agent import relay as _relay
+    if _relay.is_fb(relay):   # the team relay is Firebase: it gives no plain file links, so Captik gets the file path
+        log("no temporary web link for Captik (the team relay is Firebase) — it gets the file path; the on-device speech model needs none")
+        return ""
     try:
         r = requests.put(f"{relay}/ffa{secrets.token_hex(14)}", data=src.read_bytes(), timeout=(15, 300),
                          headers={"Filename": "speech.mp3", "Firebase": "no", "Cache": "no"})

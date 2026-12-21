@@ -18,8 +18,10 @@ import time
 
 import requests
 
+from . import relay as _relay
+
 RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
-VALID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+VALID = re.compile(r"^(fb~[a-z0-9.-]+~)?[A-Za-z0-9_-]{16,64}$")   # a topic, maybe with its relay (fb~host~topic)
 
 
 class Relay:
@@ -46,8 +48,7 @@ class Relay:
         droppable = self._droppable(event)
         for attempt in range(2 if droppable else 14):
             try:
-                r = requests.post(f"{RELAY}/{self.channel}", data=body.encode(), timeout=8,
-                                  headers={"Firebase": "no"})
+                r = _relay.post(self.channel, body, timeout=8)
                 if r.status_code < 500 and r.status_code != 429:
                     return
                 if r.status_code == 429 and droppable:
@@ -80,8 +81,7 @@ class Relay:
         from pathlib import Path as _P
         for _ in range(3):
             try:
-                r = requests.put(f"{RELAY}/{self.channel}", data=_P(path).read_bytes(), timeout=30,
-                                 headers={"Filename": _P(path).name, "Message": json.dumps(meta), "Firebase": "no"})
+                r = _relay.put(self.channel, _P(path).read_bytes(), _P(path).name, json.dumps(meta), timeout=30)
                 if r.status_code < 500 and r.status_code != 429:
                     return
             except requests.RequestException:

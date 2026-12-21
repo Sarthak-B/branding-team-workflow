@@ -2614,6 +2614,13 @@ body.light .mic-bar{background:#fff}
 .aic-tabs button.on{color:var(--text);border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,transparent)}
 .aic-step{display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px}.aic-step p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
 .aic-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 inherit;color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.relay-steps{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.relay-steps summary{cursor:pointer;font-weight:600;color:var(--text);margin-bottom:6px}
+.relay-steps ol{margin:6px 0 10px;padding-left:20px;line-height:1.6}
+#admRelayCard{min-width:0;max-width:100%}
+.relay-steps{min-width:0;max-width:100%}
+.relay-steps .aic-cmd{max-width:100%;overflow:hidden}
+.relay-steps .aic-cmd code{font-size:11.5px;display:block;max-width:100%;overflow-x:auto;color:#e9e6ff}
 .aic-cmd{position:relative;margin:0 0 8px;padding:14px 48px 14px 16px;border-radius:14px;background:rgba(0,0,0,.45);border:.5px solid var(--line-2)}
 .aic-cmd code{display:block;font:500 12.5px/1.6 var(--mono,monospace);color:#e8e6f5;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
 .aic-copy{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:.5px solid var(--line-2);background:var(--fill-2);color:var(--text);display:grid;place-items:center;cursor:pointer}
@@ -4489,9 +4496,26 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
       </div>
           <div class="adm-card" id="admRelayCard">
         <h4>Team relay</h4>
-        <p>Live progress, team jobs, the Studio device and “Your check” all travel through this relay. If a phone, laptop or the office Mac shows “can’t reach the team relay”, that internet connection (or a blocker like Brave Shields) can’t reach it — test it there, and move the whole team to another one if needed. Every dashboard and runner follows the choice.</p>
-        <div class="field"><label>Relay</label><select class="input" id="admRelaySel"><option value="https://ntfy.sh">ntfy.sh (default)</option><option value="https://ntfy.envs.net">ntfy.envs.net (backup)</option><option value="custom">My own ntfy server…</option></select></div>
-        <div class="field" id="admRelayCustomRow" style="display:none"><label>Your ntfy server</label><input class="input" id="admRelayCustom" type="url" placeholder="https://ntfy.example.com" spellcheck="false"></div>
+        <p>Live progress, team jobs, the Studio device and “Your check” all travel through this relay. Use your own free <b>Firebase Realtime Database</b>: it is private to the team, has no shared “busy” limit and works on networks that block ntfy. Every dashboard and runner follows the choice.</p>
+        <details class="relay-steps"><summary>Set up Firebase (5 minutes, free)</summary>
+          <ol>
+            <li>Open <b>console.firebase.google.com</b> → <b>Create a project</b> (any name; Analytics off).</li>
+            <li>In the project: <b>Build → Realtime Database → Create database</b>, pick the closest location, start in <b>locked mode</b>.</li>
+            <li>Open the <b>Rules</b> tab, replace everything with the rules below and press <b>Publish</b>.</li>
+            <li>Copy the database address from the <b>Data</b> tab (it ends in <code>firebaseio.com</code> or <code>firebasedatabase.app</code>), paste it below, <b>Test</b>, then <b>Save for the whole team</b>.</li>
+            <li>Then press <b>Restart</b> on each computer’s runner, and run <b>Cloud setup</b> again so cloud runs report through it too.</li>
+          </ol>
+          <div class="aic-cmd"><code id="admRelayRules" style="white-space:pre">{
+  &quot;rules&quot;: {
+    &quot;.read&quot;: false,
+    &quot;.write&quot;: false,
+    &quot;r&quot;: { &quot;$topic&quot;: { &quot;.read&quot;: &quot;$topic.length &gt;= 16&quot;, &quot;.write&quot;: &quot;$topic.length &gt;= 16&quot; } },
+    &quot;a&quot;: { &quot;$topic&quot;: { &quot;.read&quot;: &quot;$topic.length &gt;= 16&quot;, &quot;.write&quot;: &quot;$topic.length &gt;= 16&quot; } }
+  }
+}</code><button type="button" class="aic-copy" data-copy-el="admRelayRules" aria-label="Copy">Copy</button></div>
+        </details>
+        <div class="field"><label>Relay</label><select class="input" id="admRelaySel"><option value="custom">Firebase database (recommended)…</option><option value="https://ntfy.sh">ntfy.sh (old)</option><option value="https://ntfy.envs.net">ntfy.envs.net (old backup)</option></select></div>
+        <div class="field" id="admRelayCustomRow" style="display:none"><label>Database address</label><input class="input" id="admRelayCustom" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" spellcheck="false"></div>
         <div class="adm-row"><button class="small-btn" id="admRelayTest" type="button">Test from this device</button><button class="btn" id="admRelaySave" type="button"><span class="lbl">Save for the whole team</span></button></div>
         <div class="test-out" id="admRelayOut"></div>
       </div>
@@ -5011,8 +5035,93 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
    ========================================================= */
 /* The team relay carries live progress and team jobs. ntfy.sh by default; Admin → Run places → Team relay can move the
    whole team to another ntfy server (some networks and blockers can't reach ntfy.sh). Saved in config/relay.json. */
-const RELAY_DEF = 'https://ntfy.sh', RELAY_OK = u => /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?$/i.test(String(u || ''));
+const RELAY_DEF = 'https://ntfy.sh', RELAY_OK = u => /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?\/?$/i.test(String(u || ''));
 const NTFY = window.FSA_NTFY || (() => { try{ const v = JSON.parse(localStorage.getItem('fsa_relay') || '""'); return RELAY_OK(v) ? v : RELAY_DEF; }catch(_){ return RELAY_DEF; } })();
+/* Firebase Realtime Database as the relay: messages are children of /r/<topic> (server-timestamped push ids, so they sort
+   by time), files and long messages are base64 chunks under /a/<topic>/<id>/<n>. relaySource() stands in for
+   EventSource and hands out the very same {id, time, event, message, attachment} the dashboard always read; attachments
+   arrive as ordinary blob: links. Old ntfy addresses still work the old way. */
+const RELAY_IS_FB = u => /^https:\/\/[^/]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(String(u || ''));
+const FB_ON = () => RELAY_IS_FB(NTFY);
+const FB_PUSH = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+function fbPrefix(ms){ let s = ''; ms = Math.floor(ms); for (let i = 0; i < 8; i++){ s = FB_PUSH[ms % 64] + s; ms = Math.floor(ms / 64); } return s; }
+const RB = () => NTFY.replace(/\/$/, '');
+const relayTag = topic => FB_ON() && topic && !String(topic).startsWith('fb~') ? `fb~${RB().replace('https://', '')}~${topic}` : topic;   // a channel that carries its relay (cloud jobs)
+const relayTopic = ch => String(ch || '').startsWith('fb~') ? String(ch).split('~').slice(2).join('~') : String(ch || '');
+const fbAttCache = new Map();
+async function fbAttUrl(topic, a){
+  const k = topic + '/' + a.id; if (fbAttCache.has(k)) return fbAttCache.get(k);
+  const p = (async () => { const parts = [];
+    for (let i = 0; i < (a.n || 1); i++){ const r = await fetch(`${RB()}/a/${topic}/${a.id}/${i}.json`, {cache: 'no-store'}); if (!r.ok) throw new Error('missing'); parts.push(await r.json() || ''); }
+    const bin = atob(parts.join('')), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u8], {type: /\.json$/i.test(a.name || '') ? 'application/json' : /\.(png|jpe?g|webp)$/i.test(a.name || '') ? 'image/' + (a.name.split('.').pop().toLowerCase().replace('jpg', 'jpeg')) : /\.mp4$/i.test(a.name || '') ? 'video/mp4' : ''})); })();
+  fbAttCache.set(k, p); p.catch(() => fbAttCache.delete(k)); return p;
+}
+function relaySinceMs(since){
+  if (since == null || since === '' ) return Date.now() - 2000;   // like ntfy without since: only what comes next
+  if (since === 'all') return 0;
+  const m = /^(\d+)([smhd])$/.exec(String(since)); if (m) return Date.now() - (+m[1]) * {s: 1e3, m: 6e4, h: 36e5, d: 864e5}[m[2]];
+  if (/^\d{9,11}$/.test(String(since))) return +since * 1000;
+  return null;   // a message id
+}
+class RelaySource {
+  constructor(topics, since){
+    this.onmessage = this.onerror = this.onopen = null; this.readyState = 0; this._l = {}; this._seen = new Set(); this._es = []; this._q = Promise.resolve(); this._closed = false;
+    String(topics).split(',').filter(Boolean).forEach(t => this._open(relayTopic(t), since));
+  }
+  _open(topic, since){
+    const ms = relaySinceMs(since), after = ms === null ? String(since) : null;
+    const start = ms === null ? after : ms ? fbPrefix(ms) : '';
+    const es = new EventSource(`${RB()}/r/${topic}.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(start))}`);
+    const take = (k, v) => { if (!v || typeof v !== 'object' || this._seen.has(k) || k === after) return; this._seen.add(k); this._q = this._q.then(() => this._emit(topic, k, v)).catch(() => {}); };
+    es.addEventListener('put', e => { try{ const d = JSON.parse(e.data), p = d.path || '/';
+      if (p === '/'){ if (d.data && typeof d.data === 'object') Object.keys(d.data).sort().forEach(k => take(k, d.data[k])); }
+      else if (p.split('/').length === 2) take(p.slice(1), d.data); }catch(_){} });
+    es.addEventListener('patch', e => { try{ const d = JSON.parse(e.data); if ((d.path || '/') === '/' && d.data) Object.keys(d.data).sort().forEach(k => take(k, d.data[k])); }catch(_){} });
+    es.onopen = ev => { this.readyState = 1; this._fire('open', ev); };
+    es.onerror = ev => { this.readyState = es.readyState; this._fire('error', ev); };
+    this._es.push(es);
+  }
+  async _emit(topic, k, v){
+    if (this._closed) return;
+    let att;
+    if (v.a && v.a.id){ att = {name: v.a.name || '', size: v.a.size || 0, url: ''}; try{ att.url = await fbAttUrl(topic, v.a); }catch(_){} }
+    this._fire('message', {data: JSON.stringify({id: k, time: Math.round((+v.t || Date.now()) / 1000), event: 'message', topic, message: v.m || '', ...(att ? {attachment: att} : {})})});
+  }
+  _fire(t, ev){ const h = this['on' + t]; if (h) try{ h.call(this, ev); }catch(_){} (this._l[t] || []).forEach(f => { try{ f.call(this, ev); }catch(_){} }); }
+  addEventListener(t, f){ (this._l[t] = this._l[t] || []).push(f); }
+  removeEventListener(t, f){ this._l[t] = (this._l[t] || []).filter(x => x !== f); }
+  close(){ this._closed = true; this.readyState = 2; this._es.forEach(e => e.close()); }
+}
+function relaySource(topics, since){
+  if (FB_ON()) return new RelaySource(topics, since);
+  return new EventSource(`${RB()}/${String(topics).split(',').map(relayTopic).join(',')}/sse${since != null && since !== '' ? '?since=' + since : ''}`);
+}
+const fbCleanAt = {};
+function fbCleanup(topic){   // now and then: clear the topic's messages and files older than a day (keys only are read)
+  if (Math.random() > 1 / 40 || fbCleanAt[topic] > Date.now() - 600000) return; fbCleanAt[topic] = Date.now();
+  const old = fbPrefix(Date.now() - 864e5);
+  ['r', 'a'].forEach(async n => { try{ const r = await fetch(`${RB()}/${n}/${topic}.json?shallow=true`, {cache: 'no-store'}); if (!r.ok) return;
+    const ks = Object.keys(await r.json() || {}).filter(k => k < old).slice(0, 300); if (ks.length) await fetch(`${RB()}/${n}/${topic}.json`, {method: 'PATCH', body: JSON.stringify(Object.fromEntries(ks.map(k => [k, null])))}); }catch(_){} });
+}
+async function relayPost(ch, text){   // → a fetch Response
+  const topic = relayTopic(ch);
+  if (!FB_ON()) return fetch(`${RB()}/${topic}`, {method: 'POST', body: text, headers: {'Firebase': 'no'}});
+  if (new Blob([text]).size > 60000) return relayPut(ch, text, 'message.json', JSON.stringify({t: 'big'}));
+  const r = await fetch(`${RB()}/r/${topic}.json`, {method: 'POST', body: JSON.stringify({m: String(text), t: {'.sv': 'timestamp'}})});
+  if (r.ok) fbCleanup(topic);
+  return r;
+}
+async function relayPut(ch, data, filename, message){   // a file or a long message, with a short message next to it
+  const topic = relayTopic(ch);
+  if (!FB_ON()) return fetch(`${RB()}/${topic}`, {method: 'PUT', body: data, headers: {'Filename': filename, 'Message': message || filename, 'Firebase': 'no'}});
+  const u8 = data instanceof Uint8Array ? data : new Uint8Array(await new Blob([data]).arrayBuffer());
+  let b64 = ''; for (let i = 0; i < u8.length; i += 8192) b64 += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); b64 = btoa(b64);
+  const id = fbPrefix(Date.now()) + rnd(12, 'abcdefghijklmnopqrstuvwxyz0123456789'), CH = 3 * 1024 * 1024, parts = [];
+  for (let i = 0; i < b64.length; i += CH) parts.push(b64.slice(i, i + CH)); if (!parts.length) parts.push('');
+  for (let i = 0; i < parts.length; i++){ const r = await fetch(`${RB()}/a/${topic}/${id}/${i}.json`, {method: 'PUT', body: JSON.stringify(parts[i])}); if (!r.ok) return r; }
+  return fetch(`${RB()}/r/${topic}.json`, {method: 'POST', body: JSON.stringify({m: message || '', a: {id, n: parts.length, name: filename, size: u8.length}, t: {'.sv': 'timestamp'}})});
+}
 setTimeout(async () => {   // the team's choice (after start-up); a change reloads the page once so every connection uses it
   if (window.FSA_NTFY) return;
   const o = cfg.owner || 'Sarthak-B', r = cfg.repo || 'branding-team-workflow';
@@ -5463,7 +5572,7 @@ function coverMeta(label, headline, notes, extra = ''){
 function newChannel(){ const a = new Uint8Array(18); crypto.getRandomValues(a); return 'ffs' + [...a].map(b => (b % 36).toString(36)).join(''); }
 function listenRelay(chan, on){
   let es = null;
-  try{ es = new EventSource(`${NTFY}/${chan}/sse`); }catch(e){ return {close(){}}; }
+  try{ es = relaySource(chan); }catch(e){ return {close(){}}; }
   es.onmessage = e => { try{ const d = JSON.parse(e.data); if (d.event && d.event !== 'message') return; on({...JSON.parse(d.message), attachment: d.attachment || null}); }catch(_){} };
   return {close(){ try{ es.close(); }catch(_){} }};
 }
@@ -6466,7 +6575,7 @@ $('#setupGo').addEventListener('click', () => {
   setTimeout(() => $('#setupBody').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'}), 60);
   const since = Math.floor(Date.now() / 1000) - 5;
   try{
-    setupES = new EventSource(`${NTFY}/${chan}/sse?since=${since}`);
+    setupES = relaySource(chan, `${since}`);
     setupES.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event === 'message' && m.message){
       if ($('#setupBox').dataset.heard !== '1'){ $('#setupBox').dataset.heard = '1'; $('#setupState').textContent = 'installing…'; renderSetup(); }
       setupLine(m.message); if (/^✗/.test(m.message)) $('#setupState').textContent = 'stopped — fix it and paste again';
@@ -7018,7 +7127,7 @@ function cmpWatch(job){
   if (job.mode === 'demo' || cmpES.has(job.key)) return;
   const since = job.lastId || Math.floor(job.started / 1000) - 10;
   try{
-    const es = new EventSource(`${NTFY}/${job.ch}/sse?since=${since}`);
+    const es = relaySource(job.ch, `${since}`);
     es.onmessage = e => { try{
       const m = JSON.parse(e.data); if (m.event !== 'message') return;
       if (m.id) job.lastId = m.id;
@@ -7233,7 +7342,7 @@ function makePicker(opts){
     P.render();
     const me = P.key;
     try{
-      P.es = new EventSource(`${NTFY}/${P.ch}/sse?since=all`);
+      P.es = relaySource(P.ch, `all`);
       P.es.onmessage = e => { try{
         if (P.key !== me) return;
         const m = JSON.parse(e.data); if (m.event !== 'message') return;
@@ -7241,7 +7350,7 @@ function makePicker(opts){
         if (ev.k === 'browse'){ P.es.close(); P.es = null; clearTimeout(P.timer); brCache(cacheKey(link), ev.files || []); P.setFiles(ev.files || []); }
         else if (ev.t === 'error'){ P.es.close(); P.es = null; P.status = 'error'; P.err = ev.msg || 'The cloud couldn’t open that link.'; P.render(); }
       }catch(_){} };
-      const r = {status: await cmpDispatch({source: link, output: '', settings: JSON.stringify({browse: true, audio: !!opts.audio}), progress_channel: P.ch, job_key: P.key})};
+      const r = {status: await cmpDispatch({source: link, output: '', settings: JSON.stringify({browse: true, audio: !!opts.audio}), progress_channel: relayTag(P.ch), job_key: P.key})};
       if (r.status !== 204) throw new Error(`Couldn't ask the cloud to open the folder (${r.status}).`);
       P.timer = setTimeout(() => { if (P.key === me && P.status === 'loading'){ P.status = 'error'; P.err = 'The cloud took too long to open the folder. Try again.'; P.render(); } }, 4 * 60 * 1000);
     }catch(err){ if (P.key === me){ P.status = 'error'; P.err = err.message; P.render(); } }
@@ -7426,7 +7535,7 @@ async function cmpToCloud(job, source, out, st){
   const toHome = !out && !!cfg.teamHome;   // no folder typed: the team's Drive folder → Compressed
   let status = 0;
   if (!job.src || !job.src.source) job.src = {source, out, st, label: job.title};   // kept for an automatic re-ask and for Try again
-  job.inputs = {source: source.slice(0, 60000), output: toHome ? cfg.teamHome : out, settings: JSON.stringify(toHome ? {...st, sub: 'Compressed'} : st), progress_channel: job.ch, job_key: job.key};
+  job.inputs = {source: source.slice(0, 60000), output: toHome ? cfg.teamHome : out, settings: JSON.stringify(toHome ? {...st, sub: 'Compressed'} : st), progress_channel: relayTag(job.ch), job_key: job.key};
   const t0 = Date.now();
   for (let k = 0; k < 5 && status !== 204; k++){   // a hiccup while asking GitHub to start: try again — but never start it twice
     if (k){
@@ -7778,7 +7887,7 @@ function trCloudSound(job, f, x){
     const timer = setTimeout(() => end(reject, new Error('The cloud took too long to fetch the file from Drive. Try again, or upload the file.')), 30 * 60 * 1000);
     const cancelWatch = setInterval(() => { if (f.status === 'cancelled' || job.status === 'cancelled') end(reject, new Error('Stopped by you')); }, 1000);
     try{
-      es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+      es = relaySource(ch, `all`);
       es.onmessage = e => { try{
         const m = JSON.parse(e.data); if (m.event !== 'message') return;
         const ev = JSON.parse(m.message || '{}');
@@ -7789,7 +7898,7 @@ function trCloudSound(job, f, x){
           else if (ev.st === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t read that Drive file.'));
         } else if (ev.t === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t open that Drive file.'));
       }catch(_){} };
-      const st = await cmpDispatch({source: x.drive, output: '', settings: JSON.stringify({fetch_audio: true, audio: !!x.audio}), progress_channel: ch, job_key: key});
+      const st = await cmpDispatch({source: x.drive, output: '', settings: JSON.stringify({fetch_audio: true, audio: !!x.audio}), progress_channel: relayTag(ch), job_key: key});
       if (st !== 204) end(reject, new Error(`Couldn't ask the cloud to fetch the file (${st}). Try again, or upload the file.`));
     }catch(err){ end(reject, err); }
   });
@@ -8774,7 +8883,7 @@ async function cloudPreview(job, f, note){
     const end = (fn, v) => { if (done) return; done = true; clearTimeout(timer); if (es) es.close(); if (fn === reject) delete CLOUD_VID[k]; fn(v); };
     const timer = setTimeout(() => end(reject, new Error('The cloud took too long. Try again, or add the file.')), 20 * 60 * 1000);
     try{
-      es = new EventSource(`${NTFY}/${ch}/sse?since=all`);
+      es = relaySource(ch, `all`);
       es.onmessage = async e => { try{
         const m = JSON.parse(e.data); if (m.event !== 'message') return;
         const ev = JSON.parse(m.message || '{}');
@@ -8795,7 +8904,7 @@ async function cloudPreview(job, f, note){
           }
         } else if (ev.t === 'error') end(reject, new Error(ev.msg || 'The cloud couldn’t open that video.'));
       }catch(err){ end(reject, err); } };
-      const st = await cmpDispatch({source: `https://drive.google.com/file/d/${f.did}/view`, output: '', settings: JSON.stringify({fetch_preview: true}), progress_channel: ch, job_key: key});
+      const st = await cmpDispatch({source: `https://drive.google.com/file/d/${f.did}/view`, output: '', settings: JSON.stringify({fetch_preview: true}), progress_channel: relayTag(ch), job_key: key});
       if (st !== 204) end(reject, new Error(`Couldn't ask the cloud (${st}). Add the file instead.`));
     }catch(err){ end(reject, err); }
   }));
@@ -8975,7 +9084,7 @@ async function expStart(){
     x.toDrive = !!(outTyped || toHome);
     if (x.up) expStep(x, 'queue', 'run');
     expListen(x);
-    const st = await gh('/actions/workflows/caption-export.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {source: source.slice(0, 60000), project, output: outTyped || (toHome ? cfg.teamHome : ''), settings: JSON.stringify({quality: q, fps: fpsPick, ...(toHome ? {sub: 'Captioned'} : {})}), progress_channel: ch, job_key: key}})});
+    const st = await gh('/actions/workflows/caption-export.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg.ref || 'main', inputs: {source: source.slice(0, 60000), project, output: outTyped || (toHome ? cfg.teamHome : ''), settings: JSON.stringify({quality: q, fps: fpsPick, ...(toHome ? {sub: 'Captioned'} : {})}), progress_channel: relayTag(ch), job_key: key}})});
     if (st.status !== 204) throw new Error(`Couldn’t start the cloud machine (${st.status}).`);
     if (!['running', 'done', 'error'].includes(x.status)) expUpdate(x, {status: 'starting', note: 'Waiting for a cloud machine…'});
     expTrack(x);
@@ -8990,7 +9099,7 @@ function expLost(x){
 }
 function expListen(x){
   if (EXP_ES[x.key]) return;
-  const es = EXP_ES[x.key] = new EventSource(`${NTFY}/${x.ch}/sse?since=all`);
+  const es = EXP_ES[x.key] = relaySource(x.ch, `all`);
   es.onmessage = async e => { try{
     const m = JSON.parse(e.data); if (m.event !== 'message') return;
     const ev = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}');
@@ -9597,7 +9706,7 @@ $('#admCloudSetup').addEventListener('click', e => admCloudBusy(e.currentTarget,
   AI.loaded = false; await aiLoad(true); if (AI.err) throw new Error(AI.err);
   if (!AI.accts.length) throw new Error('Add at least one AI account first (AI accounts tab) — the cloud signs in with them.');
   out.innerHTML = '<span>Saving the cloud settings as secrets…</span>';
-  const list = [['STUDIO_CHANNEL', await teamChannel()], ['STUDIO_GH_KEY', cfg.token], ['STUDIO_AI', JSON.stringify(cloudAccts())]];
+  const list = [['STUDIO_CHANNEL', relayTag(await teamChannel())], ['STUDIO_GH_KEY', cfg.token], ['STUDIO_AI', JSON.stringify(cloudAccts())]];
   if (cfg.teamHome) list.push(['STUDIO_HOME', cfg.teamHome]);
   if (cfg.heygen) list.push(['HEYGEN_API_KEY', cfg.heygen]);   // HeyGen pictures and clips on the cloud too
   await cloudSecrets(list); store.set('fsa_cloud_fp', await cloudFp());
@@ -10023,7 +10132,7 @@ async function teamTick(){
   let body = JSON.stringify(msg);
   while (body.length > 3800 && msg.ev.length){ msg.ev.pop(); body = JSON.stringify(msg); }
   try{
-    const res = await fetch(`${NTFY}/${TEAM.ch}`, {method: 'POST', body, headers: {'Firebase': 'no'}});
+    const res = await relayPost(TEAM.ch, body);
     if (res.ok) TEAM.pub[r.id] = {n: from + msg.ev.length, status: r.status, assets: (r.assets || []).length, at: Date.now()};
   }catch(_){}
 }
@@ -10043,7 +10152,7 @@ async function teamConnect(){
   if (TEAM.es){ TEAM.es.close(); TEAM.es = null; }
   TEAM.ch = ch; if (!ch) { renderLiveDock(); return; }
   try{
-    TEAM.es = new EventSource(`${NTFY}/${ch}/sse?since=12h`);
+    TEAM.es = relaySource(ch, `12h`);
     TEAM.es.onmessage = async e => { try{ const m = JSON.parse(e.data); if (m.event !== 'message') return; const p = window.__studioReady ? await ntfyJSON(m) : JSON.parse(m.message || '{}'); if (!p) return; if (p.t === 'run') teamApply(p); else if (window.__studioReady) studioTeamMessage(p, (m.time || Date.now() / 1000) * 1000); }catch(_){} };
   }catch(_){}
 }
@@ -10378,8 +10487,7 @@ async function teamPost(ch, obj, onWait){
   for (let k = 0; ; k++){
     let r = null;
     try{
-      r = await fetch(`${NTFY}/${ch}`, big ? {method: 'PUT', body, headers: {'Filename': 'job.json', 'Message': JSON.stringify({t: 'big'}), 'Firebase': 'no'}}
-                                           : {method: 'POST', body, headers: {'Firebase': 'no'}});
+      r = big ? await relayPut(ch, body, 'job.json', JSON.stringify({t: 'big'})) : await relayPost(ch, body);
       if (r.ok) return;
       last = `(${r.status})`;
       if (r.status !== 429 && r.status < 500) throw Object.assign(new Error(`The team channel refused the message ${last}.`), {final: true});
@@ -10408,7 +10516,7 @@ async function blobFile(j, p){   // a result too big for the relay: the cloud sa
 function studioListen(id){
   const j = STUDIO.jobs[id]; if (!j || STUDIO.es[id]) return;
   if (['done', 'error', 'cancelled'].includes(j.st.status) && j.ended) return;
-  const es = new EventSource(`${NTFY}/${j.ch}/sse?since=all`);
+  const es = relaySource(j.ch, `all`);
   STUDIO.es[id] = es;
   es.onmessage = async e => {
     let m; try{ m = JSON.parse(e.data); }catch(_){ return; }
@@ -11609,7 +11717,7 @@ async function rzLaptop(m){
   }
 }
 function rzCloudScript(m){
-  const es = new EventSource(`${NTFY}/${m.ch}/sse?since=all`);
+  const es = relaySource(m.ch, `all`);
   const stop = setTimeout(() => { es.close(); rzFail(m, 'The cloud script didn’t come back — write it again.'); }, Math.max(60000, 40 * 60000 - (Date.now() - m.at)));
   es.onmessage = async e => { try{
     const msg = JSON.parse(e.data); if (msg.event !== 'message') return;
@@ -11957,16 +12065,16 @@ document.addEventListener('click', e => {
 const AIC = {on: null};   // the connection being made: {kind, id (replacing), name, topic, key, iv, code, until, es, parts}
 const hexOf = u8 => Array.from(u8, x => x.toString(16).padStart(2, '0')).join('');
 function aiCmds(c){
-  const url = `${NTFY}/${c.topic}`, hdr = `-H "X-Cache: no" -H "Firebase: no"`;
+  const fb = FB_ON(), url = fb ? `${RB()}/r/${c.topic}.json` : `${NTFY}/${c.topic}`, hdr = fb ? '-X POST' : `-H "X-Cache: no" -H "Firebase: no"`;
   // the relay is shared by the whole office: when it says "too many" (429), wait and try again instead of giving up
-  const send = d => `curl -fsS --retry 12 --retry-delay 6 --retry-max-time 150 ${hdr} -d "${d}" ${url} >/dev/null`;
+  const send = d => `curl -fsS --retry 12 --retry-delay 6 --retry-max-time 150 ${hdr} -d "${fb ? `{\\"m\\":\\"${d}\\"}` : d}" ${url} >/dev/null`;
   const tail = `n=0; ok=1; while [ -n "$C" ]; do n=$((n+1)); ${send('$n:${C:0:3000}')} || { ok=0; break; }; C=\${C:3000}; sleep 2; done; [ $ok = 1 ] && ${send('end:$n')} && echo "Sent — look at the dashboard" || echo "The relay is busy right now — wait a minute and run the same command again."`;
   const enc = `openssl enc -aes-256-cbc -K ${hexOf(c.key)} -iv ${hexOf(c.iv)} -base64 -A`;
   const login = c.kind === 'gpt' && c.how !== 'key';
   const mac = login ? `C=$(${enc} -in ~/.codex/auth.json); ${tail}`
     : `printf "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}: "; read -rs T; echo; C=$(printf %s "$T" | ${enc}); unset T; ${tail}`;
   const k64 = btoa(String.fromCharCode(...c.key)), i64 = btoa(String.fromCharCode(...c.iv));
-  const post = body => `$ok=$false; for($i=0;$i -lt 12 -and -not $ok;$i++){ try{ Invoke-RestMethod -Method Post -Uri ${url} -Headers @{'X-Cache'='no';'Firebase'='no'} -Body ${body} | Out-Null; $ok=$true }catch{ Start-Sleep -Seconds 6 } }; Start-Sleep -Seconds 2`;
+  const post = body => `$ok=$false; for($i=0;$i -lt 12 -and -not $ok;$i++){ try{ Invoke-RestMethod -Method Post -Uri ${url} ${fb ? `-ContentType 'application/json' -Body ('{"m":"'+${body}+'"}')` : `-Headers @{'X-Cache'='no';'Firebase'='no'} -Body ${body}`} | Out-Null; $ok=$true }catch{ Start-Sleep -Seconds 6 } }; Start-Sleep -Seconds 2`;
   const read = login ? `$t=Get-Content "$env:USERPROFILE\\.codex\\auth.json" -Raw;`
     : `$s=Read-Host "Paste the ${c.kind === 'gpt' ? 'API key' : 'token'}" -AsSecureString; $t=[Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s));`;
   const win = `${read} $a=[Security.Cryptography.Aes]::Create(); $a.Key=[Convert]::FromBase64String('${k64}'); $a.IV=[Convert]::FromBase64String('${i64}'); $b=[Text.Encoding]::UTF8.GetBytes($t); $C=[Convert]::ToBase64String($a.CreateEncryptor().TransformFinalBlock($b,0,$b.Length)); $t=$null; $n=0; while($C.Length){ $n++; $k=[Math]::Min(3000,$C.Length); ${post('("$($n):"+$C.Substring(0,$k))')}; $C=$C.Substring($k) }; ${post('"end:$n"')}; 'Sent - look at the dashboard'`;
@@ -11989,7 +12097,7 @@ function aiStartConnect(kind, replaceId){
             code, until: Date.now() + 15 * 60 * 1000, parts: {}, status: 'wait'};
   const c = AIC.on;
   try{
-    c.es = new EventSource(`${NTFY}/${c.topic}/sse`);
+    c.es = relaySource(c.topic);
     c.es.onmessage = async e => {
       try{
         const m = JSON.parse(e.data); if (m.event !== 'message' || AIC.on !== c) return;
@@ -12003,7 +12111,7 @@ function aiStartConnect(kind, replaceId){
     };
   }catch(_){}
   // the free relay is shared by the office: if it is refusing this connection, go straight to the no-relay ways
-  fetch(`${NTFY}/ffping${rnd(20, 'abcdefghijklmnopqrstuvwxyz0123456789')}`, {method: 'POST', body: 'ping', headers: {'X-Cache': 'no', 'Firebase': 'no'}})
+  relayPost(`ffping${rnd(20, 'abcdefghijklmnopqrstuvwxyz0123456789')}`, 'ping')
     .then(r => { if (r.status === 429 && AIC.on === c){ c.relayBusy = true; c.how = 'paste'; aiRenderConnect(); } }).catch(() => {});
   c.timer = setInterval(() => { if (AIC.on !== c) return clearInterval(c.timer); if (Date.now() > c.until){ aiConnFail('The code ran out — press Connect again for a fresh one.'); } else aiRenderConnect(); }, 15000);
   aiRenderAdmin();
@@ -12216,7 +12324,7 @@ function reqListen(){
   const R0 = store.get('fsa_req', null), topics = [R0 && R0.status === 'wait' ? R0.reply : '', GUEST && GUEST.reply ? GUEST.reply : ''].filter(Boolean);
   if (reqES){ reqES.close(); reqES = null; }
   if (!topics.length) return;
-  reqES = new EventSource(`${NTFY}/${topics.join(',')}/sse?since=all`);
+  reqES = relaySource(topics.join(','), `all`);
   reqES.onmessage = async e => {
     try{
       const m = JSON.parse(e.data); if (m.event !== 'message') return;
@@ -12279,7 +12387,7 @@ async function grSave(msg){
 const isAdminHere = () => !!(ghTok() && (cfg.managed === false || (typeof admSession === 'function' && admSession())));
 async function grListen(){
   if (!isAdminHere() || GR.es) return;
-  GR.es = new EventSource(`${NTFY}/${await reqTopic()}/sse?since=12h`);
+  GR.es = relaySource(await reqTopic(), `12h`);
   GR.es.onmessage = e => {
     try{
       const m = JSON.parse(e.data); if (m.event !== 'message') return;
@@ -13132,12 +13240,22 @@ document.addEventListener('click', e => { if (e.target.closest('[data-share-proj
 
 /* ---- Admin → Run places → Team relay ---- */
 function relayPicked(){ const v = $('#admRelaySel').value; return v === 'custom' ? ($('#admRelayCustom').value || '').trim().replace(/\/$/, '') : v; }
-function relayRender(){ const sel = $('#admRelaySel'); if (!sel) return; const known = [...sel.options].some(o => o.value === NTFY);
+function relayRender(){ const sel = $('#admRelaySel'); if (!sel) return; const known = [...sel.options].some(o => o.value === NTFY && o.value !== 'custom');
   sel.value = known ? NTFY : 'custom'; if (!known) $('#admRelayCustom').value = NTFY; $('#admRelayCustomRow').style.display = sel.value === 'custom' ? '' : 'none';
-  $('#admRelayOut').innerHTML = `Now: <b>${esc(NTFY.replace('https://', ''))}</b>`; }
+  $('#admRelayOut').innerHTML = `Now: <b>${esc(NTFY.replace('https://', ''))}</b>` + (FB_ON() ? '' : ' <span class="bad nocode">— the old shared relay. Set up Firebase above to stop “busy” and blocked-network errors.</span>'); }
 $('#admRelaySel').addEventListener('change', () => { $('#admRelayCustomRow').style.display = $('#admRelaySel').value === 'custom' ? '' : 'none'; });
 async function relayTest(url){   // send a message and read it back, like the team channel does
   const topic = 'ffping' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), t0 = Date.now();
+  if (RELAY_IS_FB(url)){ url = url.replace(/\/$/, '');
+    const r = await fetch(`${url}/r/${topic}.json`, {method: 'POST', body: JSON.stringify({m: 'ping', t: {'.sv': 'timestamp'}})});
+    if (r.status === 401 || r.status === 403) throw new Error('the database refused it — paste the rules from the steps above and press Publish');
+    if (r.status === 404) throw new Error('no database at that address — copy it from the Data tab');
+    if (!r.ok) throw new Error(`it answered ${r.status}`);
+    const g = await fetch(`${url}/r/${topic}.json`, {cache: 'no-store'});
+    if (!g.ok || !/ping/.test(await g.text())) throw new Error('the message didn’t come back');
+    fetch(`${url}/r/${topic}.json`, {method: 'DELETE'}).catch(() => {});
+    return Date.now() - t0;
+  }
   const r = await fetch(`${url}/${topic}`, {method: 'POST', body: 'ping', headers: {'Firebase': 'no'}});
   if (!r.ok) throw new Error(r.status === 429 ? 'it is refusing this connection right now (too many messages)' : `it answered ${r.status}`);
   const g = await fetch(`${url}/${topic}/json?poll=1&since=all`, {cache: 'no-store'});
@@ -13146,14 +13264,14 @@ async function relayTest(url){   // send a message and read it back, like the te
 }
 $('#admRelayTest').onclick = async () => {
   const out = $('#admRelayOut'), url = relayPicked();
-  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Use an https:// address of an ntfy server.</span>'; return; }
+  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Paste the https:// address of your Firebase database.</span>'; return; }
   out.textContent = 'Testing…';
   try{ const ms = await relayTest(url); out.innerHTML = `<span class="ok">✓ ${esc(url.replace('https://', ''))} works from this device</span> (${ms} ms).`; }
   catch(err){ out.innerHTML = `<span class="bad nocode">✗ This device can’t use ${esc(url.replace('https://', ''))}: ${esc(err instanceof TypeError ? 'no connection — this internet connection, its provider or a blocker stops it' : err.message)}.</span>`; }
 };
 $('#admRelaySave').onclick = async () => {
   const out = $('#admRelayOut'), url = relayPicked();
-  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Use an https:// address of an ntfy server.</span>'; return; }
+  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Paste the https:// address of your Firebase database.</span>'; return; }
   if (!ghTok()){ out.innerHTML = '<span class="bad nocode">This browser can’t save team settings yet.</span>'; return; }
   out.textContent = 'Saving…';
   try{

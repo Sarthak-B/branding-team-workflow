@@ -60,6 +60,9 @@ def setup() -> str:
     home = worker.HOME
     home.mkdir(parents=True, exist_ok=True)
     ch, key = os.environ.get("STUDIO_CHANNEL", "").strip(), os.environ.get("STUDIO_GH_KEY", "").strip()
+    from agent import relay as _relay
+    rb, ch = _relay.split(ch)          # "fb~<database>~<topic>": the team's Firebase relay
+    worker._use_relay(rb)
     if not worker.CH_RE.match(ch):
         return "The cloud isn't set up yet (team channel missing) — the admin finishes Admin settings → Cloud."
     if key:
@@ -94,7 +97,9 @@ def main():
     if why:
         _log(why)
         # tell the dashboard instead of leaving it waiting
-        ch = os.environ.get("STUDIO_CHANNEL", "")
+        from agent import relay as _relay
+        rb, ch = _relay.split(os.environ.get("STUDIO_CHANNEL", ""))
+        worker._use_relay(rb)
         if worker.CH_RE.match(ch):
             worker._post(ch, {"t": "cloudfail", "id": JOB, "why": why}, tries=3)
         sys.exit(1)

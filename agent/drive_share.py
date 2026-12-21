@@ -17,6 +17,8 @@ import sys
 
 import requests
 
+from agent import relay as _relay
+
 RELAY = os.environ.get("STUDIO_RELAY", "https://ntfy.sh")
 
 
@@ -33,10 +35,9 @@ def post(chan: str, obj: dict):
     for _ in range(4):
         try:
             if len(body) > 3800:      # long → a small attachment (the dashboard fetches it)
-                r = requests.put(f"{RELAY}/{chan}", data=body, timeout=20,
-                                 headers={"Filename": "drive.json", "Message": json.dumps({"t": "big"}), "Firebase": "no"})
+                r = _relay.put(chan, body, "drive.json", json.dumps({"t": "big"}), timeout=20)
             else:
-                r = requests.post(f"{RELAY}/{chan}", data=body, timeout=15, headers={"Firebase": "no"})
+                r = _relay.post(chan, body, timeout=15)
             if r.status_code < 300:
                 return
         except requests.RequestException:

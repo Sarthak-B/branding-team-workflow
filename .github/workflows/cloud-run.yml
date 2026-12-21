@@ -54,4 +54,10 @@ jobs:
           STUDIO_CHANNEL: ${{ secrets.STUDIO_CHANNEL }}
         run: |
           [ -n "$STUDIO_CHANNEL" ] || exit 0
-          curl -s -o /dev/null -H "Firebase: no" -d "{\"t\":\"cloudfail\",\"id\":\"$JOB\",\"why\":\"The cloud machine couldn't finish starting — run it again; if it repeats, ask the admin.\"}" "https://ntfy.sh/$STUDIO_CHANNEL" || true
+          MSG="{\"t\":\"cloudfail\",\"id\":\"$JOB\",\"why\":\"The cloud machine couldn't finish starting — run it again; if it repeats, ask the admin.\"}"
+          case "$STUDIO_CHANNEL" in
+            fb~*) HOST="${STUDIO_CHANNEL#fb~}"; TOPIC="${HOST#*~}"; HOST="${HOST%%~*}"
+                  BODY=$(python3 -c 'import json,sys; print(json.dumps({"m": sys.argv[1], "t": {".sv": "timestamp"}}))' "$MSG")
+                  curl -s -o /dev/null -X POST -d "$BODY" "https://$HOST/r/$TOPIC.json" || true ;;
+            *)    curl -s -o /dev/null -H "Firebase: no" -d "$MSG" "https://ntfy.sh/$STUDIO_CHANNEL" || true ;;
+          esac

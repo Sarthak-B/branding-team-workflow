@@ -279,7 +279,8 @@ def write(body: dict, chat_json, log=print) -> dict:
 def _send_result(ch: str, obj: dict, relay):
     """The script is usually bigger than one ntfy message (4 KB), so it goes as a small JSON attachment."""
     body = json.dumps(obj, ensure_ascii=False)
-    if not re.fullmatch(r"ff[a-z0-9]{6,60}", ch or ""):
+    from agent import relay as _relay
+    if not re.fullmatch(r"ff[a-z0-9]{6,60}", _relay.split(ch or "")[1]):
         return
     if len(body.encode()) < 3600:
         relay.event(obj)
@@ -288,8 +289,7 @@ def _send_result(ch: str, obj: dict, relay):
     from agent.progress import RELAY
     for _ in range(8):
         try:
-            r = requests.put(f"{RELAY}/{ch}", data=body.encode(), timeout=15,
-                             headers={"Filename": "script.json", "Message": json.dumps({"t": "big"}), "Firebase": "no"})
+            r = _relay.put(ch, body.encode(), "script.json", json.dumps({"t": "big"}), timeout=15)
             if r.status_code < 300:
                 return
         except Exception:
