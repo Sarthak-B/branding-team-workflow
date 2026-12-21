@@ -3848,7 +3848,7 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></div>
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Caption Transcriber</h4>
-          <p>Captik transcribes, the AI fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
+          <p>A speech model listens, the AI fixes the mistakes — full transcript plus SRT and TXT, in Hinglish or English.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
       </div>
@@ -4316,7 +4316,7 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Captions">Caption <em>Transcriber</em></div>
-          <div class="sub">Any video or audio → Captik transcribes it, the AI checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
+          <div class="sub">Any video or audio → a speech model on the computer transcribes it, the AI checks and fixes it, and you get the full transcript, an SRT caption file and a TXT file.</div>
         </div>
       </div>
       <div class="split">
@@ -4340,9 +4340,6 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
             <div class="cmp-picked" id="trPicked"></div>
           </div>
           <div class="form-sep"></div>
-          <div class="field"><label>Transcribe with</label>
-            <div class="seg" data-seg="trEngine"><div class="seg-pill"></div><button type="button" data-v="captik" class="on">Captik</button><button type="button" data-v="claude">Speech model</button></div>
-            <div class="tr-hint" id="trEngineHint"></div></div>
           <div class="field"><label>Transcript in</label>
             <div class="seg" data-seg="trOutput"><div class="seg-pill"></div><button type="button" data-v="auto" title="Exact words in the language spoken">Auto</button><button type="button" data-v="hinglish" class="on">Hinglish</button><button type="button" data-v="english">English</button></div>
             <div class="tr-hint" id="trOutHint">As spoken — Hindi words in English letters, English stays English.</div>
@@ -7626,8 +7623,8 @@ renderCmpOut();
 setInterval(() => { if (document.visibilityState === 'visible' && cmpJobs.some(j => CMP_ACTIVE.includes(j.status)) && $('#page-compress').classList.contains('active')) renderCmpOut(); }, 1000);
 
 /* =========================================================
-   CAPTIONS — Captik transcribes, the AI checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
-   Runs on the Studio device (office Mac) — or on this computer when its runner has the AI + Captik — as a
+   CAPTIONS — the on-device speech model transcribes, the AI checks and fixes, the dashboard gets the transcript + SRT / TXT / VTT.
+   Runs on the Studio device (office Mac) — or on this computer when its runner has the AI + the speech model — as a
    "captions" job of the local runner (agent/transcribe.py). Uploads travel as git blob pieces (no Drive needed);
    Drive links are read with that computer's Drive connection.
    ========================================================= */
@@ -7639,8 +7636,8 @@ let trJobs = store.get('fsa_tr2', []), trPicked = [];
 const trRes = {}, trPolling = new Set();
 const trSave = () => { trJobs = trJobs.slice(0, 15); try{ localStorage.setItem('fsa_tr2', JSON.stringify(trJobs)); }catch(_){} };
 const trJr = job => journal.find(x => x.id === job.jr) || null;
-const trSetLabel = st => st ? [st.engine === 'claude' ? 'Speech model' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[st.output] || 'Hinglish'), st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
-const trEngine = () => segVal('trEngine') || 'captik';
+const trSetLabel = st => st ? ['Speech model', ({english: 'English', auto: 'Auto · exact words'}[st.output] || 'Hinglish'), st.style === 'reels' ? 'Reel captions' : 'Subtitles'].join(' · ') : '';
+const trEngine = () => 'claude';   // the on-device speech model is the only way captions are transcribed
 const TR_MIN = () => '1.11';   // 1.11: word-for-word transcripts + the Auto option
 /* where caption jobs run: this computer when it has its own runner (and it can do captions); otherwise the team's
    Studio device. The panel always says exactly what's missing and offers the one-click fix. */
@@ -7649,22 +7646,17 @@ async function trCheckLocal(){
   if (!cfg.runnerToken){ trLocal = null; renderTrForm(); return; }
   const h = await runnerHealth();
   trLocal = !h ? {online: false} : !h.paired ? {online: true, paired: false}
-    : {online: true, paired: true, version: h.version || '0', captik: !!h.captic, checked: h.captic_checked !== false, checking: !!h.captic_checking,
-       claude: !!(h.providers || {}).claude, ffmpeg: h.ffmpeg !== false, mcp: h.mcp || [], asr: !!h.asr, drive: !!h.drive};
+    : {online: true, paired: true, version: h.version || '0',
+       claude: !!(h.providers || {})[cfg.provider || 'claude'], ffmpeg: h.ffmpeg !== false, asr: !!h.asr, drive: !!h.drive};
   trLocalAt = Date.now(); renderTrForm();
 }
 function trLocalProblem(l){
   const eng = trEngine();
   if (!l.online) return {why: `This computer’s runner isn’t running. Double-click <b>${startFileName()}</b> in the “Creator Studio” folder.`};
   if (!l.paired) return {why: 'This browser isn’t paired with this computer’s runner — Settings → This computer → <b>Start setup</b> and paste the command again.'};
-  if (verLess(l.version, TR_MIN(eng))) return {why: `This computer’s runner is version ${esc(l.version)} — ${eng === 'claude' ? 'Speech-model transcription' : 'Captions'} needs ${TR_MIN(eng)}.`, fix: 'update'};
-  if (!l.claude) return {why: 'The AI isn’t installed on this computer — run setup again (Settings → This computer).'};
-  if (eng === 'claude'){
-    if (!l.asr) return {why: 'The on-device speech model isn’t installed on this computer yet — press Update now (the runner installs it).', fix: 'update'};
-  } else {
-    if (!l.checked || l.checking) return {why: 'Looking for Captik on this computer (it checks every connector, up to a minute)…', wait: true};
-    if (!l.captik) return {why: `This computer doesn’t list <b>Captik</b>${l.mcp.length ? ` (it has: ${l.mcp.map(esc).join(', ')})` : ''}. Connect Captik and press Check again — or choose <b>Speech model</b> above.`, fix: 'recheck'};
-  }
+  if (verLess(l.version, TR_MIN(eng))) return {why: `This computer’s runner is version ${esc(l.version)} — Captions needs ${TR_MIN(eng)}.`, fix: 'update'};
+  if (!l.claude) return {why: 'The AI picked for this run isn’t installed on this computer — run setup again (Settings → This computer).'};
+  if (!l.asr) return {why: 'The on-device speech model isn’t installed on this computer yet — press Update now (the runner installs it).', fix: 'update'};
   if (!l.ffmpeg) return {why: 'FFmpeg isn’t installed on this computer — in Terminal: <b>brew install ffmpeg</b>, then Check again.', fix: 'recheck'};
   return null;
 }
@@ -7679,9 +7671,9 @@ function trTarget(){
     const t = window.__studioReady ? studioTarget() : null, w = (t && t.w) || {}, eng = trEngine();
     if (!window.__studioReady) return {ok: false, wait: true, why: 'Connecting to the team…'};
     if (!t) return {ok: false, why: 'No Studio device is online. Turn on “Team Studio device” on the office Mac — or switch Settings to <b>This computer</b> to run it here.'};
-    const can = !t.online || !w.version || (!!(eng === 'claude' ? w.asr : w.captic) && !verLess(w.version, TR_MIN(eng)));
+    const can = !t.online || !w.version || (!!w.asr && !verLess(w.version, TR_MIN(eng)));
     if (can) return {via: 'studio', name: t.name, ok: true, online: t.online, busy: t.online && !!(w.running || w.busy)};
-    return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : eng === 'claude' ? `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.` : `<b>${esc(t.name)}</b> has no Captik — connect it there, or choose <b>Speech model</b> above.`};
+    return {via: 'studio', name: t.name, ok: false, why: verLess(w.version || '0', TR_MIN(eng)) ? `<b>${esc(t.name)}</b> has an old runner (${esc(w.version)}) — open the dashboard there and press <b>Update now</b> in Captions.` : `<b>${esc(t.name)}</b> doesn’t have the on-device speech model yet — update its runner.`};
   }
   if (!cfg.runnerToken) return {ok: false, why: 'This device has no runner. Set it up in Settings → <b>This computer</b> → Start setup — or choose <b>Studio device</b> in Settings to send captions to the office Mac.'};
   if (!trLocal) return {ok: false, wait: true, why: 'Checking this computer’s runner…'};
@@ -7698,34 +7690,27 @@ async function trFix(kind){
     for (let i = 0; i < 40; i++){ await sleep(4000); const h = await runnerHealth(); if (h && h.paired && !verLess(h.version || '0', TR_MIN(trEngine()))){ trLocal = null; await trCheckLocal(); toast('Runner updated.', 'ok'); return; } }
     trLocal = null; trCheckLocal();
     toast(`The runner didn’t come back updated — double-click ${startFileName()} in the “Creator Studio” folder.`, 'err');
-  } else if (kind === 'recheck'){
-    await fetch(runnerBase() + '/mcp/refresh', {method: 'POST', headers: {'X-Runner-Token': cfg.runnerToken}}).catch(() => null);
-    if (trLocal) trLocal.checking = true; renderTrForm();
-    for (let i = 0; i < 70; i++){ await sleep(3000); await trCheckLocal(); if (trLocal && trLocal.checked && !trLocal.checking) break; }
-  }
+  } else if (kind === 'recheck') await trCheckLocal();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tr-fix]'); if (b){ b.disabled = true; trFix(b.dataset.trFix).finally(() => { b.disabled = false; }); } });
 function renderTrForm(){
   const up = segVal('trSource') === 'upload';
   $('#trDriveBlock').hidden = up; $('#trUpBlock').hidden = !up;
   $('#trStyleHint').textContent = segVal('trStyle') === 'reels' ? '2–4 words at a time · for reels and shorts' : 'full lines · for YouTube and long videos';
-  $('#trEngineHint').textContent = trEngine() === 'claude'
-    ? 'A free speech model on the computer listens (offline — first run downloads ~1.6 GB), then the AI checks and fixes it.'
-    : 'Captik transcribes, then the AI checks and fixes it.';
   $('#trOutHint').textContent = {auto: 'Detects the language and writes exactly what is said — English as English, Hindi in English letters. Nothing is corrected.', english: 'English words exactly as spoken; only the Hindi parts are translated into plain English, word for word.'}[segVal('trOutput')] || 'As spoken — Hindi words in English letters, English stays English. Only misheard words and brand names are fixed.';
   const t = trTarget();
   const fixBtn = x => x && x.fix ? ` <button type="button" class="linkish" data-tr-fix="${x.fix}">${x.fix === 'update' ? 'Update now' : 'Check again'}</button>` : '';
   $('#trWhere').innerHTML = !cfg.token && !guestOK('captions') ? '<span class="bad">Enter the passcode on this device</span> to use the transcriber.'
     : trLocal && trLocal.updating ? 'Updating this computer’s runner… (about a minute)'
     : !t.ok ? `<span class="${t.wait ? '' : 'bad'}">${t.why}</span>${fixBtn(t)}`
-    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — ${trEngine() === 'claude' ? 'the <b>on-device speech model</b> listens' : '<b>Captik</b> transcribes'}, <b>the AI</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
+    : `Runs on <b>${esc(t.name)}</b>${t.via === 'studio' ? ' (Studio device)' : ''} — the <b>on-device speech model</b> listens, <b>the AI</b> checks and fixes. ${t.online ? (t.busy ? 'It’s busy — yours waits in line.' : '<span class="ok">Ready.</span>') : '<span class="bad">Offline right now</span> — jobs wait for it (up to 3 h).'}`
       ;
   $('#trPicked').innerHTML = trPicked.map((f, i) => `<div class="cmp-file"><span>${esc(f.name)}</span><small>${fmtBytes(f.size)}</small><button type="button" class="icon-btn" data-tr-unpick="${i}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('');
 }
 const TRP = makePicker({id: 'tr', box: '#trBrowse', input: '#trSrc', seg: 'trSource', audio: true, noun: 'file'});
 try{ $('#trVerify').checked = localStorage.getItem('fsa_tr_verify') !== '0'; }catch(_){}
 $('#trVerify').addEventListener('change', e => { try{ localStorage.setItem('fsa_tr_verify', e.target.checked ? '1' : '0'); }catch(_){} });
-['trSource', 'trStyle', 'trOutput', 'trEngine'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(() => { renderTrForm(); TRP.render(); })));
+['trSource', 'trStyle', 'trOutput'].forEach(n => $(`.seg[data-seg="${n}"]`).addEventListener('click', () => setTimeout(() => { renderTrForm(); TRP.render(); })));
 function trPick(files){
   const ok = files.filter(f => /^(video|audio)\//.test(f.type) || /\.(mp4|mov|mkv|avi|m4v|webm|wmv|mts|m2ts|ts|mpg|mpeg|3gp|flv|mp3|m4a|wav|aac|ogg|opus|flac)$/i.test(f.name));
   if (ok.length < files.length) toast('Some files were skipped — only video and audio files can be transcribed.', 'err');
@@ -7806,7 +7791,7 @@ function trFileCard(job, f, single){
   const st = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : f.status === 'cancelled' ? 'cancelled' : 'live';
   const icon = f.audio ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>';
-  const s = job.settings || {}, chips = single ? [s.engine === 'claude' ? 'Speech model' : 'Captik', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on, job.proj && pjName(job)] : [];
+  const s = job.settings || {}, chips = single ? ['Speech model', ({english: 'English', auto: 'Auto · exact words'}[s.output] || 'Hinglish'), s.style === 'reels' ? 'Reel captions' : 'Subtitles', job.on, job.proj && pjName(job)] : [];
   const k = f.step ?? -1, base = job.up ? 20 : 3;
   const pct = f.status === 'uploading' ? Math.round((job.upPct || 0) * 0.2) : f.status === 'running' && k >= 0 ? Math.round(base + (100 - base) * (k + 0.5) / TR_STEPS.length) : base;
   const badge = st === 'done' ? '✓ Done' : st === 'error' ? 'Failed' : st === 'cancelled' ? 'Stopped' : pct + '%';
@@ -7922,7 +7907,7 @@ $('#trGo').addEventListener('click', async () => {
   const job = {key, via: t.via, on: t.name, up, started: Date.now(), status: up ? 'uploading' : 'starting', settings,
                title: items.length === 1 ? items[0].name : `${items.length} files`, files: items.map((x, i) => ({i, name: x.name, did: x.did || ((x.drive || '').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/) || []).slice(1).find(Boolean) || '', thumb: x.thumb || '', audio: !!x.audio || (x.file && /^audio\//.test(x.file.type)), status: up ? 'uploading' : 'starting'}))};
   job.proj = PJ.active; job.projName = pjA().name;
-  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `${settings.engine === 'claude' ? 'Speech model' : 'Captik'} + AI · ${t.name}`; job.jr = jr.id; jSave(); }
+  const jr = jStart('captions', 'Captions · ' + job.title); if (jr){ jr.ai = `Speech model + AI · ${t.name}`; job.jr = jr.id; jSave(); }
   trJobs.unshift(job); trSave(); renderTrOut();
   $('#trOut').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'nearest'});
   // the button is free again at once: start another video while this one uploads / transcribes
@@ -7959,8 +7944,7 @@ $('#trGo').addEventListener('click', async () => {
   }catch(err){ job.files.forEach(f => { if (TR_ACTIVE.includes(f.status) && !f.rjob){ f.status = job.status === 'cancelled' ? 'cancelled' : 'error'; f.err = f.err || err.message; } }); }
   finally{ if (!job.files.some(f => f.rjob && TR_ACTIVE.includes(f.status))) trFinish(job); renderTrOut(); }
 });
-(() => { const e = store.get('fsa_tr_engine', 'captik'); if (e === 'claude') setSeg('trEngine', 'claude'); })();
-$('.seg[data-seg="trEngine"]').addEventListener('click', () => setTimeout(() => store.set('fsa_tr_engine', trEngine())));
+try{ localStorage.removeItem('fsa_tr_engine'); }catch(_){}
 renderTrForm(); renderTrOut(); trCheckLocal();
 trJobs.forEach(j => { if (!TR_ACTIVE.includes(j.status)) return;
   j.files.forEach(f => { if (TR_ACTIVE.includes(f.status) && !f.rjob){ f.status = 'cancelled'; f.err = 'The page closed before it was sent.'; } });
@@ -7971,7 +7955,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && $('#page-capti
 window.__trReady = true;
 
 /* =========================================================
-   CAPTION EDITOR — Captik-style: style the captions (fonts, colours, outline, box, position, animation),
+   CAPTION EDITOR — style the captions (fonts, colours, outline, box, position, animation),
    edit every word and every timestamp, split / merge / nudge, preview over the video, then download
    SRT · VTT · TXT · ASS (ASS keeps the look). House rule: no punctuation anywhere.
    ========================================================= */

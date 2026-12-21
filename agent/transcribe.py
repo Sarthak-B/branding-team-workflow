@@ -1,18 +1,18 @@
 """Caption transcriber — video or audio → full transcript + SRT / VTT / TXT, on the Studio device (office Mac).
 
-Runs inside the local runner, on a computer whose Claude Code has the **Captik** transcription connector (MCP):
+Runs inside the local runner:
   1. get the file   — an upload from the dashboard (git blob pieces) or a Google Drive link (this computer's Drive)
-  2. FFmpeg         — a small mono MP3 of the speech (what Captik listens to)
-  3. Captik         — Claude Code calls Captik and saves its timed transcript exactly as Captik returned it
-  4. Claude checks  — fixes misheard / misspelled words, names and product terms using the context from the
+  2. FFmpeg         — a small mono MP3 of the speech
+  3. Speech model   — a free speech model on this computer (faster-whisper) writes the timed transcript
+  4. AI checks      — fixes misheard / misspelled words, names and product terms using the context from the
                       dashboard and the brand tone; writes it in English or Hinglish. Line by line, so
                       every caption keeps its timing.
   5. captions       — Subtitles (up to two 42-character lines) or Reel captions (2–4 words at a time)
 
 The result (text, srt, vtt, list of fixes) goes back to the dashboard as the job's result.
 
-Local test with a stand-in Captik file:
-  python -m agent.transcribe --file talk.mp4 --captic-json captic.json --settings '{"output":"hinglish","style":"reels"}'
+Local test:
+  python -m agent.transcribe --file talk.mp4 --settings '{"output":"hinglish","style":"reels"}'
 """
 from __future__ import annotations
 
@@ -31,10 +31,8 @@ import requests
 from . import cli_ai
 
 OUTPUTS = ("auto", "hinglish", "english")   # auto: the exact words in the language spoken (Hindi in English letters)
-ENGINES = ("captik", "claude")     # who listens: the Captik connector, or a speech model on this computer (then Claude checks)
 ASR_MODEL = os.environ.get("STUDIO_ASR_MODEL", "large-v3-turbo")
 _ASR: dict = {}
-CAPTIC_TIMEOUT = 45 * 60      # transcribing a long recording can take a while
 FIX_BATCH = 120               # lines per Claude check call — big enough to see the context, small enough to stay quick
 
 
@@ -48,7 +46,7 @@ def norm_settings(raw) -> dict:
     except Exception:
         s = {}
     return {"output": s.get("output") if s.get("output") in OUTPUTS else "hinglish",
-            "engine": s.get("engine") if s.get("engine") in ENGINES else "captik",
+            "engine": "claude",     # the speech model on this computer listens (the only engine), then the AI checks
             "style": "reels" if s.get("style") == "reels" else "subtitles",
             "context": str(s.get("context") or "")[:2000],
             "verify": s.get("verify") is not False}      # Claude verifies the finished transcript before it is shown (default on)
@@ -276,109 +274,6 @@ def rehear_hindi(model, pcm, segs: list[dict], s: dict, log, win: int = 30) -> t
         except Exception as e:
             log(f"⚠ couldn't listen again at {fmt_dur(a)} ({str(e)[:80]}) — kept that part as it was")
     return out, done
-
-
-# ---------------------------------------------------------------- step 1: Captik (through Claude Code)
-
-def public_audio_link(audio: Path, total: float, work: Path, log) -> str:
-    """A temporary web link to the speech audio, for a Captik that runs on its own servers (it can't open files on this
-    computer). Kept on the relay for a few hours at a long random address; small mono MP3, under the relay's 15 MB."""
-    import secrets
-    kbps = min(48, int(14e6 * 8 / max(total, 1) / 1000))
-    if kbps < 16:
-        log("⚠ too long for a temporary audio link (over ~2 hours) — Captik gets the file path only")
-        return ""
-    src = audio
-    if kbps < 48:
-        src = work / "speech-link.mp3"
-        r = run(["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(audio), "-c:a", "libmp3lame", "-b:a", f"{kbps}k", str(src)])
-        if r.returncode != 0:
-            return ""
-    relay = os.environ.get("STUDIO_RELAY", "https://ntfy.sh").rstrip("/")
-    from agent import relay as _relay
-    if _relay.is_fb(relay):   # the team relay is Firebase: it gives no plain file links, so Captik gets the file path
-        log("no temporary web link for Captik (the team relay is Firebase) — it gets the file path; the on-device speech model needs none")
-        return ""
-    try:
-        r = requests.put(f"{relay}/ffa{secrets.token_hex(14)}", data=src.read_bytes(), timeout=(15, 300),
-                         headers={"Filename": "speech.mp3", "Firebase": "no", "Cache": "no"})
-        url = ((r.json() or {}).get("attachment") or {}).get("url", "")
-        if url:
-            log("made a temporary private link to the audio for Captik")
-        return url
-    except Exception as e:
-        log(f"⚠ couldn't make an audio link for Captik ({type(e).__name__}) — it gets the file path only")
-        return ""
-
-
-def captic_transcribe(audio: Path, original: Path, work: Path, server: str, log, link: str = "") -> dict:
-    """Claude Code calls the Captik connector and saves its timed transcript, untouched, for us to read."""
-    where = (f"  - web link to the speech audio (MP3, works for a few hours — use this if Captik takes a URL): {link}\n" if link else "")
-    prompt = f"""Use the **Captik** transcription tools (the `{server}` MCP server) to transcribe this recording:
-{where}  - speech audio on this computer (small MP3, use this one if Captik takes a file): {audio}
-  - original file on this computer: {original}
-
-Ask Captik for timestamps on every segment (and on every word if it offers word timings). Do NOT correct, translate
-or rewrite anything — keep Captik's words exactly; checking comes later.
-
-Save the result in this folder ({work}):
-  - if Captik gives timed text/JSON: write `captic.json` as
-    {{"language": "<code or name>", "segments": [{{"start": <seconds>, "end": <seconds>, "text": "..."}}, ...]}}
-  - if Captik gives SRT or WebVTT: write it unchanged to `captic.srt` or `captic.vtt`.
-Then reply with one line: DONE, or the error Captik gave."""
-    t0 = time.time()
-    reply = cli_ai.claude_tools(prompt, work, allowed=f"mcp__{server},Read,Write", max_turns=40, timeout=CAPTIC_TIMEOUT,
-                                purpose="transcribing with Captik", own_login=True)   # Captik is connected in this computer's Claude Code
-    for name in ("captic.json", "captic.srt", "captic.vtt"):
-        f = work / name
-        if f.exists() and f.stat().st_size:
-            segs, lang = parse_captic(f)
-            if segs:
-                log(f"Captik: {len(segs)} lines in {fmt_dur(time.time() - t0)}")
-                return {"segments": segs, "language": lang}
-    raise TranscribeError("Captik didn't return a transcript" + (f": {reply.strip()[:200]}" if reply.strip() else "."))
-
-
-TS = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
-
-
-def _secs(t: str) -> float:
-    m = TS.search(t)
-    if not m:
-        raise ValueError(t)
-    h, mi, s, ms = m.group(1), m.group(2), m.group(3), m.group(4)
-    return int(h or 0) * 3600 + int(mi) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
-
-
-def parse_captic(path: Path) -> tuple[list[dict], str]:
-    raw = path.read_text(encoding="utf-8", errors="replace").lstrip("﻿")
-    if path.suffix == ".json":
-        d = json.loads(raw)
-        items = d.get("segments") if isinstance(d, dict) else d
-        lang = str(d.get("language") or "") if isinstance(d, dict) else ""
-        segs = []
-        for x in items or []:
-            if not isinstance(x, dict):
-                continue
-            t = str(x.get("text") or x.get("transcript") or "").strip()
-            a, b = x.get("start", x.get("start_time")), x.get("end", x.get("end_time"))
-            if t and a is not None and b is not None:
-                a = _secs(a) if isinstance(a, str) and ":" in a else float(a)
-                b = _secs(b) if isinstance(b, str) and ":" in b else float(b)
-                segs.append({"start": round(a, 3), "end": round(max(b, a + 0.2), 3), "text": " ".join(t.split())})
-        return sorted(segs, key=lambda s: s["start"]), lang
-    segs = []   # SRT / VTT
-    for block in re.split(r"\n\s*\n", raw.replace("\r", "")):
-        lines = [l for l in block.strip().splitlines() if l.strip()]
-        arrow = next((i for i, l in enumerate(lines) if "-->" in l), None)
-        if arrow is None:
-            continue
-        a, b = lines[arrow].split("-->")[:2]
-        t = " ".join(" ".join(lines[arrow + 1:]).split())
-        t = re.sub(r"<[^>]+>", "", t)
-        if t:
-            segs.append({"start": round(_secs(a), 3), "end": round(_secs(b), 3), "text": t})
-    return segs, ""
 
 
 def speech_language(model, pcm, output: str, log) -> str | None:
@@ -717,7 +612,7 @@ def to_text(segs) -> str:
 
 # ---------------------------------------------------------------- the whole job (called by the local runner)
 
-def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None = None) -> dict:
+def transcribe(body: dict, log, set_step) -> dict:
     s = norm_settings(body.get("settings"))
     work = Path(tempfile.mkdtemp(prefix="studio_captions_"))
     try:
@@ -750,16 +645,8 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
         log(f"{fmt_dur(total)} of sound")
 
         set_step(1)
-        r = None
-        if captic_file:
-            segs, lang = parse_captic(captic_file)
-        elif s["engine"] == "claude":
-            r = local_transcribe(audio, total, s, log)
-            segs, lang = r["segments"], r["language"]
-        else:
-            link = public_audio_link(audio, total, work, log) if cli_ai.captic_remote() else ""
-            r = captic_transcribe(audio, src, work, server, log, link)
-            segs, lang = r["segments"], r["language"]
+        r = local_transcribe(audio, total, s, log)
+        segs, lang = r["segments"], r["language"]
         if not segs:
             raise TranscribeError("No speech was heard in this file.")
 
@@ -815,12 +702,10 @@ def transcribe(body: dict, log, set_step, server: str, captic_file: Path | None 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
-    ap.add_argument("--captic-json", help="use this Captik result instead of calling Captik (testing)")
     ap.add_argument("--settings", default="")
     ap.add_argument("--out-dir", default="/tmp/captions")
     a = ap.parse_args()
-    r = transcribe({"file": a.file, "name": Path(a.file).name, "settings": a.settings}, print, lambda i: None,
-                   cli_ai.captic_server() or "captic", Path(a.captic_json) if a.captic_json else None)
+    r = transcribe({"file": a.file, "name": Path(a.file).name, "settings": a.settings}, print, lambda i: None)
     out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
     for ext in ("srt", "vtt"):
         (out / f"{r['stem']}.{ext}").write_text(r[ext], encoding="utf-8")

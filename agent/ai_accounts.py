@@ -103,17 +103,6 @@ def use(acct_id: str):
         _LOCAL.id = prev
 
 
-@contextlib.contextmanager
-def own_login():
-    """Run a step on the computer's own login (e.g. Captik, which is connected in this computer's Claude Code)."""
-    prev = getattr(_LOCAL, "id", "")
-    _LOCAL.id = ""
-    try:
-        yield
-    finally:
-        _LOCAL.id = prev
-
-
 def current() -> str:
     return getattr(_LOCAL, "id", "") or ""
 

@@ -473,70 +473,13 @@ def agent_task(prompt: str, cwd: Path, purpose: str, images: list[Path] | None =
         report_call({**info, "used": LAST_MODEL.get("name", ""), "secs": round(time.time() - t0, 1), "ok": ok})
 
 
-# ---------------------------------------------------------------- MCP connectors (Captik for captions)
-_MCP = {"t": 0.0, "list": []}
-
-
-def mcp_servers(max_age: float = 600) -> list[dict]:
-    """The MCP servers Claude Code has on this computer (`claude mcp list`), cached for 10 minutes.
-    [{"name": "captic", "tool": "captic", "ok": True}] — "tool" is the name Claude Code uses in mcp__<tool>__… ."""
-    if time.time() - _MCP["t"] < max_age:
-        return _MCP["list"]
-    out = []
-    if shutil.which("claude"):
-        try:
-            try:   # it health-checks every connector, which can take a while with several connected
-                stdout = subprocess.run(["claude", "mcp", "list"], capture_output=True, text=True, timeout=180, cwd=str(Path.home()),
-                                        encoding="utf-8", errors="replace").stdout
-            except subprocess.TimeoutExpired as te:   # keep whatever it listed before the time ran out
-                stdout = te.stdout.decode("utf-8", "replace") if isinstance(te.stdout, bytes) else (te.stdout or "")
-            import re as _re
-            for line in (stdout or "").splitlines():
-                m = _re.match(r"^\s*(.+?):\s+\S.*\s-\s*(✓|✗|!|⚠)?\s*(.*)$", line)
-                if not m or line.lower().startswith("checking"):
-                    continue
-                name = m.group(1).strip()
-                out.append({"name": name, "tool": _re.sub(r"[^A-Za-z0-9_-]", "_", name), "remote": "http" in line.lower(),
-                            "ok": (m.group(2) == "✓") or "connected" in (m.group(3) or "").lower() and "fail" not in (m.group(3) or "").lower()})
-        except Exception:
-            pass
-    _MCP.update(t=time.time(), list=out)
-    return out
-
-
-def captic_server() -> str:
-    """The Captik connector's tool prefix in Claude Code ('' if Claude Code here doesn't have it).
-    STUDIO_CAPTIC_SERVER overrides the name when it's called something else."""
-    import re
-    want = os.environ.get("STUDIO_CAPTIC_SERVER", "").strip()
-    for s in mcp_servers():
-        if (want and s["name"] == want) or (not want and re.search(r"capti[kc]", s["name"], re.I)):
-            return s["tool"]
-    return want
-
-
-def captic_remote() -> bool:
-    """True when Captik runs on its own servers (claude.ai connector or an HTTP connector): it can't open files on
-    this computer, so it gets a temporary web link to the audio instead."""
-    tool = captic_server()
-    return any(s["tool"] == tool and (s.get("remote") or s["name"].lower().startswith("claude.ai")) for s in mcp_servers())
-
-
-def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "",
-                 own_login: bool = False) -> str:
+def claude_tools(prompt: str, cwd: Path, allowed: str, max_turns: int = 30, timeout: int = 1800, purpose: str = "") -> str:
     """The run's AI works in `cwd` with tools (read, write, run commands) and a longer time limit. Returns its reply.
     HARD RULE: only the AI picked for this run — its Claude account, GPT (Codex) or Antigravity. Never another AI and
-    never this computer's own Claude login instead (`own_login` only for the Captik connector, which lives there, and
-    only when Claude is the picked AI)."""
-    from . import ai_accounts
+    never this computer's own Claude login instead."""
     p = job_provider()
     if p == "claude":
-        if own_login:
-            with ai_accounts.own_login():
-                return _claude_tools(prompt, cwd, allowed, max_turns, timeout, purpose)
         return _claude_tools(prompt, cwd, allowed, max_turns, timeout, purpose)
-    if own_login:
-        raise LocalAIError("Captik listens through Claude Code — pick Claude for this run, or switch Captions to the on-device speech model.")
     if not installed().get(p):
         raise LocalAIError(f"{NAMES.get(p, p)} isn't installed on this computer — this run uses only the AI you picked ({NAMES.get(p, p)}).")
     return _cli_tools(p, prompt, Path(cwd), timeout, purpose)

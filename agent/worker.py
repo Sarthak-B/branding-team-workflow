@@ -519,11 +519,7 @@ def _cant_why(j: dict, h: dict) -> str:
     if j["tool"] == "compress":
         return "FFmpeg isn't installed on it."
     if j["tool"] == "captions":
-        st = (j.get("body") or {}).get("settings") or {}
-        if not (h.get("providers") or {}).get("claude"):
-            return "Claude Code isn't signed in on it."
-        return "the on-device speech model isn't ready on it." if (st.get("engine") if isinstance(st, dict) else "") == "claude" \
-            else "Captik isn't set up in its Claude Code."
+        return "the on-device speech model isn't ready on it."
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":
         return "the video editor (Claude Code + Node 22 + FFmpeg) isn't ready on it."
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "sbads":
@@ -546,10 +542,8 @@ def _can_do(j: dict, h: dict) -> bool:
         return False
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
-    if j["tool"] == "captions":   # needs Claude Code, plus Captik or the on-device speech model
-        st = (j.get("body") or {}).get("settings") or {}
-        engine = "claude" if API.get("only") else st.get("engine", "captik") if isinstance(st, dict) else "captik"
-        return bool((h.get("providers") or {}).get("claude") and (h.get("asr") if engine == "claude" else h.get("captic")))
+    if j["tool"] == "captions":   # the on-device speech model listens, the picked AI (checked above) fixes
+        return bool(h.get("asr"))
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":   # video edits: Claude Code + Node 22 + FFmpeg
         return bool((h.get("edit") or {}).get("ok"))
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "sbads":  # SB Ads: Claude Code + Node 22 + FFmpeg + speech model

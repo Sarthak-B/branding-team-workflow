@@ -412,7 +412,7 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (account's AI, else the sent provider) and `need_ai()` in local_server; Captions, SB Ads, skill edits and Reels now run
   on that provider/account (they were hard-wired to Claude on the computer's own login). `cli_ai.claude_tools` follows
   the job's provider: Claude on the bound account, or `_cli_tools` (Codex `exec --sandbox danger-full-access` /
-  Antigravity); `own_login=True` only for Captik, and Captik refuses a non-Claude pick. Ready checks accept Claude Code
+  Antigravity); (Captik was removed in 1.47.) Ready checks accept Claude Code
   or Codex; the Studio worker skips jobs whose picked AI it lacks. No fallback to any other AI anywhere.
 - **Dec 21, no silent own-login fallback (runner 1.44):** a run (or the debugger) whose picked account isn't on the
   runner now gets 409 `need_accounts` instead of quietly using that computer's own Claude login; `runLocalJob` then
@@ -433,6 +433,12 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   carry the relay as `fb~<host>~<topic>`: workflow `progress_channel` inputs and the `STUDIO_CHANNEL` secret). Runner:
   `agent/relay.py` (`post`/`put`/`fetch`/`listen`, `fbatt:` attachment links), used by worker, progress, script_style,
   drive_share, cloud; cloud-run.yml's failure step posts to Firebase too. The AI-connect commands post `{"m": …}` JSON.
-  Old ntfy addresses still work until the admin saves a Firebase URL. Captik's online audio link is skipped on Firebase.
+  Old ntfy addresses still work until the admin saves a Firebase URL.
   Tests: fake Firebase REST + streaming server (TLS, chunked SSE) for Python and Playwright (Chromium with
   `--host-resolver-rules`, proxy env removed).
+- **Dec 21, Captik removed (runner 1.47):** the user said Captik is dead for the team — removed from everywhere. Captions are
+  transcribed only by the on-device speech model (faster-whisper), then the picked AI checks and verifies. Gone: the
+  "Transcribe with" switch, `/mcp/refresh`, the runner's connector watch (`captic_check`, `cli_ai.mcp_servers` /
+  `captic_server` / `captic_remote`), `claude_tools(own_login=)`, `ai_accounts.own_login`, `captic`/`mcp` health fields,
+  and the Captik paths in `agent/transcribe.py`. Settings always send `engine: "claude"` (= speech model) so older runners
+  still do the right thing. Don't bring Captik back.

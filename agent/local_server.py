@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.46"
+VERSION = "1.47"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -905,8 +905,7 @@ def ads_fn(body):
 THUMB_STEPS = thumbnail.STEPS
 SCRIPT_STEPS = ["Hook", "Outline", "Write script", "Polish"]
 BROLL_STEPS = ["Split script", "Time each line", "Pick shot types", "Write prompts", "Stock keywords", "HeyGen clips"]
-CAPTION_STEPS = ["Get the file", "Transcribe", "Claude checks", "Claude verifies", "Captions"]
-CAPTIC = {"server": "", "checked": False, "checking": False, "names": []}   # Claude Code's Captik connector here
+CAPTION_STEPS = ["Get the file", "Transcribe", "AI checks", "AI verifies", "Captions"]
 
 
 def _asr_ok() -> bool:
@@ -914,32 +913,11 @@ def _asr_ok() -> bool:
     return asr_available()
 
 
-def captic_check():
-    """Ask Claude Code which connectors it has (slow: it health-checks each one)."""
-    if CAPTIC["checking"]:
-        return
-    CAPTIC["checking"] = True
-    try:
-        servers = cli_ai.mcp_servers(max_age=0)
-        CAPTIC["names"] = [x["name"] for x in servers][:20]
-        CAPTIC["server"] = cli_ai.captic_server()
-    except Exception:
-        pass
-    finally:
-        CAPTIC.update(checked=True, checking=False)
-
-
-def _captic_watch():
-    while True:
-        captic_check()
-        time.sleep(600)
-
-
 def captions_fn(body):
     body = {k: v for k, v in body.items() if k != "file"}   # the local-test path option is never taken from a request
     def fn(job):
         from agent import transcribe
-        return transcribe.transcribe(body, logger(job), lambda i: set_step(job, i), CAPTIC["server"])
+        return transcribe.transcribe(body, logger(job), lambda i: set_step(job, i))
     return fn
 
 
@@ -1005,8 +983,7 @@ class Handler(BaseHTTPRequestHandler):
                             models={"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": agy_models()},
                             heygen=heygen_gen.status(),
                             ffmpeg=compress_tools(), apple=platform.system() == "Darwin" and platform.machine() == "arm64",
-                            worker=worker.public_state(), captic=bool(CAPTIC["server"]), captic_checked=CAPTIC["checked"],
-                            captic_checking=CAPTIC["checking"], mcp=CAPTIC["names"], asr=_asr_ok(), edit=edit_ready(), sbads=ads_ready(),
+                            worker=worker.public_state(), asr=_asr_ok(), edit=edit_ready(), sbads=ads_ready(),
                             ai_fp=ai_accounts.fingerprint(), ai_accounts=[a["id"] for a in ai_accounts.public()],
                             skills_fp=skills.fingerprint())
             return self._send(200, info)
@@ -1148,9 +1125,6 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self._authed():
             return self._send(401, {"error": "Wrong or missing pairing token"})
-        if u.path == "/mcp/refresh":   # "Check again" in Captions: look for Captik now
-            threading.Thread(target=captic_check, daemon=True).start()
-            return self._send(200, {"ok": True})
         if u.path == "/restart":   # the background service starts it again with the newest code
             live = [j for j in JOBS.values() if j.get("status") in ("queued", "running")]
             if live:
@@ -1300,7 +1274,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def worker_health() -> dict:
     return {"providers": cli_ai.installed(), "busy": runner_busy(), "drive": drive_connected(), "home": bool(team_home()), "version": VERSION,
-            "captic": bool(CAPTIC["server"]), "captic_checked": CAPTIC["checked"], "asr": _asr_ok(),
+            "asr": _asr_ok(),
             "models": {"claude": CLAUDE_MODELS, "codex": {"": "Default"}, "antigravity": AGY_MODELS or {"": "Default"}},
             "heygen": heygen_gen.status(),
             "ffmpeg": compress_tools(), "apple": platform.system() == "Darwin" and platform.machine() == "arm64",
@@ -1385,17 +1359,8 @@ def start_tool(path: str, body: dict):
         bad = need_ai(prov)
         if bad:
             return bad
-        engine = ((body.get("settings") or {}) if isinstance(body.get("settings"), dict) else {}).get("engine", "captik")
-        if engine != "claude" and prov != "claude":
-            return 400, {"error": f"Captik listens through Claude Code, but this run's AI is {cli_ai.NAMES.get(prov, prov)}. Pick Claude in Build with, or switch Captions to the on-device speech model."}
-        if engine == "claude":
-            if not _asr_ok():
-                return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
-        else:
-            if not CAPTIC["server"]:          # just connected? look again now instead of waiting for the next check
-                captic_check()
-            if not CAPTIC["server"]:
-                return 400, {"error": "Captik isn't connected in Claude Code on this computer (`claude mcp list` shows no Captik)."}
+        if not _asr_ok():   # the on-device speech model listens; the picked AI checks
+            return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
         if not compress_tools():
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": prov})
@@ -1646,7 +1611,6 @@ def main():
                     shared=lambda: bool(worker.public_state().get("enabled")))
     if os.environ.get("STUDIO_SERVICE") == "1":
         threading.Thread(target=_auto_update, daemon=True, name="autoupdate").start()
-    threading.Thread(target=_captic_watch, daemon=True, name="captic").start()
     tools = cli_ai.installed()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     line = "─" * 58
