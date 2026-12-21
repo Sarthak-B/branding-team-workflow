@@ -215,6 +215,26 @@
    "updated": "2026-12-21",
    "broll": "Clip Ads",
    "engine": "skill"
+  },
+  {
+   "on": true,
+   "tools": [],
+   "clis": [
+    "claude",
+    "gpt"
+   ],
+   "builtin": false,
+   "added": "2026-12-21",
+   "id": "reel-production-team",
+   "name": "SB_ADS_GPT IMPROV",
+   "desc": "Plan, build, or audit animation-heavy talking-head reels and SaaS ads using the BUILDER_2 production roles, Kallaway-style scene choreography, presenter compositing, sound design and technical sanity checks. Use for a coordinated reel production pass, a motion breakdown, or final reel QA.",
+   "kb": 10,
+   "files": [
+    "SKILL.md"
+   ],
+   "updated": "2026-12-21",
+   "broll": "SB_ADS_GPT IMPROV",
+   "engine": "skill"
   }
  ]
 }
