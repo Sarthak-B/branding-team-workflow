@@ -5189,6 +5189,7 @@ async function cloudLoad(force){
   if (CLOUD.on === false && cfg.via === 'cloud'){ cfg.via = 'studio'; store.set('fsa_cfg', cfg); }
   try{ renderMode(); }catch(_){} try{ if ($('#drawer.open')) markBlocks(runOn()); }catch(_){} try{ admCloudRender(); }catch(_){}
 }
+let thisRunner = null;   // this computer's own runner answers (whatever the run place)
 let localOnline = null, localDrive = null, runnerOld = false, runnerHeygen = null, localFfmpeg = null, localApple = false;
 const RUNNER_MIN = '1.7';
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
@@ -5276,6 +5277,7 @@ async function runnerHealth(base = runnerBase(), tok = cfg.runnerToken){
   try{ const r = await fetch(`${base}/health?token=${encodeURIComponent(tok)}`, {cache:'no-store'}); return await r.json(); }catch(e){ return null; }
 }
 async function pingLocal(){
+  if (cfg.runnerToken && cfg.via !== 'this'){ const h0 = await runnerHealth(); const was = thisRunner; thisRunner = !!(h0 && h0.paired); if (was !== thisRunner){ try{ renderSetup(); }catch(_){} if (window.__studioReady) renderShareCard(); } }
   if (cfg.via === 'cloud' && cfg.mode === 'local'){ localOnline = !!cfg.token; localDrive = true; runnerOld = false; renderMode(); return; }
   if (cfg.via === 'studio' && cfg.mode === 'local'){ const w = window.__studioReady ? studioWorker() : null; localOnline = !!w; localDrive = w ? !!w.drive : null; runnerOld = false; runnerHeygen = w ? w.heygen || null : null; renderMode(); return; }
   if (!cfg.runnerToken) { localOnline = null; renderMode(); if (window.__studioReady) renderShareCard(); return; }
@@ -6551,7 +6553,8 @@ function stopSetup(){ if (setupES){ setupES.close(); setupES = null; } if (setup
 let setupRunning = false;
 function renderSetup(){
   const box = $('#setupBox'); if (!box) return;
-  const ok = !!cfg.runnerToken && localOnline === true, off = !!cfg.runnerToken && localOnline === false;
+  const here = cfg.via === 'this' || thisRunner === null ? localOnline : thisRunner;   // this computer's runner, not the Studio device
+  const ok = !!cfg.runnerToken && here === true, off = !!cfg.runnerToken && here === false;
   const st = setupRunning ? 'run' : ok ? 'ok' : off ? 'off' : 'new';
   box.dataset.state = st;
   $('#setupPill').textContent = {new: 'Not set up', run: 'Setting up…', ok: '● Connected', off: 'Runner off'}[st];
@@ -10715,6 +10718,7 @@ async function renderShareCard(){
   if (!cfg.runnerToken) block = 'Set up this computer first — <b>Start setup</b> above. When the card says <b>Connected</b>, these switches turn on.';
   else {
     const h = await runnerHealth();
+    if (!h){ clearTimeout(renderShareCard.t); renderShareCard.t = setTimeout(() => { if (!$('#adm').hidden || $('#drawer').classList.contains('open')) renderShareCard(); }, 5000); }   // starting or restarting: look again
     if (!h) block = `This computer’s runner isn’t running. Double-click <b>${startFileName()}</b> in the “Creator Studio” folder (or press <b>Start setup</b> above and paste the command again), then wait a few seconds.`;
     else if (!h.paired) block = 'This browser isn’t paired with this computer’s runner. Press <b>Start setup</b> above and paste the command again — it pairs them.';
     else if (!(ws = h.worker)) block = 'This computer’s runner is too old for sharing. Press <b>Start setup</b> above and paste the command again once — it updates everything.';
