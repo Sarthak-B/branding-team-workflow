@@ -195,6 +195,26 @@
     "SKILL.md"
    ],
    "engine": "skill"
+  },
+  {
+   "on": true,
+   "tools": [],
+   "clis": [
+    "claude",
+    "gpt"
+   ],
+   "builtin": false,
+   "added": "2026-12-21",
+   "id": "clip-ads",
+   "name": "Clip Ads",
+   "desc": "Edit short-form ads, talking-head reels, podcast clips and product explainers in the clip_ads style. Use for speech-timed motion graphics, cuts, punch-ins, smooth slides, kinetic captions, animated proofs and Kallaway-style breakdowns, or to plan and critique those edits.",
+   "kb": 14,
+   "files": [
+    "SKILL.md"
+   ],
+   "updated": "2026-12-21",
+   "broll": "Clip Ads",
+   "engine": "skill"
   }
  ]
 }
