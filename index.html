@@ -12263,7 +12263,7 @@ async function aiCheck(id){
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-copy-el]');
-  if (!t || !t.closest('#drawer')) return;
+  if (!t || !t.closest('#drawer,#adm')) return;
   const d = t.dataset, c = AIC.on;
   if (d.copyEl) return;   // copied by the page-wide copy handler (with a fallback when the clipboard is blocked)
   if (d.aicNew) return aiStartConnect(d.aicNew);
