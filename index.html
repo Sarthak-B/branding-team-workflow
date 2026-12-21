@@ -2615,6 +2615,7 @@ body.light .mic-bar{background:#fff}
 .aic-tabs button.on{color:var(--text);border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,transparent)}
 .aic-step{display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px}.aic-step p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
 .aic-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 inherit;color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
+.aic-api input.aic-paste{min-height:0!important;height:46px!important;resize:none;font-family:var(--mono);font-size:13px}
 .ed-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .ed-picks button{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass,rgba(255,255,255,.04));color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
 .ed-picks button:hover{color:var(--text);border-color:color-mix(in srgb,var(--neon) 45%,var(--line-2))}
@@ -11931,6 +11932,7 @@ const aiProv = k => (AI_KIND[k] || AI_KIND.claude).provider;
 /* the debugger's Claude is for Analyze / Debug & fix only: never a run's AI, never listed outside Admin */
 const aiIsDebug = a => !!a && (!!a.debugOnly || (!!AI.debug && a.id === AI.debug));
 const aiRunAccts = () => AI.accts.filter(a => !aiIsDebug(a));
+const aiIsApi = a => !!a && typeof a.secret === 'string' && (a.kind === 'claude' ? /^sk-ant-api/.test(a.secret) : /^sk-/.test(a.secret));
 function aiList(){ return AI.accts.length ? aiRunAccts() : (window.__guestReady && guestActive() ? (GUEST.accts || []).filter(a => !aiIsDebug(a)) : []); }
 const aiAllowed = id => !(window.__guestReady && guestActive() && !cfg.token) || !(GUEST.grant.accts || []).length || GUEST.grant.accts.includes(id);
 function aiCurrentId(){
@@ -12184,7 +12186,9 @@ function aiStopConnect(){ const c = AIC.on; if (!c) return; try{ c.es && c.es.cl
 function aiConnFail(msg){ const c = AIC.on; if (!c) return; c.status = 'error'; c.err = msg; try{ c.es && c.es.close(); }catch(_){} aiRenderConnect(); }
 async function aiGotSecret(raw){
   const c = AIC.on; if (!c) return;
-  const sec = aiValidSecret(c.kind, raw);
+  let sec = aiValidSecret(c.kind, raw);
+  if (sec && c.apiOnly && (c.kind === 'claude' ? !/^sk-ant-api/.test(sec) : !/^sk-/.test(sec))) sec = '';
+  if (!sec && c.apiOnly){ c.status = 'error'; c.err = c.kind === 'claude' ? 'That isn’t an Anthropic API key — it starts with sk-ant-api (from console.anthropic.com).' : 'That isn’t an OpenAI API key — it starts with sk- (from platform.openai.com).'; aiRenderConnect(); return; }
   if (!sec){ c.status = 'error'; c.err = c.kind === 'claude' ? 'That isn’t a Claude token — it starts with sk-ant-oat (from claude setup-token).' : 'That isn’t an OpenAI key (sk-…) or a Codex login (auth.json).'; aiRenderConnect(); return; }
   c.status = 'saving'; aiRenderConnect();
   const name = (($('#aicName') || {}).value || c.name).trim().slice(0, 40) || c.name;
@@ -12195,8 +12199,19 @@ async function aiGotSecret(raw){
     aiStopConnect(); toast(`${esc(name)} is connected.`, 'ok'); aiRenderAdmin();
   }catch(err){ c.status = 'error'; c.err = err.message; aiRenderConnect(); }
 }
+function aiApiHTML(c){
+  const cl = c.kind === 'claude';
+  return `<div class="aic aic-api"><div class="field"><label>Name</label><input class="input" id="aicName" maxlength="40" value="${esc(c.name)}"></div>
+    <div class="aic-step"><span class="aic-n">1</span><p>${cl ? 'Make a key at <b>console.anthropic.com → API keys</b>. It starts with <b>sk-ant-api</b>.' : 'Make a key at <b>platform.openai.com → API keys</b>. It starts with <b>sk-</b>.'} Add a payment method there: API use is billed per use to that account, not by a ${cl ? 'Claude' : 'ChatGPT'} plan.</p></div>
+    <div class="aic-step"><span class="aic-n">2</span><p>Paste it here and press Connect. It’s saved encrypted with the team’s other AI accounts — never shown again.</p></div>
+    <div class="field"><label>${cl ? 'Anthropic API key' : 'OpenAI API key'}</label><input class="input aic-paste" id="aicPaste" type="password" spellcheck="false" autocomplete="off" placeholder="${cl ? 'sk-ant-api03-…' : 'sk-proj-…'}"></div>
+    ${c.status === 'error' ? `<p class="bad nocode">✗ ${esc(c.err)}</p>` : c.status === 'saving' ? '<p><span class="spin"></span> Saving…</p>' : ''}
+    <p class="aic-note"><b>No computer needs to stay awake:</b> pick <b>Cloud</b> in Settings → Where your work runs, and runs with this key happen on the cloud machines. On a computer or the Studio device the same key works too, with no CLI sign-in there.</p>
+    <div class="adm-row" style="justify-content:flex-start"><button class="btn" type="button" data-aic="save"><span class="lbl">Connect</span></button><button class="small-btn" type="button" data-aic="cancel">Cancel</button></div></div>`;
+}
 function aiConnectHTML(){
   const c = AIC.on; if (!c) return '';
+  if (c.apiOnly) return aiApiHTML(c);
   const K = AI_KIND[c.kind], cmds = aiCmds({...c, how: c.kind === 'gpt' ? (c.gptHow === 'key' ? 'key' : 'login') : 'token'});
   const left = Math.max(0, Math.ceil((c.until - Date.now()) / 60000));
   const copyBox = (t, id) => `<div class="aic-cmd"><code id="${id}">${esc(t)}</code><button type="button" class="aic-copy" data-copy-el="${id}" aria-label="Copy">${IC.copy || 'Copy'}</button></div>`;
@@ -12267,7 +12282,7 @@ function aiRenderAdmin(){
   const box = $('#aiAccts'); if (!box) return;
   const list = AI.err ? `<p class="bad">${esc(AI.err)}</p>` : !AI.loaded ? '<p>Loading…</p>'
     : AI.accts.length ? AI.accts.map(aiAcctHTML).join('') : '<p class="aia-empty">No AI accounts yet — runs use each computer’s own Claude Code / Codex login. Connect one below to choose per run.</p>';
-  const h = list + (AIC.on ? '' : `<div class="aia-add"><button class="btn" type="button" data-aic-new="claude"><span class="lbl">+ Connect a Claude</span></button><button class="btn o" type="button" data-aic-new="gpt"><span class="lbl">+ Connect GPT</span></button></div>`);
+  const h = list + (AIC.on ? '' : `<div class="aia-add"><button class="btn" type="button" data-aic-new="claude"><span class="lbl">+ Connect a Claude</span></button><button class="btn o" type="button" data-aic-api="claude"><span class="lbl">+ Claude API key</span></button><button class="btn o" type="button" data-aic-api="gpt"><span class="lbl">+ OpenAI API key</span></button><button class="btn o" type="button" data-aic-new="gpt"><span class="lbl">+ Connect GPT</span></button></div>`);
   if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
   aiRenderConnect();
   const u = $('#aiUsage'); if (u){ const hh = aiUsageHTML(); if (u.dataset.h !== hh || !u.innerHTML){ u.dataset.h = hh; u.innerHTML = hh; } }
@@ -12294,11 +12309,14 @@ async function aiCheck(id){
   delete AI.checks[id]; aiRenderAdmin();
 }
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-aic-new],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-copy-el]');
+  const t = e.target.closest('[data-aic-new],[data-aic-api],[data-aic],[data-aic-os],[data-aic-how],[data-aic-gpt],[data-aia-up],[data-aia-name],[data-aia-check],[data-aia-new],[data-aia-rm],[data-copy-el]');
   if (!t || !t.closest('#drawer,#adm')) return;
   const d = t.dataset, c = AIC.on;
   if (d.copyEl) return;   // copied by the page-wide copy handler (with a fallback when the clipboard is blocked)
   if (d.aicNew) return aiStartConnect(d.aicNew);
+  if (d.aicApi){ aiStartConnect(d.aicApi); const c2 = AIC.on; if (!c2) return;
+    Object.assign(c2, {apiOnly: true, how: 'paste', gptHow: 'key', name: `${d.aicApi === 'claude' ? 'Claude API' : 'OpenAI API'} ${AI.accts.filter(a => a.kind === d.aicApi && aiIsApi(a)).length + 1}`});
+    aiRenderConnect(); setTimeout(() => { const i = $('#aicPaste'); if (i) i.focus(); }, 50); return; }
   if (d.aiaNew) return aiStartConnect('', d.aiaNew);
   if (c && d.aicOs){ c.os = d.aicOs; return aiRenderConnect(); }
   if (c && d.aicHow){ c.how = d.aicHow; return aiRenderConnect(); }

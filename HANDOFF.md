@@ -470,3 +470,7 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   own pipeline), else the first. The others go as `also_skills`; `aiStamp` merges them into `skills` with the ones ticked
   in Admin → Skills (max 8), and the runner also reads `also_skills`. `with_skills` makes the AI read every SKILL.md
   and combine them. Run settings list the picked skills for the AI that's actually picked (not always Claude).
+- **Dec 21, API keys in Admin → AI accounts:** "+ Claude API key" and "+ OpenAI API key" open a paste-only form
+  (`AIC.on.apiOnly`, `aiApiHTML`): only sk-ant-api… / sk-… are accepted. They are ordinary AI accounts (runner already
+  maps them to ANTHROPIC_API_KEY / OPENAI_API_KEY + CODEX_API_KEY), listed in every picker, and go to the cloud with
+  `cloudAccts` — so with Cloud as the run place no computer has to stay awake.
