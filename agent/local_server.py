@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.47"
+VERSION = "1.48"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1344,6 +1344,8 @@ def start_tool(path: str, body: dict):
         where = "the Studio device" if body.get("account_strict") or body.get("_team") else "this computer"
         return 409, {"error": f"The AI account picked for this run isn't on {where} yet — open the dashboard there once (it hands the team's AI accounts to its runner), then run again.",
                      "need_accounts": True}
+    if account and (ai_accounts.get(account) or {}).get("debug"):   # the debugger's Claude only debugs, never runs a feature
+        return 400, {"error": "That Claude account is the team's AI debugger — it only analyses and fixes errors. Pick another AI account in Build with."}
     if body.get("account_strict") and not account and path != "/run/compress":
         return 400, {"error": "Pick one of the AI accounts you were given."}
     if account and path != "/run/compress":

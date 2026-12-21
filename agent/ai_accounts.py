@@ -49,12 +49,12 @@ def _valid(a) -> bool:
 def fingerprint() -> str:
     """Changes whenever the set of accounts or any secret changes (the dashboard compares it before sending again)."""
     with _LOCK:
-        raw = json.dumps(sorted((a["id"], a["kind"], a.get("name", ""), a["secret"]) for a in _ACCTS.values()))
+        raw = json.dumps(sorted((a["id"], a["kind"], a.get("name", ""), a["secret"], bool(a.get("debug"))) for a in _ACCTS.values()))
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
 def set_all(accounts: list) -> int:
-    good = [{"id": a["id"], "kind": a["kind"], "name": str(a.get("name") or "")[:40], "secret": a["secret"].strip()}
+    good = [{"id": a["id"], "kind": a["kind"], "name": str(a.get("name") or "")[:40], "secret": a["secret"].strip(), "debug": a.get("debug") is True}
             for a in (accounts or []) if _valid(a)]
     with _LOCK:
         _ACCTS.clear()

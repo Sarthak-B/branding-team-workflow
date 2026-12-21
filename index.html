@@ -9651,7 +9651,7 @@ function loadSodium(){
   }
   return sodiumP;
 }
-const cloudAccts = () => AI.accts.map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret}));
+const cloudAccts = () => aiRunAccts().map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret}));   // the debugger's Claude never goes to the cloud
 async function cloudFp(){ return b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(cloudAccts()))))).slice(0, 16); }
 async function cloudSecrets(list){
   const so = await loadSodium();
@@ -11900,7 +11900,10 @@ const AI = {accts: [], limits: {builds: 0, tokens: 0, budget: 0}, sha: '', loade
 const AI_KIND = {claude: {label: 'Claude', provider: 'claude', models: [['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']]},
                  gpt: {label: 'GPT', provider: 'codex', models: [['', 'Default']]}};
 const aiProv = k => (AI_KIND[k] || AI_KIND.claude).provider;
-function aiList(){ return AI.accts.length ? AI.accts : (window.__guestReady && guestActive() ? GUEST.accts || [] : []); }
+/* the debugger's Claude is for Analyze / Debug & fix only: never a run's AI, never listed outside Admin */
+const aiIsDebug = a => !!a && (!!a.debugOnly || (!!AI.debug && a.id === AI.debug));
+const aiRunAccts = () => AI.accts.filter(a => !aiIsDebug(a));
+function aiList(){ return AI.accts.length ? aiRunAccts() : (window.__guestReady && guestActive() ? (GUEST.accts || []).filter(a => !aiIsDebug(a)) : []); }
 const aiAllowed = id => !(window.__guestReady && guestActive() && !cfg.token) || !(GUEST.grant.accts || []).length || GUEST.grant.accts.includes(id);
 function aiCurrentId(){
   const L0 = aiList().filter(x => aiAllowed(x.id)); if (!L0.length) return '';
@@ -11944,11 +11947,11 @@ async function aiPush(force){
   if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken) return;   // this computer's runner gets them whatever the run place (the debugger and fixes run here)
   aiPushBusy = true;
   try{
-    const sig = await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(AI.accts.map(a => [a.id, a.kind, a.name, a.secret]))));
+    const sig = await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(AI.accts.map(a => [a.id, a.kind, a.name, a.secret, aiIsDebug(a)]))));
     const mine = b64u(new Uint8Array(sig)).slice(0, 16), h = await runnerHealth();
     if (!h || !h.paired || !('ai_fp' in h)) return;
     if (!force && store.get('fsa_ai_pushed', {}).mine === mine && store.get('fsa_ai_pushed', {}).fp === h.ai_fp) return;
-    const r = await runnerRaw('/ai/accounts', {method: 'POST', body: JSON.stringify({accounts: AI.accts.map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret}))})}, 'this');
+    const r = await runnerRaw('/ai/accounts', {method: 'POST', body: JSON.stringify({accounts: AI.accts.map(a => ({id: a.id, kind: a.kind, name: a.name, secret: a.secret, ...(aiIsDebug(a) ? {debug: true} : {})}))})}, 'this');
     if (r.ok){ const j = await r.json(); store.set('fsa_ai_pushed', {mine, fp: j.fp}); }
   }catch(_){}
   finally{ aiPushBusy = false; }
@@ -12198,12 +12201,13 @@ function aiAcctHTML(a, i){
   const chips = chk && chk.status === 'running' ? '<span class="aia-chip run"><span class="spin"></span> checking models…</span>'
     : models.length ? models.map(([m, v]) => `<span class="aia-chip ${v.ok ? 'ok' : 'no'}" title="${esc(v.note || v.used || '')}">${v.ok ? '✓' : '✗'} ${esc(v.used ? prettyModel(v.used.split(',')[0], a.kind) : prettyModel(m, a.kind))}</span>`).join('')
     : '<span class="aia-chip">models not checked yet</span>';
+  const dbgChip = aiIsDebug(a) ? '<span class="aia-chip run" title="Used only for Analyze / Debug &amp; fix — never by a feature">AI debugger only</span>' : '';
   const how = a.kind === 'claude' ? (/^sk-ant-api/.test(a.secret) ? 'API key' : 'Subscription token') : (/^\{/.test(a.secret) ? 'ChatGPT login' : 'API key');
   const tail = /^\{/.test(a.secret) ? '' : ' …' + a.secret.slice(-4);
   return `<div class="aia" data-aia="${esc(a.id)}"><div class="aia-n">${i + 1}</div><div class="aia-b">
       <div class="aia-top"><input class="input aia-name" value="${esc(a.name)}" maxlength="40" aria-label="Name"><span class="aia-kind ${a.kind}">${K.label}</span></div>
       <div class="aia-meta">${how}${esc(tail)} · ${kfmt(u.today.tokens)} today · ${u.today.builds} build${u.today.builds === 1 ? '' : 's'} today · ${kfmt(u.month.tokens)} this month · ${agoTxt(u.last)}</div>
-      <div class="aia-chips">${chips}</div>
+      <div class="aia-chips">${dbgChip}${chips}</div>
       <div class="aia-acts">${i ? `<button class="small-btn" type="button" data-aia-up="${esc(a.id)}" aria-label="Move up">↑</button>` : ''}<button class="small-btn" type="button" data-aia-name="${esc(a.id)}">Save name</button><button class="small-btn" type="button" data-aia-check="${esc(a.id)}">Check models</button><button class="small-btn" type="button" data-aia-new="${esc(a.id)}">New token</button><button class="small-btn aia-rm" type="button" data-aia-rm="${esc(a.id)}">Remove</button></div>
     </div></div>`;
 }
@@ -12426,7 +12430,7 @@ async function grListen(){
       const m = JSON.parse(e.data); if (m.event !== 'message') return;
       const p = JSON.parse(m.message || '{}');
       if (p.t !== 'req' || !/^[a-z0-9]{12}$/.test(p.rid || '') || !/^ffrp[a-z0-9]{26}$/.test(p.reply || '') || !p.pub || GR.reqs[p.rid]) return;
-      GR.reqs[p.rid] = {...p, name: String(p.name || '').slice(0, 40), dev: String(p.dev || '').slice(0, 40), seenAt: m.time * 1000, tools: [...AI_TOOLS], accts: AI.accts.map(a => a.id), builds: 2};
+      GR.reqs[p.rid] = {...p, name: String(p.name || '').slice(0, 40), dev: String(p.dev || '').slice(0, 40), seenAt: m.time * 1000, tools: [...AI_TOOLS], accts: aiRunAccts().map(a => a.id), builds: 2};
       const done = GR.list.some(g => g.rid === p.rid);
       if (!done && Date.now() - m.time * 1000 < 60000) toast(`${esc(GR.reqs[p.rid].name)} is asking for access — Admin settings → Team access.`, 'ok');
       grRender();
@@ -12477,13 +12481,13 @@ document.addEventListener('click', async e => {
     const btn = e.target.closest('[data-gr-ok]'); btn.disabled = true;
     try{
       const ch = await teamChannel(); if (!ch) throw new Error('This browser isn’t connected to the team.');
-      const grant = {gid: 'g' + rnd(11, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: r.name, tools: r.tools.slice(), accts: AI.accts.length ? r.accts.slice() : [], builds: n, iat: Date.now(), exp: Date.now() + 7 * 86400000};
+      const grant = {gid: 'g' + rnd(11, 'abcdefghijklmnopqrstuvwxyz0123456789'), name: r.name, tools: r.tools.slice(), accts: AI.accts.length ? r.accts.filter(id => !aiIsDebug(AI.accts.find(a => a.id === id))) : [], builds: n, iat: Date.now(), exp: Date.now() + 7 * 86400000};
       const gsig = await teamMac(canonical(grant));
       const eph = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveKey']);
       const pub = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', x: r.pub.x, y: r.pub.y, ext: true}, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
       const k = await crypto.subtle.deriveKey({name: 'ECDH', public: pub}, eph.privateKey, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
       const iv = crypto.getRandomValues(new Uint8Array(12)), ej = await crypto.subtle.exportKey('jwk', eph.publicKey);
-      const body = {grant, gsig, ch, accts: AI.accts.map(a => ({id: a.id, name: a.name, kind: a.kind}))};
+      const body = {grant, gsig, ch, accts: aiRunAccts().map(a => ({id: a.id, name: a.name, kind: a.kind}))};
       const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k, te.encode(JSON.stringify(body))));
       await grReply(r, {t: 'ok', rid: r.rid, epk: {x: ej.x, y: ej.y}, iv: b64u(iv), ct: b64big(ct)});
       GR.list.push({...grant, rid: r.rid, reply: r.reply, status: 'active', at: Date.now()});
@@ -14443,10 +14447,10 @@ window.__rvReady = true;
    ========================================================= */
 const DBG_SECRET = /(sk-ant-[A-Za-z0-9_\-]{8,}|github_pat_[A-Za-z0-9_]{12,}|ghp_[A-Za-z0-9]{12,}|AIza[0-9A-Za-z_\-]{20,})/g;
 const dbgScrub = t => String(t == null ? '' : t).replace(DBG_SECRET, '[hidden]');
-function dbgAcct(){ const a = AI.debug && aiList().find(x => x.id === AI.debug && x.kind === 'claude'); return a || null; }
+function dbgAcct(){ const a = AI.debug && AI.accts.find(x => x.id === AI.debug && x.kind === 'claude'); return a || null; }
 function dbgAdminRender(){
   const sel = $('#admDbgAcct'); if (!sel) return;
-  const cl = aiList().filter(a => a.kind === 'claude');
+  const cl = AI.accts.filter(a => a.kind === 'claude');
   const h = `<option value="">${cl.length ? '— pick a Claude account —' : 'Connect a Claude account in AI accounts first'}</option>` + cl.map(a => `<option value="${esc(a.id)}"${a.id === AI.debug ? ' selected' : ''}>${esc(a.name || a.id)}</option>`).join('');
   if (sel.dataset.h !== h){ sel.dataset.h = h; sel.innerHTML = h; }
   const out = $('#admDbgOut'); if (out && !out.dataset.busy) out.innerHTML = dbgAcct() ? `<span class="ok">● ${esc(dbgAcct().name || 'Claude')} debugs every error.</span>` : AI.debug ? '<b>○ The picked account was removed</b> — pick another.' : '<b>○ Not picked yet</b> — the buttons use the AI picked for the run until then.';
@@ -14463,7 +14467,7 @@ $('#admDbgTokSave').onclick = async () => {
   if (!sec){ out.innerHTML = '<span class="bad">That isn’t a Claude token</span> — it starts with <b>sk-ant-oat</b> (from <code>claude setup-token</code>) or <b>sk-ant-api</b> (an API key).'; return; }
   if (!ghTok()){ out.innerHTML = '<span class="bad">This browser can’t save team settings yet</span> — unlock with the passcode, or set up full GitHub access below.'; return; }
   out.dataset.busy = 1; out.textContent = 'Saving…';
-  const old = AI.debug && aiList().find(x => x.id === AI.debug && x.debugOnly);   // replace the debugger's own token, keep other accounts as they are
+  const old = AI.debug && AI.accts.find(x => x.id === AI.debug && x.debugOnly);   // replace the debugger's own token, keep other accounts as they are
   const was = {debug: AI.debug, accts: AI.accts.slice()};
   try{
     let id;

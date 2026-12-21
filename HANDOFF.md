@@ -449,3 +449,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   a device without the picked AI (`wCanRun`) or offline, for an online one that can (`wAlternative`); `studioResend`
   hands a job that was sent twice and never taken to another capable device (note: "X didn't take it — sent it to Y").
   Seen live: a "Linux Studio" device held the Studio role and never took jobs, so the Mac Studio got nothing.
+- **Dec 21, debugger Claude is debug-only (runner 1.48):** the account picked in Admin → Security as the AI debugger (or
+  added there as `debugOnly`) is never a run's AI: `aiIsDebug` / `aiRunAccts`; `aiList()` (every picker, the current
+  account, labels) leaves it out, so do `cloudAccts`, guest grants and requests. It shows only in Admin → AI accounts,
+  tagged "AI debugger only". `aiPush` sends it to the runner with `debug: true`; `start_tool` refuses it for any feature
+  (only `/run/debug` uses it). Admin → AI accounts buttons: the click handler now listens in `#adm` too.
