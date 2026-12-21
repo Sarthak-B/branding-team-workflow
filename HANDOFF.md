@@ -459,3 +459,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   hello (POST works), looked online, and never saw a job ("X hadn't picked it up — sent it again"). Reproduced with a
   non-chunked fake (`fakefb_nc`): old code saw nothing, new `_lines()` (urllib3 `read1`, `Accept-Encoding: identity`)
   takes them. Runs synced to other devices keep their `toolName` (Editing Studio runs no longer show as "B-roll Lab").
+- **Dec 21, "MAC STUDIO went offline" on Studio runs:** the browser held one EventSource per relay channel; on Firebase
+  (HTTP/1.1) Chrome allows ~6 connections per host across all tabs, so with a few dashboard tabs a job's progress
+  channel never connected and the run was declared offline after 90 s. `RelaySource` now polls
+  (`/r/<topic>.json?orderBy="$key"&startAt=<last>&limitToFirst=200`, 1.5 s visible / 6 s hidden) instead of streaming.
+  A run isn't declared offline while its device's hello still says it's running. End-to-end test (dashboard with 4 tabs
+  → fake Firebase → real worker → progress back → done) passes.

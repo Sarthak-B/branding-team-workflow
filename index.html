@@ -5066,21 +5066,31 @@ function relaySinceMs(since){
 }
 class RelaySource {
   constructor(topics, since){
-    this.onmessage = this.onerror = this.onopen = null; this.readyState = 0; this._l = {}; this._seen = new Set(); this._es = []; this._q = Promise.resolve(); this._closed = false;
+    this.onmessage = this.onerror = this.onopen = null; this.readyState = 0; this._l = {}; this._seen = new Set(); this._timers = new Map(); this._q = Promise.resolve(); this._closed = false;
     String(topics).split(',').filter(Boolean).forEach(t => this._open(relayTopic(t), since));
   }
+  /* Short look-ups every 1.5 s (6 s in a background tab), not a held-open stream: a browser keeps only ~6 connections
+     per site across ALL its tabs, so a few open tabs with a stream per channel left new channels (a job's progress)
+     waiting forever — the run looked "offline". Each look-up returns only what's new since the last message. */
   _open(topic, since){
     const ms = relaySinceMs(since), after = ms === null ? String(since) : null;
-    const start = ms === null ? after : ms ? fbPrefix(ms) : '';
-    const es = new EventSource(`${RB()}/r/${topic}.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(start))}`);
+    let start = ms === null ? after : ms ? fbPrefix(ms) : '', fails = 0;
     const take = (k, v) => { if (!v || typeof v !== 'object' || this._seen.has(k) || k === after) return; this._seen.add(k); this._q = this._q.then(() => this._emit(topic, k, v)).catch(() => {}); };
-    es.addEventListener('put', e => { try{ const d = JSON.parse(e.data), p = d.path || '/';
-      if (p === '/'){ if (d.data && typeof d.data === 'object') Object.keys(d.data).sort().forEach(k => take(k, d.data[k])); }
-      else if (p.split('/').length === 2) take(p.slice(1), d.data); }catch(_){} });
-    es.addEventListener('patch', e => { try{ const d = JSON.parse(e.data); if ((d.path || '/') === '/' && d.data) Object.keys(d.data).sort().forEach(k => take(k, d.data[k])); }catch(_){} });
-    es.onopen = ev => { this.readyState = 1; this._fire('open', ev); };
-    es.onerror = ev => { this.readyState = es.readyState; this._fire('error', ev); };
-    this._es.push(es);
+    const tick = async () => {
+      if (this._closed) return;
+      let next;
+      try{
+        const r = await fetch(`${RB()}/r/${topic}.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(JSON.stringify(start))}&limitToFirst=200`, {cache: 'no-store'});
+        if (!r.ok) throw new Error('relay ' + r.status);
+        const d = await r.json();
+        if (this.readyState !== 1){ this.readyState = 1; this._fire('open', {type: 'open'}); }
+        const keys = d && typeof d === 'object' ? Object.keys(d).sort() : [];
+        keys.forEach(k => take(k, d[k])); if (keys.length) start = keys[keys.length - 1];
+        fails = 0; next = keys.length >= 200 ? 50 : document.hidden ? 6000 : 1500;
+      }catch(err){ fails++; this.readyState = 0; this._fire('error', {type: 'error', error: err}); next = Math.min(15000, 2000 * fails); }
+      if (!this._closed) this._timers.set(topic, setTimeout(tick, next));
+    };
+    this._timers.set(topic, setTimeout(tick, 0));
   }
   async _emit(topic, k, v){
     if (this._closed) return;
@@ -5091,7 +5101,7 @@ class RelaySource {
   _fire(t, ev){ const h = this['on' + t]; if (h) try{ h.call(this, ev); }catch(_){} (this._l[t] || []).forEach(f => { try{ f.call(this, ev); }catch(_){} }); }
   addEventListener(t, f){ (this._l[t] = this._l[t] || []).push(f); }
   removeEventListener(t, f){ this._l[t] = (this._l[t] || []).filter(x => x !== f); }
-  close(){ this._closed = true; this.readyState = 2; this._es.forEach(e => e.close()); }
+  close(){ this._closed = true; this.readyState = 2; this._timers.forEach(t => clearTimeout(t)); this._timers.clear(); }
 }
 function relaySource(topics, since){
   if (FB_ON()) return new RelaySource(topics, since);
@@ -10637,7 +10647,9 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     const st = j.st, since = +u.searchParams.get('since') || 0, ev = +u.searchParams.get('ev') || 0;
     // the laptop running it went quiet (shut down, slept or lost internet): it sends a heartbeat every 5 s
     const beat = j.lastSt || (j.worker ? j.claimedAt || j.at : 0);
-    if (['queued', 'running'].includes(st.status) && beat && Date.now() - beat > 90000){
+    const wk = j.to && j.to !== 'any' ? STUDIO.workers[j.to] : Object.values(STUDIO.workers).find(w => w.name === j.worker);
+    const stillOn = wOnline(wk) && (wk.running || wk.running_n) && Date.now() - beat < 30 * 60000;   // its hello still says it's running jobs: not offline
+    if (['queued', 'running'].includes(st.status) && beat && Date.now() - beat > 90000 && !stillOn){
       st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
       st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
     }
