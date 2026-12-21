@@ -84,7 +84,7 @@ Easiest: dashboard → **Settings → Local run → Set up this computer**. Pick
 
 The installer downloads the project to `~/Creator Studio`, installs Python packages and Chromium, saves the pairing token and starts the runner; the dashboard shows each step and pairs itself. Afterwards start the runner with `local-runner/start-mac.command` (Mac) or `local-runner/start-windows.bat` (Windows).
 
-You also need at least one AI CLI signed in: `npm i -g @anthropic-ai/claude-code` then run `claude` once, and/or `npm i -g @openai/codex` then `codex`. Use Chrome; if it asks to let the page reach devices on your local network, allow it.
+You also need at least one AI CLI signed in: `npm i -g @anthropic-ai/claude-code` then run `claude` once, and/or `npm i -g @openai/codex` (on a Mac, if it says EACCES: `sudo npm i -g @openai/codex`) then `codex`. Use Chrome; if it asks to let the page reach devices on your local network, allow it.
 
 Local runs read a **project folder on your Mac** (with `Pinterest Research` and `SB Reference` inside; Google Drive for desktop folders work too) and save results to `<project>/Output/<date time> - <idea>/`. The thumbnails also show up in the dashboard. Drive links work in local runs too if you save the Drive OAuth JSON as `~/.creator-studio/gdrive.json`.
 

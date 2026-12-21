@@ -1616,7 +1616,7 @@ def main():
     line = "─" * 58
     print(f"\n{line}\n  Creator Studio local runner {VERSION}  ·  http://127.0.0.1:{PORT}\n{line}")
     print(f"  Claude Code CLI : {'found' if tools['claude'] else 'NOT FOUND  (npm i -g @anthropic-ai/claude-code, then run claude once to sign in)'}")
-    print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex, then run codex once to sign in)'}")
+    print(f"  Codex CLI       : {'found' if tools['codex'] else 'NOT FOUND  (npm i -g @openai/codex — on a Mac, sudo npm i -g @openai/codex if it says EACCES — then run codex once to sign in)'}")
     print(f"  Antigravity CLI : {'found' if tools['antigravity'] else 'not found  (curl -fsSL https://antigravity.google/cli/install.sh | bash, then run agy once to sign in)'}")
     print(f"  Google Drive    : {'connected' if drive_connected() else 'not connected  (dashboard → Settings → Local run → Google Drive access)'}")
     print(f"\n  Pairing token (paste in dashboard → Settings → Local run):\n\n      {TOKEN}\n")
