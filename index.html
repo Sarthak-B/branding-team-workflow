@@ -2616,6 +2616,7 @@ body.light .mic-bar{background:#fff}
 .aic-step{display:flex;gap:10px;align-items:flex-start;margin:4px 0 8px}.aic-step p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
 .aic-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 inherit;color:var(--neon);background:color-mix(in srgb,var(--neon) 16%,transparent)}
 .aic-api input.aic-paste{min-height:0!important;height:46px!important;resize:none;font-family:var(--mono);font-size:13px}
+.adm-open{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px dashed var(--line-2)}.adm-open p{margin:6px 0 10px;font-size:13px;color:var(--muted)}
 .ed-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .ed-picks button{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass,rgba(255,255,255,.04));color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
 .ed-picks button:hover{color:var(--text);border-color:color-mix(in srgb,var(--neon) 45%,var(--line-2))}
@@ -4570,6 +4571,9 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
           <input class="input" id="admKeepCode" maxlength="7" inputmode="numeric" pattern="[0-9 ]*" autocomplete="off" spellcheck="false" placeholder="e.g. 482 913" style="font-family:var(--mono);letter-spacing:.12em"></div>
         <div class="adm-row"><button class="btn" id="admMakeAccess" type="button"><span class="lbl">Make the passcode</span></button><button class="small-btn" id="admLockNow" type="button">Lock this device now</button></div>
         <div id="admCodeOut"></div>
+        <div class="adm-open" id="admOpenBox"><b id="admOpenH">No passcode</b><p id="admOpenP"></p>
+          <div class="adm-row" style="justify-content:flex-start"><button class="btn o" id="admOpenGo" type="button"><span class="lbl">Remove the passcode for everyone</span></button></div>
+          <div id="admOpenOut"></div></div>
       </div>
     </section>
     <section class="adm-sec" data-adm="security">
@@ -5216,7 +5220,8 @@ let localOnline = null, localDrive = null, runnerOld = false, runnerHeygen = nul
 const RUNNER_MIN = '1.7';
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };   // runners older than this lack live timestamps and instant cancel
 function setSeg(name, v){ const seg = $(`.seg[data-seg="${name}"]`); if (!seg) return; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); placeSeg(seg); }
-function isUnlocked(){ try{ const u = JSON.parse(localStorage.getItem('fsa_unlock') || 'null'); return !!(u && Date.now() - u.last < 15 * 60 * 1000); }catch(_){ return false; } }
+const teamOpen = () => { try{ return localStorage.getItem('fsa_open') === '1'; }catch(_){ return false; } };   // the admin removed the passcode: every device opens by itself
+function isUnlocked(){ if (teamOpen() && cfg.token) return true; try{ const u = JSON.parse(localStorage.getItem('fsa_unlock') || 'null'); return !!(u && Date.now() - u.last < 15 * 60 * 1000); }catch(_){ return false; } }
 function renderMode(){ document.body.classList.toggle('no-team', !(cfg.token && cfg.mode !== 'demo' && isUnlocked())); if (cfg.token) setTimeout(() => cloudLoad(), 0); if (window.__guestReady) try{ guestRender(); }catch(_){} if (window.__teamReady) try{ teamConnect(); }catch(_){} if (window.__setupHook) try{ renderSetup(); }catch(_){} if (window.__admReady) try{ renderCloudState(); }catch(_){} if (window.__cmpReady) try{ renderCmpWhere(); }catch(_){}
 
   const live = cfg.mode !== 'demo';
@@ -9790,7 +9795,7 @@ function renderCloudState(){
   const el = $('#cloudState'); if (!el) return;
   const admin = admSession();
   const adm = admin ? ' <button class="linkish" type="button" data-open-admin>Admin settings</button>' : '';
-  el.innerHTML = cfg.token && isUnlocked() ? `<span class="ok">● Unlocked</span> — every tool works on this device until 15 minutes without activity.${adm}`
+  el.innerHTML = cfg.token && isUnlocked() ? (teamOpen() ? `<span class="ok">● Open</span> — the team has no passcode: every tool works on this device.${adm}` : `<span class="ok">● Unlocked</span> — every tool works on this device until 15 minutes without activity.${adm}`)
     : cfg.token ? `<span class="bad">● Locked</span> — enter the access code to use every tool (the Compressor works anyway).${adm}`
     : `<span class="bad">● Not unlocked yet.</span> Enter the team’s access code below.${adm}`;
   const d = $('#driveState');
@@ -9993,6 +9998,28 @@ async function unlockWith(code){
   driveAuto(true);
   if (!cfg.runnerToken && !tourPhone() && !localStorage.getItem('fsa_setup_tour')){ try{ localStorage.setItem('fsa_setup_tour', '1'); }catch(_){} setTimeout(() => tourStart(true), 1400); }
 }
+/* No passcode (Admin → Passcode → Remove the passcode): config/open.json holds the code, and every dashboard unlocks
+   itself with it — nobody types anything and nothing locks after 15 minutes. Turning the passcode back on removes the file. */
+async function openFile(){
+  const o = cfg.owner || 'Sarthak-B', r = cfg.repo || 'branding-team-workflow';
+  for (const url of [`https://raw.githubusercontent.com/${o}/${r}/main/config/open.json?t=${Date.now()}`, `https://api.github.com/repos/${o}/${r}/contents/config/open.json?ref=main`]){
+    try{
+      const res = await fetch(url, {cache: 'no-store', headers: url.includes('api.github') ? {Accept: 'application/vnd.github.raw+json'} : {}});
+      if (res.status === 404) return null;
+      if (res.ok){ const j = await res.json(); return j && /^\d{6}$/.test(String(j.code || '')) ? j : null; }
+    }catch(_){}
+  }
+  return undefined;   // couldn't tell (offline): keep what this device knew
+}
+async function openAuto(){
+  const f = await openFile();
+  if (f === undefined) return;
+  if (!f){ if (teamOpen()){ try{ localStorage.removeItem('fsa_open'); }catch(_){} renderMode(); } return; }
+  try{ localStorage.setItem('fsa_open', '1'); }catch(_){}
+  if (!cfg.token || (cfg.managed !== false && !window.__openDone)){ try{ await unlockWith(f.code); window.__openDone = true; }catch(_){ try{ localStorage.removeItem('fsa_open'); }catch(_){} return; } }   // once a session: also picks up a new key
+  renderMode(); try{ gateClose(); }catch(_){}
+}
+setTimeout(openAuto, 300); setInterval(openAuto, 10 * 60 * 1000);
 function gateLock(why){
   try{ localStorage.removeItem('fsa_unlock'); }catch(_){}
   renderMode();
@@ -10096,12 +10123,50 @@ async function admMakeAccess(){
     const r = await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'New dashboard access code', content: btoa(content), branch: 'main', ...(sha ? {sha} : {})})});
     saved = r.ok;
   }catch(_){}
+  if (saved && teamOpen()) await admOpenSave(code).catch(() => {});   // the passcode is off: keep opening every device with the new one
   const show = `<div class="adm-code big"><span>Passcode</span><code>${code.slice(0, 3)} ${code.slice(3)}</code><button class="small-btn" type="button" data-copy="${code}">Copy</button></div>`;
   out.innerHTML = saved
     ? show + `<p class="adm-hint">✓ Live everywhere in a minute.${keep ? ' Same code as before — nobody needs a new one.' : ' Share it with the team — the old code stops working.'}${drive ? ' Google Drive connects itself on every computer that unlocks with it.' : ''}</p>`
     : show + `<p class="adm-hint"><span class="bad">GitHub didn’t let this key save files</span> (it can only start runs, which is safest). Add this as <code>config/access.json</code> in the repo once, then the code works:</p><textarea class="input" rows="5" readonly style="font-family:var(--mono);font-size:11.5px">${esc(content)}</textarea><button class="small-btn" type="button" data-copy="${esc(content)}">Copy file contents</button>`;
 }
 $('#admMakeAccess').onclick = () => admMakeAccess();
+function admOpenRender(){
+  const on = teamOpen();
+  $('#admOpenH').textContent = on ? 'The passcode is off' : 'No passcode';
+  $('#admOpenP').innerHTML = on ? 'Every device opens the dashboard by itself — nobody types a code and nothing locks. Anyone with the link can use the team’s tools, the AI accounts and the GitHub key.'
+    : 'Open the dashboard on every device with no code at all. <b>Anyone who has the link</b> can then use the team’s tools, AI accounts and the GitHub key (which can change the code the runners use). Type the current passcode above first if this device doesn’t know it.';
+  $('#admOpenGo .lbl').textContent = on ? 'Ask for a passcode again' : 'Remove the passcode for everyone';
+}
+async function admOpenSave(code){   // writes (code) or deletes (null) config/open.json
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/config/open.json`, h = {Authorization: `Bearer ${ghTok()}`, Accept: 'application/vnd.github+json'};
+  const cur = await fetch(api + '?ref=main', {headers: h, cache: 'no-store'}), sha = cur.ok ? (await cur.json()).sha : undefined;
+  if (code === null){ if (!sha) return true; return (await fetch(api, {method: 'DELETE', headers: h, body: JSON.stringify({message: 'Dashboard passcode back on', sha, branch: 'main'})})).ok; }
+  return (await fetch(api, {method: 'PUT', headers: h, body: JSON.stringify({message: 'Dashboard passcode off: every device opens by itself', content: btoa(JSON.stringify({code, at: new Date().toISOString()}, null, 1) + '\n'), branch: 'main', ...(sha ? {sha} : {})})})).ok;
+}
+$('#admOpenGo').onclick = async () => {
+  const out = $('#admOpenOut'), on = teamOpen();
+  if (!ghTok()){ out.innerHTML = '<div class="test-out"><span class="bad">This browser can’t save team settings yet.</span></div>'; return; }
+  try{
+    if (on){
+      out.innerHTML = '<div class="test-out">Saving…</div>';
+      if (!await admOpenSave(null)) throw new Error('GitHub didn’t let this key save files');
+      try{ localStorage.removeItem('fsa_open'); }catch(_){} store.set('fsa_unlock', {at: Date.now(), last: Date.now()});
+      out.innerHTML = '<div class="test-out"><span class="ok">✓ The passcode is back.</span> Devices ask for it again within 10 minutes (or when they next open).</div>';
+    } else {
+      let code = normCode($('#admKeepCode').value) || (() => { try{ return sessionStorage.getItem('fsa_code') || ''; }catch(_){ return ''; } })();
+      if (!/^\d{6}$/.test(code)){ out.innerHTML = '<div class="test-out"><span class="bad">Type the current 6-digit passcode in the box above first</span> — the dashboard opens itself with it.</div>'; $('#admKeepCode').focus(); return; }
+      out.innerHTML = '<div class="test-out">Checking the code…</div>';
+      const a = await accessFile();
+      try{ await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(a.iv)}, await codeKey(code, unb64u(a.salt), a.iter || 300000), unb64u(a.ct)); }
+      catch(_){ throw new Error('that isn’t the current passcode'); }
+      if (!await admOpenSave(code)) throw new Error('GitHub didn’t let this key save files');
+      try{ localStorage.setItem('fsa_open', '1'); }catch(_){}
+      out.innerHTML = '<div class="test-out"><span class="ok">✓ The passcode is off.</span> Every device opens by itself from now on (open ones within 10 minutes).</div>';
+    }
+    admOpenRender(); renderMode();
+  }catch(err){ out.innerHTML = `<div class="test-out"><span class="bad">Couldn’t save: ${esc(err.message)}</span></div>`; }
+};
+{ const t2 = admTab; admTab = function(k){ const r = t2(k); if (k === 'team') admOpenRender(); return r; }; }
 $('#admLockNow') && ($('#admLockNow').onclick = () => { gateLock(); toast('Locked on this device.', 'ok'); });
 window.__gateReady = true;
 

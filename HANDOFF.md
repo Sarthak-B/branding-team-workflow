@@ -486,3 +486,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   last update) came back to life on every load. Now `seen` = the message's relay time; `remoteLive` also needs news
   in the last 2 h (`RUN_QUIET`), else Runs shows "No updates". `jSweep` (every minute) closes this device's own runs
   whose Studio/cloud job is over (after a minute's grace if a tab follows it) or, untracked, quiet for 6 h.
+- **Dec 22, passcode off (user's explicit choice, warned twice: anyone with the link gets the team's GitHub key, AI
+  accounts, and can push code the runners auto-update to):** Admin → Passcode → "Remove the passcode for everyone"
+  (checks the typed code against config/access.json) writes `config/open.json` {code}; every dashboard's `openAuto`
+  reads it and unlocks itself once a session (`fsa_open`), and `isUnlocked()` no longer expires while it's on. The key
+  stays encrypted in access.json (no plaintext token in the repo). "Ask for a passcode again" deletes open.json.
