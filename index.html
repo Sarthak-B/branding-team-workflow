@@ -10104,7 +10104,7 @@ async function teamChannel(){
 const shareable = a => a && a.url && /^https:\/\//.test(a.url) && !/127\.0\.0\.1|localhost/.test(a.url);
 function teamRecord(r){
   const cj = r.tool === 'compress' ? cmpJobs.find(j => j.jr === r.id) : null;
-  return {t: 'run', id: r.id, tool: r.tool, title: r.title, ai: r.ai, acct: r.acct || '', use: r.use || null, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
+  return {t: 'run', id: r.id, tool: r.tool, toolName: r.toolName || '', title: r.title, ai: r.ai, acct: r.acct || '', use: r.use || null, status: r.status, started: r.started, ended: r.ended || 0, steps: r.steps || [],
           error: r.error || '', dev: {id: TEAM.me, name: TEAM.name}, assets: (r.assets || []).filter(shareable).slice(0, 8).map(a => ({kind: a.kind, label: a.label, url: a.url, name: a.name})),
           cmp: cj ? {key: cj.key, ch: cj.ch, started: cj.started, label: cj.label, title: cj.title, settings: cj.settings, runId: cj.runId || 0, runUrl: cj.runUrl || ''} : null};
 }
@@ -10135,7 +10135,7 @@ function teamApply(m){
   if (!cfg.token) return;   // a guest sees only their own runs
   if (!m || m.t !== 'run' || !m.id || !m.dev || m.dev.id === TEAM.me) return;
   const r = TEAM.runs[m.id] || (TEAM.runs[m.id] = {id: m.id, events: [], assets: [], remote: true});
-  Object.assign(r, {tool: m.tool, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+  Object.assign(r, {tool: m.tool, toolName: m.toolName || r.toolName || '', title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || r.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
                     dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || r.assets});
   if (Array.isArray(m.ev) && m.n0 <= r.events.length) r.events = r.events.slice(0, m.n0).concat(m.ev);
   // only the run log is shared: another person's work never appears inside my own tool pages
@@ -10214,7 +10214,7 @@ async function rlLoad(force){
         const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64u(e.iv)}, key, unb64u(e.ct))));
         if (!m || m.t !== 'run' || !m.dev || m.dev.id === TEAM.me) continue;
         const cur = TEAM.runs[m.id] || {};
-        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || cur.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
+        TEAM.runs[m.id] = Object.assign(cur, {id: m.id, tool: m.tool, toolName: m.toolName || cur.toolName || '', title: m.title, ai: m.ai, acct: m.acct || '', use: m.use || cur.use || null, status: m.status, started: m.started, ended: m.ended || null, steps: m.steps || [], error: m.error,
           dev: m.dev.name, devId: m.dev.id, seen: Date.now(), assets: m.assets || [], events: m.ev && m.ev.length >= (cur.events || []).length ? m.ev : (cur.events || []), remote: true, full: true, file});
         n++;
       }catch(_){}

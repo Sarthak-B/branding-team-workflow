@@ -156,6 +156,26 @@ def _msg(topic: str, rb: str, key: str, v: dict) -> dict:
     return m
 
 
+def _lines(r):
+    """The stream's lines as soon as their bytes arrive. requests' iter_lines waits for a whole chunk — or, when a server
+    streams without chunked encoding, for the connection to end — so a listener could sit forever on a job that came."""
+    raw, buf = r.raw, b""
+    read = getattr(raw, "read1", None)
+    while True:
+        try:
+            data = read(65536, decode_content=True) if read else raw.read(1, decode_content=True)
+        except TypeError:
+            data = raw.read(1)
+        if not data:
+            if buf:
+                yield buf.decode("utf-8", "replace")
+            return
+        buf += data
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            yield line.rstrip(b"\r").decode("utf-8", "replace")
+
+
 def listen(ch: str, since=None, timeout=(10, 120)):
     """Messages as they arrive (a generator of dicts in the shape above). Ends when the connection drops — the caller
     reconnects with since=<the last id>."""
@@ -178,10 +198,10 @@ def listen(ch: str, since=None, timeout=(10, 120)):
     else:
         params["startAt"] = f'"{prefix(int(time.time() * 1000) - 2000)}"' if since in (None, "") else '""'
     seen = set()
-    with requests.get(f"{rb}/r/{topic}.json", params=params, headers={"Accept": "text/event-stream"}, stream=True, timeout=timeout) as r:
+    with requests.get(f"{rb}/r/{topic}.json", params=params, headers={"Accept": "text/event-stream", "Accept-Encoding": "identity"}, stream=True, timeout=timeout) as r:
         r.raise_for_status()
         ev = None
-        for raw in r.iter_lines(chunk_size=None, decode_unicode=True):
+        for raw in _lines(r):
             if raw is None:
                 continue
             if raw.startswith("event:"):

@@ -454,3 +454,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   account, labels) leaves it out, so do `cloudAccts`, guest grants and requests. It shows only in Admin → AI accounts,
   tagged "AI debugger only". `aiPush` sends it to the runner with `debug: true`; `start_tool` refuses it for any feature
   (only `/run/debug` uses it). Admin → AI accounts buttons: the click handler now listens in `#adm` too.
+- **Dec 21, runner never took Studio jobs on Firebase (runner 1.49):** `relay.listen` read the stream with requests'
+  `iter_lines`, which waits for a whole chunk — against a stream that isn't chunked it never yields, so the worker said
+  hello (POST works), looked online, and never saw a job ("X hadn't picked it up — sent it again"). Reproduced with a
+  non-chunked fake (`fakefb_nc`): old code saw nothing, new `_lines()` (urllib3 `read1`, `Accept-Encoding: identity`)
+  takes them. Runs synced to other devices keep their `toolName` (Editing Studio runs no longer show as "B-roll Lab").
