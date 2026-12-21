@@ -87,12 +87,6 @@ def canonical(g: dict) -> str:
     return json.dumps(g, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def _team_signed(msg: dict, what: str) -> bool:
-    """A message signed with the team key (a teammate's dashboard, not a guest's): may answer or stop any team job."""
-    key = _team_key()
-    return bool(key) and hmac.compare_digest(str(msg.get("auth") or ""), _mac(key, f"{what}:{msg.get('id')}"))
-
-
 def check_job(msg: dict, count: bool = False) -> str:
     """'' if this job may run here, else the reason it may not."""
     key = _team_key()
@@ -448,17 +442,16 @@ def _handle(msg: dict, at: float):
             elif job:
                 _mine.add(msg["id"])
                 threading.Thread(target=_run, args=(job,), daemon=True).start()
-    elif t == "review" and msg.get("id"):          # Editing Studio's "Your check" answer: whoever sent the job, or any teammate's dashboard (signed with the team key)
-        if (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")) and not _team_signed(msg, "review"):
+    elif t == "review" and msg.get("id"):          # Editing Studio's "Your check" answer, from whoever sent the job
+        if (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
             return
         run = RUNS.get(msg["id"])
         if run:
             job = (API.get("jobs") or {}).get(run.get("job"))
             if job and API.get("review"):
                 API["review"](job, msg.get("answer") if isinstance(msg.get("answer"), dict) else {"action": "render"})
-    elif t == "cancel" and msg.get("id") and (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")) \
-            and not _team_signed(msg, "cancel"):
-        return                    # only whoever sent a job (or a teammate with the team key, from its check) can stop it
+    elif t == "cancel" and msg.get("id") and (_seen_jobs.get(msg["id"]) or {}).get("from") not in (None, msg.get("from")):
+        return                    # only whoever sent a job can stop it
     elif t == "cancel" and msg.get("id") and msg["id"] not in RUNS:
         _cancelled.add(msg["id"])
     elif t == "cancel" and msg.get("id"):

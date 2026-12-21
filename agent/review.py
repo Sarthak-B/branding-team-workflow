@@ -174,6 +174,71 @@ def _assets(base: Path, files: list[Path], key_of, remember, log) -> list[dict]:
     return out
 
 
+# ------------------------------------------------------------------ any other skill (Clip Ads, Presenter ads, …)
+class NoPlan(Exception):
+    pass
+
+
+def skill_payload(job_dir: Path, remember, log) -> dict:
+    """The timeline the AI wrote in review.json (it stopped before the final render)."""
+    f = job_dir / "review.json"
+    try:
+        plan = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        raise NoPlan("the AI didn't write its timeline (review.json)")
+    spk = job_dir / "speaker.mp4"
+    sp = proxy(spk, job_dir / "review", remember, audio=True)
+    adir = job_dir / "assets"
+    assets = _assets(job_dir, _media(adir), lambda f: f.relative_to(adir).as_posix(), remember, log) if adir.is_dir() else []
+    keys = {a["key"] for a in assets}
+    scenes = []
+    for i, x in enumerate(plan.get("scenes") or []):
+        if not isinstance(x, dict):
+            continue
+        a = str(x.get("asset") or "").replace("\\", "/").removeprefix("assets/")
+        typ = str(x.get("type") or "")
+        scenes.append({"i": i, "start": _num(x.get("start")), "end": _num(x.get("end")), "type": typ, "label": str(x.get("label") or typ)[:60],
+                       "asset": a if a in keys else "", "in": _num(x.get("in")), "speed": _num(x.get("speed"), 1.0) or 1.0, "motion": "auto",
+                       "trans": str(x.get("trans") or "cut"), "layout": "", "anim": not (a in keys) and typ not in ("", "speaker", "talking")})
+    caps = [{"i": i, "start": _num(c.get("start")), "end": _num(c.get("end")), "text": str(c.get("text") or "")}
+            for i, c in enumerate(plan.get("captions") or []) if isinstance(c, dict)]
+    if not scenes:
+        raise NoPlan("the AI's timeline was empty")
+    dur = max(scenes[-1]["end"], _dur(spk))
+    return {"engine": "skill", "v": 2, "duration": round(dur, 2), "speaker": sp and sp["id"], "assets": assets, "scenes": scenes, "captions": caps,
+            "transitions": ["cut", "fade", "flash", "whip", "zoom"], "layouts": ["full", "split", "circle"]}
+
+
+def skill_apply(job_dir: Path, ans: dict, log) -> bool:
+    """The person's timeline, cleaned, written to review_answer.json for the AI to render. True when they changed something."""
+    if not isinstance(ans, dict) or ans.get("v") != 2 or not (ans.get("timeline") or ans.get("captions")):
+        return False
+    try:
+        plan = json.loads((job_dir / "review.json").read_text(encoding="utf-8"))
+    except Exception:
+        plan = {}
+    adir = job_dir / "assets"
+    adir.mkdir(exist_ok=True)
+    added = _added(ans, adir, lambda f: f.relative_to(adir).as_posix(), log)
+    orig = [x for x in (plan.get("scenes") or []) if isinstance(x, dict)]
+    dur = max([_num(x.get("end")) for x in orig] + [_dur(job_dir / "speaker.mp4")])
+    tl = []
+    for e in _segments(ans, dur) if ans.get("timeline") else []:
+        o = orig[int(e.get("orig"))] if isinstance(e.get("orig"), int) and 0 <= int(e.get("orig")) < len(orig) else {}
+        a = str(e.get("asset") or "")
+        a = added.get(a, a)
+        tl.append({"start": e["start"], "end": e["end"], "asset": a, "in": round(_num(e.get("in")), 2), "speed": _num(e.get("speed"), 1.0) or 1.0,
+                   "transition": str(e.get("trans") or "cut"), "layout": str(e.get("layout") or ""),
+                   "from_planned_scene": o.get("label") or o.get("type") or ("new" if not o else ""),
+                   "what": "the speaker" if not a and not o else (f"assets/{a}" if a else f"the planned {o.get('type') or 'graphic'}: {o.get('label') or ''}".strip())})
+    out = {"timeline": tl or orig}
+    if ans.get("captions"):
+        out["captions"] = _clean_caps(ans["captions"], dur)
+    (job_dir / "review_answer.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    log(f"✓ your check: {len(tl) or len(orig)} timeline parts" + (f" · {len(out['captions'])} captions" if out.get("captions") else "") + " — the AI applies them")
+    return True
+
+
 # ------------------------------------------------------------------ SB Ads
 def sbads_payload(job_dir: Path, remember, log) -> dict:
     plan = json.loads((job_dir / "plan.json").read_text(encoding="utf-8"))
@@ -648,6 +713,9 @@ def take_caption_pack(work: Path, ans: dict, log, engine: str) -> bool:
     (work / "work").mkdir(exist_ok=True)
     (work / "work" / "caption_pack.json").write_text(json.dumps(pk, ensure_ascii=False), encoding="utf-8")
     p = work / "plan.json"
+    if engine == "skill" or not p.exists():   # any other skill: the AI renders without captions, these go on afterwards
+        log(f"✓ your captions keep the look you made in the caption editor ({len(pk['cues'])} captions · {pk['style'].get('font', '')})")
+        return True
     plan = json.loads(p.read_text(encoding="utf-8"))
     if engine == "sbads":
         plan.setdefault("options", {})["captions"] = False

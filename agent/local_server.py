@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.51"
+VERSION = "1.52"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1384,7 +1384,7 @@ def start_tool(path: str, body: dict):
         v = body.get("video") if isinstance(body.get("video"), dict) else {}
         if not any(v.get(k) for k in ("local_id", "blobs", "drive", "url")):
             return 400, {"error": "Add the talking clip first."}
-        job = new_job("broll", sbads.STEPS if sid == sbads.SKILL_ID else sbads.SKILL_STEPS,
+        job = new_job("broll", sbads.STEPS if sid == sbads.SKILL_ID else sbads.SKILL_RV_STEPS if body.get("review") else sbads.SKILL_STEPS,
                       {"brief": {"title": str(body.get("title") or "SB Ad")[:80], "source": "skill:" + sid},
                        "provider": prov, "model": model, "effort": str(body.get("effort") or "")})
         run_job(job, prov, ads_fn(body), model, str(body.get("effort") or ""), account,

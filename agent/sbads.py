@@ -38,6 +38,7 @@ from .edit import EditError, _download, _run, _slug
 SKILL_ID = "sb-ads"
 STEPS = ["Get the clip", "Assets", "Words & sheets", "Plan (Claude + SB Ads)", "Build & check", "Your check", "Render", "Deliver"]
 SKILL_STEPS = ["Get the clip", "Assets", "Claude + skill", "Deliver"]
+SKILL_RV_STEPS = ["Get the clip", "Assets", "AI plans with the skill", "Your check", "AI renders", "Deliver"]   # with "Let me check the timeline first"
 VID = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
 IMG = {".png", ".jpg", ".jpeg", ".webp"}
 AUD = {".mp3", ".wav", ".m4a"}
@@ -613,17 +614,59 @@ def run_skill(body: dict, job: dict, log, set_step, remember, sid: str) -> dict:
     n_assets, link, music = _gather(body, job_dir, log, set_step)
     (job_dir / "out").mkdir(exist_ok=True)
     set_step(2)
-    log(f"Claude Code is making the video with the {sid} skill (this can take a while)…")
-    prompt = f"""Make one finished vertical 9:16 video with the skill in .claude/skills/{sid}/ — read its SKILL.md completely first and follow it.
+    inputs = (f"Inputs in this folder: speaker.mp4 (the talking clip), assets/ ({n_assets} file{'s' if n_assets != 1 else ''})"
+              f"{', music' + ''.join(p.suffix for p in job_dir.glob('music.*')) if music else ''}.\nThe brief:\n{_brief(body, link, n_assets, music)}\n"
+              f'Python for scripts: "{sys.executable}".')
+    tools = "Read,Write,Edit,Bash,Glob,Grep,WebFetch,Skill"
+    if body.get("review"):
+        # 1) plan with the skill, everything ready to render — but stop before the final render: the person checks it first
+        log(f"The AI is planning the video with the {sid} skill — it stops before the final render for your check…")
+        prompt = f"""Plan one finished vertical 9:16 video with the skill in .claude/skills/{sid}/ — read its SKILL.md completely first and follow it.
 Nobody can answer questions during this run: where the skill says to ask, decide yourself, never invent facts, and list it under NOTES.
-Inputs in this folder: speaker.mp4 (the talking clip), assets/ ({n_assets} file{'s' if n_assets != 1 else ''}){', music' + ''.join(p.suffix for p in job_dir.glob('music.*')) if music else ''}.
-The brief:
-{_brief(body, link, n_assets, music)}
-Python for scripts: "{sys.executable}". Save the finished video as out/{_slug(title, 40)}.mp4 and check it before you finish.
+{inputs}
+IMPORTANT — the person checks your plan before anything is rendered. Do everything up to the final render (pick and cut the
+assets, write the captions, build the project / compositions the skill uses), but do NOT render the final video yet.
+Then write review.json in this folder, describing the timeline exactly as you'll render it:
+{{"scenes": [{{"start": <s>, "end": <s>, "type": "<speaker|broll|graphic|split|cta|…>", "label": "<short name>",
+              "asset": "<file path relative to assets/, or \"\" for the speaker or a graphic you make>", "in": <seconds into that asset>}}],
+  "captions": [{{"start": <s>, "end": <s>, "text": "…"}}]}}
+Scenes back to back from 0 to the end of the video, times in seconds of the finished video.
+Also write RENDER.md: the exact steps / command you'll use to render once the plan is approved.
 Reply at the end with SCENES: (one line each) and NOTES: (what to check or supply, or "none")."""
-    with _Watch(job_dir, log):
-        reply = cli_ai.claude_tools(prompt, job_dir, "Read,Write,Edit,Bash,Glob,Grep,WebFetch,Skill", max_turns=200, timeout=3 * 3600,
-                                    purpose=f"skill edit {sid}")
+        with _Watch(job_dir, log):
+            reply = cli_ai.claude_tools(prompt, job_dir, tools, max_turns=200, timeout=3 * 3600, purpose=f"skill plan {sid}")
+        scenes_txt, notes = _notes(reply)
+        set_step(3)
+        try:
+            ans = review.wait(job, review.skill_payload(job_dir, remember, log), log)
+        except review.NoPlan as e:
+            log(f"⚠ {e} — rendering without the check")
+            ans = {"action": "render"}
+        changed = review.skill_apply(job_dir, ans, log)
+        styled = review.take_caption_pack(job_dir, ans, log, "skill")
+        # 2) render, with the person's changes when they made any
+        set_step(4)
+        log("The AI is applying your changes and rendering…" if changed else "✓ rendering the timeline as planned")
+        prompt = f"""You planned this video with the skill in .claude/skills/{sid}/ (see review.json and RENDER.md in this folder).
+{'The person checked it and changed the timeline. review_answer.json has their version: it is FINAL — apply exactly that (which asset or graphic shows when, its start point in the asset, speed, transitions, the speaker alone where there is no asset, and the captions, word for word), keeping the skill’s look. Added assets are in assets/.' if changed else 'The person checked it and approved it as planned.'}
+{'Render it WITHOUT any captions burnt in: the person styled the captions in the caption editor and they are put on afterwards.' if styled else ''}
+Now render the final video following the skill, save it as out/{_slug(title, 40)}.mp4 and check it before you finish.
+{inputs}
+Reply at the end with SCENES: (one line each) and NOTES: (what to check or supply, or "none")."""
+        with _Watch(job_dir, log):
+            reply = cli_ai.claude_tools(prompt, job_dir, tools, max_turns=200, timeout=3 * 3600, purpose=f"skill render {sid}")
+        s2, n2 = _notes(reply)
+        scenes_txt, notes = s2 or scenes_txt, n2 or notes
+    else:
+        log(f"The AI is making the video with the {sid} skill (this can take a while)…")
+        prompt = f"""Make one finished vertical 9:16 video with the skill in .claude/skills/{sid}/ — read its SKILL.md completely first and follow it.
+Nobody can answer questions during this run: where the skill says to ask, decide yourself, never invent facts, and list it under NOTES.
+{inputs}
+Save the finished video as out/{_slug(title, 40)}.mp4 and check it before you finish.
+Reply at the end with SCENES: (one line each) and NOTES: (what to check or supply, or "none")."""
+        with _Watch(job_dir, log):
+            reply = cli_ai.claude_tools(prompt, job_dir, tools, max_turns=200, timeout=3 * 3600, purpose=f"skill edit {sid}")
+        scenes_txt, notes = _notes(reply)
     outs = sorted((p for p in (job_dir / "out").rglob("*.mp4") if p.stat().st_size > 50_000), key=lambda q: q.stat().st_mtime)
     if not outs:
         outs = sorted((p for p in job_dir.rglob("*.mp4") if p.stat().st_size > 50_000 and p.name not in ("speaker.mp4", "preview.mp4") and "review" not in p.parts
@@ -631,7 +674,7 @@ Reply at the end with SCENES: (one line each) and NOTES: (what to check or suppl
                       key=lambda q: q.stat().st_mtime)
     if not outs:
         raise AdError("The skill finished without a video — " + (reply or "no reply")[:200])
-    scenes_txt, notes = _notes(reply)
-    set_step(3)
-    return _deliver(outs[-1], job_dir, remember, log, {"skill": sid, "notes": notes, "plan": scenes_txt, "assets": n_assets,
+    final = review.burn_caption_pack(job_dir, outs[-1], log) if body.get("review") else outs[-1]   # captions styled in the caption editor
+    set_step(5 if body.get("review") else 3)
+    return _deliver(final, job_dir, remember, log, {"skill": sid, "notes": notes, "plan": scenes_txt, "assets": n_assets,
                                                        "link": link.get("kind", ""), "title": title})
