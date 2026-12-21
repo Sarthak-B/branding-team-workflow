@@ -442,3 +442,10 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   `captic_server` / `captic_remote`), `claude_tools(own_login=)`, `ai_accounts.own_login`, `captic`/`mcp` health fields,
   and the Captik paths in `agent/transcribe.py`. Settings always send `engine: "claude"` (= speech model) so older runners
   still do the right thing. Don't bring Captik back.
+- **Dec 21, copy buttons + Studio routing:** `copyFlash` keeps the button's size (icon/short buttons show a tick, longer
+  ones "Copied ✓"); every copy button uses it. `.small-btn` never wraps, `.mini-btns` / `.panel-h` wrap, project steps
+  size to their text on tablets. Layout scan (every page, Settings, Admin tabs, copied states, 4 devices × 2 themes):
+  0 overflow/wrap issues. Studio routing: `primaryWorker` prefers an online Studio device; `studioTarget(tool, body)` skips
+  a device without the picked AI (`wCanRun`) or offline, for an online one that can (`wAlternative`); `studioResend`
+  hands a job that was sent twice and never taken to another capable device (note: "X didn't take it — sent it to Y").
+  Seen live: a "Linux Studio" device held the Studio role and never took jobs, so the Mac Studio got nothing.

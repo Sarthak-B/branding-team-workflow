@@ -379,7 +379,8 @@ input[type=range]{accent-color:var(--neon);width:100%}
 .angles span b{color:var(--c);font-weight:500}
 .thumb-meta b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:13.5px}
 .thumb-meta small{color:var(--muted);font-size:11.5px;display:block}
-.mini-btns{display:flex;gap:6px}
+.mini-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.panel-h{flex-wrap:wrap}
 
 /* broll */
 .shot-list{display:flex;flex-direction:column;gap:9px}
@@ -751,7 +752,7 @@ body.light select option{background:#fff;color:#1b1230}
 .btn.o{background:transparent;color:var(--text);box-shadow:inset 0 0 0 2px var(--neon),0 0 24px -8px var(--neon)}
 .btn.o:hover{background:rgba(198,206,216,.12)}
 .btn.m{background:linear-gradient(90deg,#6c7078,#848890)}
-.small-btn{border-radius:999px;font-family:var(--display);font-weight:500;font-size:12.5px;padding:8px 14px;background:var(--glass)}
+.small-btn{border-radius:999px;font-family:var(--display);font-weight:500;font-size:12.5px;padding:8px 14px;background:var(--glass);white-space:nowrap;flex-shrink:0}
 .small-btn:hover{border-color:var(--neon);box-shadow:0 0 18px -6px var(--neon)}
 .icon-btn{border-radius:50%;background:var(--glass)}
 .icon-btn:hover{border-color:var(--neon);color:var(--neon)}
@@ -2422,7 +2423,7 @@ body.light .field.key{background:linear-gradient(135deg,rgba(133,137,145,.12),rg
 .pj-track{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.pj-track i{width:auto;height:5px;border-radius:3px}
 .pj-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px}.pj-card-f small{color:var(--muted)}
 body.light .pj-chip,body.light .pj-n,body.light .pj-hint,body.light .pj-card{background:rgba(255,255,255,.6)}
-@media (max-width:900px){.pj-step{min-width:116px;padding:8px}.pj-link{flex-basis:10px}}
+@media (max-width:900px){.pj-step{min-width:max-content;padding:8px}.pj-link{flex-basis:10px}}
 @media (max-width:640px){
   .pj-bar{padding:12px!important;gap:10px}
   .pj-lbl{display:none}
@@ -2623,8 +2624,10 @@ body.light .mic-bar{background:#fff}
 .relay-steps .aic-cmd code{font-size:11.5px;display:block;max-width:100%;overflow-x:auto;color:#e9e6ff}
 .aic-cmd{position:relative;margin:0 0 8px;padding:14px 48px 14px 16px;border-radius:14px;background:rgba(0,0,0,.45);border:.5px solid var(--line-2)}
 .aic-cmd code{display:block;font:500 12.5px/1.6 var(--mono,monospace);color:#e8e6f5;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
-.aic-copy{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:.5px solid var(--line-2);background:var(--fill-2);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.aic-copy{position:absolute;top:10px;right:10px;min-width:30px;height:30px;padding:0 9px;white-space:nowrap;font-size:12px;border-radius:9px;border:.5px solid var(--line-2);background:var(--fill-2);color:var(--text);display:grid;place-items:center;cursor:pointer}
 .aic-copy svg{width:15px;height:15px}
+.is-copied{white-space:nowrap;color:var(--acid,#3ddc97)!important}
+.is-copied svg{width:15px;height:15px;flex:none}
 .aic-note{font-size:12px;color:var(--muted);margin:0 0 12px}.aic-note code{font-family:var(--mono,monospace)}
 .aic-wait{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 4px}.aic-wait b{color:var(--text)}
 .aic-paste{min-height:90px;font-family:var(--mono,monospace);font-size:12.5px}
@@ -4790,7 +4793,7 @@ function errHTML(msg, area, opts = {}){
     ${opts.title ? `<div class="errx-msg">${esc(e.msg)}</div>` : ''}<div class="errx-why"><i>Why</i>${esc(e.why)}</div><div class="errx-fix"><i>Fix</i>${esc(e.fix)}</div>${opts.extra || ''}${dbgButtons(e)}</div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-err-copy]'); if (!b) return;
-  copyText(b.dataset.errCopy, b).then(ok => { if (ok){ b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); } }); });
+  copyText(b.dataset.errCopy, b).then(ok => { if (ok) copyFlash(b); }); });
 /* anything unexpected inside the page itself */
 var errSeen = {};
 function errApp(text, where){
@@ -6595,7 +6598,7 @@ $('#setupGo').addEventListener('click', () => {
 setSeg('setupOs', isWinUA ? 'win' : 'mac'); setupTexts();
 $('.seg[data-seg="setupOs"]').addEventListener('click', () => setTimeout(() => { setupTexts(); const b = $('#setupBox'); if (b.dataset.tok && !$('#setupBody').hidden) $('#setupCmd').textContent = setupCommand(b.dataset.tok, b.dataset.chan); renderSetup(); }));
 renderSetup(); window.__setupHook = true;
-$('#setupCopy').addEventListener('click', () => { copyText($('#setupCmd').textContent); const sp = $('#setupCopy span'); sp.textContent = 'Copied ✓'; setTimeout(() => sp.textContent = 'Copy', 2000); });
+$('#setupCopy').addEventListener('click', () => { copyText($('#setupCmd').textContent, $('#setupCopy')).then(ok => ok && copyFlash($('#setupCopy'))); });
 
 
 /* =========================================================
@@ -6644,7 +6647,7 @@ function renderBrollOut(shots){
   $('#bOut').innerHTML = `<div class="g-top"><span>${shots.length} shots · ${fmt(shots.at(-1).end)}</span>
       <span class="g-acts"><button class="small-btn" id="bCopyAll" type="button">${ICON_COPY}Copy all</button><button class="small-btn" id="bCsv" type="button">${ICON_DOWN}CSV</button></span></div>
     <div class="shot-list">${shots.map(shotHTML).join('')}</div>`;
-  $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.ai}`).join('\n'));
+  $('#bCopyAll').onclick = () => copyText(shots.map(s => `${fmt(s.start)}-${fmt(s.end)} | ${s.type} | ${s.ai}`).join('\n'), $('#bCopyAll')).then(ok => ok && copyFlash($('#bCopyAll')));
   $('#bCsv').onclick = () => {
     const rows = [['start','end','type','line','ai_prompt']].concat(shots.map(s => [fmt(s.start), fmt(s.end), s.type, s.line, s.ai]));
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -6713,7 +6716,15 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-copy-el]');   // "copy this command" buttons anywhere (Admin, Settings, panels)
   if (c){ const el = document.getElementById(c.dataset.copyEl); if (el){ e.preventDefault(); copyText(el.textContent.trim(), c, el).then(ok => ok && copyFlash(c)); } }
 });
-function copyFlash(b){ if (b.dataset.flash) return; b.dataset.flash = b.innerHTML; b.textContent = 'Copied ✓'; setTimeout(() => { b.innerHTML = b.dataset.flash; delete b.dataset.flash; }, 1400); }
+const COPY_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function copyFlash(b){   // "copied" without changing the button's size: icon buttons get a tick, text buttons say Copied ✓ in the same space
+  if (b.dataset.flash) return; b.dataset.flash = b.innerHTML;
+  const r = b.getBoundingClientRect(), plain = (b.textContent || '').trim();
+  b.style.minWidth = r.width + 'px'; b.classList.add('is-copied');
+  if (!plain || plain.length <= 4 || r.width < 72) b.innerHTML = COPY_OK; else b.textContent = 'Copied ✓';
+  b.setAttribute('aria-label', 'Copied');
+  setTimeout(() => { b.innerHTML = b.dataset.flash; delete b.dataset.flash; b.style.minWidth = ''; b.classList.remove('is-copied'); }, 1400);
+}
 /* Copy that works on the hosted page too: the site shows the dashboard inside a frame, where the browser may refuse the
    clipboard API. Then a hidden text box inside the open panel (so no focus trap pulls focus away) is copied the old
    way — and the result is checked. If the browser blocks both, the text is selected so ⌘C / Ctrl+C copies it. */
@@ -7850,7 +7861,7 @@ document.addEventListener('click', e => {
   if ((b = e.target.closest('[data-tr-unpick]'))){ trPicked.splice(+b.dataset.trUnpick, 1); renderTrForm(); }
   else if ((b = e.target.closest('[data-tr-fixes]'))){ const {f} = trPickFile(b.dataset.trFixes); if (f){ f.showFixes = !f.showFixes; trSave(); renderTrOut(); } }
   else if ((b = e.target.closest('[data-tr-view]'))){ const v = b.dataset.trView.split(':'), {f} = trPickFile(v[0] + ':' + v[1]); if (f){ f.view = v[2]; trSave(); renderTrOut(); } }
-  else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) copyText(res.text, b); }
+  else if ((b = e.target.closest('[data-tr-copy]'))){ const {res} = trPickFile(b.dataset.trCopy); if (res) copyText(res.text, b).then(ok => ok && copyFlash(b)); }
   else if ((b = e.target.closest('[data-tr-dl]'))){ const v = b.dataset.trDl.split(':'), {job, f, res} = trPickFile(v[0] + ':' + v[1]);
     let p = null, edited = false; try{ edited = !!localStorage.getItem(`fsa_ced_${job.key}_${f.i}`); }catch(_){}
     if (edited){ try{ p = cedProject(job, f, res); }catch(err){ console.warn(err); } }
@@ -10398,9 +10409,23 @@ const wOnline = w => !!w && Date.now() - w.seen < W_ONLINE;
    a laptop that is no longer known at all falls back to 'studio' too, so one option is always selected */
 const studioPick = () => { const k = cfg.worker || 'studio'; if (k === 'studio' || k === 'any') return k;
   const p = primaryWorker(); if (p && p.id === k) return 'studio'; return STUDIO.workers[k] ? k : 'studio'; };
-function primaryWorker(){
+function primaryWorker(){   // an online Studio device first (a stale one that's still listed never takes the team's runs), newest role first
   return Object.values(STUDIO.workers).filter(w => w.primary && Date.now() - w.seen < 12 * 3600 * 1000)
-    .sort((a, b) => (b.primary_at || 0) - (a.primary_at || 0))[0] || null;
+    .sort((a, b) => (wOnline(b) ? 1 : 0) - (wOnline(a) ? 1 : 0) || (b.primary_at || 0) - (a.primary_at || 0))[0] || null;
+}
+/* can this device run the job at all: the AI picked for it (the hard rule: only that AI) must be signed in there */
+function wCanRun(w, tool, body){
+  if (!w) return false;
+  if (tool === 'compress') return w.ffmpeg !== false;
+  const prov = (body && body.provider) || 'claude', pv = w.providers || {};
+  if (!pv[prov]) return false;
+  if (tool === 'captions' && w.asr === false) return false;
+  return true;
+}
+/* another online device that can run it — used when the chosen one can't, or doesn't answer */
+function wAlternative(tool, body, skip = []){
+  const on = workersOnline().filter(w => !skip.includes(w.id) && wCanRun(w, tool, body));
+  return on.sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0) || ((a.running || a.busy) ? 1 : 0) - ((b.running || b.busy) ? 1 : 0))[0] || null;
 }
 const freeLaptop = () => { const on = workersOnline(); return on.find(w => !w.busy && !w.running) || on[0] || null; };
 function studioWorker(){   // the online laptop a run would go to right now (null if none)
@@ -10411,10 +10436,15 @@ function studioWorker(){   // the online laptop a run would go to right now (nul
 }
 /* where a new job goes: {to, name, w, online}. A device picked by name (or the Studio device) gets the job even while
    busy or offline — it waits in that device's queue. Without a Studio device yet, any free laptop takes it. */
-function studioTarget(){
+function studioTarget(tool, body){
   const pick = studioPick();
   if (pick === 'studio'){
     const p = primaryWorker();
+    if (p && tool && wOnline(p) && !wCanRun(p, tool, body)){   // the Studio device hasn't got the AI picked for this run: another online device that has it
+      const alt = wAlternative(tool, body, [p.id]);
+      if (alt) return {to: alt.id, name: alt.name, w: alt, online: true, primary: !!alt.primary};
+    }
+    if (p && tool && !wOnline(p)){ const alt = wAlternative(tool, body, [p.id]); if (alt) return {to: alt.id, name: alt.name, w: alt, online: true, primary: !!alt.primary}; }
     if (p) return {to: p.id, name: p.name, w: p, online: wOnline(p), primary: true};
   } else if (pick !== 'any'){
     const w = STUDIO.workers[pick];
@@ -10523,9 +10553,27 @@ function studioListen(id){
 /* A job that sits unclaimed while its computer is online and free most likely never reached it (the relay was
    busy for the office connection). Send it again — at most twice; the worker ignores a job it already has. */
 function studioResend(j){
-  if (j.st.status !== 'queued' || j.worker || j.resending || (j.resent || 0) >= 2 || !j.st.meta || !j.st.meta.brief) return;
+  if (j.st.status !== 'queued' || j.worker || j.resending || !j.st.meta || !j.st.meta.brief) return;
   if (Date.now() - (j.sentAt || j.at) < 120000) return;
   const w = j.to && j.to !== 'any' ? STUDIO.workers[j.to] : null;
+  // sent and sent again, the device is online and free, yet it never took the job: give it to another device that can run it
+  if ((j.resent || 0) >= 1 && j.to && j.to !== 'any' && wOnline(w) && !w.running && !w.busy){
+    const alt = wAlternative(j.tool, j.st.meta.brief, [j.to, ...(j.tried || [])]);
+    if (alt){
+      j.resending = true; (j.tried = j.tried || []).push(j.to);
+      const was = j.target || 'The Studio device';
+      (async () => {
+        try{
+          await teamPost(TEAM.ch, {t: 'job', id: j.id, tool: j.tool, body: j.st.meta.brief, to: alt.id, toName: alt.name, ch: j.ch, from: TEAM.me, fromName: TEAM.name, at: Date.now(), ...(await jobProof(j.id))});
+          j.to = alt.id; j.target = alt.name; j.resent = 0; j.sentAt = Date.now(); j.qkey = '';
+          j.notes.push([`${was} didn’t take it — sent it to ${alt.name} instead`, Date.now() / 1000]);
+        }catch(_){ j.sentAt = Date.now(); }
+        finally{ j.resending = false; sSave(); }
+      })();
+      return;
+    }
+  }
+  if ((j.resent || 0) >= 2) return;
   if (j.to && j.to !== 'any' && !(wOnline(w) && !w.running && !w.busy)) return;
   j.resending = true;
   (async () => {
@@ -10554,7 +10602,8 @@ async function studioFetch(path, opts = {}, via = cfg.via){
   let m;
   if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
     const cloud = via === 'cloud';
-    const t = cloud ? {to: '', name: 'the cloud', online: true, cloud: true} : studioTarget();
+    const body0 = (() => { try{ return JSON.parse(opts.body || '{}'); }catch(_){ return {}; } })();
+    const t = cloud ? {to: '', name: 'the cloud', online: true, cloud: true} : studioTarget(m[1], body0);
     if (!t) return fakeResp(409, {error: studioPick() === 'studio' ? 'No Studio device is set up and no Studio laptop is online. On the office Mac: Settings → This computer → turn on “Team Studio device”.' : 'No Studio laptop is online right now. Ask a teammate to open their runner with “Share this laptop” on.'});
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
     if (cloud) t.to = 'cloud-' + id;
@@ -10843,7 +10892,7 @@ setTimeout(() => {
   tourStart();
 }, 2600);
 
-$('#sCopy').onclick = () => lastScript ? copyText(lastScript) : toast('Generate a script first.', 'err');
+$('#sCopy').onclick = () => lastScript ? copyText(lastScript, $('#sCopy')).then(ok => ok && copyFlash($('#sCopy'))) : toast('Generate a script first.', 'err');
 $('#sToBroll').onclick = () => {
   if (!lastScript) { toast('Generate a script first.', 'err'); return; }
   $('#bScript').value = lastSpoken.split('\n').filter(Boolean).join(' ');
@@ -12832,7 +12881,7 @@ document.addEventListener('drop', e => { const d = e.target.closest && e.target.
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-sk-add],[data-sk-cancel],[data-sk-save],[data-sk-import],[data-sk-rm],[data-sk-tool],[data-sk-cli],[data-sk-broll],[data-sk-copy],[data-sk-more]'); if (!t) return;
   const d = t.dataset, card = t.closest('[data-sk]'), id = card && card.dataset.sk, x = id && skList().find(s => s.id === id);
-  if (d.skCopy && x) return copyText(d.skCopy === 'link' ? `${SK_RAW()}${x.id}/SKILL.md` : skPrompt(x));
+  if (d.skCopy && x) return copyText(d.skCopy === 'link' ? `${SK_RAW()}${x.id}/SKILL.md` : skPrompt(x), t).then(ok => ok && copyFlash(t));
   if (d.skMore !== undefined && x){ SK.open = SK.open === x.id ? '' : x.id; return skRender(); }
   if (!teamOK()){ toast('Enter the access code first.', 'err'); return; }
   if (d.skAdd === 'files') return $('#skFiles').click();
