@@ -419,3 +419,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   runs `aiPush(true)` and retries once. `aiPush` sends the accounts to this computer's runner whatever the run place
   (it skipped Studio mode before, so the debugger fell back to the own login at its limit). Page errors now carry
   their function and line (`errWhere`).
+- **Dec 21, team relay + phones (runner 1.45):** "can't reach" ≠ "busy": `teamPost` now says the relay is unreachable
+  from this device (network / provider / Brave Shields) after ~30 s instead of blaming "too many messages". Admin →
+  Run places → **Team relay** (ntfy.sh, ntfy.envs.net, or your own ntfy) with a send-and-read-back test; saved as
+  `config/relay.json`; every dashboard reads it (`NTFY`, reloads once on change) and passes `relay` to its worker
+  (`worker._use_relay`, also sets STUDIO_RELAY). Cloud workflows still use ntfy.sh. Phones (`AIB_LITE`): ~38%
+  particles, dpr ≤1.5, ≤30 fps (≈12 when calm). Debug & fix is hidden where there's no runner (phones).

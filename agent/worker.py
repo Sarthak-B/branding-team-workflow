@@ -117,12 +117,27 @@ def check_job(msg: dict, count: bool = False) -> str:
     return ""
 
 
+RELAY_RE = re.compile(r"^https://[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?$")
+
+
+def _use_relay(url):
+    """The team relay (Admin → Run places → Team relay): every message of the team goes through it."""
+    global RELAY
+    url = str(url or "").rstrip("/")
+    if RELAY_RE.match(url) and url != RELAY:
+        RELAY = url
+        os.environ["STUDIO_RELAY"] = url     # the modules that read it from the environment follow too
+        return True
+    return False
+
+
 def init(**api):
     API.update(api)
     try:
         CFG.update(json.loads(CONF.read_text()))
     except Exception:
         pass
+    _use_relay(CFG.get("relay"))
     if not CFG.get("id"):
         CFG["id"] = "w" + uuid.uuid4().hex[:12]
         _save()
@@ -132,7 +147,7 @@ def init(**api):
 
 def public_state() -> dict:
     return {"enabled": bool(CFG.get("enabled")), "name": CFG.get("name", ""), "id": CFG.get("id", ""), "channel": CFG.get("channel", ""),
-            "primary": bool(CFG.get("enabled") and CFG.get("primary")), "queue": _queue_len(),
+            "primary": bool(CFG.get("enabled") and CFG.get("primary")), "queue": _queue_len(), "relay": RELAY,
             "connected": STATE["connected"], "running": STATE["running"], "served": STATE["served"], "error": STATE["last_error"],
             "seen": STATE["seen"][-8:]}
 
@@ -157,6 +172,9 @@ def configure(body: dict) -> dict:
         return {"error": "This browser isn't connected to the team (Cloud run key or team code needed)."}
     name = re.sub(r"[^\w .'·\-]", "", str(body.get("name") or CFG.get("name") or "Studio laptop"))[:40] or "Studio laptop"
     CFG.update(enabled=enabled, channel=ch if enabled else CFG.get("channel", ""), name=name)
+    if body.get("relay") and RELAY_RE.match(str(body["relay"]).rstrip("/")):
+        CFG["relay"] = str(body["relay"]).rstrip("/")
+        _use_relay(CFG["relay"])
     if "primary" in body:
         want = bool(body.get("primary")) and enabled
         if want and not CFG.get("primary"):

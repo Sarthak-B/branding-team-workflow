@@ -4487,7 +4487,15 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         <div class="adm-row"><button class="small-btn" id="admTest" type="button">Test key</button><button class="btn" id="admSaveCloud" type="button"><span class="lbl">Save connection</span></button></div>
         <div class="test-out" id="admCloudOut"></div>
       </div>
-    </section>
+          <div class="adm-card" id="admRelayCard">
+        <h4>Team relay</h4>
+        <p>Live progress, team jobs, the Studio device and “Your check” all travel through this relay. If a phone, laptop or the office Mac shows “can’t reach the team relay”, that internet connection (or a blocker like Brave Shields) can’t reach it — test it there, and move the whole team to another one if needed. Every dashboard and runner follows the choice.</p>
+        <div class="field"><label>Relay</label><select class="input" id="admRelaySel"><option value="https://ntfy.sh">ntfy.sh (default)</option><option value="https://ntfy.envs.net">ntfy.envs.net (backup)</option><option value="custom">My own ntfy server…</option></select></div>
+        <div class="field" id="admRelayCustomRow" style="display:none"><label>Your ntfy server</label><input class="input" id="admRelayCustom" type="url" placeholder="https://ntfy.example.com" spellcheck="false"></div>
+        <div class="adm-row"><button class="small-btn" id="admRelayTest" type="button">Test from this device</button><button class="btn" id="admRelaySave" type="button"><span class="lbl">Save for the whole team</span></button></div>
+        <div class="test-out" id="admRelayOut"></div>
+      </div>
+</section>
     <section class="adm-sec" data-adm="ai">
       <div class="adm-card" id="admHg">
         <h4>HeyGen · pictures and video</h4>
@@ -4751,7 +4759,7 @@ var DBG = {errs: {}, n: 0};
 function dbgButtons(e){
   const id = 'e' + (++DBG.n); DBG.errs[id] = {code: e.code, msg: e.msg, why: e.why, fix: e.fix, at: Date.now(), page: (document.querySelector('.page.active') || {id: ''}).id.replace('page-', '')};
   const ks = Object.keys(DBG.errs); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(k => delete DBG.errs[k]);
-  return `<div class="errx-ai"><button type="button" class="errx-ai-b" data-dbg="${id}:analyze" title="Claude reads the error, the run's log and the code, and explains what's wrong">Analyze</button><button type="button" class="errx-ai-b fix" data-dbg="${id}:fix" title="Claude finds the cause and fixes it on this computer">Debug &amp; fix</button></div>`;
+  return `<div class="errx-ai"><button type="button" class="errx-ai-b" data-dbg="${id}:analyze" title="Claude reads the error, the run's log and the code, and explains what's wrong">Analyze</button>${cfg.runnerToken ? `<button type="button" class="errx-ai-b fix" data-dbg="${id}:fix" title="Claude finds the cause and fixes it on this computer">Debug &amp; fix</button>` : ''}</div>`;   // no runner here (phones): Analyze only
 }
 /* the block shown in result panels and cards */
 function errHTML(msg, area, opts = {}){
@@ -5001,7 +5009,24 @@ function busy(btn, on){ btn.disabled = on; btn.classList.toggle('busy', on); }
 /* =========================================================
    Settings / live mode
    ========================================================= */
-const NTFY = window.FSA_NTFY || 'https://ntfy.sh';   // live relay (tests point this at a local copy)
+/* The team relay carries live progress and team jobs. ntfy.sh by default; Admin → Run places → Team relay can move the
+   whole team to another ntfy server (some networks and blockers can't reach ntfy.sh). Saved in config/relay.json. */
+const RELAY_DEF = 'https://ntfy.sh', RELAY_OK = u => /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?$/i.test(String(u || ''));
+const NTFY = window.FSA_NTFY || (() => { try{ const v = JSON.parse(localStorage.getItem('fsa_relay') || '""'); return RELAY_OK(v) ? v : RELAY_DEF; }catch(_){ return RELAY_DEF; } })();
+setTimeout(async () => {   // the team's choice (after start-up); a change reloads the page once so every connection uses it
+  if (window.FSA_NTFY) return;
+  const o = cfg.owner || 'Sarthak-B', r = cfg.repo || 'branding-team-workflow';
+  for (const url of [`https://api.github.com/repos/${o}/${r}/contents/config/relay.json?ref=main`, `https://raw.githubusercontent.com/${o}/${r}/main/config/relay.json?t=${Date.now()}`]){
+    try{
+      const res = await fetch(url, {cache: 'no-store', headers: url.includes('api.github') ? {Accept: 'application/vnd.github.raw'} : {}});
+      let want;
+      if (res.status === 404) want = RELAY_DEF; else if (res.ok){ const j = await res.json(); want = RELAY_OK(j.url) ? j.url.replace(/\/$/, '') : RELAY_DEF; } else continue;
+      if (want !== NTFY){ localStorage.setItem('fsa_relay', JSON.stringify(want));
+        if (sessionStorage.getItem('fsa_relay_reload') !== want){ sessionStorage.setItem('fsa_relay_reload', want); location.reload(); } }
+      return;
+    }catch(_){}
+  }
+}, 0);
 const startFileName = () => /Win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent) ? 'start-windows.bat' : 'start-mac.command';
 let cfg = Object.assign({mode:'local', owner:'Sarthak-B', repo:'branding-team-workflow', token:'', ref:'main',
   runnerUrl:'http://127.0.0.1:8787', runnerToken:'', provider:'claude', model:'opus', effort:'medium', engine:'designer'}, store.get('fsa_cfg', {}));
@@ -10240,7 +10265,7 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-td-fix]')){
     const w = TD.h && TD.h.worker; if (!w || !TEAM.ch) return toast('Enter the access code first.', 'err');
     try{ await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken},
-      body: JSON.stringify({enabled: true, channel: TEAM.ch, name: w.name, primary: !!w.primary})}); toast('Reconnected to the team.', 'ok'); }
+      body: JSON.stringify({enabled: true, channel: TEAM.ch, name: w.name, primary: !!w.primary, relay: NTFY})}); toast('Reconnected to the team.', 'ok'); }
     catch(_){ toast('The runner didn’t answer — restart it from Settings.', 'err'); }
     teamDockTick();
   }
@@ -10358,10 +10383,12 @@ async function teamPost(ch, obj, onWait){
       if (r.ok) return;
       last = `(${r.status})`;
       if (r.status !== 429 && r.status < 500) throw Object.assign(new Error(`The team channel refused the message ${last}.`), {final: true});
-    }catch(err){ if (err.final) throw err; last = last || '(no connection)'; }
+    }catch(err){ if (err.final) throw err; last = last || 'unreachable'; }
     const ra = r && +r.headers.get('Retry-After');
     const wait = Math.min(20000, Math.max(ra ? ra * 1000 : 0, [2000, 4000, 6000, 10000, 15000][k] || 20000));
-    if (Date.now() - t0 + wait > 95000) throw new Error(`The team channel is busy right now ${last} — too many messages from this internet connection. Wait a minute and run it again.`);
+    if (Date.now() - t0 + wait > (last === 'unreachable' ? 30000 : 95000)) throw new Error(last === 'unreachable'
+      ? `Can’t reach the team relay (${NTFY.replace('https://', '')}) from this device — this internet connection, its provider or a blocker (e.g. Brave Shields, an ad-blocker or a VPN) stops it. Try another connection (mobile data / Wi-Fi), or the admin switches the team relay (Admin → Run places → Team relay).`
+      : `The team relay is busy right now ${last} — too many messages from this internet connection. Wait a minute and run it again.`);
     if (onWait) onWait(Math.round(wait / 1000), k + 1);
     await sleep(wait);
   }
@@ -10559,10 +10586,10 @@ async function renderShareCard(){
   $('#shareName').value = $('#shareName').value || ws.name || (TEAM.name.split(' · ')[0] + ' — ' + (localStorage.getItem('fsa_who') || 'Studio'));
   $('#shareOn').checked = !!ws.enabled;
   // the team channel's name can change (e.g. a new team key or a renamed label): keep this laptop's sharing on the current one
-  if (ws.enabled && TEAM.ch && (ws.channel ? ws.channel !== TEAM.ch : !window.__wsSentOnce) && !window.__wsResync){
+  if (ws.enabled && TEAM.ch && (ws.channel ? ws.channel !== TEAM.ch || (ws.relay && ws.relay !== NTFY) : !window.__wsSentOnce) && !window.__wsResync){
     window.__wsSentOnce = true;
     window.__wsResync = true;
-    fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: ws.name, primary: !!ws.primary})})
+    fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: ws.name, primary: !!ws.primary, relay: NTFY})})
       .catch(() => {}).finally(() => setTimeout(() => { window.__wsResync = false; }, 60000));
   }
   $('#primaryRow').hidden = false; $('#primaryOn').checked = !!(ws.enabled && ws.primary); $('#primaryOn').disabled = !ws.enabled || ws.primary === undefined;
@@ -10572,7 +10599,7 @@ document.addEventListener('change', async e => {
   if (!e.target.closest('#shareOn')) return;
   if (!TEAM.ch){ e.target.checked = false; toast('Enter the access code first.', 'err'); gateOpen(); return; }
   try{
-    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: e.target.checked, channel: TEAM.ch, name: $('#shareName').value.trim()})});
+    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: e.target.checked, channel: TEAM.ch, name: $('#shareName').value.trim(), relay: NTFY})});
     const j = await r.json(); if (j.error) throw new Error(j.error);
     toast(e.target.checked ? 'This laptop is now a Studio laptop for the team.' : 'Sharing turned off.', 'ok'); renderShareCard();
   }catch(err){ e.target.checked = !e.target.checked; toast(esc(err.message), 'err'); }
@@ -10581,7 +10608,7 @@ document.addEventListener('change', async e => {
   if (!e.target.closest('#primaryOn')) return;
   const on = e.target.checked;
   try{
-    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: $('#shareName').value.trim(), primary: on})});
+    const r = await fetch(runnerBase() + '/worker', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Runner-Token': cfg.runnerToken}, body: JSON.stringify({enabled: true, channel: TEAM.ch, name: $('#shareName').value.trim(), primary: on, relay: NTFY})});
     const j = await r.json(); if (j.error) throw new Error(j.error);
     toast(on ? 'This computer is now the team’s Studio device — teammates’ runs come here.' : 'No longer the Studio device. It still takes “any free laptop” jobs.', 'ok'); renderShareCard();
   }catch(err){ e.target.checked = !on; toast(esc(err.message), 'err'); }
@@ -13103,6 +13130,43 @@ function shrDialog(inner){
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-share-project]')){ e.preventDefault(); shareProject(); } });
 
+/* ---- Admin → Run places → Team relay ---- */
+function relayPicked(){ const v = $('#admRelaySel').value; return v === 'custom' ? ($('#admRelayCustom').value || '').trim().replace(/\/$/, '') : v; }
+function relayRender(){ const sel = $('#admRelaySel'); if (!sel) return; const known = [...sel.options].some(o => o.value === NTFY);
+  sel.value = known ? NTFY : 'custom'; if (!known) $('#admRelayCustom').value = NTFY; $('#admRelayCustomRow').style.display = sel.value === 'custom' ? '' : 'none';
+  $('#admRelayOut').innerHTML = `Now: <b>${esc(NTFY.replace('https://', ''))}</b>`; }
+$('#admRelaySel').addEventListener('change', () => { $('#admRelayCustomRow').style.display = $('#admRelaySel').value === 'custom' ? '' : 'none'; });
+async function relayTest(url){   // send a message and read it back, like the team channel does
+  const topic = 'ffping' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789'), t0 = Date.now();
+  const r = await fetch(`${url}/${topic}`, {method: 'POST', body: 'ping', headers: {'Firebase': 'no'}});
+  if (!r.ok) throw new Error(r.status === 429 ? 'it is refusing this connection right now (too many messages)' : `it answered ${r.status}`);
+  const g = await fetch(`${url}/${topic}/json?poll=1&since=all`, {cache: 'no-store'});
+  if (!g.ok || !/ping/.test(await g.text())) throw new Error('the message didn’t come back');
+  return Date.now() - t0;
+}
+$('#admRelayTest').onclick = async () => {
+  const out = $('#admRelayOut'), url = relayPicked();
+  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Use an https:// address of an ntfy server.</span>'; return; }
+  out.textContent = 'Testing…';
+  try{ const ms = await relayTest(url); out.innerHTML = `<span class="ok">✓ ${esc(url.replace('https://', ''))} works from this device</span> (${ms} ms).`; }
+  catch(err){ out.innerHTML = `<span class="bad nocode">✗ This device can’t use ${esc(url.replace('https://', ''))}: ${esc(err instanceof TypeError ? 'no connection — this internet connection, its provider or a blocker stops it' : err.message)}.</span>`; }
+};
+$('#admRelaySave').onclick = async () => {
+  const out = $('#admRelayOut'), url = relayPicked();
+  if (!RELAY_OK(url)){ out.innerHTML = '<span class="bad nocode">Use an https:// address of an ntfy server.</span>'; return; }
+  if (!ghTok()){ out.innerHTML = '<span class="bad nocode">This browser can’t save team settings yet.</span>'; return; }
+  out.textContent = 'Saving…';
+  try{
+    const cur = await gh('/contents/config/relay.json?ref=main', {cache: 'no-store'}), sha = cur.ok ? (await cur.json()).sha : undefined;
+    const r = await gh('/contents/config/relay.json', {method: 'PUT', body: JSON.stringify({message: `Team relay: ${url}`, branch: 'main', content: btoa(JSON.stringify({url}, null, 1) + '\n'), ...(sha ? {sha} : {})})});
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'the GitHub key can’t save files' : `GitHub said ${r.status}`);
+    localStorage.setItem('fsa_relay', JSON.stringify(url)); sessionStorage.setItem('fsa_relay_reload', url);
+    out.innerHTML = '<span class="ok">✓ Saved.</span> Every dashboard moves to it when it next opens; this one reloads now. Runners follow when their dashboard opens.';
+    setTimeout(() => location.reload(), 1500);
+  }catch(err){ out.innerHTML = `<span class="bad nocode">Couldn’t save: ${esc(err.message)}</span>`; }
+};
+{ const t1 = admTab; admTab = function(k){ const r = t1(k); if (k === 'places') relayRender(); return r; }; }
+
 /* the read-only view a shared link opens */
 async function shareView(spec){
   const [sha, k, repo] = spec.split('.'), [owner, rp] = repo ? repo.split('~') : SHR_REPO();
@@ -14358,6 +14422,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-db
    The logo now lives only in the browser tab (favicon), which pulses while runs are going.
    ========================================================= */
 const AIB = {busy: 0, list: [], balls: []};
+/* phones and small machines: the balls cost little — fewer particles, lower resolution, at most 30 frames a second,
+   and ~12 when nothing is happening; nothing at all when the page isn't visible */
+const AIB_LITE = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
 function aibRunning(){
   let list = []; try{ list = allActive(); }catch(_){}
   const w = typeof TD !== 'undefined' && TD.h && TD.h.worker && TD.h.worker.running;
@@ -14693,7 +14760,7 @@ function makeBall(host, opt = {}){
     gl.bindAttribLocation(P, 0, 'id'); gl.bindAttribLocation(P, 1, 'pid'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch(err){ if (!gl.isContextLost()){ console.warn('AI ball off:', err.message); ball.dead = true; } wrap.classList.add('nogl'); return false; }
   const U = {}; ['N', 'T', 'B', 'K', 'H', 'S', 'CH', 'FM', 'MODE', 'SZ', 'R', 'PV', 'BU', 'FA', 'PT', 'RO', 'LT'].forEach(k => U[k] = gl.getUniformLocation(P, k));
-  const N = AIB_COUNT[opt.cls] || 2000, SZ = AIB_SIZE[opt.cls] || .04;
+  const N = Math.round((AIB_COUNT[opt.cls] || 2000) * (AIB_LITE ? .38 : 1)), SZ = (AIB_SIZE[opt.cls] || .04) * (AIB_LITE ? 1.35 : 1);   // phones: fewer, bigger particles
   const ids = new Float32Array(N + 1); for (let i = 0; i <= N; i++) ids[i] = i;   // the last one is the glowing core
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, ids, gl.STATIC_DRAW);
   const usePoints = () => { gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1); gl.vertexAttrib1f(1, 0); };
@@ -14705,7 +14772,7 @@ function makeBall(host, opt = {}){
   const lb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lv), gl.STATIC_DRAW);
   const nLines = lv.length / 2;
   const ptBuf = new Float32Array(24);
-  const dprMax = opt.dpr || 2;
+  const dprMax = AIB_LITE ? Math.min(1.5, opt.dpr || 2) : opt.dpr || 2;
   ball.size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(dprMax, devicePixelRatio || 1);
     const w = Math.max(2, Math.round(r.width * dpr)), hh = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== hh){ cv.width = w; cv.height = hh; } };
   ball.draw = dt => {
@@ -14770,7 +14837,9 @@ function makeBall(host, opt = {}){
   function frame(now){
     requestAnimationFrame(frame);
     if (document.hidden){ last = now; return; }
-    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    if (AIB_LITE){ const calm = !AIB.busy && !AIB.balls.some(b => b.st && (b.st.drag || b.st.hovT || b.st.bu.age < 3)) && !SUCK.on;
+      if (now - (last || 0) < (calm ? 80 : 33)) return; }   // ~12 fps when calm, 30 while something happens
+    const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     AIB.balls.forEach(b => { try{
       if (b.shown()){ b.seenAt = now; if (!b.draw && b.up && !b.dead && (b.tries || 0) < 4){ b.tries = (b.tries || 0) + 1; b.up(); } if (b.draw) b.draw(dt); }
       else if (b.draw && now - (b.seenAt || 0) > 8000) b.down();   // off screen for a while: give its WebGL back
