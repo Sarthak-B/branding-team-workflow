@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.43"
+VERSION = "1.44"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -1366,9 +1366,10 @@ def start_tool(path: str, body: dict):
     skill_ids = [str(x) for x in (body.get("skills") or []) if isinstance(x, str)][:8]
     account = str(body.get("account") or "").strip()
     if account and not ai_accounts.get(account):
-        if body.get("account_strict"):   # a guest's run: only the account the admin allowed, never this computer's own login
-            return 400, {"error": "That AI account isn't on the Studio device yet — the admin opens the dashboard there once."}
-        account = ""                     # not handed to this computer yet: it uses its own login
+        # HARD RULE: never another AI or this computer's own login instead of the picked account
+        where = "the Studio device" if body.get("account_strict") or body.get("_team") else "this computer"
+        return 409, {"error": f"The AI account picked for this run isn't on {where} yet — open the dashboard there once (it hands the team's AI accounts to its runner), then run again.",
+                     "need_accounts": True}
     if body.get("account_strict") and not account and path != "/run/compress":
         return 400, {"error": "Pick one of the AI accounts you were given."}
     if account and path != "/run/compress":
@@ -1467,8 +1468,8 @@ def start_debug(body: dict):
         return 400, {"error": "Claude Code isn't installed on this computer — Settings → AI CLIs shows the one-line install."}
     acct = str(body.get("debug_account") or "").strip()
     note = ""
-    if acct and ai_accounts.provider_of(acct) != "claude":
-        acct, note = "", "The debugger account isn't on this computer yet (the admin opens the dashboard here once) — using this computer's own Claude login."
+    if acct and ai_accounts.provider_of(acct) != "claude":   # HARD RULE: the picked debugger account, never this computer's own login
+        return 409, {"error": "The debugger's Claude account isn't on this computer yet — the dashboard hands it over and tries again.", "need_accounts": True}
     mode = "fix" if body.get("mode") == "fix" else "analyze"
     model = str(body.get("model") or "").strip()
     if model and model not in CLAUDE_MODELS and not re.fullmatch(r"claude-[a-z0-9.\-]+", model):

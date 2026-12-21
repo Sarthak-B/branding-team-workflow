@@ -564,6 +564,7 @@ def _run(req: dict):
             body["settings"] = {**body["settings"], "engine": "claude"}   # the cloud transcribes with the speech model
         if req.get("grant"):
             body["account_strict"] = True
+        body["_team"] = True   # a teammate's run: its account must be on this device (never this device's own login instead)
         if req["tool"] == "debug":
             if req.get("grant"):
                 _refuse(ch, "Guests can't use the debugger.")

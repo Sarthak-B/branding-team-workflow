@@ -4770,14 +4770,18 @@ function errApp(text, where){
   try{ toast(`${esc(String(text).slice(0, 220))}${where ? ` <small class="errx-where">${esc(where)}</small>` : ''}`, 'err', 'APP-JS'); }catch(_){}
 }
 window.addEventListener('error', ev => { if (ev.target && ev.target !== window && (ev.target.src || ev.target.href)) return;   // a missing image/font isn't an app error
-  errApp(ev.message || 'Unexpected page error', ev.lineno ? `line ${ev.lineno}${ev.colno ? ':' + ev.colno : ''}` : ''); });
-window.addEventListener('unhandledrejection', ev => { const r = ev.reason; errApp((r && (r.message || r)) || 'A background task failed', 'background task'); });
+  errApp(ev.message || 'Unexpected page error', errWhere(ev.error && ev.error.stack, ev.lineno ? `line ${ev.lineno}${ev.colno ? ':' + ev.colno : ''}` : '')); });
+/* where in the page it broke (function + line), so the debugger and the admin can find it */
+const errWhere = (st, fallback) => { const m = String(st || '').split('\n').map(l => l.trim()).find(l => /:\d+:\d+\)?$/.test(l) && !/errWhere|errApp/.test(l));
+  if (!m) return fallback; const fn = (m.match(/^at\s+([^\s(]+)\s*\(/) || [])[1] || '', ln = (m.match(/:(\d+):(\d+)\)?$/) || []).slice(1, 3).join(':');
+  return `${fallback}${fn ? ' · in ' + fn : ''}${ln ? ' · line ' + ln : ''}`; };
+window.addEventListener('unhandledrejection', ev => { const r = ev.reason; errApp((r && (r.message || r)) || 'A background task failed', errWhere(r && r.stack, 'background task')); });
 function toast(msg, type='', area){
   const t = document.createElement('div');
   t.className = 'toast ' + type;
   let life = 4200;
   if (type === 'err'){
-    const e = area === 'APP-JS' ? {code: 'APP-JS-01', msg: String(msg).replace(/<[^>]+>/g, ''), why: 'Something inside the dashboard page broke — a bug in the page, not something you did.', fix: 'Refresh the page. If it keeps happening, copy this and send it to the admin.'} : errInfo(msg, area);
+    const e = area === 'APP-JS' ? {code: 'APP-JS-01', msg: (() => { const d = document.createElement('div'); d.innerHTML = String(msg); return d.textContent.replace(/\s+/g, ' ').trim(); })(), why: 'Something inside the dashboard page broke — a bug in the page, not something you did.', fix: 'Refresh the page. If it keeps happening, copy this and send it to the admin.'} : errInfo(msg, area);
     t.innerHTML = `<div class="tx-h"><span class="errx-code">${esc(e.code)}</span><button type="button" class="errx-copy" data-err-copy="${esc(e.code + ' — ' + e.msg)}">Copy</button><button type="button" class="tx-x" aria-label="Close">×</button></div>
       <div class="tx-m">${msg}</div><div class="tx-why">${esc(e.why)}</div><div class="tx-fix">→ ${esc(e.fix)}</div>${dbgButtons(e)}`;
     life = 16000;
@@ -5246,7 +5250,11 @@ async function runLocalJobInner(kind, body, pipeEl, log, statusEl, jr, via = cfg
   let r;
   try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}, via); }
   catch(e){ if (isRemote(via)) throw new Error('Couldn’t reach the team channel — check your internet and try again.'); localOnline = false; renderMode(); throw new Error(`Can't reach the local runner at ${runnerBase()}. Start it (${startFileName()}) and try again.`); }
-  const j = await r.json().catch(() => ({}));
+  let j = await r.json().catch(() => ({}));
+  if (!r.ok && j.need_accounts && !isRemote(via)){   // the picked account hadn't reached this runner yet: hand them over, try once more
+    try{ await aiPush(true); }catch(_){}
+    try{ r = await runner('/run/' + kind, {method:'POST', body: JSON.stringify({...body, provider: cfg.provider, model: cfg.model || '', effort: cfg.effort || ''})}, via); j = await r.json().catch(() => ({})); }catch(_){}
+  }
   if (!r.ok) throw new Error(j.error || ('Local runner error ' + r.status));
   localOnline = true; renderMode();
   if (jr){ JMINE.add(jr.id); jr.rjob = j.job; jr.via = via; jSave(); }
@@ -11765,7 +11773,7 @@ async function aiSaveCfg(msg){
 /* hand the accounts to this computer's runner (localhost + pairing token only) */
 let aiPushBusy = false;
 async function aiPush(force){
-  if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken || isRemote(cfg.via)) return;
+  if (aiPushBusy || !AI.loaded || AI.err || !cfg.runnerToken) return;   // this computer's runner gets them whatever the run place (the debugger and fixes run here)
   aiPushBusy = true;
   try{
     const sig = await crypto.subtle.digest('SHA-256', te.encode(JSON.stringify(AI.accts.map(a => [a.id, a.kind, a.name, a.secret]))));

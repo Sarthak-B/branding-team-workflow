@@ -414,3 +414,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   the job's provider: Claude on the bound account, or `_cli_tools` (Codex `exec --sandbox danger-full-access` /
   Antigravity); `own_login=True` only for Captik, and Captik refuses a non-Claude pick. Ready checks accept Claude Code
   or Codex; the Studio worker skips jobs whose picked AI it lacks. No fallback to any other AI anywhere.
+- **Dec 21, no silent own-login fallback (runner 1.44):** a run (or the debugger) whose picked account isn't on the
+  runner now gets 409 `need_accounts` instead of quietly using that computer's own Claude login; `runLocalJob` then
+  runs `aiPush(true)` and retries once. `aiPush` sends the accounts to this computer's runner whatever the run place
+  (it skipped Studio mode before, so the debugger fell back to the own login at its limit). Page errors now carry
+  their function and line (`errWhere`).
