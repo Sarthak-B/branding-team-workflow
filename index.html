@@ -4929,15 +4929,46 @@ const toolLink = page => hostBase() + '#' + SLUG[page];
 const tabName = page => 'cs-tool-' + SLUG[page];
 function nameTab(page){ try{ HOSTWIN.name = tabName(page); }catch(_){ try{ window.name = tabName(page); }catch(__){} } }
 nameTab(current);
+/* Every dashboard tab says which tool it shows (BroadcastChannel reaches all of them, however they were opened).
+   window.open('', name) only finds tabs this one is related to; a tab typed in, opened from a bookmark or restored by the
+   browser can't be switched to by a page. Then no new tab opens: that tab's title flashes, and this one offers to show it here. */
+const TABS = {me: rnd(8, 'abcdefghijklmnopqrstuvwxyz0123456789'), seen: {}, ch: null};
+try{ TABS.ch = new BroadcastChannel('cs-tabs'); }catch(_){}
+const tabSay = (t, x = {}) => { try{ TABS.ch && TABS.ch.postMessage({t, id: TABS.me, page: current, at: Date.now(), ...x}); }catch(_){} };
+function tabFlash(){
+  const was = document.title, on = '● Here — ' + (paths[current] || '').split(' / ').pop();
+  let n = 0; clearInterval(TABS.flash);
+  TABS.flash = setInterval(() => { document.title = n % 2 ? was : on; if (++n > 15 || document.visibilityState === 'visible'){ clearInterval(TABS.flash); document.title = was; } }, 700);
+}
+if (TABS.ch) TABS.ch.onmessage = e => {
+  const m = e.data || {}; if (!m.id || m.id === TABS.me) return;
+  if (m.t === 'here') TABS.seen[m.id] = {page: m.page, at: m.at};
+  else if (m.t === 'bye') delete TABS.seen[m.id];
+  else if (m.t === 'who') tabSay('here');
+  else if (m.t === 'want' && m.want === current){ tabFlash(); try{ window.focus(); HOSTWIN.focus(); }catch(_){} }
+};
+tabSay('who'); setInterval(() => tabSay('here'), 5000); setTimeout(() => tabSay('here'), 50);
+addEventListener('pagehide', () => tabSay('bye'));
+const tabWith = page => Object.entries(TABS.seen).find(([, x]) => x.page === page && Date.now() - x.at < 12000);
 function openTool(page){
   if (!paths[page]) return;
   if (page === current){ $('#main').scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); return; }
+  const other = tabWith(page);
   let w = null; try{ w = window.open('', tabName(page)); }catch(_){}
-  if (!w){ go(page); return; }
+  if (!w){ if (other){ tabSay('want', {want: page}); tabElsewhere(page); } else go(page); return; }
   let fresh = true; try{ fresh = !w.location.href || w.location.href === 'about:blank'; }catch(_){ fresh = false; }
+  if (fresh && other){   // it's open in a tab this one can't reach: don't open yet another
+    try{ w.close(); }catch(_){}
+    tabSay('want', {want: page}); tabElsewhere(page); return;
+  }
   if (fresh){ try{ w.location.href = toolLink(page); }catch(_){ try{ w.close(); }catch(__){} w = window.open(toolLink(page), '_blank'); if (!w) go(page); return; } }
   try{ w.focus(); }catch(_){}
 }
+function tabElsewhere(page){
+  const name = (paths[page] || '').split(' / ').pop();
+  toast(`${esc(name)} is already open in another tab — its title is flashing “● Here”. <button type="button" class="linkish" data-tab-here="${esc(page)}">Open it here instead</button>`, 'ok');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tab-here]'); if (b){ e.preventDefault(); go(b.dataset.tabHere); } });
 function hist(method, state, slug){
   hostMark(slug);
   try{ history[method](state, '', '#' + slug); return true; }
@@ -4949,7 +4980,7 @@ function go(page, opts = {}){
   const {push = true} = opts;
   const dir = opts.dir || (ORDER.indexOf(page) >= ORDER.indexOf(current) ? 'fwd' : 'back');
   if (page === current && opts.initial !== true && push) { $('#main').scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}); return; }
-  current = page; nameTab(page);
+  current = page; nameTab(page); setTimeout(() => tabSay('here'), 0);
   if (push) hist('pushState', {page}, SLUG[page]);
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $$('.page').forEach(p => p.classList.remove('active','fwd','back'));
@@ -11848,6 +11879,19 @@ function rzFail(m, msg){
   if (stp && box === 'edit' && p && p.id === PJ.active && $('#eStatus')) $('#eStatus').textContent = 'STOPPED';
   const r = m.jr && journal.find(j => j.id === m.jr); if (r) jEnd(r, 'error', null, msg);
 }
+/* an Editing Studio edit picked up again after its tab was closed: draw it on the page like the tab that started it did */
+function rzEditUI(m, st){
+  if (!['ad', 'reel'].includes(m.kind) || !window.__brReady) return null;
+  const p = pjGet(m.pid); if (!p || p.id !== PJ.active){ m._ui = null; return null; }
+  const pipe = $('#ePipe'), box = pjBox('edit', p.id), want = (st.steps && st.steps.length ? st.steps : null);
+  if (!m._ui || !m._ui.feed || !document.contains(m._ui.box) || !box.querySelector('.live-feed')){
+    if (want){ pipe.dataset.steps = want.join('|'); buildPipe(pipe, want); pipe.style.setProperty('--n', want.length); }
+    box.innerHTML = working(m.kind === 'reel' ? 'Editing your reel…' : 'Making your video…', 'Picked up again — it kept going while the tab was closed.');
+    m._ui = {box, feed: liveFeed(box), timer: stageTimer(pipe), since: 0};
+    (m._lines || []).slice(-8).forEach(l => m._ui.feed(prettyLine(l)));
+  }
+  return m._ui;
+}
 async function rzLaptop(m){
   let since = 0, misses = 0;
   while (true){
@@ -11855,6 +11899,10 @@ async function rzLaptop(m){
     let st;
     try{ st = await (await runner(`/jobs/${m.job}?since=${since}`, {}, m.via)).json(); misses = 0; }
     catch(_){ if (++misses > 40){ rzFail(m, isRemote(m.via) ? `Lost contact with ${RUN_NAME[m.via === 'cloud' ? 'cloud' : 'studio']}, which was doing this.` : 'Lost contact with the runner on this computer.'); return; } continue; }
+    const ui = rzEditUI(m, st);   // drawn first (it replays the lines from before), then this batch
+    (m._lines = m._lines || []).push(...(st.log || [])); if (m._lines.length > 40) m._lines.splice(0, m._lines.length - 40);
+    if (ui){ (st.log || []).forEach(l => ui.feed(prettyLine(l))); if (st.status === 'running' && st.step >= 0) ui.timer.set(st.step);
+      if ($('#eStatus')) $('#eStatus').textContent = st.review && st.review.state === 'waiting' ? 'YOUR CHECK' : String(st.status || 'running').toUpperCase(); }
     since = st.log_total ?? since;
     if (window.__rvReady) rvSeen(m.job, st, m.via);
     if (st.status === 'done'){ try{ rzApply(m, {job: m.job, ...st}); }catch(e){ rzFail(m, e.message); } return; }
@@ -13326,6 +13374,7 @@ function adShowResult(ad){
         ${o.plan ? `<details class="ad-more"><summary>Scene list</summary><pre>${esc(o.plan)}</pre></details>` : ''}</div></div>`;
 }
 BRA.mode = store.get('fsa_ed_mode', 'reels') || 'reels';
+setTimeout(() => { try{ const P = pjA(); if (P && P.run.edit && !Object.values(rzAll()).some(m => m.pid === P.id && ['ad', 'reel'].includes(m.kind))) brShowOut(); else if (P && P.run.edit) $('#eOut').innerHTML = working('Picking your edit up again…', 'It kept going while the tab was closed.'); }catch(_){} }, 0);
 BRA.picks = BRA.mode === 'reels' ? [] : (store.get('fsa_ed_picks', null) || [BRA.mode.slice(3)]);
 $('#eReviewOn').addEventListener('change', () => { if (!(pjA() && pjA().run.edit)) brApplyMode(); });   // the steps follow the check box
 window.__brReady = true;

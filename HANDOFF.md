@@ -491,3 +491,9 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   (checks the typed code against config/access.json) writes `config/open.json` {code}; every dashboard's `openAuto`
   reads it and unlocks itself once a session (`fsa_open`), and `isUnlocked()` no longer expires while it's on. The key
   stays encrypted in access.json (no plaintext token in the repo). "Ask for a passcode again" deletes open.json.
+- **Dec 22, Editing Studio blank after reopening + duplicate tabs:** `rzResume` runs before Editing Studio exists, so a
+  running edit drew nothing and `brApplyMode` then skipped drawing (run.edit set). Now Editing Studio shows it when it
+  loads, and `rzLaptop` → `rzEditUI` redraws the job's own steps, live log, status (and its check, as before) on the
+  active project. Tabs: `window.open('', name)` only reaches related tabs; every tab now announces its tool on
+  BroadcastChannel `cs-tabs` (`TABS`, `tabSay`); when the tool is open in a tab this one can't reach, `openTool` opens
+  no new tab — that tab's title flashes "● Here" and this one offers "Open it here instead".
