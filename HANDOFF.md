@@ -2,6 +2,7 @@
 
 Last updated: 31 Dec 2026 (Clipping Studio added, see the last entry). Read this first, then `README.md` (the top section "Simplified" is current; the older
 sections below it describe features that are now off the dashboard).
+- **Runs outlive the page.** `clpRuns()` lists the last day's "Find moments" runs from `STUDIO.jobs` for the cards at the top of the start screen. Nothing reads a run's channel after a refresh until someone asks for `/jobs/<id>`, so `clpRuns()` asks for every unfinished one (also once on page load). `store.ts` keeps a small draft per run (file handle + sound peaks, 2 days) so finished clips open in one click; without it the person chooses the video again. Opened or hidden runs are remembered in `clipping-studio:taken`.
 
 ## 1. What this is
 

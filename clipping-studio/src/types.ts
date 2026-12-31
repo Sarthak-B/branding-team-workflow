@@ -10,6 +10,8 @@ export type Length='short'|'medium'|'long'|'mixed';
 export type Setup={count:number;length:Length;language:'hinglish'|'hindi'|'english'|'auto';engine:'team'|'fast'|'accurate';chosen?:boolean};
 export type Info={name:string;size:number;modified:number;duration:number;width:number;height:number;hasAudio:boolean};
 export type Project={id:string;info:Info;setup:Setup;words:Word[];peaks:Uint8Array;pool:Clip[];look:Look;updated:number;handle?:FileSystemFileHandle;poster?:string};
+/** Remembers which file a run belongs to, so its clips open with one click after a refresh. */
+export type Draft={id:string;draft:true;name:string;handle?:FileSystemFileHandle;peaks?:Uint8Array;updated:number};
 export const PEAK_RATE=20;
 export const newFrame=():Frame=>({layout:'fill',x:0.5,y:0.5,zoom:1,x2:0.5,y2:0.5,zoom2:1});
 export const defaultLook=():Look=>({style:'pop',font:'Poppins',size:72,y:0.7,color:'#CBF47B',perLine:4,upper:false,script:'original',tight:true,clean:true,punch:true,tag:true,name:person().name,role:person().role,bar:true,hookOn:true,hookSecs:4,hookY:0.16,hookStyle:'card',cta:'',handle:''});

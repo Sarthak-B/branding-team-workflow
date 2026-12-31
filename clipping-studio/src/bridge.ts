@@ -4,7 +4,10 @@ export type Place='cloud'|'studio'|'local';
 /** `places` are the machines this device may use, `on` the one chosen (the same choice as in Settings). */
 export type Team={ok:boolean;place:string;why:string;fix:string;on:Place;places:[Place,string][]};
 export type JobOptions={title:string;sound?:File;resume?:string;signal:AbortSignal;onNote:(step:number,note:string)=>void};
+export type Run={id:string;name:string;done:boolean;at:number;note:string;p:number};
 export type Bridge={
+ /** Runs of the last day, still going or finished. They outlive this page. */
+ runs:()=>Run[];
  /** Can the picked AI do work right now, and where. */
  team:()=>Team;
  setPlace:(p:Place)=>void;

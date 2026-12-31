@@ -1,12 +1,12 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,Check,CheckCircle2,Download,FolderDown,LoaderCircle,Plus,Redo2,Search,Trash2,Undo2,X,TriangleAlert} from 'lucide-react';
-import {dash,type Team} from './bridge';
+import {dash,type Run,type Team} from './bridge';
 import {buildMoments,chooseWithAI,findWithAI,inspect,readAudio,transcribe,Stopped,type Ask,type Moment} from './engine';
 import {exportClip} from './exporter';
 import {dress,findShots,findSpeaker,people,type Somebody} from './framing';
 import {others,readPerson,savePerson} from './people';
 import {MAX_MOMENTS,LENGTHS,autoCuts,cleanUp,clipWords,clock,csv,displayWord,frameAt,hasHindi,hookFrom,keptLength,pad,parseSubtitles,romanize,safeName,segments,suggestCount,shotIndex,titleFrom,toSentences} from './logic.mjs';
-import {deleteProject,listProjects,projectId,saveProject} from './store';
+import {clearDrafts,deleteProject,listProjects,projectId,readDraft,sameName,saveDraft,saveProject} from './store';
 import {defaultLook,newFrame,PEAK_RATE,type Clip,type Info,type Length,type Look,type Project,type Setup,type Word} from './types';
 import Start,{Count,Pick} from './Start';
 import Preview,{type PreviewApi} from './Preview';
@@ -24,6 +24,9 @@ type Work={stage:'audio'|'words'|'moments';p:number;note:string;text:string};
 type Job={id:string;name:string;state:'waiting'|'working'|'done'|'failed';p:number;error?:string};
 type Edit={pool:Clip[];look:Look};
 
+/** Runs whose clips were opened or put away: they leave the start screen. */
+const taken=():string[]=>{const t=kept('clipping-studio:taken');return Array.isArray(t)?t:[];};
+const take=(id:string)=>{try{localStorage.setItem('clipping-studio:taken',JSON.stringify([...taken().filter(x=>x!==id),id].slice(-40)));}catch{/* shown again next time */}};
 const setNotice=(t:string)=>{if(t)dash().toast(t);};
 
 export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v:boolean)=>void)=>void}){
@@ -33,17 +36,26 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  const [find,setFind]=useState<string|null>(null),[panel,setPanel]=useState(false),[jobs,setJobs]=useState<Job[]>([]),[quality,setQuality]=useState<'best'|'small'>('best'),[repick,setRepick]=useState(false);
  const abort=useRef<AbortController|null>(null),exporting=useRef<AbortController|null>(null),handle=useRef<FileSystemFileHandle|undefined>(undefined),preview=useRef<PreviewApi>(null),timeline=useRef<TimelineApi>(null),past=useRef<Edit[]>([]),future=useRef<Edit[]>([]),lastKey=useRef({key:'',at:0}),reopen=useRef<Project|null>(null),again=useRef<HTMLInputElement>(null),root=useRef<HTMLDivElement>(null);
  const [who,setWho]=useState(readPerson),[faces,setFaces]=useState<Somebody[]|null>(null),[asking,setAsking]=useState(false),[mine,setMine]=useState<number[]>([]),[redraw,setRedraw]=useState(0),asked=useRef('');
+ const [runs,setRuns]=useState<Run[]>([]),wanted=useRef<Run|null>(null),stored=useRef<Uint8Array|undefined>(undefined);
  const {pool,look}=edit;
  // Until someone picks who does the work, use the AI when it is ready and this browser when it is not.
  const engine:Setup['engine']=setup.chosen?setup.engine:team.ok?'team':'fast',ai=team.ok;
- useEffect(()=>{listProjects().then(setRecent);onReady(setVisible);},[]);
+ useEffect(()=>{listProjects().then(setRecent);clearDrafts();onReady(setVisible);},[]);
  useEffect(()=>{if(!visible)return;const look=()=>setTeam(old=>{const t=dash().team();return JSON.stringify(t)===JSON.stringify(old)?old:t;});look();const t=setInterval(look,2500);return()=>clearInterval(t);},[visible]);
  useEffect(()=>dash().phase(phase),[phase]);
+ // Runs that are going or finished, newest per video. Looked at every 2 seconds, so progress is live and survives a refresh.
+ const hadRun=useRef<Record<string,boolean>>({});
+ useEffect(()=>{if(phase==='work')return;const look=()=>{const off=taken(),seen=new Set<string>(),list=dash().runs().filter(r=>!off.includes(r.id)&&!seen.has(r.name)&&!!seen.add(r.name));for(const r of list){if(r.done&&hadRun.current[r.id]===false)dash().toast(`Your clips are ready: ${r.name}`);hadRun.current[r.id]=r.done;}setRuns(old=>JSON.stringify(old)===JSON.stringify(list)?old:list);};look();const t=setInterval(look,2000);return()=>clearInterval(t);},[phase]);
+ async function openRun(r:Run){
+  wanted.current=r;const d=await readDraft(r.name),h=d?.handle as any;
+  if(h)try{if(await h.queryPermission({mode:'read'})==='granted'||await h.requestPermission({mode:'read'})==='granted'){await open(await h.getFile(),h);return;}}catch{/* moved or renamed: ask for it below */}
+  setNotice(`Choose “${r.name}” once more. The run is safe; the studio only needs the video to show and cut it.`);again.current?.click();
+ }
  useEffect(()=>{try{localStorage.setItem('clipping-studio:setup',JSON.stringify(setup));}catch{}},[setup]);
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
  useEffect(()=>{if(!visible)preview.current?.pause();},[visible]);
  const running=jobs.some(j=>j.state==='working'||j.state==='waiting');
- useEffect(()=>{if(phase!=='work'&&!running)return;const stop=(e:BeforeUnloadEvent)=>{e.preventDefault();};addEventListener('beforeunload',stop);return()=>removeEventListener('beforeunload',stop);},[phase,running]);
+ useEffect(()=>{if(!(phase==='work'&&(engine!=='team'||work.stage==='audio'||/^Sending|^Loading|^$/.test(work.note)||team.on==='local'))&&!running)return;const stop=(e:BeforeUnloadEvent)=>{e.preventDefault();};addEventListener('beforeunload',stop);return()=>removeEventListener('beforeunload',stop);},[phase,running,engine,work.stage,work.note,team.on]);
 
  // ---- editing with undo; quick repeats of the same change are one step
  const change=useCallback((fn:(e:Edit)=>Edit,key='')=>{setEdit(old=>{const next=fn(old),now=performance.now();if(next===old)return old;if(!key||lastKey.current.key!==key||now-lastKey.current.at>900){past.current=[...past.current.slice(-79),old];future.current=[];}lastKey.current={key,at:now};return next;});},[]);
@@ -62,7 +74,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  useEffect(()=>{if(phase!=='edit'||!info||!file)return;const t=setTimeout(async()=>{const ok=await saveProject({id:projectId(file),info,setup:{...setup,count},words,peaks,pool,look,updated:Date.now(),handle:handle.current,poster:thumbs[pool[0]?.id]});if(!ok)setNotice('Your edits could not be saved in this browser. Export before you close the page.');},700);return()=>clearTimeout(t);},[edit,phase,words,count,thumbs]);
 
  // ---- opening
- async function open(f:File,h?:FileSystemFileHandle){setError('');setBusy(true);try{const i=await inspect(f);const saved=reopen.current||recent.find(p=>p.id===projectId(f));reopen.current=null;handle.current=h;setFile(f);setUrl(URL.createObjectURL(f));setInfo(i);if(saved&&saved.id===projectId(f))restore(saved);else{if(saved)setNotice('That is a different video, so it was opened as a new project.');setSubs(null);if(!localStorage.getItem('clipping-studio:count'))setSetup(s=>({...s,count:Math.min(10,suggestCount(i.duration))}));}}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function open(f:File,h?:FileSystemFileHandle){setError('');setBusy(true);try{const i=await inspect(f);const saved=reopen.current||recent.find(p=>p.id===projectId(f));reopen.current=null;handle.current=h;setFile(f);setUrl(URL.createObjectURL(f));setInfo(i);const w=wanted.current;wanted.current=null;const match=w&&sameName(w.name,f.name)?w:dash().runs().find(r=>sameName(r.name,f.name)&&r.done&&!taken().includes(r.id)&&!(saved&&saved.updated>r.at));stored.current=(await readDraft(f.name).then(d=>d?.id==='draft|'+projectId(f)?d:undefined))?.peaks;if(match){setSubs(null);run(match.id,f,i);}else if(saved&&saved.id===projectId(f))restore(saved);else{if(w)setNotice(`That is a different video. The run is for “${w.name}”.`);if(saved)setNotice('That is a different video, so it was opened as a new project.');setSubs(null);if(!localStorage.getItem('clipping-studio:count'))setSetup(s=>({...s,count:Math.min(10,suggestCount(i.duration))}));}}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  function restore(p:Project){past.current=[];future.current=[];setWords(p.words);setPeaks(p.peaks);setSetup(s=>({...p.setup,engine:s.engine,chosen:s.chosen}));setCount(p.setup.count);setThumbs({});const old=p.look.clean===undefined,rules=old?autoCuts(p.words):[];setEdit({pool:old?p.pool.map(c=>{const auto=cleanUp(p.words,c,rules);return {...c,auto,cuts:[...new Set([...c.cuts,...auto])],...(c.manual?{}:{framed:false,shots:undefined})};}):p.pool,look:{...defaultLook(),...p.look,...(old?{tight:true}:{})}});setCurrent(p.pool[0]?.id||'');setPhase('edit');}
  async function openRecent(p:Project){const h=p.handle as any;if(h){try{if(await h.queryPermission({mode:'read'})==='granted'||await h.requestPermission({mode:'read'})==='granted'){reopen.current=p;await open(await h.getFile(),h);return;}}catch{/* moved or renamed: ask for it below */}}reopen.current=p;setNotice(`Choose “${p.info.name}” again to continue. The video itself is never stored.`);again.current?.click();}
  async function addSubs(f:File|null){if(!f){setSubs(null);return;}const w=parseSubtitles(await f.text().catch(()=>''));if(!w.length){setError('No timed lines were found in that transcript. Use an .srt or .vtt file.');return;}setError('');setSubs({name:f.name,words:w});}
@@ -71,15 +83,15 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  // ---- finding moments
  const asClips=(list:Moment[],ws:Word[],roman:boolean,clean=true):Clip[]=>{const rules=autoCuts(ws);return list.map(m=>{const at=pad(ws,m.start,m.end),auto=cleanUp(ws,at,rules,m.cut);return {id:uid(),...at,auto,score:m.score,reasons:m.reasons,title:cap(roman?romanize(m.title):m.title),hook:cap(roman?romanize(m.hook):m.hook),source:m.source,approved:false,touched:false,cuts:clean?auto:[],edits:{},frame:newFrame(),caption:m.caption||'',tags:m.tags||'',hooks:m.hooks?.length?m.hooks:undefined};});};
  const setClean=(clean:boolean)=>change(e=>({look:{...e.look,clean},pool:e.pool.map(c=>{const auto=new Set(c.auto||[]);return {...c,cuts:clean?[...new Set([...c.cuts,...auto])].sort((a,b)=>a-b):c.cuts.filter(i=>!auto.has(i))};})}));
- async function run(resume?:string){
-  if(!file||!info)return;const a=new AbortController();abort.current=a;setError('');setWork({stage:'audio',p:0,note:'',text:''});setPhase('work');
+ async function run(resume?:string,file_:File|null=file,info_:Info|null=info){
+  const file=file_,info=info_;if(!file||!info)return;const a=new AbortController();abort.current=a;setError('');setWork({stage:'audio',p:0,note:'',text:''});setPhase('work');
   const progress=(stage:Work['stage'],p:number,note='',fresh?:Word[])=>setWork(w=>({stage,p,note:note||(stage===w.stage&&fresh?w.note:''),text:fresh?.length?(w.text+' '+fresh.map(x=>x.w).join(' ')).slice(-420):w.text}));
   // Work done in this browser goes on the Runs page too; AI jobs put themselves there.
   if(resume)setSubs(null);let ended=engine==='team'||resume?null:dash().log('Find moments · '+info.name,()=>{a.abort();setPhase('start');});const end=(...x:Parameters<NonNullable<typeof ended>>)=>{ended?.(...x);ended=null;};
   try{
    if(!info.hasAudio)throw Error('This video has no sound, so there is nothing to find moments in.');
    const look=firstLook(),ask:Ask={signal:a.signal,title:'Find moments · '+info.name,cta:look.cta,brand:look.handle,speaker:speakerLine(look),note:(step,text)=>{const m=text.match(/listened to ([\d:]+) of ([\d:]+)/),sec=(t:string)=>t.split(':').reduce((n,x)=>n*60+ +x,0),sent=text.match(/(\d+)%/);progress(subs||step>=2?'moments':'words',m?sec(m[1])/sec(m[2]):sent?+sent[1]/100:-1,text);}};
-   const sound=await readAudio(file,info.duration,progress,a.signal);
+   const sound=resume&&stored.current?.length?{pcm:new Int16Array(),peaks:stored.current}:await readAudio(file,info.duration,progress,a.signal);if(!resume&&engine==='team')await saveDraft({id:'draft|'+projectId(file),draft:true,name:info.name,handle:handle.current,peaks:sound.peaks,updated:Date.now()});
    let ws:Word[],picks:any[]=[],note='';
    if(subs&&!resume){ws=subs.words.filter(w=>w.s<info.duration);if(engine==='team'&&ws.length>=12)picks=await chooseWithAI(ws,setup,ask);}
    else if(engine==='team'||resume){progress('words',-1,resume?'Picking up the run':'Sending the sound');({words:ws,picks,note}=await findWithAI(sound.pcm,info.duration,setup,ask,resume));}
@@ -89,7 +101,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
    progress('moments',1);const list=buildMoments(ws,sound.peaks,setup,picks);
    if(!list.length)throw Error('No moment of that length was found. Try a shorter clip length.');
    const roman=setup.language!=='hindi'&&hasHindi(ws),p=asClips(list,ws,roman,look.clean);try{localStorage.setItem('clipping-studio:count',String(setup.count));}catch{}
-   past.current=[];future.current=[];setWords(ws);setPeaks(sound.peaks);setThumbs({});setCount(setup.count);setEdit({pool:p,look:{...look,script:roman?'roman':'original'}});setCurrent(p[0].id);setPhase('edit');end('done','',Math.min(p.length,setup.count));
+   past.current=[];future.current=[];setWords(ws);setPeaks(sound.peaks);setThumbs({});setCount(setup.count);setEdit({pool:p,look:{...look,script:roman?'roman':'original'}});setCurrent(p[0].id);setPhase('edit');if(resume)take(resume);else for(const r of dash().runs())if(r.done&&sameName(r.name,info.name))take(r.id);end('done','',Math.min(p.length,setup.count));
    if(note)dash().toast(note,true);else if(p.length<setup.count)setNotice(`This video has ${p.length} separate moments of that length, so that is what you get.`);
   }catch(e){const stopped=e instanceof Stopped||a.signal.aborted;end(stopped?'cancelled':'error',stopped?'Stopped by you':(e as Error).message);if(abort.current===a){setPhase('start');if(!stopped)setError((e as Error).message);}}
  }
@@ -149,7 +161,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  return <div className="cs-root" ref={root}>
   <input ref={again} type="file" accept="video/*,.mkv" hidden onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value='';}} onInput={undefined}/>
   {typeof VideoEncoder==='undefined'&&<div className="cs-banner"><TriangleAlert size={16}/>This browser can find and edit moments but cannot save videos. Use Chrome or Edge on a computer.</div>}
-  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={()=>run()} onResume={run} onOpen={openRecent} onDelete={id=>{deleteProject(id).then(listProjects).then(setRecent);}}/>}
+  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent,runs}} onRunOpen={openRun} onRunHide={r=>{take(r.id);setRuns(x=>x.filter(y=>y.id!==r.id));}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={()=>run()} onResume={id=>run(id)} onOpen={openRecent} onDelete={id=>{deleteProject(id).then(listProjects).then(setRecent);}}/>}
   {phase==='work'&&<div className="cs-work"><div className="cs-work-card"><h2>Finding your best moments</h2><p className="cs-work-file">{info?.name} · {clock(info?.duration||0)}</p><ol>{stages.map(([k,t],i)=><li key={k} className={i<stageAt?'done':i===stageAt?'now':''}><span>{i<stageAt?<Check size={15}/>:i===stageAt?<LoaderCircle size={15} className="spin"/>:i+1}</span><div><strong>{t}</strong>{i===stageAt&&<><div className={'cs-bar'+(work.p<0?' wait':'')} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={work.p<0?undefined:Math.round(work.p*100)}><i style={{width:work.p<0?undefined:Math.max(2,work.p*100)+'%'}}/></div><small aria-live="polite">{work.note||(work.p<0?'Working':Math.round(work.p*100)+'%')}</small></>}</div></li>)}</ol>{engine!=='team'&&!subs&&<div className="cs-heard" aria-hidden="true">{work.text?<p>{work.text}</p>:<p className="quiet">What is said will appear here.</p>}</div>}<button type="button" className="cs-secondary" onClick={()=>{abort.current?.abort();setPhase('start');}}>Stop</button></div></div>}
   {phase==='edit'&&<div className="cs-editor">
    <div className="cs-top"><button type="button" className="cs-ghost" onClick={leave}><ArrowLeft size={17}/><span>New video</span></button><div className="cs-topfile"><strong title={info?.name}>{info?.name}</strong></div>

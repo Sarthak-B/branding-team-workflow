@@ -15314,16 +15314,33 @@ function clpReady(){   // can the AI take a video right now, and where: same pla
 }
 /* A run for this video that this page lost sight of (closed tab, sleeping laptop): it kept going where it ran, and its answer waits on
    the team channel for a day. Finished ones first, then the newest. */
+/* Every "find moments" run of the last day that this browser started, for the start screen: it is there after a refresh, with live progress. */
+function clpRuns(){
+  if (!window.__studioReady) return [];
+  const out = [];
+  for (const j of Object.values(STUDIO.jobs || {})){
+    const st = j.st || {}, m = st.meta || {}, b = m.brief || {}, title = String(b.title || '');
+    if (j.tool !== 'clips' || Date.now() - (j.ended || j.at) > 24 * 3600000 || !title.startsWith('Find moments · ') || !(b.action === 'find' || m.listens)) continue;
+    if (/went offline/.test(st.error || '')) clpRevive(j);   // called offline by an older version of this page while it was still working
+    if (!['queued', 'running', 'done'].includes(st.status)) continue;
+    // nothing listens to a run after a refresh until someone asks about it: asking reads its channel again and notices a machine that died
+    if (st.status !== 'done') studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
+    const last = deBrand(String((st.log || []).at(-1) || (j.notes || []).at(-1)?.[0] || 'Starting').replace(/<[^>]+>/g, '')), h = [...(st.log || [])].reverse().map(l => String(l).match(/listened to ([\d:]+) of ([\d:]+)/)).find(Boolean), sec = t => t.split(':').reduce((n, x) => n * 60 + +x, 0);
+    out.push({id: j.id, name: title.slice(15), done: st.status === 'done', at: j.at, note: last.charAt(0).toUpperCase() + last.slice(1), p: h && !/choosing|worth clipping|tightening|weak part/.test(last) ? sec(h[1]) / sec(h[2]) : -1});
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+function clpRevive(j){ Object.assign(j.st, {status: 'running', error: null, ended: null}); j.ended = null; j.lastSt = Date.now(); delete cloudAsk[j.id]; sSave(); studioListen(j.id); }
 function clpEarlier(name){
   const t = ('Find moments · ' + name).slice(0, 80);
-  const L = Object.values(STUDIO.jobs || {}).filter(j => j.tool === 'clips' && Date.now() - j.at < 20 * 3600000 && String((((j.st || {}).meta || {}).brief || {}).title || '').slice(0, 80) === t)
+  const L = Object.values(STUDIO.jobs || {}).filter(j => j.tool === 'clips' && Date.now() - (j.ended || j.at) < 24 * 3600000 && String((((j.st || {}).meta || {}).brief || {}).title || '').slice(0, 80) === t)
     .filter(j => ((j.st.meta.brief || {}).action === 'find' || j.st.meta.listens) && (['done', 'queued', 'running'].includes(j.st.status) || /went offline/.test(j.st.error || '')));
   const j = L.sort((a, b) => (b.st.status === 'done') - (a.st.status === 'done') || b.at - a.at)[0];
   return j ? {id: j.id, done: j.st.status === 'done', at: j.at} : null;
 }
 async function clpFollow(id, say){
   const j = STUDIO.jobs[id]; if (!j) throw new Error('That run isn’t on this device any more. Start a new one.');
-  if (/went offline/.test(j.st.error || '') || (j.st.status === 'done' && !j.st.result)){ Object.assign(j.st, {status: 'running', error: null, ended: null}); j.ended = null; j.lastSt = Date.now(); delete cloudAsk[id]; sSave(); }
+  if (/went offline/.test(j.st.error || '') || (j.st.status === 'done' && !j.st.result))clpRevive(j);
   for (let since = 0; ; ){
     const st = await (await studioFetch(`/jobs/${id}?since=${since}`, {}, j.cloud ? 'cloud' : 'studio')).json();
     (st.log || []).forEach(l => say(deBrand(l))); since = st.log_total ?? since;
@@ -15372,6 +15389,7 @@ function clpRoom(){   // the editor fills what's left under the top bar
 }
 addEventListener('resize', clpRoom);
 const CLP_BRIDGE = {
+  runs: clpRuns,
   earlier: name => window.__studioReady ? clpEarlier(name) : null,
   team: clpTeam, setPlace: v => { if (v !== runOn() && setRunOn(v)){ if (v === 'local') trCheckLocal(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); } }, job: clpJob, log: clpLog,
   fix: k => trFix(k),
@@ -15402,6 +15420,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-clp-retry]
 function clpPage(){ const on = current === 'clips'; if (on){ clpRoom(); clpOpen(); if (Date.now() - trLocalAt > 12000) trCheckLocal(); } if (CLP.api) CLP.api.visible(on); }
 setInterval(() => { if (current === 'clips' && document.visibilityState === 'visible' && Date.now() - trLocalAt > 12000 && !(trLocal && trLocal.updating)) trCheckLocal(); }, 4000);
 { const goClp = go; go = function(page, opts){ const r = goClp(page, opts); clpPage(); return r; }; clpPage(); }
+setTimeout(clpRuns, 1500);   // on any page: a run that was going when the page was refreshed keeps reporting to Runs too
 
 /* =========================================================
    SECTION PALETTES — the body carries the open section (body[data-sec]); CSS: SECTION PALETTES.
