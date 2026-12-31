@@ -71,18 +71,18 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  // ---- finding moments
  const asClips=(list:Moment[],ws:Word[],roman:boolean,clean=true):Clip[]=>{const rules=autoCuts(ws);return list.map(m=>{const at=pad(ws,m.start,m.end),auto=cleanUp(ws,at,rules,m.cut);return {id:uid(),...at,auto,score:m.score,reasons:m.reasons,title:cap(roman?romanize(m.title):m.title),hook:cap(roman?romanize(m.hook):m.hook),source:m.source,approved:false,touched:false,cuts:clean?auto:[],edits:{},frame:newFrame(),caption:m.caption||'',tags:m.tags||'',hooks:m.hooks?.length?m.hooks:undefined};});};
  const setClean=(clean:boolean)=>change(e=>({look:{...e.look,clean},pool:e.pool.map(c=>{const auto=new Set(c.auto||[]);return {...c,cuts:clean?[...new Set([...c.cuts,...auto])].sort((a,b)=>a-b):c.cuts.filter(i=>!auto.has(i))};})}));
- async function run(){
+ async function run(resume?:string){
   if(!file||!info)return;const a=new AbortController();abort.current=a;setError('');setWork({stage:'audio',p:0,note:'',text:''});setPhase('work');
   const progress=(stage:Work['stage'],p:number,note='',fresh?:Word[])=>setWork(w=>({stage,p,note:note||(stage===w.stage&&fresh?w.note:''),text:fresh?.length?(w.text+' '+fresh.map(x=>x.w).join(' ')).slice(-420):w.text}));
   // Work done in this browser goes on the Runs page too; AI jobs put themselves there.
-  let ended=engine==='team'?null:dash().log('Find moments · '+info.name,()=>{a.abort();setPhase('start');});const end=(...x:Parameters<NonNullable<typeof ended>>)=>{ended?.(...x);ended=null;};
+  if(resume)setSubs(null);let ended=engine==='team'||resume?null:dash().log('Find moments · '+info.name,()=>{a.abort();setPhase('start');});const end=(...x:Parameters<NonNullable<typeof ended>>)=>{ended?.(...x);ended=null;};
   try{
    if(!info.hasAudio)throw Error('This video has no sound, so there is nothing to find moments in.');
    const look=firstLook(),ask:Ask={signal:a.signal,title:'Find moments · '+info.name,cta:look.cta,brand:look.handle,speaker:speakerLine(look),note:(step,text)=>{const m=text.match(/listened to ([\d:]+) of ([\d:]+)/),sec=(t:string)=>t.split(':').reduce((n,x)=>n*60+ +x,0),sent=text.match(/(\d+)%/);progress(subs||step>=2?'moments':'words',m?sec(m[1])/sec(m[2]):sent?+sent[1]/100:-1,text);}};
    const sound=await readAudio(file,info.duration,progress,a.signal);
    let ws:Word[],picks:any[]=[],note='';
-   if(subs){ws=subs.words.filter(w=>w.s<info.duration);if(engine==='team'&&ws.length>=12)picks=await chooseWithAI(ws,setup,ask);}
-   else if(engine==='team'){progress('words',-1,'Sending the sound');({words:ws,picks,note}=await findWithAI(sound.pcm,info.duration,setup,ask));}
+   if(subs&&!resume){ws=subs.words.filter(w=>w.s<info.duration);if(engine==='team'&&ws.length>=12)picks=await chooseWithAI(ws,setup,ask);}
+   else if(engine==='team'||resume){progress('words',-1,resume?'Picking up the run':'Sending the sound');({words:ws,picks,note}=await findWithAI(sound.pcm,info.duration,setup,ask,resume));}
    else ws=await transcribe(sound.pcm,{...setup,engine},progress,a.signal);
    if(a.signal.aborted)throw new Stopped();
    if(ws.length<12)throw Error('Almost no speech was found. Check that the video has clear talking and that the spoken language is right.');
@@ -149,7 +149,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  return <div className="cs-root" ref={root}>
   <input ref={again} type="file" accept="video/*,.mkv" hidden onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value='';}} onInput={undefined}/>
   {typeof VideoEncoder==='undefined'&&<div className="cs-banner"><TriangleAlert size={16}/>This browser can find and edit moments but cannot save videos. Use Chrome or Edge on a computer.</div>}
-  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={run} onOpen={openRecent} onDelete={id=>{deleteProject(id).then(listProjects).then(setRecent);}}/>}
+  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={()=>run()} onResume={run} onOpen={openRecent} onDelete={id=>{deleteProject(id).then(listProjects).then(setRecent);}}/>}
   {phase==='work'&&<div className="cs-work"><div className="cs-work-card"><h2>Finding your best moments</h2><p className="cs-work-file">{info?.name} · {clock(info?.duration||0)}</p><ol>{stages.map(([k,t],i)=><li key={k} className={i<stageAt?'done':i===stageAt?'now':''}><span>{i<stageAt?<Check size={15}/>:i===stageAt?<LoaderCircle size={15} className="spin"/>:i+1}</span><div><strong>{t}</strong>{i===stageAt&&<><div className={'cs-bar'+(work.p<0?' wait':'')} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={work.p<0?undefined:Math.round(work.p*100)}><i style={{width:work.p<0?undefined:Math.max(2,work.p*100)+'%'}}/></div><small aria-live="polite">{work.note||(work.p<0?'Working':Math.round(work.p*100)+'%')}</small></>}</div></li>)}</ol>{engine!=='team'&&!subs&&<div className="cs-heard" aria-hidden="true">{work.text?<p>{work.text}</p>:<p className="quiet">What is said will appear here.</p>}</div>}<button type="button" className="cs-secondary" onClick={()=>{abort.current?.abort();setPhase('start');}}>Stop</button></div></div>}
   {phase==='edit'&&<div className="cs-editor">
    <div className="cs-top"><button type="button" className="cs-ghost" onClick={leave}><ArrowLeft size={17}/><span>New video</span></button><div className="cs-topfile"><strong title={info?.name}>{info?.name}</strong></div>

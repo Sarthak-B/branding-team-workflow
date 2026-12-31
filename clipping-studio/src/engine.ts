@@ -108,8 +108,8 @@ export type Moment={start:number;end:number;score:number;reasons:string[];title:
 export type Ask={speaker:string;signal:AbortSignal;title:string;cta:string;brand:string;note:(step:number,text:string)=>void};
 const want=(setup:Setup,a:Ask)=>({language:setup.language,min:LENGTHS[setup.length].min,max:LENGTHS[setup.length].max,want:setup.count,cta:a.cta,brand:a.brand,speaker:a.speaker});
 /** The team's speech model writes down every word and the picked AI chooses the moments, in one job. */
-export async function findWithAI(pcm:Int16Array,duration:number,setup:Setup,a:Ask):Promise<{words:Word[];picks:any[];note:string}>{
- const sound=await soundFile(pcm,a.signal),d=await dash().job('find',{...want(setup,a),name:sound.name},{title:a.title,sound,signal:a.signal,onNote:a.note});
+export async function findWithAI(pcm:Int16Array,duration:number,setup:Setup,a:Ask,resume?:string):Promise<{words:Word[];picks:any[];note:string}>{
+ const sound=resume?undefined:await soundFile(pcm,a.signal),d=await dash().job('find',{...want(setup,a),name:sound?.name},{title:a.title,sound,resume,signal:a.signal,onNote:a.note});
  return {words:tidy((d.words||[]).map((x:[number,number,string])=>({w:x[2],s:x[0],e:x[1]})),0,duration),picks:d.moments||[],note:d.warning?'The AI wrote the transcript but could not choose the moments, so they were picked by simple rules. '+d.warning:''};
 }
 export async function chooseWithAI(words:Word[],setup:Setup,a:Ask):Promise<any[]>{

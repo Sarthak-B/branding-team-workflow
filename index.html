@@ -5171,6 +5171,7 @@ class RelaySource {
         if (this.readyState !== 1){ this.readyState = 1; this._fire('open', {type: 'open'}); }
         const keys = d && typeof d === 'object' ? Object.keys(d).sort() : [];
         keys.forEach(k => take(k, d[k])); if (keys.length) start = keys[keys.length - 1];
+        const asked = Date.now(); this._q = this._q.then(() => { this.checkedAt = asked; });   // up to here everything sent has been read
         fails = 0; next = keys.length >= 200 ? 50 : document.hidden ? 6000 : 1500;
       }catch(err){ fails++; this.readyState = 0; this._fire('error', {type: 'error', error: err}); next = Math.min(15000, 2000 * fails); }
       if (!this._closed) this._timers.set(topic, setTimeout(tick, next));
@@ -10774,6 +10775,15 @@ async function cloudDispatch(id){
     return {ok: false, why: r.status === 404 || r.status === 403 ? 'The cloud isn’t set up yet — ask the admin (Admin settings → Run places → Cloud).' : `The cloud didn’t start (${r.status}) — try again in a minute.`};
   }catch(_){ return {ok: false, why: 'Couldn’t reach the cloud — check your internet and try again.'}; }
 }
+/* Is the cloud machine of this job still working? GitHub knows for sure; asked at most once a minute, and only when a job went quiet. */
+const cloudAsk = {};
+async function cloudAlive(j){
+  const c = cloudAsk[j.id]; if (c && Date.now() - c.at < 60000) return c.on;
+  let on = true;   // can't tell (no internet, GitHub busy): keep waiting
+  const r = await ghJson(`/actions/workflows/cloud-run.yml/runs?event=workflow_dispatch&per_page=60&created=>=${new Date(j.at - 300000).toISOString()}`);
+  if (r && Array.isArray(r.workflow_runs)){ const x = r.workflow_runs.find(x => String(x.name || x.display_title || '').includes(j.id)); on = !!x && x.status !== 'completed'; }
+  cloudAsk[j.id] = {at: Date.now(), on}; return on;
+}
 const CLOUD_START_MAX = 25 * 60000;   // a cloud machine normally starts in 2–4 minutes
 async function studioFetch(path, opts = {}, via = cfg.via){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
@@ -10789,7 +10799,7 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     const body = JSON.parse(opts.body || '{}');
     const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], clips: ['Get the sound', 'Write down what is said', 'Choose the best moments'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions']}[m[1]] || [];
     const ahead = cloud || t.to === 'any' ? 0 : queueFor(t.to).length;
-    const first = cloud ? `Starting a cloud machine for this job — the work begins in about 2–3 minutes. ${m[1] === 'clips' ? 'Keep this tab open until it’s done.' : 'You can close this page; it keeps going.'}` : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
+    const first = cloud ? `Starting a cloud machine for this job — the work begins in about 2–3 minutes. You can close this page; it keeps going.` : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`
       : ahead ? `Sent to ${t.name} — ${ahead} job${ahead === 1 ? '' : 's'} ahead of yours` : `Sent to ${t.name}`;
     const run0 = t.online && t.w && t.w.running ? t.w.running : null;
@@ -10815,8 +10825,13 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     const beat = j.lastSt || (j.worker ? j.claimedAt || j.at : 0);
     const wk = j.to && j.to !== 'any' ? STUDIO.workers[j.to] : Object.values(STUDIO.workers).find(w => w.name === j.worker);
     const stillOn = wOnline(wk) && (wk.running || wk.running_n) && Date.now() - beat < 30 * 60000;   // its hello still says it's running jobs: not offline
-    if (['queued', 'running'].includes(st.status) && beat && Date.now() - beat > 90000 && !stillOn){
-      st.status = 'error'; st.error = `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
+    // Silence only counts while this page was awake and reading: a tab in the background or a sleeping laptop wasn't listening,
+    // so what counts is how far the channel has been read, not the clock. A quiet cloud machine is checked with GitHub first.
+    const src = STUDIO.es[j.id], heard = src && src.checkedAt !== undefined ? src.checkedAt : FB_ON() ? 0 : Date.now();
+    let gone = ['queued', 'running'].includes(st.status) && beat && heard - beat > (j.cloud ? 180000 : 90000) && !stillOn;
+    if (gone && j.cloud) gone = !(await cloudAlive(j)) && (STUDIO.es[j.id] || {}).checkedAt - (j.lastSt || beat) > 180000 && ['queued', 'running'].includes(st.status);
+    if (gone){
+      st.status = 'error'; st.error = j.cloud ? 'The cloud machine stopped before it finished. Run it again.' : `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
       st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
     }
     if (st.status === 'queued' && !j.worker && j.cloud){
@@ -15297,6 +15312,26 @@ function clpReady(){   // can the AI take a video right now, and where: same pla
   }
   return {ok: true, place: t.name + (t.busy ? ' (busy, yours waits in line)' : t.via === 'cloud' ? ' (starts in about 2–3 min)' : ''), why: '', fix: ''};
 }
+/* A run for this video that this page lost sight of (closed tab, sleeping laptop): it kept going where it ran, and its answer waits on
+   the team channel for a day. Finished ones first, then the newest. */
+function clpEarlier(name){
+  const t = ('Find moments · ' + name).slice(0, 80);
+  const L = Object.values(STUDIO.jobs || {}).filter(j => j.tool === 'clips' && Date.now() - j.at < 20 * 3600000 && String((((j.st || {}).meta || {}).brief || {}).title || '').slice(0, 80) === t)
+    .filter(j => ((j.st.meta.brief || {}).action === 'find' || j.st.meta.listens) && (['done', 'queued', 'running'].includes(j.st.status) || /went offline/.test(j.st.error || '')));
+  const j = L.sort((a, b) => (b.st.status === 'done') - (a.st.status === 'done') || b.at - a.at)[0];
+  return j ? {id: j.id, done: j.st.status === 'done', at: j.at} : null;
+}
+async function clpFollow(id, say){
+  const j = STUDIO.jobs[id]; if (!j) throw new Error('That run isn’t on this device any more. Start a new one.');
+  if (/went offline/.test(j.st.error || '') || (j.st.status === 'done' && !j.st.result)){ Object.assign(j.st, {status: 'running', error: null, ended: null}); j.ended = null; j.lastSt = Date.now(); delete cloudAsk[id]; sSave(); }
+  for (let since = 0; ; ){
+    const st = await (await studioFetch(`/jobs/${id}?since=${since}`, {}, j.cloud ? 'cloud' : 'studio')).json();
+    (st.log || []).forEach(l => say(deBrand(l))); since = st.log_total ?? since;
+    if (st.status === 'done' && st.result) return {result: st.result};
+    if (st.status === 'error' || st.status === 'cancelled' || (st.status === 'done' && j.ended && Date.now() - j.ended > 20000)) throw new Error(st.error || 'That run’s answer is gone. Start a new one.');
+    await sleep(1200);
+  }
+}
 /* One AI job on the Runs page and on the runner. Stopping it in the studio or on Runs stops it where it runs. */
 async function clpJob(action, body, o){
   const jr = jStart('clips', o.title), via = cfg.via, up = {status: 'uploading'}; let off = () => {};
@@ -15304,6 +15339,7 @@ async function clpJob(action, body, o){
     if (o.signal.aborted) f(); else { o.signal.addEventListener('abort', f); off = () => o.signal.removeEventListener('abort', f); } });
   const say = t => { const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
   const work = async () => {
+    if (o.resume){ if (jr){ jr.rjob = o.resume; jr.via = (STUDIO.jobs[o.resume] || {}).cloud ? 'cloud' : 'studio'; jSave(); } o.onNote(1, 'Picking up the run that kept going'); return (await clpFollow(o.resume, t => { jEvent(jr, t); say(t); })).result; }
     const send = {action, title: o.title, ...body};
     if (o.sound){
       if (jr) CLP.stops[jr.id] = () => { up.status = 'cancelled'; };
@@ -15336,6 +15372,7 @@ function clpRoom(){   // the editor fills what's left under the top bar
 }
 addEventListener('resize', clpRoom);
 const CLP_BRIDGE = {
+  earlier: name => window.__studioReady ? clpEarlier(name) : null,
   team: clpTeam, setPlace: v => { if (v !== runOn() && setRunOn(v)){ if (v === 'local') trCheckLocal(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); } }, job: clpJob, log: clpLog,
   fix: k => trFix(k),
   transcripts: () => trJobs.flatMap(j => j.files.filter(f => f.status === 'done' && ((trResult(j, f) || {}).cue_data || []).length).map(f => ({id: `${j.key}:${f.i}`, name: f.name}))),

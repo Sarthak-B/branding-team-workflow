@@ -514,7 +514,8 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
     "This browser" is the other choice: speech model in the browser + simple rules, nothing sent, not an AI account.
   - Work done in the browser is on Runs too (`clpLog`, `noai`: not counted as an AI build). `CLP.stops` lets Runs stop it.
   - "Run it on" (Cloud / Studio device / This computer) under "The AI" is the same setting as Settings (`setRunOn`). `find` first asks
-    the AI one tiny question (`clips.check_ai`), so a signed-out account fails in seconds. Closing the tab loses a running `find`.
+    the AI one tiny question (`clips.check_ai`), so a signed-out account fails in seconds. A closed or sleeping tab loses
+    nothing: choosing the same video offers the run again (`clpEarlier` / `clpFollow`, from the job's channel, kept a day).
   - **Main speaker (user's rule: Saurabh Bhatnagar, CEO, is always the one highlighted):** `src/people.ts` asks once which faces are his and
     keeps the face prints in that browser only (`clipping-studio:speaker`, never sent). `framing.ts` frames every camera shot on him when he
     is in it; if only a guest is on screen it frames the guest. The name tag shows only on shots marked `main`. Matching is strict on
@@ -523,3 +524,6 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
     (`clips.tidy`, never numbers, negatives or conditions), pauses over 0.42 s, a small zoom at cuts (`punch`), even loudness on export.
     All cut words stay visible in Words and can be put back. Needs runner 1.54.
   - Saving needs Chrome or Edge on a computer. Posting to Instagram is not built.
+- **Dec 31, "Cloud went offline" while it was still working (all remote tools):** the 90 s silence check compared with the clock, so a tab that
+  slept or sat in the background called a healthy machine dead on waking. Now silence counts only up to what the page has actually read
+  (`RelaySource.checkedAt`), and a quiet cloud job is checked with GitHub (`cloudAlive`) before it is given up.

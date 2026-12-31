@@ -3,11 +3,13 @@ import type {Word} from './types';
 export type Place='cloud'|'studio'|'local';
 /** `places` are the machines this device may use, `on` the one chosen (the same choice as in Settings). */
 export type Team={ok:boolean;place:string;why:string;fix:string;on:Place;places:[Place,string][]};
-export type JobOptions={title:string;sound?:File;signal:AbortSignal;onNote:(step:number,note:string)=>void};
+export type JobOptions={title:string;sound?:File;resume?:string;signal:AbortSignal;onNote:(step:number,note:string)=>void};
 export type Bridge={
  /** Can the picked AI do work right now, and where. */
  team:()=>Team;
  setPlace:(p:Place)=>void;
+ /** A run for this video that kept going, or finished, while the page was closed or asleep. */
+ earlier:(name:string)=>{id:string;done:boolean;at:number}|null;
  /** Runs one job with the AI picked in Build with. Rejects with a readable reason. */
  job:(action:'find'|'moments'|'post'|'spell',body:Record<string,unknown>,o:JobOptions)=>Promise<any>;
  fix:(kind:string)=>void;
