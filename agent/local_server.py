@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.52"
+VERSION = "1.53"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -537,7 +537,7 @@ def run_job(job: dict, provider: str, fn, model: str = "", effort: str = "", acc
         if job["kind"] == "debug":     # the debugger never waits behind the run it is looking at
             body()
             return
-        if job["kind"] == "captions":
+        if job["kind"] == "captions" or job["meta"].get("listens"):   # Clipping Studio's "find" uses the speech model too
             with CAP_SLOTS:
                 _cap_enter()
                 try:
@@ -918,6 +918,13 @@ def captions_fn(body):
     def fn(job):
         from agent import transcribe
         return transcribe.transcribe(body, logger(job), lambda i: set_step(job, i))
+    return fn
+
+
+def clips_fn(body):
+    def fn(job):
+        from agent import clips
+        return clips.run(body, logger(job), lambda i: set_step(job, i))
     return fn
 
 
@@ -1367,6 +1374,23 @@ def start_tool(path: str, body: dict):
             return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
         job = new_job("captions", CAPTION_STEPS, {"brief": {"title": str(body.get("name") or "")[:80]}, "provider": prov})
         run_job(job, prov, captions_fn(body), cmodel, "", account, skill_ids)
+        return 202, {"job": job["id"]}
+    if path == "/run/clips":   # Clipping Studio: listen to a long video and choose its best moments, write a clip's post
+        from agent import clips
+        prov, cmodel = picked_ai(body, account)
+        bad = need_ai(prov)
+        if bad:
+            return bad
+        action = body.get("action")
+        if action not in clips.STEPS:
+            return 400, {"error": "Unknown Clipping Studio job."}
+        if action == "find":
+            if not _asr_ok():
+                return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
+            if not compress_tools():
+                return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
+        job = new_job("clips", clips.STEPS[action], {"brief": {"title": str(body.get("title") or "")[:80]}, "provider": prov, "listens": action == "find"})
+        run_job(job, prov, clips_fn(body), cmodel, "", account, skill_ids)
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") in ("sbads", "skill"):
         sid = str(body.get("skill") or sbads.SKILL_ID)

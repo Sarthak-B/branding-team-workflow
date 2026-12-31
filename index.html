@@ -2000,7 +2000,7 @@ body.no-team .team-lock{display:grid;place-items:start center;position:absolute;
 .tl-acts{display:flex;flex-direction:column;gap:10px;align-items:center}
 .tl-acts .gate-go{min-width:200px}.tl-card.shake{animation:gateShake .42s}.tl-card.ok .tl-ic{background:#34c759;color:#fff;transform:scale(1.1);transition:.3s}
 @media (max-width:420px){.tl-acts .gate-boxes input{width:38px;height:48px;font-size:19px}}
-body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.team-lock), body.no-team #page-script > :not(.team-lock), body.no-team #page-captions > :not(.team-lock){pointer-events:none;user-select:none;filter:blur(6px) saturate(.6);opacity:.55}
+body.no-team #page-thumb > :not(.team-lock), body.no-team #page-broll > :not(.team-lock), body.no-team #page-script > :not(.team-lock), body.no-team #page-clips > :not(.team-lock),body.no-team #page-captions > :not(.team-lock){pointer-events:none;user-select:none;filter:blur(6px) saturate(.6);opacity:.55}
 
 /* access code gate */
 .gate{position:fixed;inset:0;z-index:8500;display:grid;place-items:center;padding:16px;background:rgba(4,3,12,.62);backdrop-filter:blur(14px) saturate(.8);-webkit-backdrop-filter:blur(14px) saturate(.8);opacity:0;transition:opacity .35s}
@@ -2686,8 +2686,8 @@ body.light .aic-cmd{background:#1d1b29}
 .rs-v{font-size:13px;font-weight:600;color:var(--text)}
 
 /* request access + guests */
-body.no-team #page-thumb.guest-ok > .team-lock,body.no-team #page-broll.guest-ok > .team-lock,body.no-team #page-script.guest-ok > .team-lock,body.no-team #page-captions.guest-ok > .team-lock{display:none}
-body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.guest-ok > :not(.team-lock),body.no-team #page-script.guest-ok > :not(.team-lock),body.no-team #page-captions.guest-ok > :not(.team-lock){pointer-events:auto;user-select:auto;filter:none;opacity:1}
+body.no-team #page-thumb.guest-ok > .team-lock,body.no-team #page-broll.guest-ok > .team-lock,body.no-team #page-script.guest-ok > .team-lock,body.no-team #page-clips.guest-ok > .team-lock,body.no-team #page-captions.guest-ok > .team-lock{display:none}
+body.no-team #page-thumb.guest-ok > :not(.team-lock),body.no-team #page-broll.guest-ok > :not(.team-lock),body.no-team #page-script.guest-ok > :not(.team-lock),body.no-team #page-clips.guest-ok > :not(.team-lock),body.no-team #page-captions.guest-ok > :not(.team-lock){pointer-events:auto;user-select:auto;filter:none;opacity:1}
 .rq{width:100%}
 .rq-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;color:var(--muted)}.rq-or::before,.rq-or::after{content:"";flex:1;height:1px;background:var(--line-2)}
 .rq-form{display:flex;gap:8px}.rq-form .input{flex:1;min-width:0}.rq-form .btn{flex:none;padding:10px 16px}
@@ -3295,7 +3295,7 @@ body.light .dbg-ans .dbg-k{color:#4b55c9}.dbg-ans code{font-family:var(--mono);f
 
 /* =====================================================================
    SECTION PALETTES — every section has its own colours, all jewel tones that sit on the indigo-black base:
-   Home indigo · Thumbnails coral→gold · B-roll teal→mint · Script orchid · Compressor blue→ice · Captions rose ·
+   Home indigo · Thumbnails coral→gold · B-roll teal→mint · Clipping Studio lime · Script orchid · Compressor blue→ice · Captions rose ·
    Runs emerald (the reel's Shoot step is gold). --s1 deep, --s2 mid, --s3 light, --sg the glow (r,g,b).
    The page, its sidebar item, its Home card and its reel step each carry their palette; the body carries the
    current section's (body[data-sec], set by go()) for things outside pages: sidebar highlight, background glow,
@@ -3313,6 +3313,8 @@ body[data-sec="broll"],body #page-broll,body .launch[data-go="broll"],body .nav-
 body.light[data-sec="broll"],body.light #page-broll,body.light .launch[data-go="broll"],body.light .nav-btn[data-page="broll"],body.light .pj-step[data-pj-step="broll"]{--s1:#0b8783;--s2:#0fa89c;--s3:#14c2b0;--sg:15,150,140;--tint-a:rgba(15,150,140,0.12);--tint-b:rgba(15,150,140,0.05)}
 body[data-sec="edit"],body #page-edit,body .launch[data-go="edit"],body .nav-btn[data-page="edit"]{--s1:#f59e0b;--s2:#fbbf24;--s3:#fde68a;--sg:245,170,40;--tint-a:rgba(245,170,40,0.18);--tint-b:rgba(245,170,40,0.07)}
 body.light[data-sec="edit"],body.light #page-edit,body.light .launch[data-go="edit"],body.light .nav-btn[data-page="edit"]{--s1:#c26a00;--s2:#d98a00;--s3:#b45309;--sg:200,120,10;--tint-a:rgba(200,120,10,0.12);--tint-b:rgba(200,120,10,0.05)}
+body[data-sec="clips"],body #page-clips,body .launch[data-go="clips"],body .nav-btn[data-page="clips"]{--s1:#84b81b;--s2:#bef264;--s3:#ecfccb;--sg:190,242,100;--tint-a:rgba(170,225,80,0.15);--tint-b:rgba(170,225,80,0.06)}
+body.light[data-sec="clips"],body.light #page-clips,body.light .launch[data-go="clips"],body.light .nav-btn[data-page="clips"]{--s1:#4d7411;--s2:#5f8d14;--s3:#7aad22;--sg:110,160,30;--tint-a:rgba(110,160,30,0.13);--tint-b:rgba(110,160,30,0.05)}
 body[data-sec="script"],body #page-script,body .launch[data-go="script"],body .nav-btn[data-page="script"],body .pj-step[data-pj-step="script"]{--s1:#a23cff;--s2:#d46bff;--s3:#f3c4ff;--sg:200,100,255;--tint-a:rgba(200,100,255,0.2);--tint-b:rgba(200,100,255,0.08)}
 body.light[data-sec="script"],body.light #page-script,body.light .launch[data-go="script"],body.light .nav-btn[data-page="script"],body.light .pj-step[data-pj-step="script"]{--s1:#8a2be2;--s2:#a944e6;--s3:#c264ef;--sg:150,60,230;--tint-a:rgba(150,60,230,0.12);--tint-b:rgba(150,60,230,0.05)}
 body[data-sec="compress"],body #page-compress,body .launch[data-go="compress"],body .nav-btn[data-page="compress"]{--s1:#2563ff;--s2:#38bdf8;--s3:#a5f3fc;--sg:56,170,255;--tint-a:rgba(56,170,255,0.2);--tint-b:rgba(56,170,255,0.08)}
@@ -3704,6 +3706,16 @@ body.light .erv-c{background:rgba(0,0,0,.12)}.erv-c.on{background:rgba(var(--sg)
   .erv-tlbar{gap:6px 8px}.erv-tb{height:30px;min-width:30px;padding:0 7px}.erv-tb.txt{font-size:11.5px}}
 
 
+/* ---- Clipping Studio: the tool itself lives in clipping-studio/ and brings its own styles in a shadow root. While a video is open the
+   heading steps aside and the editor fills the screen under the top bar (--room is measured in CLP). ---- */
+#clpHost:not(.ready) [slot]{display:none}
+.clp-ai .aipick{margin:0}
+@media (min-width:901px){body.clp-open[data-sec="clips"] .wrap{padding:12px 14px 14px}}
+body.clp-open #page-clips .page-head{display:none}
+/* nine tools: the sidebar still fits a small laptop, and the phone's icon row takes no more room than eight did */
+@media (min-width:901px) and (max-height:800px){.nav-btn{padding-block:7px!important}aside{padding-block:16px 12px!important}}
+@media (max-width:520px){.nav-btn{padding-inline:6px!important}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -3766,13 +3778,15 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/></svg><span class="txt">B-roll Lab</span></button>
       <button class="nav-btn" data-page="edit"><span class="ix">04</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span class="txt">Editing Studio</span></button>
-      <button class="nav-btn" data-page="script"><span class="ix">05</span>
+      <button class="nav-btn" data-page="clips"><span class="ix">05</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.5 9 4 3-4 3z"/><path d="M3.5 7v10M20.5 7v10"/></svg><span class="txt">Clipping Studio</span></button>
+      <button class="nav-btn" data-page="script"><span class="ix">06</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="txt">Script Studio</span></button>
-      <button class="nav-btn" data-page="compress"><span class="ix">06</span>
+      <button class="nav-btn" data-page="compress"><span class="ix">07</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/></svg><span class="txt">Compressor</span></button>
-      <button class="nav-btn" data-page="captions"><span class="ix">07</span>
+      <button class="nav-btn" data-page="captions"><span class="ix">08</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg><span class="txt">Captions</span></button>
-      <button class="nav-btn" data-page="runs"><span class="ix">08</span>
+      <button class="nav-btn" data-page="runs"><span class="ix">09</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">Runs</span></button>
     </nav>
     <div class="side-foot">
@@ -3843,6 +3857,13 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
           <div class="num" style="margin-top:16px">NEW</div>
           <h4>Editing Studio</h4>
           <p>Edit a talking clip into a finished reel, or make an SB Ads ad.</p>
+          <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </button>
+        <button class="launch rise" data-go="clips" style="--c:var(--ok)" data-tilt>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.5 9 4 3-4 3z"/><path d="M3.5 7v10M20.5 7v10"/></svg></div>
+          <div class="num" style="margin-top:16px">NEW</div>
+          <h4>Clipping Studio</h4>
+          <p>One long video in, your best moments out — choose how many, edit each one live, then save them as ready-to-post Reels.</p>
           <div class="go">OPEN <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </button>
         <button class="launch rise" data-go="script" style="--c:var(--mag)" data-tilt>
@@ -4324,6 +4345,22 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         </div>
       </div>
     </section>
+    <section class="page" id="page-clips">
+      <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
+      <div class="tl-acts" data-pin-here><div class="rq" data-req-here></div><button class="linkish" type="button" data-go="compress">The Compressor is open to everyone →</button></div></div></div>
+      <div class="page-head">
+        <div>
+          <div class="kicker">TOOL</div>
+          <div class="title glitch" data-text="Clipping Studio">Clipping <em>Studio</em></div>
+          <div class="sub">Drop in one long video and choose how many moments you want. Edit them live, then save them as ready-to-post Reels. The video never leaves this device.</div>
+        </div>
+      </div>
+      <div id="clpHost" data-noswipe>
+        <div class="empty" id="clpLoad"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.5 9 4 3-4 3z"/><path d="M3.5 7v10M20.5 7v10"/></svg></div><h4>Opening the studio…</h4><span>The first time takes a few seconds.</span></div>
+        <div slot="ai" class="clp-ai"><button type="button" id="clGo" hidden></button></div>
+      </div>
+    </section>
     <section class="page" id="page-captions">
       <div class="team-lock" data-team-lock><div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
       <b>Enter the passcode</b><p class="tl-why">Type the 6-digit passcode to open every tool on this device. Ask the admin for it.</p>
@@ -4393,6 +4430,7 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
             <button class="ch on" data-v="all">All</button>
             <button class="ch" data-v="thumbnail">Thumbnails</button>
             <button class="ch" data-v="broll">B-roll</button>
+            <button class="ch" data-v="clips">Clips</button>
             <button class="ch" data-v="script">Script</button>
             <button class="ch" data-v="compress">Compressor</button>
             <button class="ch" data-v="captions">Captions</button>
@@ -4736,8 +4774,8 @@ document.getElementById('themeBtn').addEventListener('click', () => { const t = 
    status in it) and picks the most specific reason. Shown in toasts, result panels, Captions/Compressor cards,
    Thumbnails, Runs and the Drive picker; anything unexpected in the page itself is caught as APP-JS.
    ========================================================= */
-var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', edit: 'EDS', script: 'SCR', compress: 'CMP', captions: 'CAP', runs: 'RUN', settings: 'SET'};
-var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', script: 'SCR', compress: 'CMP', captions: 'CAP'};
+var ERR_AREA = {home: 'HOM', thumb: 'THB', broll: 'BRL', edit: 'EDS', clips: 'CLP', script: 'SCR', compress: 'CMP', captions: 'CAP', runs: 'RUN', settings: 'SET'};
+var ERR_TOOL = {thumbnail: 'THB', thumb: 'THB', broll: 'BRL', clips: 'CLP', script: 'SCR', compress: 'CMP', captions: 'CAP'};
 // most specific first. [kind, test, why, fix]
 var ERR_RULES = [
   ['NET-03', /download link never reached/i, 'The cloud machine finished, but its last message (with the download link) was lost on the way to this page.', 'Export again — the fix that stops this from happening is already in place.'],
@@ -4877,7 +4915,7 @@ const today = new Date().toISOString().slice(0,10);
 let stats = store.get('fsa_stats', {day: today, runs:0, assets:0});
 if (stats.day !== today) stats = {day: today, runs:0, assets:0};
 let runHistory = store.get('fsa_history', []);
-const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, script:{name:'Script Studio',c:'var(--mag)'}, compress:{name:'Compressor',c:'var(--acid)'}, captions:{name:'Captions',c:'var(--ok)'}};
+const MOD = {thumbnail:{name:'Thumbnails',c:'var(--neon)'}, broll:{name:'B-roll Lab',c:'var(--cy)'}, clips:{name:'Clipping Studio',c:'var(--ok)'}, script:{name:'Script Studio',c:'var(--mag)'}, compress:{name:'Compressor',c:'var(--acid)'}, captions:{name:'Captions',c:'var(--ok)'}};
 function record(module, title, status, assets, label){
   runHistory.unshift({module, title, status, assets, at: new Date().toISOString(), demo: cfg.mode === 'demo', via: cfg.mode});
   runHistory = runHistory.slice(0, 40); store.set('fsa_history', runHistory);
@@ -4888,7 +4926,7 @@ function record(module, title, status, assets, label){
 $('#statRuns').textContent = stats.runs; $('#statAssets').textContent = stats.assets;
 const chipFor = (st, demo) => demo ? '<span class="chip demo">demo</span>'
   : st === 'success' ? '<span class="chip ok">done</span>' : (st === 'in_progress' || st === 'queued') ? '<span class="chip run">running</span>' : `<span class="chip bad">${esc(st||'failed')}</span>`;
-const modIcon = m => ({thumbnail:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/>', broll:'<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>', script:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>', compress:'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/>', captions:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>'}[m] || '');
+const modIcon = m => ({thumbnail:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m21 16-5-5-8 8"/>', broll:'<rect x="2" y="6" width="14" height="12" rx="1"/><path d="m16 10 6-3v10l-6-3"/>', clips:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.5 9 4 3-4 3z"/><path d="M3.5 7v10M20.5 7v10"/>', script:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>', compress:'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M9 9l3 3 3-3M9 15l3-3 3 3"/>', captions:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>'}[m] || '');
 function renderFeed(){
   const f = $('#feed');
   if (!runHistory.length){ f.innerHTML = '<div class="empty" style="padding:30px"><h4>No runs yet</h4>Launch a module to see activity here.</div>'; return; }
@@ -4908,9 +4946,9 @@ renderFeed(); renderBars();
 /* =========================================================
    Navigation
    ========================================================= */
-const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', edit:'Studio / Editing Studio', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
-const ORDER = ['home','thumb','broll','edit','script','compress','captions','runs'];
-const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', edit:'editing-studio', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
+const paths = {home:'Studio / Home', thumb:'Studio / Thumbnails', broll:'Studio / B-roll Lab', edit:'Studio / Editing Studio', clips:'Studio / Clipping Studio', script:'Studio / Script Studio', compress:'Studio / Compressor', captions:'Studio / Captions', runs:'Studio / Runs'};
+const ORDER = ['home','thumb','broll','edit','clips','script','compress','captions','runs'];
+const SLUG = {home:'home', thumb:'thumbnails', broll:'b-roll', edit:'editing-studio', clips:'clipping-studio', script:'script', compress:'compressor', captions:'captions', runs:'runs'};
 const FROM_SLUG = Object.fromEntries(Object.entries(SLUG).map(([k,v]) => [v,k]));
 let current = 'home';
 /* History is optional: some embeds (sandboxed frames) refuse pushState, so every call is guarded. */
@@ -5009,11 +5047,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); return; }
   if (/^[a-z]$/i.test(e.key)) window.__keyWordAt = Date.now();   // letters: someone is typing (e.g. the admin word)
   const ae = document.activeElement;
-  if (/^[1-8]$/.test(e.key) && Date.now() - (window.__keyWordAt || 0) < 1500) return;   // a digit inside a typed word isn't a shortcut
+  if (/^[1-9]$/.test(e.key) && Date.now() - (window.__keyWordAt || 0) < 1500) return;   // a digit inside a typed word isn't a shortcut
   if (!ae || ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) || ae.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (!$('#adm').hidden || document.querySelector('#dbg:not([hidden]), #ced, #gate, #admAsk:not([hidden]), .ba-box')) return;   // panels on top keep their keys
-  // 1–8 = the sidebar's 01–08, switched right here in this tab (no new tabs)
-  const k = /^Digit([1-8])$/.test(e.code) ? e.code.slice(5) : /^Numpad([1-8])$/.test(e.code) ? e.code.slice(6) : /^[1-8]$/.test(e.key) ? e.key : '';
+  // 1–9 = the sidebar's 01–09, switched right here in this tab (no new tabs)
+  const k = /^Digit([1-9])$/.test(e.code) ? e.code.slice(5) : /^Numpad([1-9])$/.test(e.code) ? e.code.slice(6) : /^[1-9]$/.test(e.key) ? e.key : '';
   if (k){ go(ORDER[+k - 1]); return; }
   if (e.key === 'ArrowRight') step(1);
   if (e.key === 'ArrowLeft') step(-1);
@@ -6321,7 +6359,7 @@ addEventListener('storage', e => {
   try{ jMerge(JSON.parse(e.newValue || '[]')); }catch(_){ return; }
   try{ renderJournal(); }catch(_){} try{ renderLiveDock(); }catch(_){} try{ pjRender(); }catch(_){}
 });
-const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', compress: 'Compressor', captions: 'Captions', debug: 'AI debugger'};
+const TOOLN = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', clips: 'Clipping Studio', script: 'Script Studio', compress: 'Compressor', captions: 'Captions', debug: 'AI debugger'};
 function jStart(tool, title){
   if (!window.__jReady) return null;
   const r = {id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tool, title: String(title || '').slice(0, 80), mode: cfg.mode, acct: AI_TOOLS.includes(tool) && cfg.mode === 'local' ? aiCurrentId() : '',
@@ -6404,7 +6442,7 @@ function cardHTML(r){
     body = groups.map(g => (g.s >= 0 && r.steps[g.s] ? `<div class="jl-step">${esc(r.steps[g.s])}</div>` : '') + g.items.map(([e, i]) => rowHTML(r, e, i)).join('')).join('');
     if (!r.events.length) body = `<div class="jl"><div class="jl-row"><span class="jl-t muted">${live ? 'Starting…' : 'No steps recorded.'}</span></div></div>`;
     const made = r.assets.filter(a => a.kind !== 'text');
-    if (r.status === 'done' || r.status === 'success') body += `<div class="jl sum"><div class="jl-row"><span class="jl-t"><i class="ok">✓</i> ${made.length ? `Made ${made.length} ${r.tool === 'broll' ? 'clip' : 'cover'}${made.length > 1 ? 's' : ''}` : r.tool === 'script' ? 'Script written' : 'Finished'} · ${fmt(dur)}</span>${made.slice(0, 6).map(a => assetThumb(r, a)).join('')}</div></div>`;
+    if (r.status === 'done' || r.status === 'success') body += `<div class="jl sum"><div class="jl-row"><span class="jl-t"><i class="ok">✓</i> ${made.length ? `Made ${made.length} ${r.tool === 'broll' ? 'clip' : 'cover'}${made.length > 1 ? 's' : ''}` : r.tool === 'script' ? 'Script written' : r.made || 'Finished'} · ${fmt(dur)}</span>${made.slice(0, 6).map(a => assetThumb(r, a)).join('')}</div></div>`;
     if (r.status === 'error' || r.status === 'failure') body += `<div class="jl sum bad">${errHTML(r.error || 'Run failed', r.tool, {small: true})}</div>`;
     if (r.status === 'cancelled') body += `<div class="jl sum warn"><div class="jl-row"><span class="jl-t">■ Stopped by you after ${fmt(dur)}</span></div></div>`;
   }
@@ -6461,6 +6499,7 @@ async function jrCancel(r){   // stops the work where it runs (this computer's r
       const j = trJobs.find(x => x.jr === r.id); if (j){ await trCancel(j); reached = true; }
       else { const x = Object.values(EXPORTS).find(x => x.jr === r.id); if (x){ await expCancel(x); reached = true; } }
     }
+    if (!reached && r.tool === 'clips' && CLP.stops[r.id]){ CLP.stops[r.id](); reached = true; }   // work done in this browser
     if (!reached && r.rjob){
       const via = r.via || cfg.via, res = await runner(`/jobs/${r.rjob}/cancel`, {method: 'POST', body: '{}'}, via);
       reached = res.ok || res.status === 404;
@@ -7507,7 +7546,7 @@ function cmpSource(){
 /* ---------- finish animation, used by every tool ---------- */
 function celebrate(tool, count, label){
   if (document.hidden) return;
-  const T = label ? [esc(label), ''] : {thumbnail: ['Covers ready', 'reel cover'], broll: ['Shot list ready', 'shot'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file']}[tool];
+  const T = label ? [esc(label), ''] : {thumbnail: ['Covers ready', 'reel cover'], broll: ['Shot list ready', 'shot'], script: ['Script ready', ''], compress: ['Videos compressed', 'video'], captions: ['Captions ready', 'file'], clips: ['Clips saved', 'clip']}[tool];
   if (!T) return;
   $$('.cele').forEach(x => x.remove());
   const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'status');
@@ -10400,7 +10439,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.38';   // the runner version that has every team-job fix
+const WORKER_MIN = '1.53';   // the runner version that has every team-job fix (1.53: Clipping Studio)
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -10559,7 +10598,7 @@ function wCanRun(w, tool, body){
   if (tool === 'compress') return w.ffmpeg !== false;
   const prov = (body && body.provider) || 'claude', pv = w.providers || {};
   if (!pv[prov]) return false;
-  if (tool === 'captions' && w.asr === false) return false;
+  if ((tool === 'captions' || (tool === 'clips' && body && body.action === 'find')) && w.asr === false) return false;
   return true;
 }
 /* another online device that can run it — used when the chosen one can't, or doesn't answer */
@@ -10740,7 +10779,7 @@ async function studioFetch(path, opts = {}, via = cfg.via){
   const method = (opts.method || 'GET').toUpperCase(), u = new URL(path, 'http://x');
   if (!TEAM.ch) return fakeResp(400, {error: 'Studio laptops need the passcode.'});
   let m;
-  if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|script|compress|captions)$/))){
+  if (method === 'POST' && (m = u.pathname.match(/^\/run\/(thumbnail|broll|clips|script|compress|captions)$/))){
     const cloud = via === 'cloud';
     const body0 = (() => { try{ return JSON.parse(opts.body || '{}'); }catch(_){ return {}; } })();
     const t = cloud ? {to: '', name: 'the cloud', online: true, cloud: true} : studioTarget(m[1], body0);
@@ -10748,7 +10787,7 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     const id = 'w' + rnd(11, 'abcdef0123456789'), ch = 'ffj' + rnd(22, 'abcdefghijklmnopqrstuvwxyz0123456789');
     if (cloud) t.to = 'cloud-' + id;
     const body = JSON.parse(opts.body || '{}');
-    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions']}[m[1]] || [];
+    const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], clips: ['Get the sound', 'Write down what is said', 'Choose the best moments'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions']}[m[1]] || [];
     const ahead = cloud || t.to === 'any' ? 0 : queueFor(t.to).length;
     const first = cloud ? 'Starting a cloud machine for this job — the work begins in about 2–3 minutes. You can close this page; it keeps going.' : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`
@@ -12055,7 +12094,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-xp-c
    They are kept in config/ai.json, encrypted with the team key, and every dashboard hands them to its own
    runner over localhost (POST /ai/accounts). A run names the account; the runner gives that run its login.
    ========================================================= */
-var AI_TOOLS = ['thumbnail', 'broll', 'script', 'captions'];
+var AI_TOOLS = ['thumbnail', 'broll', 'script', 'captions', 'clips'];
 const AI = {accts: [], limits: {builds: 0, tokens: 0, budget: 0}, sha: '', loaded: false, loading: false, err: '', checks: {}, local: {}};
 const AI_KIND = {claude: {label: 'Claude', provider: 'claude', models: [['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['fable', 'Fable']]},
                  gpt: {label: 'GPT', provider: 'codex', models: [['', 'Default']]}};
@@ -12137,7 +12176,7 @@ function aiStamp(path, bodyStr){
 function aiRuns(){
   const seen = new Set(), out = [];
   const tr = typeof thumbRecord === 'function' ? thumbRecord() : null;
-  [...journal, ...(tr ? [tr] : []), ...Object.values(TEAM.runs || {})].forEach(r => { if (!r || !r.id || seen.has(r.id) || !AI_TOOLS.includes(r.tool) || r.mode === 'demo') return; seen.add(r.id); out.push(r); });
+  [...journal, ...(tr ? [tr] : []), ...Object.values(TEAM.runs || {})].forEach(r => { if (!r || !r.id || seen.has(r.id) || !AI_TOOLS.includes(r.tool) || r.mode === 'demo' || r.noai) return; seen.add(r.id); out.push(r); });
   return out;
 }
 const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -12243,7 +12282,7 @@ function aiPickHTML(tool){
       : a ? `<div class="aip-use">${IC.spark || ''}<span>${esc(a.name)} used <b>${kfmt(u.today.tokens)}</b> today · <b>${kfmt(u.month.tokens)}</b> this month</span></div>` : ''}`;
 }
 function aiRenderPickers(){
-  [['tGo', 'thumbnail'], ['bGo', 'broll'], ['bAdGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions']].forEach(([btn, tool]) => {
+  [['tGo', 'thumbnail'], ['bGo', 'broll'], ['bAdGo', 'broll'], ['sGo', 'script'], ['trGo', 'captions'], ['clGo', 'clips']].forEach(([btn, tool]) => {
     const b = $('#' + btn); if (!b) return;
     let el = b.parentElement.querySelector(`.aipick[data-tool="${tool}"]`);
     if (!el){ el = document.createElement('div'); el.className = 'aipick'; el.dataset.tool = tool; b.before(el); }
@@ -12485,8 +12524,8 @@ setInterval(() => { aiPush(); if ($('#drawer').classList.contains('open')) aiRen
    ========================================================= */
 var GUEST = null;   // guest access was removed: the 6-digit passcode is the only way in
 try{ ['fsa_grant', 'fsa_req', 'fsa_req_name'].forEach(k => localStorage.removeItem(k)); }catch(_){}
-const TOOL_PAGE = {thumbnail: 'page-thumb', broll: 'page-broll', script: 'page-script', captions: 'page-captions'};
-const TOOL_LABEL = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', script: 'Script Studio', captions: 'Captions'};
+const TOOL_PAGE = {thumbnail: 'page-thumb', broll: 'page-broll', clips: 'page-clips', script: 'page-script', captions: 'page-captions'};
+const TOOL_LABEL = {thumbnail: 'Thumbnails', broll: 'B-roll Lab', clips: 'Clipping Studio', script: 'Script Studio', captions: 'Captions'};
 function guestLeft(){ return GUEST && GUEST.grant ? Math.max(0, (GUEST.grant.builds || 0) - (GUEST.used || 0)) : 0; }
 function guestActive(){ return false; }
 function guestOK(tool){ return guestActive() && (GUEST.grant.tools || []).includes(tool) && guestLeft() > 0; }
@@ -15229,6 +15268,102 @@ function makeBall(host, opt = {}){
     else if (!on && favTimer){ clearInterval(favTimer); favTimer = null; setIcon(base); }
   }
 })();
+
+/* =========================================================
+   CLIPPING STUDIO — one long video → the best moments as Reels. The tool is built from clipping-studio/src into
+   clipping-studio/app.js and is fetched only when its page is first opened. Cutting, framing and exporting happen in this
+   browser; the AI's part (/run/clips: write down what is said, choose the moments, write the post) runs wherever Settings
+   says, with the AI picked in Build with. This block is the bridge between the two.
+   ========================================================= */
+const CLP = {MIN: '1.53', api: null, busy: null, stops: {}, open: false};
+async function clpCode(){
+  const path = 'clipping-studio/app.js', good = t => { if (!/ClippingStudio/.test(t)) throw new Error('not the studio'); return t; };
+  const ways = [];
+  if (/^https?:$/.test(location.protocol)) ways.push(() => fetch(path, {cache: 'no-cache'}));   // opened straight from a copy of the project
+  ways.push(() => fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?ref=${cfg.ref || 'main'}`, {cache: 'no-cache', headers: {Accept: 'application/vnd.github.raw', ...(ghTok() ? {Authorization: `Bearer ${ghTok()}`} : {})}}));
+  ways.push(() => fetch(`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.ref || 'main'}/${path}`, {cache: 'no-cache'}));
+  for (const w of ways){ try{ const r = await w(); if (r.ok) return good(await r.text()); }catch(_){} }
+  throw new Error('The studio couldn’t load. Check your internet and try again.');
+}
+function clpTeam(){   // can the AI take a video right now, and where: same places and checks as Captions
+  const no = (why, fix = '') => ({ok: false, place: '', why: deBrand(String(why).replace(/<[^>]+>/g, '')), fix}), t = trTarget();
+  if (!t.ok) return no(t.why, t.fix);
+  if (t.via === 'this' && verLess(trLocal.version || '0', CLP.MIN)) return no('This computer’s runner needs an update for Clipping Studio.', 'update');
+  if (t.via === 'studio'){
+    if (!t.online) return no(`${t.name} is offline right now. Use this browser, or come back when it’s on.`);
+    const w = (studioTarget('clips', {action: 'find', provider: cfg.provider}) || {}).w;
+    if (w && w.version && verLess(w.version, CLP.MIN)) return no(`${w.name || t.name} hasn’t updated for Clipping Studio yet. It updates by itself when it’s free, usually within 3 hours.`);
+  }
+  return {ok: true, place: t.name + (t.busy ? ' (busy, yours waits in line)' : t.via === 'cloud' ? ' (starts in about 2–3 min)' : ''), why: '', fix: ''};
+}
+/* One AI job on the Runs page and on the runner. Stopping it in the studio or on Runs stops it where it runs. */
+async function clpJob(action, body, o){
+  const jr = jStart('clips', o.title), via = cfg.via, up = {status: 'uploading'}; let off = () => {};
+  const gone = new Promise((_, no) => { const f = () => { up.status = 'cancelled'; no(new Error('Stopped by you')); if (jr && jr.rjob) runner(`/jobs/${jr.rjob}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); };
+    if (o.signal.aborted) f(); else { o.signal.addEventListener('abort', f); off = () => o.signal.removeEventListener('abort', f); } });
+  const say = t => { const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
+  const work = async () => {
+    const send = {action, title: o.title, ...body};
+    if (o.sound){
+      if (jr) CLP.stops[jr.id] = () => { up.status = 'cancelled'; };
+      jEvent(jr, 'Sending the sound · ' + fmtBytes(o.sound.size));
+      send.blobs = await ghUpload(up, o.sound, () => o.onNote(1, /^\d/.test(up.upNote || '') ? `Sending the sound · ${Math.round(up.upPct || 0)}%` : up.upNote || 'Sending the sound'));
+      send.repo = `${cfg.owner}/${cfg.repo}`; if (jr) delete CLP.stops[jr.id];
+      o.onNote(1, 'Waiting for the AI to start');
+    }
+    const pipe = document.createElement('div'); buildPipe(pipe, ['1', '2', '3']);
+    return (await runLocalJob('clips', send, pipe, say, null, jr, via)).result;
+  };
+  try{ const res = await Promise.race([work(), gone]); if (jr && res.moments) jr.made = `${res.moments.length} moments found`; jEnd(jr, 'done'); return res; }
+  catch(err){ const m = deBrand(err.message); jEnd(jr, 'error', null, m); throw new Error(m); }
+  finally{ off(); gone.catch(() => {}); if (jr) delete CLP.stops[jr.id]; }
+}
+function clpLog(title, stop){   // work this browser does by itself: finding moments without the AI, saving clips
+  const jr = jStart('clips', title); if (!jr) return () => {};
+  Object.assign(jr, {ai: 'This browser', acct: '', noai: true}); CLP.stops[jr.id] = stop; jSave(); renderJournal();
+  return (status, error = '', made = 0) => {
+    if (!CLP.stops[jr.id]) return; delete CLP.stops[jr.id];
+    const saved = /^Export/.test(title); if (made) jr.made = saved ? `Saved ${made} clip${made === 1 ? '' : 's'}` : `${made} moment${made === 1 ? '' : 's'} found`;
+    jEnd(jr, status, null, error); if (saved && status !== 'cancelled') record('clips', title.replace(/^Export (· )?/, ''), status === 'done' ? 'success' : 'failure', made);
+  };
+}
+addEventListener('pagehide', () => Object.keys(CLP.stops).forEach(id => { const r = journal.find(x => x.id === id); if (r) jEnd(r, 'cancelled', null, 'The page was closed.'); }));
+function clpRoom(){   // the editor fills what's left under the top bar
+  const h = $('#clpHost'); if (!h || current !== 'clips') return;
+  const hud = $('.hud'), top = innerWidth > 900 ? hud.offsetHeight + parseFloat(getComputedStyle(hud).marginTop || 0) + parseFloat(getComputedStyle(hud).marginBottom || 0) : 0;
+  h.style.setProperty('--room', Math.max(560, innerHeight - top - 30) + 'px');
+}
+addEventListener('resize', clpRoom);
+const CLP_BRIDGE = {
+  team: clpTeam, job: clpJob, log: clpLog,
+  fix: k => trFix(k),
+  transcripts: () => trJobs.flatMap(j => j.files.filter(f => f.status === 'done' && ((trResult(j, f) || {}).cue_data || []).length).map(f => ({id: `${j.key}:${f.i}`, name: f.name}))),
+  transcript: id => ((trPickFile(id).res || {}).cue_data || []).flatMap(c => (c.w || []).map(([s, e, w]) => ({s, e, w}))),
+  toast: (t, bad) => toast(esc(t), bad ? 'err' : 'ok', bad ? 'clips' : undefined),
+  phase: p => { document.body.classList.toggle('clp-open', p === 'edit'); clpRoom(); if (current === 'clips'){ $('#main').scrollTo({top: 0}); window.scrollTo({top: 0}); } },
+};
+function clpLight(){ const h = $('#clpHost'); if (h) h.classList.toggle('light', document.body.classList.contains('light')); }
+new MutationObserver(clpLight).observe(document.body, {attributes: true, attributeFilter: ['class']});
+async function clpOpen(){
+  if (CLP.api || CLP.busy) return CLP.busy;
+  const host = $('#clpHost'), box = $('#clpLoad');
+  CLP.busy = (async () => {
+    try{
+      if (!window.ClippingStudio){
+        const url = URL.createObjectURL(new Blob([await clpCode()], {type: 'text/javascript'}));
+        await new Promise((ok, no) => { const x = document.createElement('script'); x.src = url; x.onload = ok; x.onerror = () => no(new Error('The studio couldn’t start in this browser.')); document.head.append(x); });
+        URL.revokeObjectURL(url);
+      }
+      clpLight(); clpRoom(); CLP.api = window.ClippingStudio.mount(host, CLP_BRIDGE); host.classList.add('ready'); aiRenderPickers();
+    }catch(err){ box.innerHTML = `<h4>The studio didn’t open</h4><p>${esc(err.message)}</p><button class="btn o" type="button" data-clp-retry style="margin-top:14px"><span class="lbl">Try again</span></button>`; }
+    CLP.busy = null;
+  })();
+  return CLP.busy;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-clp-retry]')) clpOpen(); });
+function clpPage(){ const on = current === 'clips'; if (on){ clpRoom(); clpOpen(); if (Date.now() - trLocalAt > 12000) trCheckLocal(); } if (CLP.api) CLP.api.visible(on); }
+setInterval(() => { if (current === 'clips' && document.visibilityState === 'visible' && Date.now() - trLocalAt > 12000 && !(trLocal && trLocal.updating)) trCheckLocal(); }, 4000);
+{ const goClp = go; go = function(page, opts){ const r = goClp(page, opts); clpPage(); return r; }; clpPage(); }
 
 /* =========================================================
    SECTION PALETTES — the body carries the open section (body[data-sec]); CSS: SECTION PALETTES.

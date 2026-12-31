@@ -29,7 +29,7 @@ _TL = threading.local()
 def set_hook(fn):
     """Where this thread's AI-call reports go (each runner job logs its own calls)."""
     _TL.hook = fn
-PURPOSES = [("Score each", "ranking references"), ("measuring a", "reading a reference layout"),
+PURPOSES = [("stand-alone Instagram Reels", "choosing the best moments"), ("write Instagram Reel text", "writing the post"), ("Score each", "ranking references"), ("measuring a", "reading a reference layout"),
             ("photos of the same presenter", "describing SB photos"), ("Pick the presenter photo", "matching SB poses"),
             ("cover headlines", "writing headlines"), ("thumbnail headlines", "writing headlines"),
             ("video scripts", "writing the script"), ("B-roll", "planning shots")]

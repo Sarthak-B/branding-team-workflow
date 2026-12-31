@@ -39,7 +39,7 @@ HOME = Path.home() / ".creator-studio"
 CONF = HOME / "worker.json"
 CH_RE = re.compile(r"^ffst[a-f0-9]{28}$")
 JOB_CH_RE = re.compile(r"^ffj[a-z0-9]{16,40}$")
-TOOLS = {"thumbnail", "broll", "script", "compress", "captions", "debug"}
+TOOLS = {"thumbnail", "broll", "script", "compress", "captions", "clips", "debug"}
 ATTACH_MAX = 14 * 1024 * 1024
 ANY_WINDOW = 30 * 60          # jobs for "any free laptop" go stale after 30 min
 DIRECT_WINDOW = 3 * 60 * 60   # jobs sent to this device by name wait up to 3 h (Studio device queue)
@@ -518,7 +518,7 @@ def _cant_why(j: dict, h: dict) -> str:
         return (h.get("heygen") or {}).get("why") or "HeyGen isn't set up on it (the team's HeyGen key, Node.js)."
     if j["tool"] == "compress":
         return "FFmpeg isn't installed on it."
-    if j["tool"] == "captions":
+    if j["tool"] == "captions" or _listens(j):
         return "the on-device speech model isn't ready on it."
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":
         return "the video editor (Claude Code + Node 22 + FFmpeg) isn't ready on it."
@@ -527,6 +527,11 @@ def _cant_why(j: dict, h: dict) -> str:
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "skill":
         return "Claude Code isn't signed in on it."
     return f"{(j.get('body') or {}).get('provider') or 'claude'} isn't signed in on it."
+
+
+def _listens(j: dict) -> bool:
+    """Clipping Studio's "find" needs the speech model, like Captions; its other jobs only need the AI."""
+    return j["tool"] == "clips" and (j.get("body") or {}).get("action") == "find"
 
 
 def _picked(j: dict) -> str:
@@ -542,7 +547,7 @@ def _can_do(j: dict, h: dict) -> bool:
         return False
     if j["tool"] == "compress":
         return bool(h.get("ffmpeg"))
-    if j["tool"] == "captions":   # the on-device speech model listens, the picked AI (checked above) fixes
+    if j["tool"] == "captions" or _listens(j):   # the on-device speech model listens, the picked AI (checked above) fixes
         return bool(h.get("asr"))
     if j["tool"] == "broll" and (j.get("body") or {}).get("engine") == "edit":   # video edits: Claude Code + Node 22 + FFmpeg
         return bool((h.get("edit") or {}).get("ok"))

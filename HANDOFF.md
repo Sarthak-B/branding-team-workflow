@@ -1,6 +1,6 @@
 # Creator Studio — handoff for the next Claude
 
-Last updated: 16 Dec 2026 (AI ball transformation rebuilt). Read this first, then `README.md` (the top section "Simplified" is current; the older
+Last updated: 31 Dec 2026 (Clipping Studio added, see the last entry). Read this first, then `README.md` (the top section "Simplified" is current; the older
 sections below it describe features that are now off the dashboard).
 
 ## 1. What this is
@@ -54,7 +54,7 @@ A content dashboard for a small branding team (reel covers, B-roll shot lists, s
    sentence-case labels.
 5. AI ball CSS (`/* ---- AI ball (in place of the logo) ---- */`).
 6. `SECTION PALETTES` (just before the final reduced-motion block): each section has its own colours —
-   Home indigo, Thumbnails coral→gold, B-roll teal→mint, Script orchid, Compressor blue→ice, Captions rose,
+   Home indigo, Thumbnails coral→gold, B-roll teal→mint, Clipping Studio lime, Script orchid, Compressor blue→ice, Captions rose,
    Runs emerald (the reel's Shoot step is gold). Variables `--s1/--s2/--s3` (deep→light) and `--sg` (glow r,g,b)
    are set on `#page-<name>`, on its sidebar button, Home card and reel step, and on `body[data-sec]` (the open
    section, set by the last `go` wrapper at the end of the script) for things outside pages. Used by page titles
@@ -497,3 +497,20 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   active project. Tabs: `window.open('', name)` only reaches related tabs; every tab now announces its tool on
   BroadcastChannel `cs-tabs` (`TABS`, `tabSay`); when the tool is open in a tab this one can't reach, `openTool` opens
   no new tab — that tab's title flashes "● Here" and this one offers "Open it here instead".
+- **Dec 31, Clipping Studio (runner 1.53):** a new tool, page `clips` (`#clipping-studio`, sidebar 05, lime palette). One long
+  video → choose how many best moments → edit each with a live preview → save as 1080×1920 MP4 Reels + `posts.csv`.
+  - **Code:** `clipping-studio/src` (React + TypeScript), built with `cd clipping-studio && npm install && npm run build` into
+    `clipping-studio/app.js` (about 1.2 MB, committed; never edit it by hand). `index.html` stays without a build step: it fetches
+    `app.js` only when the page is first opened (`clpCode`: relative path, then the GitHub API, then the raw file) and mounts it
+    in a **shadow root** on `#clpHost`, so the dashboard's `!important` CSS can't reach it. Colours come in through the
+    dashboard's CSS variables; sizes use container queries. `npm test` checks the moment rules, `npm run check` the types.
+  - **Bridge:** `CLP_BRIDGE` in `index.html` ↔ `src/bridge.ts`. The studio knows nothing else about the dashboard.
+  - **In the browser:** reading the video, cutting, face framing, preview, export (mediabunny / WebCodecs; one `draw()` for the
+    preview and the file, so they match). The video never leaves the device. Projects are saved in IndexedDB
+    `creator-clipping-studio` (transcript, picks and edits, never the video).
+  - **The AI:** `/run/clips` (`agent/clips.py`), actions `find` (sound → words + moments), `moments`, `post`, `spell`. Uses the
+    same places and checks as Captions (`trTarget`) and only the AI picked in Build with. `find` sends the sound the same way
+    Captions sends uploads (git blobs). Needs runner 1.53; `WORKER_MIN` is 1.53 so the Studio device updates itself.
+    "This browser" is the other choice: speech model in the browser + simple rules, nothing sent, not an AI account.
+  - Work done in the browser is on Runs too (`clpLog`, `noai`: not counted as an AI build). `CLP.stops` lets Runs stop it.
+  - Saving needs Chrome or Edge on a computer. Posting to Instagram is not built.

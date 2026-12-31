@@ -202,6 +202,19 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
   The numbers come from every run record the dashboard sees: yours, plus the team's from the shared run log.
 - **Limits & budget (admin only):** in Admin settings → **Team access → AI limits & budget**, set runs per day, tokens per day and a monthly $ budget. Settings only shows what is left. When one is used up, new AI runs stop for the whole team until midnight, or the 1st of the month for the budget.
 
+## Clipping Studio (one long video → ready-to-post Reels)
+
+1. Open **Clipping Studio** and drop in a webinar, podcast or call (MP4, MOV or WebM, any length).
+2. Choose how many best moments you want (1–30), how long each should be, and the language.
+3. Choose who does the work: **the AI** (best with Hinglish; writes down every word, picks the moments, writes hooks and
+   captions; only the sound is sent) or **this browser** (free and private, nothing is sent). A transcript from Captions, or an
+   .srt / .vtt file, skips the listening.
+4. Edit each clip live: trim, click words to cut or fix them, captions, framing, hook, call to action. Everything can be undone.
+5. Approve the ones you like and export. Each is a 1080×1920 MP4; titles, captions and hashtags are saved next to them in `posts.csv`.
+
+Edits are kept in that browser, so you can close the page and pick the same video again later. Saving videos needs Chrome or Edge on a
+computer. The code is in `clipping-studio/`; after a change run `npm install && npm run build` there and commit `app.js`.
+
 ## Caption Transcriber (speech model + the AI → transcript, SRT, TXT, VTT)
 
 Dashboard → **Captions**. Paste Google Drive links (one video per line) or upload from any device, choose **Hinglish** or **English** and **Subtitles** or **Reel captions**, optionally tell Claude what the video is about, and press **Transcribe**. It runs on the **Studio device** (office Mac) — or on this computer if its own runner has the speech model — as a runner job (`agent/transcribe.py`):

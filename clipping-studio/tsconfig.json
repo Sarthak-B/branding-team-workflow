@@ -1,0 +1,1 @@
+{"compilerOptions":{"jsx":"react-jsx","target":"es2022","module":"esnext","moduleResolution":"bundler","allowJs":true,"checkJs":false,"skipLibCheck":true,"strict":true,"allowImportingTsExtensions":true,"noEmit":true,"lib":["es2023","dom","dom.iterable"],"types":[]},"include":["src"]}
