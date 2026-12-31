@@ -513,4 +513,6 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
     Captions sends uploads (git blobs). Needs runner 1.53; `WORKER_MIN` is 1.53 so the Studio device updates itself.
     "This browser" is the other choice: speech model in the browser + simple rules, nothing sent, not an AI account.
   - Work done in the browser is on Runs too (`clpLog`, `noai`: not counted as an AI build). `CLP.stops` lets Runs stop it.
+  - "Run it on" (Cloud / Studio device / This computer) under "The AI" is the same setting as Settings (`setRunOn`). `find` first asks
+    the AI one tiny question (`clips.check_ai`), so a signed-out account fails in seconds. Closing the tab loses a running `find`.
   - Saving needs Chrome or Edge on a computer. Posting to Instagram is not built.

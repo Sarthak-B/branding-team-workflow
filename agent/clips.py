@@ -145,10 +145,24 @@ def listen(body: dict, log, set_step) -> tuple[list, float]:
         shutil.rmtree(work, ignore_errors=True)
 
 
+def check_ai(log):
+    """One tiny question before the long listening: a signed-out AI account shows in seconds, not after half an hour."""
+    log("checking the AI is signed in")
+    try:
+        cli_ai.chat_json('Reply with JSON only: {"ok": true}')
+    except cli_ai.Cancelled:
+        raise
+    except Exception as e:
+        if re.search(r"log ?in|logged|auth|401|403|credential|expired", str(e), re.I):
+            raise ValueError("The AI account picked for this run isn't signed in on this machine. Pick another one in Build with, or ask the admin to set up the Cloud again (Admin settings → Run places → Cloud).")
+        raise ValueError(f"The AI picked for this run didn't answer, so the video wasn't started: {str(e)[:160]}")
+
+
 def run(body: dict, log, set_step) -> dict:
     action = body.get("action")
     set_step(0)
     if action == "find":
+        check_ai(log)
         words, total = listen(body, log, set_step)
         set_step(2)
         try:

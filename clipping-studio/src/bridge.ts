@@ -1,10 +1,13 @@
 // Everything the studio needs from the dashboard around it. index.html passes this in; nothing here knows about the dashboard itself.
 import type {Word} from './types';
-export type Team={ok:boolean;place:string;why:string;fix:string};
+export type Place='cloud'|'studio'|'local';
+/** `places` are the machines this device may use, `on` the one chosen (the same choice as in Settings). */
+export type Team={ok:boolean;place:string;why:string;fix:string;on:Place;places:[Place,string][]};
 export type JobOptions={title:string;sound?:File;signal:AbortSignal;onNote:(step:number,note:string)=>void};
 export type Bridge={
  /** Can the picked AI do work right now, and where. */
  team:()=>Team;
+ setPlace:(p:Place)=>void;
  /** Runs one job with the AI picked in Build with. Rejects with a readable reason. */
  job:(action:'find'|'moments'|'post'|'spell',body:Record<string,unknown>,o:JobOptions)=>Promise<any>;
  fix:(kind:string)=>void;

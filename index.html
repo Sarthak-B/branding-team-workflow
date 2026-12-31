@@ -10789,7 +10789,7 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     const body = JSON.parse(opts.body || '{}');
     const now = Date.now() / 1000, steps = {thumbnail: T_STEPS, broll: ['Shot list', 'Clips', 'Save'], clips: ['Get the sound', 'Write down what is said', 'Choose the best moments'], script: ['Plan', 'Write', 'Polish', 'Save'], compress: ['Find videos', 'Compress', 'Save'], captions: ['Get the file', 'Transcribe', 'AI checks', 'AI verifies', 'Captions']}[m[1]] || [];
     const ahead = cloud || t.to === 'any' ? 0 : queueFor(t.to).length;
-    const first = cloud ? 'Starting a cloud machine for this job — the work begins in about 2–3 minutes. You can close this page; it keeps going.' : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
+    const first = cloud ? `Starting a cloud machine for this job — the work begins in about 2–3 minutes. ${m[1] === 'clips' ? 'Keep this tab open until it’s done.' : 'You can close this page; it keeps going.'}` : !t.online ? `${t.name} is offline right now — your job waits in its queue and starts as soon as it’s back (up to 3 hours). You can cancel any time.`
       : t.w && (t.w.running || t.w.busy) ? `Sent to ${t.name} — it’s ${busyLine(t.w).replace(/<[^>]+>/g, '')}; yours is ${ahead ? `number ${ahead + 1}` : 'next'} in line`
       : ahead ? `Sent to ${t.name} — ${ahead} job${ahead === 1 ? '' : 's'} ahead of yours` : `Sent to ${t.name}`;
     const run0 = t.online && t.w && t.w.running ? t.w.running : null;
@@ -15285,7 +15285,8 @@ async function clpCode(){
   for (const w of ways){ try{ const r = await w(); if (r.ok) return good(await r.text()); }catch(_){} }
   throw new Error('The studio couldn’t load. Check your internet and try again.');
 }
-function clpTeam(){   // can the AI take a video right now, and where: same places and checks as Captions
+function clpTeam(){ return {...clpReady(), on: runOn(), places: runPlaces().map(k => [k, {cloud: 'Cloud', studio: 'Studio device', local: 'This computer'}[k]])}; }
+function clpReady(){   // can the AI take a video right now, and where: same places and checks as Captions
   const no = (why, fix = '') => ({ok: false, place: '', why: deBrand(String(why).replace(/<[^>]+>/g, '')), fix}), t = trTarget();
   if (!t.ok) return no(t.why, t.fix);
   if (t.via === 'this' && verLess(trLocal.version || '0', CLP.MIN)) return no('This computer’s runner needs an update for Clipping Studio.', 'update');
@@ -15335,7 +15336,7 @@ function clpRoom(){   // the editor fills what's left under the top bar
 }
 addEventListener('resize', clpRoom);
 const CLP_BRIDGE = {
-  team: clpTeam, job: clpJob, log: clpLog,
+  team: clpTeam, setPlace: v => { if (v !== runOn() && setRunOn(v)){ if (v === 'local') trCheckLocal(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); } }, job: clpJob, log: clpLog,
   fix: k => trFix(k),
   transcripts: () => trJobs.flatMap(j => j.files.filter(f => f.status === 'done' && ((trResult(j, f) || {}).cue_data || []).length).map(f => ({id: `${j.key}:${f.i}`, name: f.name}))),
   transcript: id => ((trPickFile(id).res || {}).cue_data || []).flatMap(c => (c.w || []).map(([s, e, w]) => ({s, e, w}))),
