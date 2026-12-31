@@ -89,7 +89,7 @@ export function fromAI(list,sentences,{min,max}){
   while(b>a&&sentences[b].e-sentences[a].s>max*1.15)b--;
   while(b<sentences.length-1&&sentences[b].e-sentences[a].s<min*0.85&&sentences[b+1].e-sentences[a].s<=max*1.15)b++;
   if(sentences[b].e-sentences[a].s<min*0.5)continue;
-  out.push({start:sentences[a].s,end:sentences[b].e,score:Math.max(1,Math.min(99,Math.round(Number(m.score)||60))),title:String(m.title||'').slice(0,80)||titleFrom(sentences[a].text),hook:String(m.hook||'').slice(0,90)||hookFrom(sentences[a].text),reasons:[String(m.reason||'Picked by the AI').slice(0,140)],source:'ai',caption:String(m.caption||''),tags:String(m.tags||''),hooks:Array.isArray(m.hooks)?m.hooks:[]});
+  out.push({start:sentences[a].s,end:sentences[b].e,score:Math.max(1,Math.min(99,Math.round(Number(m.score)||60))),title:String(m.title||'').slice(0,80)||titleFrom(sentences[a].text),hook:String(m.hook||'').slice(0,90)||hookFrom(sentences[a].text),reasons:[String(m.reason||'Picked by the AI').slice(0,140)],source:'ai',caption:String(m.caption||''),tags:String(m.tags||''),hooks:Array.isArray(m.hooks)?m.hooks:[],cut:Array.isArray(m.cut)?m.cut:[]});
  }
  return out.sort((x,y)=>y.score-x.score);
 }
@@ -106,8 +106,40 @@ export function segments(words,clip,tight=false){
  for(const i of idx)if(cut.has(i)){const prev=words[i-1],next=words[i+1];drop(prev?Math.max(prev.e,words[i].s-0.12):words[i].s,next&&next.s<=clip.end?Math.min(next.s,words[i].e+0.35):words[i].e);}
  if(tight){const live=idx.filter(i=>!cut.has(i));
   if(live.length){if(words[live[0]].s-clip.start>0.35)drop(clip.start,words[live[0]].s-0.12);if(clip.end-words[live.at(-1)].e>0.5)drop(words[live.at(-1)].e+0.25,clip.end);}
-  for(let k=1;k<live.length;k++){const a=words[live[k-1]].e,b=words[live[k]].s;if(b-a>0.55)drop(a+0.14,b-0.12);}}
+  for(let k=1;k<live.length;k++){const a=words[live[k-1]].e,b=words[live[k]].s;if(b-a>0.42)drop(a+0.12,b-0.1);}}
  return keep.filter(([a,b])=>b-a>0.06);
+}
+const FILLER=/^(u+h+|u+h*m+|e+r+m?|a+h+|h+m+|m{2,}|m+h+m+|अं+|उम्म*|हम्म*)$/i;
+// Only these small words are ever cut when doubled ("I I", "to to"). Doubling is good grammar elsewhere: "very very", "dheere dheere".
+const STUTTER=new Set('i a an the to and so we is in it that this of but if on my your they he she was are for with or as at because aur ki ke ka ko se to toh main mein hum jo yeh ye woh wo ek par है की के का को से तो मैं में हम जो यह ये वह वो एक और कि'.split(' '));
+/** Words an editor would remove: um and uh, stumbles, and phrases said twice in a row. Returns word numbers. */
+export function autoCuts(words){
+ const bare=words.map(x=>x.w.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu,'')),out=new Set(),ends=i=>/[.?!।]["'”’)]*$/.test(words[i].w);
+ for(let i=0;i<words.length;i++){
+  if(FILLER.test(bare[i])){out.add(i);continue;}
+  if(/\w-$/.test(words[i].w)&&bare[i+1]?.startsWith(bare[i])){out.add(i);continue;}
+  if(STUTTER.has(bare[i])&&bare[i]===bare[i+1]&&!ends(i)&&words[i+1].s-words[i].e<1.5){out.add(i);continue;}
+  for(let n=5;n>=2;n--){
+   if(i+2*n>words.length)continue;let same=true;for(let k=0;k<n&&same;k++)same=!!bare[i+k]&&bare[i+k]===bare[i+n+k]&&!ends(i+k);
+   if(same&&new Set(bare.slice(i,i+n)).size>1&&words[i+n].s-words[i+n-1].e<1.5){for(let k=0;k<n;k++)out.add(i+k);i+=n-1;break;}
+  }
+ }
+ return [...out].sort((a,b)=>a-b);
+}
+/** All the clean-up for one clip: the rules above plus the AI's cuts (in seconds). Never more than a quarter of the clip by the AI. */
+export function cleanUp(words,clip,rules,aiCuts=[]){
+ const idx=clipWords(words,clip.start-45,clip.end+45),wide=new Set(idx),inside=clipWords(words,clip.start,clip.end),cut=new Set(rules.filter(i=>wide.has(i)));let room=Math.floor(inside.length*.25);
+ for(const [a,b] of Array.isArray(aiCuts)?aiCuts:[]){const list=inside.filter(i=>(words[i].s+words[i].e)/2>=a&&(words[i].s+words[i].e)/2<=b);if(!list.length||list.length>room)continue;room-=list.length;list.forEach(i=>cut.add(i));}
+ return [...cut].sort((x,y)=>x-y);
+}
+/** A small zoom that changes at a cut makes the jump look meant. Returns the zoom for a source time. */
+export function punch(segs){
+ let on=false,since=0,out=0;const marks=segs.map(([a,b],i)=>{if(i&&a-segs[i-1][1]>.05&&out-since>1.8){on=!on;since=out;}out+=b-a;return [a,on?1.09:1];});
+ return t=>{let z=1;for(const [a,k] of marks)if(t>=a-.001)z=k;return z;};
+}
+/** When to show the name tag: the first stretch of about 3 seconds where the main speaker is on screen. */
+export function tagTime(segs,clip,secs=3.4){
+ const total=keptLength(segs);let from=-1;for(let t=.5;t<total;t+=.1){if(frameAt(clip,toSource(segs,t)).main){if(from<0)from=t;if(t-from>=secs)return [from,from+secs];}else from=-1;}return null;
 }
 export const keptLength=segs=>segs.reduce((t,[a,b])=>t+b-a,0);
 /** Output time → source time. */

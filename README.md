@@ -210,6 +210,8 @@ The Compressor always runs on GitHub's cloud machines: long videos are split int
    captions; only the sound is sent) or **this browser** (free and private, nothing is sent). A transcript from Captions, or an
    .srt / .vtt file, skips the listening.
 4. Edit each clip live: trim, click words to cut or fix them, captions, framing, hook, call to action. Everything can be undone.
+   Each clip arrives already edited: framed on the main speaker with his name tag, and with pauses, fillers, stumbles and weak bits cut. The
+   first time, the studio asks which face is his. Switch any of this off under Words, Frame or Text.
 5. Approve the ones you like and export. Each is a 1080×1920 MP4; titles, captions and hashtags are saved next to them in `posts.csv`.
 
 Edits are kept in that browser, so you can close the page and pick the same video again later. Saving videos needs Chrome or Edge on a

@@ -61,11 +61,55 @@ def _hooks(v):
     return [_text(x, 90) for x in (v if isinstance(v, list) else []) if _text(x, 90)][:3]
 
 
+KEEP = re.compile(r"\d|^(not|no|never|none|without|unless|except|only|if|but|don'?t|can'?t|won'?t|isn'?t|doesn'?t|didn'?t|nahi|nahin|na|mat|kabhi|sirf|agar|lekin|नहीं|मत|कभी|सिर्फ|अगर|लेकिन)$", re.I)
+
+
+def tidy(words: list, moments: list[dict], body: dict, log):
+    """The editor's pass on the best moments: which words to take out so each clip is tight. Adds cut: [[start, end], …] in seconds.
+    Only the clip gets shorter; meaning is protected twice (the prompt, and KEEP: numbers, negatives and conditions are never cut)."""
+    top, lines, index = moments[:int(_num(body.get("want"), 1, 40, 10)) + 2], [], {}
+    for n, m in enumerate(top):
+        idx = [i for i, w in enumerate(words) if w[0] >= m["a"] - .05 and w[1] <= m["b"] + .05]
+        index[n] = set(idx)
+        lines.append(f"CLIP {n}: " + " ".join(f"{i}:{words[i][2]}" for i in idx))
+    if not lines:
+        return
+    log(f"tightening {len(top)} clips: false starts, repeats and weak bits")
+    try:
+        got = cli_ai.chat_json(f"""You are a professional short-form video editor doing the final trim of talking-head clips. {NOTE}
+Each line is one clip: every word with its number. Choose word ranges to CUT OUT so the clip feels tight and confident.
+Cut: false starts and sentences the speaker restarts, repeated thoughts, empty filler ("you know", "I mean", "basically", "matlab", "like" when it adds
+nothing), asides that leave the point, and half-finished words. Do not cut for the sake of it: a clean clip needs no cuts.
+Rules: what is left must read as natural, complete sentences in the same order. Never change the meaning, never cut a number, a negative, a condition
+or a name, never cut the clip's first strong line or its last line. At most about 20% of a clip.
+Reply with JSON only: {{"cuts": [{{"clip": 0, "from": 12, "to": 15}}]}} where from and to are word numbers, both included.
+
+""" + "\n".join(lines))
+    except cli_ai.Cancelled:
+        raise
+    except Exception as e:
+        log(f"⚠ the AI couldn't tighten the clips ({str(e)[:120]}): pauses, fillers and repeats are still cut")
+        return
+    n_cut = 0
+    for c in (got.get("cuts") if isinstance(got, dict) else None) or []:
+        try:
+            n, a, b = int(c["clip"]), int(c["from"]), int(c["to"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        run_ = range(a, b + 1)
+        if n not in index or not 0 <= b - a < 30 or any(i not in index[n] for i in run_):
+            continue
+        if any(KEEP.search(re.sub(r"[^\w']", "", words[i][2])) for i in run_):
+            continue
+        top[n].setdefault("cut", []).append([words[a][0], words[b][1]]); n_cut += 1
+    log(f"✓ {n_cut} weak part{'s' if n_cut != 1 else ''} marked to cut")
+
+
 def pick(S: list[dict], body: dict, log) -> list[dict]:
     lo, hi = _num(body.get("min"), 8, 90, 28), _num(body.get("max"), 13, 120, 47)
     hi = max(hi, lo + 5)
     want = int(_num(body.get("want"), 1, 40, 10))
-    cta, brand = _text(body.get("cta"), 120), _text(body.get("brand"), 60)
+    cta, brand, star = _text(body.get("cta"), 120), _text(body.get("brand"), 60), _text(body.get("speaker"), 100)
     lang = HOW.get(body.get("language"), "the same language and letters as the transcript")
     parts, cur, size = [], [], 0
     for i, s in enumerate(S):
@@ -86,6 +130,9 @@ Pick up to {each} moments. Each is a run of consecutive sentences lasting {lo:.0
 A good moment grabs attention in its very first sentence, makes sense to someone who saw nothing else, covers one idea and ends on a
 finished thought. Prefer bold claims, mistakes, surprising numbers, real results, stories and clear how-to steps. Skip greetings,
 housekeeping, sound checks and anything that needs a slide to make sense. Moments must not overlap. Fewer is fine if fewer are good.
+{f"""The main speaker is {star}. These Reels are about him: strongly prefer moments where he is the one talking and making the point. The lines don't
+say who is talking, so work it out from the conversation (who asks, who is addressed by name, who speaks about his own company). If someone else is
+clearly talking for the whole moment, score it at least 20 lower. Never credit another person's words, company or results to him.""" if star else ""}
 
 For each moment:
 - start, end: the first and last sentence number
@@ -167,6 +214,7 @@ def run(body: dict, log, set_step) -> dict:
         set_step(2)
         try:
             found, why = pick(sentences(words), body, log), ""
+            tidy(words, found, body, log)
         except cli_ai.Cancelled:
             raise
         except Exception as e:      # the transcript took the time: hand it over, and say plainly what didn't work
@@ -174,10 +222,14 @@ def run(body: dict, log, set_step) -> dict:
             found, why = [], str(e)[:200]
         return {"words": words, "moments": found, "duration": round(total, 2), "warning": why}
     if action == "moments":
-        S = [{"s": float(x[0]), "e": float(x[1]), "t": str(x[2])[:900]} for x in (body.get("sentences") or [])[:9000] if isinstance(x, list) and len(x) == 3]
+        words = [[float(x[0]), float(x[1]), str(x[2])[:80]] for x in (body.get("words") or [])[:60000] if isinstance(x, list) and len(x) == 3]
+        S = sentences(words) if words else [{"s": float(x[0]), "e": float(x[1]), "t": str(x[2])[:900]} for x in (body.get("sentences") or [])[:9000] if isinstance(x, list) and len(x) == 3]
         if not S:
             raise ValueError("There is no transcript to read.")
-        return {"moments": pick(S, body, log)}
+        found = pick(S, body, log)
+        if words:
+            tidy(words, found, body, log)
+        return {"moments": found}
     if action == "post":
         text = str(body.get("text") or "").strip()[:8000]
         if not text:
@@ -185,6 +237,7 @@ def run(body: dict, log, set_step) -> dict:
         lang, cta, brand = HOW.get(body.get("language"), HOW["hinglish"]), _text(body.get("cta"), 120), _text(body.get("brand"), 60)
         log("writing the hooks, caption and hashtags")
         d = cli_ai.chat_json(f"""You write Instagram Reel text{f" for {brand}" if brand else ""}. {NOTE}
+{f"The main speaker is {_text(body.get('speaker'), 100)}. Never credit another person's words or results to him." if body.get("speaker") else ""}
 Write in {lang}. Use only facts from the transcript: never invent results, prices or numbers.
 hooks: 3 different on-screen hooks, at most 8 words each. caption: 2-4 short lines, the first line strongest{f', the last line exactly: {cta}' if cta else ''}. tags: 5 relevant hashtags.
 Reply with JSON only: {{"hooks": [], "caption": "", "tags": []}}

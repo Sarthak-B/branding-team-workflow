@@ -10439,7 +10439,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.53';   // the runner version that has every team-job fix (1.53: Clipping Studio)
+const WORKER_MIN = '1.54';   // the runner version that has every team-job fix (1.54: Clipping Studio)
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -15275,7 +15275,7 @@ function makeBall(host, opt = {}){
    browser; the AI's part (/run/clips: write down what is said, choose the moments, write the post) runs wherever Settings
    says, with the AI picked in Build with. This block is the bridge between the two.
    ========================================================= */
-const CLP = {MIN: '1.53', api: null, busy: null, stops: {}, open: false};
+const CLP = {MIN: '1.54', api: null, busy: null, stops: {}, open: false};
 async function clpCode(){
   const path = 'clipping-studio/app.js', good = t => { if (!/ClippingStudio/.test(t)) throw new Error('not the studio'); return t; };
   const ways = [];
@@ -15302,7 +15302,7 @@ async function clpJob(action, body, o){
   const jr = jStart('clips', o.title), via = cfg.via, up = {status: 'uploading'}; let off = () => {};
   const gone = new Promise((_, no) => { const f = () => { up.status = 'cancelled'; no(new Error('Stopped by you')); if (jr && jr.rjob) runner(`/jobs/${jr.rjob}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); };
     if (o.signal.aborted) f(); else { o.signal.addEventListener('abort', f); off = () => o.signal.removeEventListener('abort', f); } });
-  const say = t => { const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
+  const say = t => { const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
   const work = async () => {
     const send = {action, title: o.title, ...body};
     if (o.sound){

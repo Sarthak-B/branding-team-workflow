@@ -497,7 +497,7 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
   active project. Tabs: `window.open('', name)` only reaches related tabs; every tab now announces its tool on
   BroadcastChannel `cs-tabs` (`TABS`, `tabSay`); when the tool is open in a tab this one can't reach, `openTool` opens
   no new tab — that tab's title flashes "● Here" and this one offers "Open it here instead".
-- **Dec 31, Clipping Studio (runner 1.53):** a new tool, page `clips` (`#clipping-studio`, sidebar 05, lime palette). One long
+- **Dec 31, Clipping Studio (runner 1.54):** a new tool, page `clips` (`#clipping-studio`, sidebar 05, lime palette). One long
   video → choose how many best moments → edit each with a live preview → save as 1080×1920 MP4 Reels + `posts.csv`.
   - **Code:** `clipping-studio/src` (React + TypeScript), built with `cd clipping-studio && npm install && npm run build` into
     `clipping-studio/app.js` (about 1.2 MB, committed; never edit it by hand). `index.html` stays without a build step: it fetches
@@ -510,9 +510,16 @@ screenshots of the Mac's team card (job list) and of the PC's Captions page / Se
     `creator-clipping-studio` (transcript, picks and edits, never the video).
   - **The AI:** `/run/clips` (`agent/clips.py`), actions `find` (sound → words + moments), `moments`, `post`, `spell`. Uses the
     same places and checks as Captions (`trTarget`) and only the AI picked in Build with. `find` sends the sound the same way
-    Captions sends uploads (git blobs). Needs runner 1.53; `WORKER_MIN` is 1.53 so the Studio device updates itself.
+    Captions sends uploads (git blobs). Needs runner 1.54; `WORKER_MIN` is 1.54 so the Studio device updates itself.
     "This browser" is the other choice: speech model in the browser + simple rules, nothing sent, not an AI account.
   - Work done in the browser is on Runs too (`clpLog`, `noai`: not counted as an AI build). `CLP.stops` lets Runs stop it.
   - "Run it on" (Cloud / Studio device / This computer) under "The AI" is the same setting as Settings (`setRunOn`). `find` first asks
     the AI one tiny question (`clips.check_ai`), so a signed-out account fails in seconds. Closing the tab loses a running `find`.
+  - **Main speaker (user's rule: Saurabh Bhatnagar, CEO, is always the one highlighted):** `src/people.ts` asks once which faces are his and
+    keeps the face prints in that browser only (`clipping-studio:speaker`, never sent). `framing.ts` frames every camera shot on him when he
+    is in it; if only a guest is on screen it frames the guest. The name tag shows only on shots marked `main`. Matching is strict on
+    purpose (`SAME`, `SURE`, `others`): no tag is better than a tag on the wrong person. The AI is told who he is and prefers his moments.
+  - **Automatic edit, on by default:** `autoCuts` (um/uh, stumbles, repeated phrases; Hindi and "very very" doubling is kept), the AI's trim
+    (`clips.tidy`, never numbers, negatives or conditions), pauses over 0.42 s, a small zoom at cuts (`punch`), even loudness on export.
+    All cut words stay visible in Words and can be put back. Needs runner 1.54.
   - Saving needs Chrome or Edge on a computer. Posting to Instagram is not built.

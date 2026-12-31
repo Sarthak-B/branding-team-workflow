@@ -53,6 +53,10 @@ async function sound(track:MB.InputAudioTrack,segs:[number,number][],signal:Abor
   const fade=Math.min(384,n>>1);for(let i=0;i<fade;i++){const g=i/fade;L[start+i]*=g;R[start+i]*=g;L[start+n-1-i]*=g;R[start+n-1-i]*=g;}
   at+=b-a;
  }
+ // Bring quiet recordings up to a normal Reel loudness, and round off the peaks so nothing crackles.
+ const loud:number[]=[];for(let i=0;i+RATE/5<total;i+=RATE/5){let e=0;for(let j=i;j<i+RATE/5;j+=4)e+=L[j]*L[j]+R[j]*R[j];loud.push(Math.sqrt(e/(RATE/10)));}
+ const talk=loud.sort((a,b)=>b-a).slice(0,Math.max(1,loud.length>>1)),level=Math.sqrt(talk.reduce((n,x)=>n+x*x,0)/Math.max(1,talk.length)),gain=level>.004?Math.min(4,Math.max(.6,.14/level)):1;
+ const soft=(v:number)=>{v*=gain;const a=Math.abs(v);return a<.7?v:Math.sign(v)*(.7+.25*Math.tanh((a-.7)/.25));};for(let i=0;i<total;i++){L[i]=soft(L[i]);R[i]=soft(R[i]);}
  const out:AudioBuffer[]=[];for(let i=0;i<total;i+=RATE){const len=Math.min(RATE,total-i),b=new AudioBuffer({length:len,numberOfChannels:2,sampleRate:RATE});b.copyToChannel(L.subarray(i,i+len),0);b.copyToChannel(R.subarray(i,i+len),1);out.push(b);}
  return out;
 }
