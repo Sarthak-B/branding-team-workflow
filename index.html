@@ -10851,11 +10851,12 @@ async function studioFetch(path, opts = {}, via = cfg.via){
     let gone = ['queued', 'running'].includes(st.status) && beat && heard - beat > (j.cloud ? 180000 : 90000) && !stillOn;
     if (gone && j.cloud) gone = !(await cloudAlive(j)) && (STUDIO.es[j.id] || {}).checkedAt - (j.lastSt || beat) > 180000 && ['queued', 'running'].includes(st.status);
     if (gone){
+      j.sure = true;   // its channel was read to the end first: really gone
       st.status = 'error'; st.error = j.cloud ? 'The cloud machine stopped before it finished. Run it again.' : `${j.worker || 'The Studio laptop'} went offline (shut down, asleep or no internet) — the job stopped. ${j.to && j.to !== 'any' ? 'Run it again: it waits in line until the device is back.' : 'Run it again and another laptop will take it.'}`;
       st.ended = Date.now() / 1000; j.ended = Date.now(); if (STUDIO.es[j.id]){ STUDIO.es[j.id].close(); delete STUDIO.es[j.id]; } sSave();
     }
     if (st.status === 'queued' && !j.worker && j.cloud){
-      if (Date.now() - j.at > CLOUD_START_MAX && (!FB_ON() || (src && src.checkedAt - j.at > CLOUD_START_MAX))){ st.status = 'error'; st.error = 'The cloud machine didn’t start in time — run it again. If it keeps happening, ask the admin to check the cloud.'; st.ended = Date.now() / 1000; j.ended = Date.now(); sSave(); }
+      if (Date.now() - j.at > CLOUD_START_MAX && (!FB_ON() || (src && src.checkedAt - j.at > CLOUD_START_MAX))){ j.sure = true; st.status = 'error'; st.error = 'The cloud machine didn’t start in time — run it again. If it keeps happening, ask the admin to check the cloud.'; st.ended = Date.now() / 1000; j.ended = Date.now(); sSave(); }
     } else if (st.status === 'queued' && !j.worker && j.to && j.to !== 'any'){
       const w = STUDIO.workers[j.to], ahead = queueFor(j.to, j.id).length;
       if (Date.now() - j.at > SD_WAIT + 5 * 60000){ st.status = 'error'; st.error = `${j.target || 'The Studio device'} didn’t come back within 3 hours, so the job was dropped. Run it again when it’s online.`; st.ended = Date.now() / 1000; j.ended = Date.now(); }
@@ -15341,7 +15342,7 @@ function clpRuns(){
   for (const j of Object.values(STUDIO.jobs || {})){
     const st = j.st || {}, m = st.meta || {}, b = m.brief || {}, title = String(b.title || '');
     if (j.tool !== 'clips' || Date.now() - (j.ended || j.at) > 24 * 3600000 || !title.startsWith('Find moments · ') || !(b.action === 'find' || m.listens)) continue;
-    if (st.status === 'error' && /went offline|didn’t start in time|stopped before it finished/.test(st.error || '') && !CLP.revived.has(j.id)){ CLP.revived.add(j.id); clpRevive(j); }   // maybe only this page lost it: read its channel once more
+    if (st.status === 'error' && !j.sure && /went offline|didn’t start in time|stopped before it finished/.test(st.error || '') && !CLP.revived.has(j.id)){ CLP.revived.add(j.id); clpRevive(j); }   // maybe only this page lost it: read its channel once more
     if (!['queued', 'running', 'done'].includes(st.status)) continue;
     // nothing listens to a run after a refresh until someone asks about it: asking reads its channel again and notices a machine that died
     if (st.status !== 'done') studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
