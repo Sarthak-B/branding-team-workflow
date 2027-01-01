@@ -3716,6 +3716,14 @@ body.clp-open #page-clips .page-head{display:none}
 @media (min-width:901px) and (max-height:800px){.nav-btn{padding-block:7px!important}aside{padding-block:16px 12px!important}}
 @media (max-width:520px){.nav-btn{padding-inline:6px!important}}
 
+/* How much of a recording has been listened to, live (Runs, the running pill) */
+.hear{padding:2px 18px 14px;display:grid;gap:7px}
+.hear-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hear-n b{font-size:17px;font-weight:650;color:var(--text)}
+.hear-n span{margin-left:auto}
+.hear-b{height:6px;border-radius:6px;background:var(--fill);overflow:hidden}
+.hear-b i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7FB81F,#B8EF5B);transition:width .6s}
+.ld-tt .hear-b{margin-top:5px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .page.leaving{display:none!important}
@@ -6433,6 +6441,17 @@ function rowHTML(r, e, i){
       ${detail ? `<div class="jl-d">${esc(detail)}</div>` : ''}</div>`;
 }
 const JST = {stale: 'No updates', running: 'Running', queued: 'Waiting', starting: 'Starting', done: 'Done', success: 'Done', error: 'Failed', failure: 'Failed', cancelled: 'Stopped'};
+/* "listened to 26:51 of 41:41" is the run's newest line → how far it is and, from its own pace so far, how long the listening still takes.
+   L: [{t: ms, text}], oldest first. Null once the run has moved on to the next part. */
+function heardOf(L){
+  const sec = t => t.split(':').reduce((n, x) => n * 60 + +x, 0), rd = x => { const m = String((x || {}).text || '').match(/listened to ([\d:]+) of ([\d:]+)/i); return m && {at: m[1], total: m[2], s: sec(m[1]), e: sec(m[2]), t: x.t}; };
+  const b = rd(L.at(-1)); if (!b || !b.e) return null;
+  const a = L.map(rd).find(Boolean), dt = (b.t - a.t) / 1000, pace = dt > 5 ? (b.s - a.s) / dt : 0;
+  return {at: b.at, total: b.total, p: Math.min(1, b.s / b.e), left: pace > 0 ? Math.max(0, (b.e - b.s) / pace) : -1};
+}
+const hearLeft = h => h.left < 0 ? '' : h.left < 50 ? 'less than a minute left' : `about ${Math.round(h.left / 60)} min left`;
+const hearBar = h => `<div class="hear-b" role="progressbar" aria-label="Listened" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(h.p * 100)}"><i style="width:${(h.p * 100).toFixed(1)}%"></i></div>`;
+const hearHTML = h => `<div class="hear"><div class="hear-n"><b>${esc(h.at)}</b>of ${esc(h.total)} listened<span>${[Math.round(h.p * 100) + '%', hearLeft(h)].filter(Boolean).join(' · ')}</span></div>${hearBar(h)}</div>`;
 function cardHTML(r){
   const open = jOpen.has(r.id), live = ['running', 'queued', 'starting'].includes(r.status);
   const dur = ((r.ended || Date.now()) - r.started) / 1000;
@@ -6450,7 +6469,7 @@ function cardHTML(r){
   return `<div class="jr ${open ? 'open' : ''}" data-id="${r.id}" data-status="${r.status}">
     <button class="jr-h" type="button" data-jtoggle="${r.id}"><span class="jr-dot"></span>
       <span class="jr-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${r.remote ? `<span class="jr-dev">${esc(r.dev || 'Another device')}</span> · ` : ''}${r.toolName || TOOLN[r.tool] || r.tool} · ${esc(r.ai || '')} · ${new Date(r.started).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · ${fmt(dur)}</small></span>
-      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote ? `<span class="small-btn lv-cancel jr-cancel" data-jr-cancel="${r.id}" role="button" tabindex="0" title="Stop this run">■ Cancel</span>` : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>
+      <span class="jr-st">${JST[r.status] || r.status}</span>${live && !r.remote ? `<span class="small-btn lv-cancel jr-cancel" data-jr-cancel="${r.id}" role="button" tabindex="0" title="Stop this run">■ Cancel</span>` : ''}${live || r.remote ? '' : `<span class="jr-del" role="button" tabindex="0" title="Remove this run" aria-label="Remove this run" data-jdel="${r.id}">✕</span>`}<span class="jl-chev">›</span></button>${live && heardOf(r.events) ? hearHTML(heardOf(r.events)) : ''}
     ${open ? `<div class="jr-b">${body}</div>` : ''}</div>`;
 }
 function renderJournal(){
@@ -6466,7 +6485,7 @@ function renderJournal(){
   if (box.dataset.ids !== ids){ box.dataset.ids = ids; box.innerHTML = list.map(r => `<div class="jr-slot" data-id="${r.id}"></div>`).join(''); }
   list.forEach(r => {
     const slot = box.querySelector(`.jr-slot[data-id="${r.id}"]`); if (!slot) return;
-    const sig = [r.status, r.events.length, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(',')].join('#');
+    const sig = [r.status, r.events.length, (r.events.at(-1) || {}).t, r.assets.length, r.assets.map(a => a.url).join('|'), jOpen.has(r.id), [...jOpen].filter(k => k.startsWith(r.id + ':')).join(',')].join('#');
     if (slot.dataset.sig !== sig){ slot.dataset.sig = sig; morph(slot, cardHTML(r)); }
   });
 }
@@ -10425,9 +10444,10 @@ function renderLiveDock(){
   if (!d){ d = document.createElement('div'); d.id = 'liveDock'; d.className = 'live-dock'; document.body.appendChild(d); }
   d.hidden = false;
   const open = d.classList.contains('open');
-  morph(d, `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${esc(list[0].toolName || TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}</small><span class="ld-chev">›</span></button>
-    ${open ? `<div class="ld-list">${list.map(r => { const last = (r.events || []).slice(-1)[0];
-      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(r.toolName || TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`);
+  const h0 = heardOf(list[0].events || []);
+  morph(d, `<button class="ld-pill" type="button" data-ld-toggle><span class="ld-dot"></span><b>${list.length} running</b><small>${h0 ? `Listened to ${esc(h0.at)} of ${esc(h0.total)}` : `${esc(list[0].toolName || TOOLN[list[0].tool] || '')} · ${esc(list[0].dev)}`}</small><span class="ld-chev">›</span></button>
+    ${open ? `<div class="ld-list">${list.map(r => { const last = (r.events || []).slice(-1)[0], h = heardOf(r.events || []);
+      return `<button class="ld-row" type="button" data-ld-go="${r.id}"><span class="ld-dot"></span><span class="ld-tt"><b>${esc(r.title || TOOLN[r.tool])}</b><small>${esc(r.toolName || TOOLN[r.tool] || r.tool)} · ${esc(r.dev)} · ${fmt((Date.now() - r.started) / 1000)}</small>${h ? `<i>Listened to ${esc(h.at)} of ${esc(h.total)} · ${Math.round(h.p * 100)}%</i>${hearBar(h)}` : last ? `<i>${esc(last.text).slice(0, 90)}</i>` : ''}</span></button>`; }).join('')}</div>` : ''}`);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-ld-toggle]')){ $('#liveDock').classList.toggle('open'); renderLiveDock(); return; }
@@ -15290,7 +15310,7 @@ function makeBall(host, opt = {}){
    browser; the AI's part (/run/clips: write down what is said, choose the moments, write the post) runs wherever Settings
    says, with the AI picked in Build with. This block is the bridge between the two.
    ========================================================= */
-const CLP = {MIN: '1.54', api: null, busy: null, stops: {}, open: false};
+const CLP = {MIN: '1.54', busyJobs: new Set(), behind: {}, api: null, busy: null, stops: {}, open: false};
 async function clpCode(){
   const path = 'clipping-studio/app.js', good = t => { if (!/ClippingStudio/.test(t)) throw new Error('not the studio'); return t; };
   const ways = [];
@@ -15325,10 +15345,30 @@ function clpRuns(){
     if (!['queued', 'running', 'done'].includes(st.status)) continue;
     // nothing listens to a run after a refresh until someone asks about it: asking reads its channel again and notices a machine that died
     if (st.status !== 'done') studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
-    const last = deBrand(String((st.log || []).at(-1) || (j.notes || []).at(-1)?.[0] || 'Starting').replace(/<[^>]+>/g, '')), h = [...(st.log || [])].reverse().map(l => String(l).match(/listened to ([\d:]+) of ([\d:]+)/)).find(Boolean), sec = t => t.split(':').reduce((n, x) => n * 60 + +x, 0);
-    out.push({id: j.id, name: title.slice(15), done: st.status === 'done', at: j.at, note: last.charAt(0).toUpperCase() + last.slice(1), p: h && !/choosing|worth clipping|tightening|weak part/.test(last) ? sec(h[1]) / sec(h[2]) : -1});
+    clpAdopt(j);
+    const L = clpLines(j), h = heardOf(L), c = h ? null : (((L.at(-1) || {}).text || '').match(/checked (\d+) of (\d+) lines/i));
+    out.push({id: j.id, name: title.slice(15), done: st.status === 'done', at: j.at, note: (L.at(-1) || {text: 'Starting'}).text, p: h ? h.p : c ? c[1] / c[2] : -1, left: h ? hearLeft(h) : ''});
   }
   return out.sort((a, b) => b.at - a.at);
+}
+const clpLine = t => { const x = deBrand(String(t).replace(/<[^>]+>/g, '')).replace(/^↳\s*/, '').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+function clpLines(j){   // everything a run has said so far, with the time it said it
+  const st = j.st || {};
+  return [...(j.notes || []).map(([x, t]) => ({t: t * 1000, text: clpLine(x)})), ...(st.log || []).map((x, i) => ({t: ((st.log_t || [])[i] || 0) * 1000, text: clpLine(x)}))].filter(x => x.text);
+}
+/* After a refresh no tab writes the run's lines into its row on Runs any more: this one takes it over, once it is clear that no other tab does. */
+function clpAdopt(j){
+  const r = journal.find(x => x.rjob === j.id && ACTIVE_ST.includes(x.status)); if (!r || CLP.busyJobs.has(j.id) || !(j.st.log || []).length) return;
+  const L = clpLines({st: j.st}), has = (r.events || []).slice(-8).map(e => clpLine(e.text)); let k = L.length; while (k && !has.includes(L[k - 1].text)) k--;
+  if (k === L.length){ delete CLP.behind[j.id]; return; }
+  if (!JMINE.has(r.id) && Date.now() - (CLP.behind[j.id] ||= Date.now()) < 8000) return;
+  L.slice(k).forEach(x => jEvent(r, x.text, -1, x.t || Date.now()));
+}
+/* The live view of the run for this video: what it is saying, and how much it has listened to. */
+function clpLive(name){
+  const t = ('Find moments · ' + name).slice(0, 80), j = Object.values(STUDIO.jobs || {}).filter(j => j.tool === 'clips' && ['queued', 'running'].includes(j.st.status) && String(((j.st.meta || {}).brief || {}).title || '').slice(0, 80) === t).sort((a, b) => b.at - a.at)[0];
+  const r = j ? null : journal.find(r => r.tool === 'clips' && r.title === t && ACTIVE_ST.includes(r.status)), L = j ? clpLines(j) : r ? r.events.map(e => ({t: e.t, text: clpLine(e.text)})) : [], h = heardOf(L);
+  return {lines: L.map(x => x.text).filter(x => !/^AI · /.test(x)).slice(-40), heard: h ? {at: h.at, total: h.total, p: h.p, left: hearLeft(h)} : null};
 }
 function clpRevive(j){ Object.assign(j.st, {status: 'running', error: null, ended: null}); j.ended = null; j.lastSt = Date.now(); delete cloudAsk[j.id]; sSave(); studioListen(j.id); }
 function clpEarlier(name){
@@ -15354,7 +15394,8 @@ async function clpJob(action, body, o){
   const jr = jStart('clips', o.title), via = cfg.via, up = {status: 'uploading'}; let off = () => {};
   const gone = new Promise((_, no) => { const f = () => { up.status = 'cancelled'; no(new Error('Stopped by you')); if (jr && jr.rjob) runner(`/jobs/${jr.rjob}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); };
     if (o.signal.aborted) f(); else { o.signal.addEventListener('abort', f); off = () => o.signal.removeEventListener('abort', f); } });
-  const say = t => { const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
+  const mine = () => { if (jr && jr.rjob) CLP.busyJobs.add(jr.rjob); };
+  const say = t => { mine(); const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
   const work = async () => {
     if (o.resume){ if (jr){ jr.rjob = o.resume; jr.via = (STUDIO.jobs[o.resume] || {}).cloud ? 'cloud' : 'studio'; jSave(); } o.onNote(1, 'Picking up the run that kept going'); return (await clpFollow(o.resume, t => { jEvent(jr, t); say(t); })).result; }
     const send = {action, title: o.title, ...body};
@@ -15370,7 +15411,7 @@ async function clpJob(action, body, o){
   };
   try{ const res = await Promise.race([work(), gone]); if (jr && res.moments) jr.made = `${res.moments.length} moments found`; jEnd(jr, 'done'); return res; }
   catch(err){ const m = deBrand(err.message); jEnd(jr, 'error', null, m); throw new Error(m); }
-  finally{ off(); gone.catch(() => {}); if (jr) delete CLP.stops[jr.id]; }
+  finally{ off(); gone.catch(() => {}); if (jr){ delete CLP.stops[jr.id]; CLP.busyJobs.delete(jr.rjob); } }
 }
 function clpLog(title, stop){   // work this browser does by itself: finding moments without the AI, saving clips
   const jr = jStart('clips', title); if (!jr) return () => {};
@@ -15389,7 +15430,7 @@ function clpRoom(){   // the editor fills what's left under the top bar
 }
 addEventListener('resize', clpRoom);
 const CLP_BRIDGE = {
-  runs: clpRuns,
+  runs: clpRuns, live: name => window.__studioReady ? clpLive(name) : {lines: [], heard: null},
   earlier: name => window.__studioReady ? clpEarlier(name) : null,
   team: clpTeam, setPlace: v => { if (v !== runOn() && setRunOn(v)){ if (v === 'local') trCheckLocal(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); } }, job: clpJob, log: clpLog,
   fix: k => trFix(k),
@@ -15420,7 +15461,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-clp-retry]
 function clpPage(){ const on = current === 'clips'; if (on){ clpRoom(); clpOpen(); if (Date.now() - trLocalAt > 12000) trCheckLocal(); } if (CLP.api) CLP.api.visible(on); }
 setInterval(() => { if (current === 'clips' && document.visibilityState === 'visible' && Date.now() - trLocalAt > 12000 && !(trLocal && trLocal.updating)) trCheckLocal(); }, 4000);
 { const goClp = go; go = function(page, opts){ const r = goClp(page, opts); clpPage(); return r; }; clpPage(); }
-setTimeout(clpRuns, 1500);   // on any page: a run that was going when the page was refreshed keeps reporting to Runs too
+setTimeout(clpRuns, 1500); setInterval(() => { if (document.visibilityState === 'visible') clpRuns(); }, 3000);   // on any page: a run that was going when the page was refreshed keeps reporting to Runs and the running pill
 
 /* =========================================================
    SECTION PALETTES — the body carries the open section (body[data-sec]); CSS: SECTION PALETTES.

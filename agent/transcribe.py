@@ -206,13 +206,14 @@ def local_transcribe(audio: Path, total: float, s: dict, log) -> dict:
     lang = speech_language(_ASR[ASR_MODEL], pcm, s["output"], log)
     it, info = _ASR[ASR_MODEL].transcribe(pcm, beam_size=5, vad_filter=True, word_timestamps=True, language=lang,
                                           initial_prompt=(s["context"][:220] or None))
+    every = min(60, max(20, total / 120))               # the dashboard's live counter moves with these lines
     for sg in it:
         cli_ai.check_cancel()
         t = " ".join(str(sg.text).split())
         if t:
             words = [[round(float(w.start), 3), round(float(w.end), 3), str(w.word).strip()] for w in (getattr(sg, "words", None) or []) if str(w.word).strip()]
             segs.append({"start": round(float(sg.start), 3), "end": round(float(sg.end), 3), "text": t, **({"words": words} if words else {})})
-        if sg.end - last >= 60 or sg.end >= total - 1:
+        if sg.end - last >= every or sg.end >= total - 1:
             last = sg.end
             log(f"listened to {fmt_dur(sg.end)} of {fmt_dur(total)}")
     log(f"speech model: {len(segs)} lines in {fmt_dur(time.time() - t0)} · language {getattr(info, 'language', '?')}")
