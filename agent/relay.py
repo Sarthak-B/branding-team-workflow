@@ -196,7 +196,9 @@ def listen(ch: str, since=None, timeout=(10, 120)):
     elif ms:
         params["startAt"] = f'"{prefix(ms)}"'
     else:
-        params["startAt"] = f'"{prefix(int(time.time() * 1000) - 2000)}"' if since in (None, "") else '""'
+        if since in (None, ""):
+            params["startAt"] = f'"{prefix(int(time.time() * 1000) - 2000)}"'
+        # "all": no startAt at all — Firebase answers 400 to an empty one
     seen = set()
     with requests.get(f"{rb}/r/{topic}.json", params=params, headers={"Accept": "text/event-stream", "Accept-Encoding": "identity"}, stream=True, timeout=timeout) as r:
         r.raise_for_status()

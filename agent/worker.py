@@ -625,8 +625,8 @@ def _run(req: dict):
                     k, e = view["log_total"], view.get("events_total", 0)
                     last_post, last_sig = now, sig
             if finished:
-                _note(rid, {"done": "Done — sent back", "error": "Failed: " + str(view.get("error") or "")[:140], "cancelled": "Stopped by the sender"}.get(view["status"], view["status"]))
-                _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, 0, 0)})   # the whole log, once
+                sent = _post(ch, {"t": "st", "worker": CFG["name"], "st": API["job_view"](job, 0, 0)})   # the whole log, once
+                _note(rid, "Finished, but the answer could not be sent back" if not sent else {"done": "Done — sent back", "error": "Failed: " + str(view.get("error") or "")[:140], "cancelled": "Stopped by the sender"}.get(view["status"], view["status"]))
                 _post(ch, {"t": "end", "status": view["status"]})
                 break
             time.sleep(2)
