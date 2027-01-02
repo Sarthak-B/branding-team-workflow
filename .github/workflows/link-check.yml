@@ -1,0 +1,28 @@
+# Temporary: which video sites let a cloud machine download. Public test videos only. Removed after the check.
+name: link-check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install -q "yt-dlp[default]" && yt-dlp --version
+      - name: Try each kind of link
+        run: |
+          t(){ echo "=== $1"; timeout 100 yt-dlp --js-runtimes node --no-playlist --no-warnings -f "bv*[height<=1080]+ba/b[height<=1080]/b" --print "%(title).40s | %(duration)s s | %(height)s | %(vcodec)s | %(filesize,filesize_approx)s | %(extractor)s" "$1" 2>&1 | tail -2 | cut -c1-260; }
+          t "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+          t "https://youtu.be/jNQXAC9IVRw"
+          t "https://vimeo.com/76979871"
+          t "https://www.dailymotion.com/video/x5kesuj"
+          t "https://archive.org/details/BigBuckBunny_124"
+          t "https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184"
+          t "https://www.w3schools.com/html/mov_bbb.mp4"
+          t "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator"
+          echo "=== playlist"; timeout 60 yt-dlp --js-runtimes node --flat-playlist -I 1:3 --print "%(title).40s | %(duration)s | %(url)s" "https://www.youtube.com/playlist?list=PLFs4vir_WsTwEd-nJgVJCZPNL3HALHHpF" 2>&1 | tail -3 | cut -c1-200
+          echo "=== real YouTube download"; timeout 120 yt-dlp --js-runtimes node -q --no-warnings -o yt.mp4 -f "b[height<=480]/b/bv*[height<=480]+ba" "https://youtu.be/jNQXAC9IVRw" 2>&1 | tail -2 | cut -c1-260; ls -la yt* || true
