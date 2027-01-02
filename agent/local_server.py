@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import cli_ai, heygen_gen, usage, groq_ai, thumbnail, worker, keepawake, edit, ai_accounts, skills, sbads, review
 
-VERSION = "1.54"
+VERSION = "1.55"
 HOME = Path.home() / ".creator-studio"
 PORT = int(os.environ.get("STUDIO_RUNNER_PORT", "8787"))
 JOBS: dict[str, dict] = {}
@@ -923,6 +923,9 @@ def captions_fn(body):
 
 def clips_fn(body):
     def fn(job):
+        if body.get("action") == "get":
+            from agent import fetch_video
+            return fetch_video.get(body, logger(job), lambda i: set_step(job, i), lambda path: remember_file(job, "video", path))
         from agent import clips
         return clips.run(body, logger(job), lambda i: set_step(job, i))
     return fn
@@ -1378,10 +1381,10 @@ def start_tool(path: str, body: dict):
     if path == "/run/clips":   # Clipping Studio: listen to a long video and choose its best moments, write a clip's post
         from agent import clips
         prov, cmodel = picked_ai(body, account)
-        bad = need_ai(prov)
+        action = body.get("action")
+        bad = None if action == "get" else need_ai(prov)      # fetching a link needs no AI
         if bad:
             return bad
-        action = body.get("action")
         if action not in clips.STEPS:
             return 400, {"error": "Unknown Clipping Studio job."}
         if action == "find":
@@ -1389,7 +1392,9 @@ def start_tool(path: str, body: dict):
                 return 400, {"error": "The on-device speech model isn't installed yet — restart this computer's runner once so it updates."}
             if not compress_tools():
                 return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
-        job = new_job("clips", clips.STEPS[action], {"brief": {"title": str(body.get("title") or "")[:80]}, "provider": prov, "listens": action == "find"})
+        if action == "get" and not compress_tools():
+            return 400, {"error": "FFmpeg isn't installed on this computer. Mac: brew install ffmpeg — then restart the runner."}
+        job = new_job("clips", clips.STEPS[action], {"brief": {"title": str(body.get("title") or "")[:80]}, "provider": prov, "listens": action == "find", "gets": action == "get"})
         run_job(job, prov, clips_fn(body), cmodel, "", account, skill_ids)
         return 202, {"job": job["id"]}
     if path == "/run/broll" and body.get("engine") in ("sbads", "skill"):

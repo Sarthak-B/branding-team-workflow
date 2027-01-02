@@ -7,3 +7,5 @@ google-auth>=2.30
 requests>=2.31
 playwright>=1.47
 faster-whisper>=1.1
+yt-dlp[default]>=2026.1
+cryptography>=42

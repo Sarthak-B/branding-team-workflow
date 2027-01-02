@@ -4361,7 +4361,7 @@ body.light .place{background:#eef0f4}body.light .place.on{background:#e8e6f4}
         <div>
           <div class="kicker">TOOL</div>
           <div class="title glitch" data-text="Clipping Studio">Clipping <em>Studio</em></div>
-          <div class="sub">Drop in one long video and choose how many moments you want. Edit them live, then save them as ready-to-post Reels. The video never leaves this device.</div>
+          <div class="sub">Drop in one long video or paste its link, and choose how many moments you want. Edit them live, then save them as ready-to-post Reels. A video you drop in never leaves this device.</div>
         </div>
       </div>
       <div id="clpHost" data-noswipe>
@@ -10460,7 +10460,7 @@ renderLiveDock(); window.__teamReady = true;
 /* "Working for the team": on the computer that does teammates' jobs, show what it's doing right now
    (whose job, which tool, the step, the latest log line) — and when idle, whether it's listening at all. */
 const TD = {h: null, job: null, jid: '', t: 0, open: false, busy: false};
-const WORKER_MIN = '1.54';   // the runner version that has every team-job fix (1.54: Clipping Studio)
+const WORKER_MIN = '1.55';   // the runner version that has every team-job fix (1.55: Clipping Studio fetches links)
 async function teamDockTick(){
   if (TD.busy || document.visibilityState !== 'visible') return;
   TD.busy = true;
@@ -15311,7 +15311,7 @@ function makeBall(host, opt = {}){
    browser; the AI's part (/run/clips: write down what is said, choose the moments, write the post) runs wherever Settings
    says, with the AI picked in Build with. This block is the bridge between the two.
    ========================================================= */
-const CLP = {MIN: '1.54', busyJobs: new Set(), revived: new Set(), behind: {}, api: null, busy: null, stops: {}, open: false};
+const CLP = {MIN: '1.54', LINKS: '1.55', busyJobs: new Set(), revived: new Set(), behind: {}, api: null, busy: null, stops: {}, open: false};
 async function clpCode(){
   const path = 'clipping-studio/app.js', good = t => { if (!/ClippingStudio/.test(t)) throw new Error('not the studio'); return t; };
   const ways = [];
@@ -15341,14 +15341,15 @@ function clpRuns(){
   const out = [];
   for (const j of Object.values(STUDIO.jobs || {})){
     const st = j.st || {}, m = st.meta || {}, b = m.brief || {}, title = String(b.title || '');
-    if (j.tool !== 'clips' || Date.now() - (j.ended || j.at) > 24 * 3600000 || !title.startsWith('Find moments · ') || !(b.action === 'find' || m.listens)) continue;
+    if (j.tool !== 'clips' || Date.now() - (j.ended || j.at) > 24 * 3600000 || !/^(Find moments|Get video) · /.test(title)) continue;
+    const gets = title.startsWith('Get video'); if (gets ? CLP.busyJobs.has(j.id) : !(b.action === 'find' || m.listens)) continue;   // a link this page is fetching has its own card
     if (st.status === 'error' && !j.sure && /went offline|didn’t start in time|stopped before it finished/.test(st.error || '') && !CLP.revived.has(j.id)){ CLP.revived.add(j.id); clpRevive(j); }   // maybe only this page lost it: read its channel once more
     if (!['queued', 'running', 'done'].includes(st.status)) continue;
     // nothing listens to a run after a refresh until someone asks about it: asking reads its channel again and notices a machine that died
     if (st.status !== 'done') studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
     clpAdopt(j);
-    const trouble = st.status !== 'done' && (STUDIO.es[j.id] || {}).trouble, L = clpLines(j).concat(trouble ? [{t: Date.now(), text: 'The run is fine, but its updates can’t be read right now. Trying again'}] : []), h = heardOf(L), c = h ? null : (((L.at(-1) || {}).text || '').match(/checked (\d+) of (\d+) lines/i));
-    out.push({id: j.id, name: title.slice(15), done: st.status === 'done', at: j.at, note: (L.at(-1) || {text: 'Starting'}).text, p: h ? h.p : c ? c[1] / c[2] : -1, left: h ? hearLeft(h) : ''});
+    const trouble = st.status !== 'done' && (STUDIO.es[j.id] || {}).trouble, L = clpLines(j).concat(trouble ? [{t: Date.now(), text: 'The run is fine, but its updates can’t be read right now. Trying again'}] : []), h = heardOf(L), c = h ? null : (((L.at(-1) || {}).text || '').match(/checked (\d+) of (\d+) lines/i)), pc = gets && ((L.at(-1) || {}).text || '').match(/(\d+)%/);
+    out.push({id: j.id, kind: gets ? 'get' : 'find', name: title.slice(gets ? 12 : 15), done: st.status === 'done', at: j.at, note: (L.at(-1) || {text: 'Starting'}).text, p: h ? h.p : c ? c[1] / c[2] : pc ? pc[1] / 100 : -1, left: h ? hearLeft(h) : ''});
   }
   return out.sort((a, b) => b.at - a.at);
 }
@@ -15392,11 +15393,12 @@ async function clpFollow(id, say){
 }
 /* One AI job on the Runs page and on the runner. Stopping it in the studio or on Runs stops it where it runs. */
 async function clpJob(action, body, o){
-  const jr = jStart('clips', o.title), via = cfg.via, up = {status: 'uploading'}; let off = () => {};
+  const jr = jStart('clips', o.title), via = o.via || cfg.via, up = {status: 'uploading'}; let off = () => {};
+  if (action === 'get' && jr) Object.assign(jr, {ai: {cloud: 'Cloud', studio: 'Studio device'}[via] || 'This computer', acct: '', noai: true});
   const gone = new Promise((_, no) => { const f = () => { up.status = 'cancelled'; no(new Error('Stopped by you')); if (jr && jr.rjob) runner(`/jobs/${jr.rjob}/cancel`, {method: 'POST', body: '{}'}, via).catch(() => {}); };
     if (o.signal.aborted) f(); else { o.signal.addEventListener('abort', f); off = () => o.signal.removeEventListener('abort', f); } });
   const mine = () => { if (jr && jr.rjob) CLP.busyJobs.add(jr.rjob); };
-  const say = t => { mine(); const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
+  const say = t => { mine(); const x = String(t).replace(/<[^>]+>/g, '').replace(/^↳\s*/, '').trim(); if (x) o.onNote(action === 'get' ? 1 : action !== 'find' || /choosing the best|worth clipping|tightening|weak part/.test(x) ? 2 : 1, x.charAt(0).toUpperCase() + x.slice(1)); };
   const work = async () => {
     if (o.resume){ if (jr){ jr.rjob = o.resume; jr.via = (STUDIO.jobs[o.resume] || {}).cloud ? 'cloud' : 'studio'; jSave(); } o.onNote(1, 'Picking up the run that kept going'); return (await clpFollow(o.resume, t => { jEvent(jr, t); say(t); })).result; }
     const send = {action, title: o.title, ...body};
@@ -15410,9 +15412,55 @@ async function clpJob(action, body, o){
     const pipe = document.createElement('div'); buildPipe(pipe, ['1', '2', '3']);
     return (await runLocalJob('clips', send, pipe, say, null, jr, via)).result;
   };
-  try{ const res = await Promise.race([work(), gone]); if (jr && res.moments) jr.made = `${res.moments.length} moments found`; jEnd(jr, 'done'); return res; }
+  try{ const res = await Promise.race([work(), gone]); if (jr && res.moments) jr.made = `${res.moments.length} moments found`; jEnd(jr, 'done'); if (action === 'get' && jr){ jr.made = res.video ? 'The video is ready' : `${(res.choices || []).length} videos found`; res._id = jr.rjob; res._here = !isRemote(via); } return res; }
   catch(err){ const m = deBrand(err.message); jEnd(jr, 'error', null, m); throw new Error(m); }
   finally{ off(); gone.catch(() => {}); if (jr){ delete CLP.stops[jr.id]; CLP.busyJobs.delete(jr.rjob); } }
+}
+/* A pasted link → the video. YouTube refuses cloud machines, so its links run on a real computer (this one, or the Studio device)
+   wherever the other work runs; every other link follows Settings. */
+const clpYT = l => /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(l);
+function clpLinkPlace(link){
+  const bad = (m, fix = '') => { throw Object.assign(new Error(m), {fix}); }, yt = clpYT(link), on = runOn();
+  const here = () => !cfg.runnerToken ? 'This computer isn’t set up to run work yet (Settings → This computer).' : !trLocal || !trLocal.online ? `This computer’s runner isn’t running. Double-click ${startFileName()} in the “Creator Studio” folder.` : !trLocal.paired ? 'This browser isn’t paired with this computer’s runner (Settings → This computer).' : verLess(trLocal.version || '0', CLP.LINKS) ? 'This computer’s runner needs an update to fetch links.' : '';
+  const old = () => cfg.runnerToken && trLocal && trLocal.online && trLocal.paired && verLess(trLocal.version || '0', CLP.LINKS) ? 'update' : '';
+  const dev = () => { const t = window.__studioReady ? studioTarget('clips', {action: 'get', provider: cfg.provider}) : null, w = (t && t.w) || {}; return !t || !t.online ? 'The Studio device is offline.' : w.version && verLess(w.version, CLP.LINKS) ? `${w.name || 'The Studio device'} hasn’t updated for links yet. It updates by itself when it’s free.` : ''; };
+  if (on === 'cloud' && !yt) return cfg.token ? 'cloud' : bad('Enter the passcode to use the cloud.');
+  if (on === 'studio' && !dev()) return 'studio';
+  if (!here()) return on === 'studio' && !yt ? bad(dev()) : 'this';
+  if (yt && !dev()) return 'studio';
+  if (yt && old()) bad('This computer’s runner needs a quick update before it can fetch YouTube links.', 'update');
+  if (yt) bad(`YouTube doesn’t let cloud machines download videos, so this link needs this computer or the Studio device. ${here()} ${dev()} Or, for your own video: YouTube Studio → Content → Download, then drop the file here.`, old());
+  return bad(on === 'studio' ? dev() : here(), old());
+}
+async function clpGetVideo(link, o){
+  const L = link.replace(/^https?:\/\/(www\.)?/i, '');
+  if (cfg.runnerToken && (!trLocal || Date.now() - trLocalAt > 12000)) await trCheckLocal();
+  const via = clpLinkPlace(link); o.onNote(via === 'cloud' ? 'Starting a cloud machine, about 2 minutes' : via === 'studio' ? 'Sending the link to the Studio device' : 'Fetching it on this computer');
+  const res = await clpJob('get', {link, hevc: o.hevc, repo: `${cfg.owner}/${cfg.repo}`}, {title: 'Get video · ' + L.slice(0, 66), via, signal: o.signal, onNote: (_, t) => o.onNote(t.replace(/ — runs there with .*| with [^ ]*AI.*$/, ''))});
+  return {...res, id: res._id, here: res._here};
+}
+async function* clpBring(got){   // the fetched video's bytes, piece by piece
+  const v = got.video;
+  if (v.here){
+    const r = await fetch(`${runnerBase()}/file?job=${got.id}&id=video&token=${encodeURIComponent(cfg.runnerToken)}`);
+    if (!r.ok) throw new Error('The video isn’t on this computer any more. Fetch the link again.');
+    for (const rd = r.body.getReader(); ; ){ const {done, value} = await rd.read(); if (done) return; yield value; }
+  }
+  const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(v.key || ''), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']).catch(() => { throw new Error('The video came back damaged. Fetch the link again.'); });
+  for (const [i, sha] of (v.blobs || []).entries()){
+    if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('The video came back damaged. Fetch the link again.');
+    for (let k = 0; ; k++){
+      let st = 0, got = null;
+      try{ const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/blobs/${sha}`, {cache: 'no-store', headers: {Accept: 'application/vnd.github.raw', ...(ghTok() ? {Authorization: `Bearer ${ghTok()}`} : {})}}); st = r.status; if (r.ok) got = await r.arrayBuffer(); }catch(_){}
+      if (got){
+        const iv = new Uint8Array(12); new DataView(iv.buffer).setUint32(8, i);   // pieces are locked: the repo is public, the video may not be
+        yield new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, got).catch(() => { throw new Error('The video came back damaged. Fetch the link again.'); })); break;
+      }
+      if (st === 404) throw new Error('The video isn’t kept any more. Fetch the link again.');
+      if (k >= 5) throw new Error('The video couldn’t be brought over. Check your internet and try again.');
+      await sleep(2500 * (k + 1));
+    }
+  }
 }
 function clpLog(title, stop){   // work this browser does by itself: finding moments without the AI, saving clips
   const jr = jStart('clips', title); if (!jr) return () => {};
@@ -15432,6 +15480,7 @@ function clpRoom(){   // the editor fills what's left under the top bar
 addEventListener('resize', clpRoom);
 const CLP_BRIDGE = {
   runs: clpRuns, live: name => window.__studioReady ? clpLive(name) : {lines: [], heard: null},
+  getVideo: clpGetVideo, bring: clpBring, got: async id => ({...(await clpFollow(id, () => {})).result, id}),
   earlier: name => window.__studioReady ? clpEarlier(name) : null,
   team: clpTeam, setPlace: v => { if (v !== runOn() && setRunOn(v)){ if (v === 'local') trCheckLocal(); toast(`Your work now runs on ${RUN_NAME[runOn()]}.`, 'ok'); } }, job: clpJob, log: clpLog,
   fix: k => trFix(k),

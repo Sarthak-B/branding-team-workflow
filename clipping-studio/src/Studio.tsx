@@ -1,14 +1,15 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,Check,CheckCircle2,Download,FolderDown,LoaderCircle,Plus,Redo2,Search,Trash2,Undo2,X,TriangleAlert} from 'lucide-react';
-import {dash,type Live,type Run,type Team} from './bridge';
+import {dash,type Got,type Live,type Run,type Team} from './bridge';
 import {buildMoments,chooseWithAI,findWithAI,inspect,readAudio,transcribe,Stopped,type Ask,type Moment} from './engine';
 import {exportClip} from './exporter';
 import {dress,findShots,findSpeaker,people,type Somebody} from './framing';
 import {others,readPerson,savePerson} from './people';
 import {MAX_MOMENTS,LENGTHS,autoCuts,cleanUp,clipWords,clock,csv,displayWord,frameAt,hasHindi,hookFrom,keptLength,pad,parseSubtitles,romanize,safeName,segments,suggestCount,shotIndex,titleFrom,toSentences} from './logic.mjs';
 import {clearDrafts,deleteProject,listProjects,projectId,readDraft,sameName,saveDraft,saveProject} from './store';
+import {bringVideo,dropLink,linkLabel,linksIn,playsHevc,tidyLinks} from './links';
 import {defaultLook,newFrame,PEAK_RATE,type Clip,type Info,type Length,type Look,type Project,type Setup,type Word} from './types';
-import Start,{Count,Pick} from './Start';
+import Start,{Count,Pick,type Link} from './Start';
 import Preview,{type PreviewApi} from './Preview';
 import Timeline,{type TimelineApi} from './Timeline';
 import Inspector from './Inspector';
@@ -41,15 +42,36 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  const {pool,look}=edit;
  // Until someone picks who does the work, use the AI when it is ready and this browser when it is not.
  const engine:Setup['engine']=setup.chosen?setup.engine:team.ok?'team':'fast',ai=team.ok;
- useEffect(()=>{listProjects().then(setRecent);clearDrafts();onReady(setVisible);},[]);
+ useEffect(()=>{listProjects().then(setRecent);clearDrafts();tidyLinks();onReady(setVisible);},[]);
  useEffect(()=>{if(!visible)return;const look=()=>setTeam(old=>{const t=dash().team();return JSON.stringify(t)===JSON.stringify(old)?old:t;});look();const t=setInterval(look,2500);return()=>clearInterval(t);},[visible]);
  useEffect(()=>dash().phase(phase),[phase]);
  // Runs that are going or finished, newest per video. Looked at every 2 seconds, so progress is live and survives a refresh.
  const hadRun=useRef<Record<string,boolean>>({});
- useEffect(()=>{if(phase==='work')return;const look=()=>{const off=taken(),seen=new Set<string>(),list=dash().runs().filter(r=>!off.includes(r.id)&&!seen.has(r.name)&&!!seen.add(r.name));for(const r of list){if(r.done&&hadRun.current[r.id]===false)dash().toast(`Your clips are ready: ${r.name}`);hadRun.current[r.id]=r.done;}setRuns(old=>JSON.stringify(old)===JSON.stringify(list)?old:list);};look();const t=setInterval(look,2000);return()=>clearInterval(t);},[phase]);
+ useEffect(()=>{if(phase==='work')return;const look=()=>{const off=taken(),seen=new Set<string>(),list=dash().runs().filter(r=>!off.includes(r.id)&&!seen.has(r.name)&&!!seen.add(r.name));for(const r of list){if(r.done&&hadRun.current[r.id]===false)dash().toast(`${r.kind==='get'?'Your video is ready':'Your clips are ready'}: ${r.name}`);hadRun.current[r.id]=r.done;}setRuns(old=>JSON.stringify(old)===JSON.stringify(list)?old:list);};look();const t=setInterval(look,2000);return()=>clearInterval(t);},[phase]);
  useEffect(()=>{if(phase!=='work'||!info)return;const look=()=>setLive(old=>{const l=dash().live(info.name);return JSON.stringify(l)===JSON.stringify(old)?old:l;});look();const t=setInterval(look,1000);return()=>{clearInterval(t);setLive({lines:[],heard:null});};},[phase,info]);
  useEffect(()=>{const f=feed.current;if(f)f.scrollTop=f.scrollHeight;},[live.lines.length,live.lines.at(-1)]);
+ // ---- videos from links: each has a card until it is opened
+ const [links,setLinks]=useState<Link[]>([]),linkStops=useRef<Record<string,AbortController>>({}),idle=useRef(true);idle.current=phase==='start'&&!file&&!busy;
+ const setLink=(key:string,x:Partial<Link>)=>setLinks(l=>l.map(y=>y.key===key?{...y,...x}:y)),dropCard=(key:string)=>{linkStops.current[key]?.abort();delete linkStops.current[key];setLinks(l=>l.filter(y=>y.key!==key));};
+ async function bring(key:string,got:Got,show:boolean){
+  if(got.choices?.length){setLink(key,{state:'choose',choices:got.choices,total:got.total,note:''});take(got.id);return;}
+  if(!got.video){throw Error('Nothing came back for that link. Try again.');}
+  setLink(key,{run:got.id,state:'going',name:got.video.name,note:'Bringing the video in',p:0});
+  const a=linkStops.current[key]||=new AbortController(),v=await bringVideo(got,p=>setLink(key,{p,note:`Bringing the video in · ${Math.round(p*100)}%`}),a.signal);
+  if(a.signal.aborted)return;take(got.id);
+  if(show&&idle.current){dropCard(key);await open(v.file,v.handle);}else{setLink(key,{state:'ready',note:'',p:1,got:v});dash().toast(`Your video is ready: ${got.video.name}`);}
+ }
+ async function fetchLink(link:string,show:boolean){
+  const key=uid(),a=new AbortController();linkStops.current[key]=a;setLinks(l=>[...l.filter(x=>!(x.link===link&&x.state==='failed')),{key,link,name:linkLabel(link),state:'going',note:'Starting',p:-1}]);
+  try{const got=await dash().getVideo(link,{signal:a.signal,hevc:await playsHevc(),onNote:t=>{const m=t.match(/(\d+)%/);setLink(key,{note:t,p:m?+m[1]/100:-1});}});await bring(key,got,show);}
+  catch(e){if(!a.signal.aborted)setLink(key,{run:undefined,state:'failed',note:(e as Error).message,fix:(e as any).fix});}
+ }
+ function addLinks(text:string){const list=linksIn(text).filter(l=>!links.some(x=>x.link===l&&x.state!=='failed'));if(!linksIn(text).length){setError('That isn’t a web link. Copy the whole link, starting with https://');return false;}setError('');list.slice(0,5).forEach(l=>fetchLink(l,list.length===1&&!links.some(x=>x.state==='going')));if(list.length>5)setNotice('Fetching the first 5 links. Add the others when these are done.');return true;}
+ async function openLink(l:Link){if(l.got){const g=l.got;dropCard(l.key);await open(g.file,g.handle);}}
+ async function openGot(r:Run){const key=r.id;linkStops.current[key]=new AbortController();setLinks(l=>[...l,{key,link:'',name:r.name,state:'going',note:'Bringing the video in',p:-1}]);try{await bring(key,await dash().got(r.id),true);}catch(e){setLink(key,{state:'failed',note:(e as Error).message});}}
+ const fetching=links.some(l=>l.state==='going');
  async function openRun(r:Run){
+  if(r.kind==='get'){await openGot(r);return;}
   wanted.current=r;const d=await readDraft(r.name),h=d?.handle as any;
   if(h)try{if(await h.queryPermission({mode:'read'})==='granted'||await h.requestPermission({mode:'read'})==='granted'){await open(await h.getFile(),h);return;}}catch{/* moved or renamed: ask for it below */}
   setNotice(`Choose “${r.name}” once more. The run is safe; the studio only needs the video to show and cut it.`);again.current?.click();
@@ -58,7 +80,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
  useEffect(()=>{if(!visible)preview.current?.pause();},[visible]);
  const running=jobs.some(j=>j.state==='working'||j.state==='waiting');
- useEffect(()=>{if(!(phase==='work'&&(engine!=='team'||work.stage==='audio'||/^Sending|^Loading|^$/.test(work.note)||team.on==='local'))&&!running)return;const stop=(e:BeforeUnloadEvent)=>{e.preventDefault();};addEventListener('beforeunload',stop);return()=>removeEventListener('beforeunload',stop);},[phase,running,engine,work.stage,work.note,team.on]);
+ useEffect(()=>{if(!(phase==='work'&&(engine!=='team'||work.stage==='audio'||/^Sending|^Loading|^$/.test(work.note)||team.on==='local'))&&!running&&!fetching)return;const stop=(e:BeforeUnloadEvent)=>{e.preventDefault();};addEventListener('beforeunload',stop);return()=>removeEventListener('beforeunload',stop);},[phase,running,engine,work.stage,work.note,team.on,fetching]);
 
  // ---- editing with undo; quick repeats of the same change are one step
  const change=useCallback((fn:(e:Edit)=>Edit,key='')=>{setEdit(old=>{const next=fn(old),now=performance.now();if(next===old)return old;if(!key||lastKey.current.key!==key||now-lastKey.current.at>900){past.current=[...past.current.slice(-79),old];future.current=[];}lastKey.current={key,at:now};return next;});},[]);
@@ -165,7 +187,7 @@ export default function Studio({host,onReady}:{host:HTMLElement;onReady:(show:(v
  return <div className="cs-root" ref={root}>
   <input ref={again} type="file" accept="video/*,.mkv" hidden onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value='';}} onInput={undefined}/>
   {typeof VideoEncoder==='undefined'&&<div className="cs-banner"><TriangleAlert size={16}/>This browser can find and edit moments but cannot save videos. Use Chrome or Edge on a computer.</div>}
-  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent,runs}} onRunOpen={openRun} onRunHide={r=>{take(r.id);setRuns(x=>x.filter(y=>y.id!==r.id));}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={()=>run()} onResume={id=>run(id)} onOpen={openRecent} onDelete={id=>{deleteProject(id).then(listProjects).then(setRecent);}}/>}
+  {phase==='start'&&<Start {...{file,url,info,setup:{...setup,engine},setSetup,team,busy,error,recent,runs:runs.filter(r=>!links.some(l=>l.key===r.id||l.run===r.id)),links}} onLinks={addLinks} onLinkOpen={openLink} onLinkDrop={dropCard} onLinkRetry={l=>{dropCard(l.key);if(l.link)fetchLink(l.link,true);}} onRunOpen={openRun} onRunHide={r=>{take(r.id);setRuns(x=>x.filter(y=>y.id!==r.id));}} subs={subs?.name||''} onFile={open} onSubs={addSubs} onWords={(name,words)=>{setError('');setSubs({name,words});}} onPlace={p=>{dash().setPlace(p);setTeam(dash().team());}} onClear={()=>{setFile(null);setUrl('');setInfo(null);setSubs(null);setError('');}} onRun={()=>run()} onResume={id=>run(id)} onOpen={openRecent} onDelete={id=>{dropLink(recent.find(p=>p.id===id)?.handle);deleteProject(id).then(listProjects).then(setRecent);}}/>}
   {phase==='work'&&<div className="cs-work"><div className="cs-work-card"><h2>Finding your best moments</h2><p className="cs-work-file">{info?.name} · {clock(info?.duration||0)}</p><ol>{stages.map(([k,t],i)=><li key={k} className={i<stageAt?'done':i===stageAt?'now':''}><span>{i<stageAt?<Check size={15}/>:i===stageAt?<LoaderCircle size={15} className="spin"/>:i+1}</span><div><strong>{t}</strong>{i===stageAt&&<>{live.heard&&k==='words'&&<div className="cs-listened"><b>{live.heard.at}</b><span>of {live.heard.total} listened</span><em>{Math.round(live.heard.p*100)}%</em></div>}<div className={'cs-bar'+(at01<0?' wait':'')} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={at01<0?undefined:Math.round(at01*100)}><i style={{width:at01<0?undefined:Math.max(2,at01*100)+'%'}}/></div><small aria-live="polite">{live.heard&&k==='words'?(live.heard.left?`Listening: ${live.heard.left}. Then the AI picks the moments.`:'Listening'):work.note||(work.p<0?'Working':Math.round(work.p*100)+'%')}</small></>}</div></li>)}</ol>{live.lines.length>0&&<div className="cs-feed" ref={feed} role="log" aria-label="Live from the run" aria-live="off" tabIndex={0}>{live.lines.map((l,i)=><p key={i+l}>{l}</p>)}</div>}{engine!=='team'&&!subs&&!live.lines.length&&<div className="cs-heard" aria-hidden="true">{work.text?<p>{work.text}</p>:<p className="quiet">What is said will appear here.</p>}</div>}<button type="button" className="cs-secondary" onClick={()=>{abort.current?.abort();setPhase('start');}}>Stop</button></div></div>}
   {phase==='edit'&&<div className="cs-editor">
    <div className="cs-top"><button type="button" className="cs-ghost" onClick={leave}><ArrowLeft size={17}/><span>New video</span></button><div className="cs-topfile"><strong title={info?.name}>{info?.name}</strong></div>

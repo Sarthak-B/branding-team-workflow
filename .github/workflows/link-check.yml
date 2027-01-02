@@ -1,28 +1,39 @@
-# Temporary: which video sites let a cloud machine download. Public test videos only. Removed after the check.
+# Temporary: runs the link fetcher once on a cloud machine with public test videos only, no team logins. Removed right after.
 name: link-check
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - run: pip install -q "yt-dlp[default]" && yt-dlp --version
-      - name: Try each kind of link
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - run: pip install -q -r requirements.txt
+      - name: Fetch public test videos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          t(){ echo "=== $1"; timeout 100 yt-dlp --js-runtimes node --no-playlist --no-warnings -f "bv*[height<=1080]+ba/b[height<=1080]/b" --print "%(title).40s | %(duration)s s | %(height)s | %(vcodec)s | %(filesize,filesize_approx)s | %(extractor)s" "$1" 2>&1 | tail -2 | cut -c1-260; }
-          t "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
-          t "https://youtu.be/jNQXAC9IVRw"
-          t "https://vimeo.com/76979871"
-          t "https://www.dailymotion.com/video/x5kesuj"
-          t "https://archive.org/details/BigBuckBunny_124"
-          t "https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184"
-          t "https://www.w3schools.com/html/mov_bbb.mp4"
-          t "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator"
-          echo "=== playlist"; timeout 60 yt-dlp --js-runtimes node --flat-playlist -I 1:3 --print "%(title).40s | %(duration)s | %(url)s" "https://www.youtube.com/playlist?list=PLFs4vir_WsTwEd-nJgVJCZPNL3HALHHpF" 2>&1 | tail -3 | cut -c1-200
-          echo "=== real YouTube download"; timeout 120 yt-dlp --js-runtimes node -q --no-warnings -o yt.mp4 -f "b[height<=480]/b/bv*[height<=480]+ba" "https://youtu.be/jNQXAC9IVRw" 2>&1 | tail -2 | cut -c1-260; ls -la yt* || true
+          cat > /tmp/t.py <<'P'
+          import sys,time,base64,os,requests; sys.path.insert(0,'.')
+          from agent import fetch_video as f
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          def go(n,l):
+              t=time.time()
+              try:
+                  r=f.get({'link':l,'_team':True,'hevc':True},lambda x:None,lambda i:None); v=r.get('video')
+                  if not v: print('##',n,f"{time.time()-t:.0f}s choices",r['total'],flush=True); return
+                  k=AESGCM(base64.b64decode(v['key'])); b=b''
+                  for i,s in enumerate(v['blobs']): b+=k.decrypt(i.to_bytes(12,'big'),requests.get(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/git/blobs/{s}",headers={'Accept':'application/vnd.github.raw','Authorization':'Bearer '+os.environ['GITHUB_TOKEN']}).content,None)
+                  print('##',n,f"{time.time()-t:.0f}s {v['size']/1e6:.1f} MB, {v['dur']}s long, {len(v['blobs'])} pieces, comes back whole: {len(b)==v['size']}",flush=True)
+              except BaseException as e: print('##',n,type(e).__name__,str(e)[:170],flush=True)
+          go('direct file','https://www.w3schools.com/html/mov_bbb.mp4'); go('dailymotion','https://www.dailymotion.com/video/x5kesuj'); go('loom','https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184')
+          go('ted','https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator'); go('archive','https://archive.org/details/BigBuckBunny_124'); go('vimeo','https://vimeo.com/76979871'); go('vimeo player','https://player.vimeo.com/video/76979871')
+          go('youtube','https://youtu.be/jNQXAC9IVRw'); go('youtube playlist','https://www.youtube.com/playlist?list=PLFs4vir_WsTwEd-nJgVJCZPNL3HALHHpF')
+          P
+          python /tmp/t.py

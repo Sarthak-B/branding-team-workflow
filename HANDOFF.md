@@ -5,6 +5,15 @@ sections below it describe features that are now off the dashboard).
 - **Runs outlive the page.** `clpRuns()` lists the last day's "Find moments" runs from `STUDIO.jobs` for the cards at the top of the start screen. Nothing reads a run's channel after a refresh until someone asks for `/jobs/<id>`, so `clpRuns()` asks for every unfinished one (also once on page load). `store.ts` keeps a small draft per run (file handle + sound peaks, 2 days) so finished clips open in one click; without it the person chooses the video again. Opened or hidden runs are remembered in `clipping-studio:taken`.
 - **Live listening counter (1 Jan 2027).** The machine's "listened to X of Y" lines (now every 20 to 60 s of sound, `agent/transcribe.py`) drive it everywhere: `heardOf()` turns a run's newest line into position, share and time left (from its own pace); shown on the studio's working screen (with the run's own lines, `clpLive`), the start cards, the Runs cards and the running pill. Captions runs get it on Runs too. After a refresh `clpAdopt()` keeps writing the run's lines into its row on Runs.
 - **1 Jan 2027, "Picked up by Cloud" and then nothing (every remote run):** the page read a run's channel from the beginning with `startAt=""`. Firebase answers **400** to an empty key ("Provided query bound is not a valid key"), so no progress and no answer ever arrived; the team channel worked because it starts from a time. Leave `startAt` out instead (`RelaySource`, `agent/relay.py`). The fake Firebase in tests accepted it: a fake must answer 400 to an empty `startAt`. The worker now says so when the answer could not be sent back.
+- **2 Jan 2027, Clipping Studio takes links (runner 1.55):** `agent/fetch_video.py`, action `get` of `/run/clips` (no AI). Order: Google Drive
+  (team account, then public) → plain file link → yt-dlp (`yt-dlp[default]` in requirements.txt, run as its own process; refreshes itself once
+  when a site changed). Playlists and Drive folders come back as `choices`. Files browsers can't play are repacked or converted. Only public
+  addresses, every redirect checked. **The cloud's log is public: never log links or titles.**
+  - **YouTube refuses cloud machines** ("sign in to confirm you're not a bot", checked on a real one). `clpLinkPlace()` sends YouTube links to
+    This computer, else the Studio device, even when Settings say Cloud. Don't add cookies or other ways around it.
+  - The video goes back as git blobs in 32 MB pieces, each locked with AES-GCM (one key per video, sent only in the answer on the run's channel),
+    because the repo is public. On This computer the browser reads `/file`. `links.ts` keeps it in the browser's private file space (14 days),
+    so the project reopens in one click.
 
 ## 1. What this is
 
