@@ -222,3 +222,15 @@ export const suggestCount=seconds=>Math.max(3,Math.min(30,Math.round(seconds/240
 /** Framing at a moment in the source. Clips with camera changes keep one framing per camera shot. */
 export function shotIndex(shots,t){let k=0;for(let i=1;i<(shots?.length||0);i++)if(shots[i].t<=t+0.001)k=i;return k;}
 export function frameAt(clip,t){const f=clip.frame;return f.layout==='fill'&&clip.shots?.length?{...f,...clip.shots[shotIndex(clip.shots,t)]}:f;}
+
+/** One name per video for a link: short, mobile, shared and tracked versions of the same link are equal. */
+export function linkKey(link){
+ let u;try{u=new URL(link);}catch{return link;}
+ const h=u.hostname.toLowerCase().replace(/^(www|m|music|player|web)\./,''),p=u.pathname.replace(/\/+$/,''),q=u.searchParams;let m;
+ if(/^(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(h)){const v=h==='youtu.be'?p.slice(1).split('/')[0]:q.get('v')||(p.match(/^\/(?:shorts|live|embed|v)\/([\w-]+)/)||[])[1];if(v)return 'yt:'+v;if(q.get('list'))return 'ytlist:'+q.get('list');}
+ if(/^(drive|docs)\.google\.com$/.test(h)){const d=(p.match(/\/(?:d|folders)\/([\w-]{10,})/)||[])[1]||q.get('id');if(d)return 'gd:'+d;}
+ if(h==='vimeo.com'&&!/showcase|album/.test(p)&&(m=p.match(/(?:^|\/)(\d{5,})(?:\/|$)/)))return 'vimeo:'+m[1];
+ if(h==='loom.com'&&(m=p.match(/\/(?:share|embed)\/([a-f0-9]{16,})/)))return 'loom:'+m[1];
+ const keep=[...q].filter(([k])=>!/^(utm_.*|fbclid|gclid|igshid?|si|feature|ref|usp|dl|raw|t|start|share|source)$/i.test(k)).map(x=>x.join('=')).sort().join('&');
+ return h+(u.port?':'+u.port:'')+p+(keep?'?'+keep:'');
+}

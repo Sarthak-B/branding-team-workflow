@@ -4,7 +4,7 @@ export type Place='cloud'|'studio'|'local';
 /** `places` are the machines this device may use, `on` the one chosen (the same choice as in Settings). */
 export type Team={ok:boolean;place:string;why:string;fix:string;on:Place;places:[Place,string][]};
 export type JobOptions={title:string;sound?:File;resume?:string;signal:AbortSignal;onNote:(step:number,note:string)=>void};
-export type Run={id:string;kind:'find'|'get';name:string;done:boolean;at:number;note:string;p:number;left:string};
+export type Run={id:string;kind:'find'|'get';name:string;done:boolean;failed?:string;at:number;note:string;p:number;left:string};
 /** What a run is saying right now, and how much of the recording it has listened to. */
 export type Live={lines:string[];heard:{at:string;total:string;p:number;left:string}|null};
 /** What a pasted link gave: the video, or a list to choose from (a playlist, a Drive folder). */

@@ -308,12 +308,20 @@ def fetch(link: str, work: Path, log):
 
 # ------------------------------------------------------------------ make sure the browser can open it
 def probe(p: Path) -> dict:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,pix_fmt:stream_disposition=attached_pic:format=duration", "-of", "json", str(p)],
-                       capture_output=True, text=True, timeout=120)
-    try:
-        j = json.loads(r.stdout)
-    except ValueError:
-        j = {}
+    cmd = ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,pix_fmt:stream_disposition=attached_pic:format=duration", "-of", "json", str(p)]
+    j, bad = {}, ""
+    for k in range(3):                    # a busy computer can kill or starve the checker: that says nothing about the video
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            j, bad = json.loads(r.stdout or "{}"), "" if r.returncode == 0 else f"{r.returncode} {r.stderr.strip()[-160:]}"
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
+            bad = type(e).__name__
+        if j.get("streams"):
+            break
+        time.sleep(1 + k)
+    if bad and not j.get("streams"):
+        print(f"[links] ffprobe: {re.sub(re.escape(str(p)), 'file', bad)}", flush=True)
+        raise LinkError("The file behind that link couldn't be read as a video. Try again, or download it and drop the file in.")
     S = j.get("streams") or []
     v = next((s for s in S if s.get("codec_type") == "video" and not (s.get("disposition") or {}).get("attached_pic")), None)
     a = next((s for s in S if s.get("codec_type") == "audio"), None)

@@ -15344,11 +15344,13 @@ function clpRuns(){
     if (j.tool !== 'clips' || Date.now() - (j.ended || j.at) > 24 * 3600000 || !/^(Find moments|Get video) · /.test(title)) continue;
     const gets = title.startsWith('Get video'); if (gets ? CLP.busyJobs.has(j.id) : !(b.action === 'find' || m.listens)) continue;   // a link this page is fetching has its own card
     if (st.status === 'error' && !j.sure && /went offline|didn’t start in time|stopped before it finished/.test(st.error || '') && !CLP.revived.has(j.id)){ CLP.revived.add(j.id); clpRevive(j); }   // maybe only this page lost it: read its channel once more
-    if (!['queued', 'running', 'done'].includes(st.status)) continue;
+    const lost = gets && st.status === 'error' && !/stopped by/i.test(st.error || '');   // a link that failed while nobody was looking
+    if (!lost && !['queued', 'running', 'done'].includes(st.status)) continue;
     // nothing listens to a run after a refresh until someone asks about it: asking reads its channel again and notices a machine that died
-    if (st.status !== 'done') studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
+    if (st.status !== 'done' && !lost) studioFetch(`/jobs/${j.id}?since=999999`, {}, j.cloud ? 'cloud' : 'studio').catch(() => {});
     clpAdopt(j);
     const trouble = st.status !== 'done' && (STUDIO.es[j.id] || {}).trouble, L = clpLines(j).concat(trouble ? [{t: Date.now(), text: 'The run is fine, but its updates can’t be read right now. Trying again'}] : []), h = heardOf(L), c = h ? null : (((L.at(-1) || {}).text || '').match(/checked (\d+) of (\d+) lines/i)), pc = gets && ((L.at(-1) || {}).text || '').match(/(\d+)%/);
+    if (lost){ out.push({id: j.id, kind: 'get', name: title.slice(12), done: false, failed: deBrand(st.error || 'That link couldn’t be fetched.'), at: j.at, note: '', p: -1, left: ''}); continue; }
     out.push({id: j.id, kind: gets ? 'get' : 'find', name: title.slice(gets ? 12 : 15), done: st.status === 'done', at: j.at, note: (L.at(-1) || {text: 'Starting'}).text, p: h ? h.p : c ? c[1] / c[2] : pc ? pc[1] / 100 : -1, left: h ? hearLeft(h) : ''});
   }
   return out.sort((a, b) => b.at - a.at);
