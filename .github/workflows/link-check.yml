@@ -32,8 +32,7 @@ jobs:
                   for i,s in enumerate(v['blobs']): b+=k.decrypt(i.to_bytes(12,'big'),requests.get(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/git/blobs/{s}",headers={'Accept':'application/vnd.github.raw','Authorization':'Bearer '+os.environ['GITHUB_TOKEN']}).content,None)
                   print('##',n,f"{time.time()-t:.0f}s {v['size']/1e6:.1f} MB, {v['dur']}s long, {len(v['blobs'])} pieces, comes back whole: {len(b)==v['size']}",flush=True)
               except BaseException as e: print('##',n,type(e).__name__,str(e)[:170],flush=True)
-          for v in ('22439234','1084537','148751763'): go('vimeo '+v,'https://vimeo.com/'+v); go('vimeo player '+v,'https://player.vimeo.com/video/'+v)
-          go('drive public','https://drive.google.com/file/d/0ByeS4oOUV-49Zzh4R1J6R09zazQ/edit')
+          go('vimeo','https://vimeo.com/22439234'); go('vimeo other','https://vimeo.com/1084537')
+          for v in ('43d05f362f734614a2e81b4694a3a523','c43a642f815f4378b6f80a889bb73d8d'): go('loom','https://www.loom.com/share/'+v)
           P
           python /tmp/t.py
-          for l in https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184 https://www.loom.com/share/43d05f362f734614a2e81b4694a3a523 https://www.loom.com/share/c43a642f815f4378b6f80a889bb73d8d; do python -m yt_dlp --no-warnings -F "$l" 2>&1 | tail -6 | cut -c1-150 | sed 's/^/## /'; done

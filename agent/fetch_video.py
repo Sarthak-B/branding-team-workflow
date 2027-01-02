@@ -297,6 +297,12 @@ def fetch(link: str, work: Path, log):
                     return _save(r, work / ("in" + (ext if ext in VIDEO else {"video/webm": ".webm", "video/quicktime": ".mov"}.get(kind, ".mp4"))), log), Path(name).stem or "Video"
                 if kind.startswith("audio/"):
                     raise LinkError("That link is only sound, and clips need a video.")
+    vm = re.match(r"https?://(?:www\.)?vimeo\.com/(?:[\w-]+/)*?(\d{5,})(?:/([0-9a-f]{6,}))?/?(?:[?#].*)?$", link)
+    if vm:                                # public Vimeo videos play in Vimeo's own embed player without an account; the page itself asks for one
+        try:
+            return site(f"https://player.vimeo.com/video/{vm[1]}" + (f"?h={vm[2]}" if vm[2] else ""), work, log)
+        except LinkError:
+            raise LinkError("Vimeo doesn't let this video be fetched: it may be private, or its owner limits where it plays. Download it from Vimeo, then drop the file in.")
     return site(link, work, log)
 
 
