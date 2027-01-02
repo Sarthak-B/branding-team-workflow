@@ -602,3 +602,7 @@ already moving; all we're preventing is half a second of disinterest.
     shown under the hook and included when the script is copied.
   - A hook that greets, announces a topic or doesn't name its gap and emotion is rewritten automatically once.
   - Alternative hooks each target a different emotion, tagged like [Fear] or [Shock].
+
+### Clipping Studio: videos from links
+
+Paste one or more links on the start screen and press **Get video**: Google Drive, YouTube, Vimeo, Loom, Dropbox, Dailymotion, TED, direct video links and many other sites. A playlist or a Drive folder shows its videos to choose from. YouTube refuses cloud machines, so its links are fetched on **This computer** or the **Studio device** (runner 1.55), even when the rest of the work runs on Cloud. Use videos you own or are allowed to reuse. Private, members-only and copy-protected videos can't be fetched: download those yourself and drop the file in.
